@@ -13,11 +13,16 @@ class UserRepositoryORM(UserRepository):
         if not keyword or len(keyword) < min_length:
             return []
         async with async_session() as session:
-            stmt = select(UserORM).where(
-                (UserORM.name.contains(keyword)) | (UserORM.email.contains(keyword))
-            ).order_by(UserORM.created_at.desc())
+            stmt = (
+                select(UserORM)
+                .where(
+                    (UserORM.name.contains(keyword)) | (UserORM.email.contains(keyword))
+                )
+                .order_by(UserORM.created_at.desc())
+            )
             result = await session.exec(stmt)
             return result.all()
+
     async def save(self, user: UserORM) -> UserORM:
         async with async_session() as session:
             session.add(user)
@@ -32,7 +37,9 @@ class UserRepositoryORM(UserRepository):
 
     async def find_all(self) -> List[UserORM]:
         async with async_session() as session:
-            result = await session.exec(select(UserORM).order_by(UserORM.created_at.desc()))
+            result = await session.exec(
+                select(UserORM).order_by(UserORM.created_at.desc())
+            )
             return result.all()
 
     async def delete(self, id: str) -> bool:
@@ -52,5 +59,9 @@ class UserRepositoryORM(UserRepository):
 
     async def find_active_users(self) -> List[UserORM]:
         async with async_session() as session:
-            result = await session.exec(select(UserORM).where(UserORM.is_active == True).order_by(UserORM.created_at.desc()))
+            result = await session.exec(
+                select(UserORM)
+                .where(UserORM.is_active == True)
+                .order_by(UserORM.created_at.desc())
+            )
             return result.all()

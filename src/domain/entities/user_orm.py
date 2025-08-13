@@ -1,4 +1,3 @@
-
 import uuid
 from datetime import datetime
 from typing import Optional
@@ -21,4 +20,5 @@ class UserORM(SQLModel, table=True):
         if email is not None:
             self.email = email
         from datetime import datetime
+
         self.updated_at = datetime.now()

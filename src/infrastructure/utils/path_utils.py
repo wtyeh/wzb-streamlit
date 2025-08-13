@@ -1,6 +1,7 @@
 """
 路径工具 - 兼容PyInstaller打包
 """
+
 import os
 import sys
 from pathlib import Path
@@ -9,7 +10,7 @@ from typing import Union
 
 def get_base_path() -> Path:
     """获取基础路径，兼容PyInstaller"""
-    if hasattr(sys, '_MEIPASS'):
+    if hasattr(sys, "_MEIPASS"):
         # PyInstaller打包后的临时目录
         return Path(sys._MEIPASS)
     else:
@@ -19,7 +20,7 @@ def get_base_path() -> Path:
 
 def get_data_path() -> Path:
     """获取数据目录路径"""
-    if hasattr(sys, '_MEIPASS'):
+    if hasattr(sys, "_MEIPASS"):
         # 打包后，数据目录在exe同级
         exe_dir = Path(sys.executable).parent
         return exe_dir / "data"
@@ -30,7 +31,7 @@ def get_data_path() -> Path:
 
 def get_config_path() -> Path:
     """获取配置文件路径"""
-    if hasattr(sys, '_MEIPASS'):
+    if hasattr(sys, "_MEIPASS"):
         # 打包后，配置文件在exe同级
         exe_dir = Path(sys.executable).parent
         return exe_dir / "config.ini"
@@ -41,7 +42,7 @@ def get_config_path() -> Path:
 
 def get_storage_path() -> Path:
     """获取存储目录路径"""
-    if hasattr(sys, '_MEIPASS'):
+    if hasattr(sys, "_MEIPASS"):
         # 打包后，存储目录在exe同级
         exe_dir = Path(sys.executable).parent
         return exe_dir / "storage"

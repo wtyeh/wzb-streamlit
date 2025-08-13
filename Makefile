@@ -1,40 +1,22 @@
-PY=python -m py_compile
-.PHONY:
-    help
-    setup
-    test
-    lint
-    format
-    build
-    clean
-    run
+.PHONY: help setup test lint format build clean run
 
-help:
-    @echo "可用命令:"
-    @echo "  setup    - 设置开发环境"
-    @echo "  test     - 运行测试"
-    @echo "  lint     - 代码质量检查"
-    @echo "  format   - 格式化代码"
-    @echo "  build    - 构建可执行文件"
-    @echo "  clean    - 清理构建文件"
-    @echo "  run      - 运行应用程序"
-
-setup:
-    python -m venv venv
-    ./venv/Scripts/pip install -r requirements.txt
-    ./venv/Scripts/pip install -r dev-requirements.txt
+CONDA = conda
+VENV = .venv
+PYTHON = python
+PIP = pip
+STREAMLIT = streamlit
 
 test:
-    ./venv/Scripts/python -m pytest tests/ -v --cov=src --cov-report=html --cov-report=term
+    $(PYTHON) -m pytest tests/ -v --cov=src --cov-report=html --cov-report=term
 
 lint:
-    ./venv/Scripts/flake8 src/ --max-line-length=88 --extend-ignore=E203,W503
-    ./venv/Scripts/black --check src/
-    ./venv/Scripts/isort --check-only src/
+    $(PYTHON) -m flake8 src/ --max-line-length=88 --extend-ignore=E203,W503
+    $(PYTHON) -m black --check src/
+    $(PYTHON) -m isort --check-only src/
 
 format:
-    ./venv/Scripts/black src/
-    ./venv/Scripts/isort src/
+    $(PYTHON) -m black src/
+    $(PYTHON) -m isort src/
 
 build:
     powershell -ExecutionPolicy Bypass -File build.ps1
@@ -48,4 +30,4 @@ clean:
     @for /r . %%f in (*.pyc) do @del "%%f"
 
 run:
-    python run.py
+    $(STREAMLIT) run app.py

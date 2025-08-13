@@ -1,3 +1,3 @@
 from .user_service import UserDomainService
 
-__all__ = ['UserDomainService']
+__all__ = ["UserDomainService"]
