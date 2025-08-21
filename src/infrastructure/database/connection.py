@@ -47,24 +47,5 @@ class DatabaseManager:
             await conn.run_sync(Base.metadata.create_all)
 
 
-from datetime import datetime
-
-# 模型定义
-from sqlalchemy import Boolean, Column, DateTime, String
-
-
-class User(Base):
-    """用户模型"""
-
-    __tablename__ = "users"
-
-    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    name = Column(String, nullable=False)
-    email = Column(String, unique=True, nullable=False)
-    is_active = Column(Boolean, default=True)
-    created_at = Column(DateTime, nullable=False)
-    updated_at = Column(DateTime, nullable=True)
-
-
 # 全局数据库管理器实例
 db_manager = DatabaseManager()

@@ -22,12 +22,12 @@ build:
     powershell -ExecutionPolicy Bypass -File build.ps1
 
 clean:
-    @if exist "dist" rmdir /s /q "dist"
-    @if exist "build" rmdir /s /q "build"
-    @if exist "*.spec" del "*.spec"
-    @if exist "__pycache__" rmdir /s /q "__pycache__"
-    @for /d /r . %%d in (__pycache__) do @if exist "%%d" rmdir /s /q "%%d"
-    @for /r . %%f in (*.pyc) do @del "%%f"
+	@if exist "dist" rmdir /s /q "dist"
+	@if exist "build" rmdir /s /q "build"
+	@if exist "*.spec" del "*.spec"
+	@if exist "__pycache__" rmdir /s /q "__pycache__"
+	@for /d /r . %%d in (__pycache__) do @if exist "%%d" rmdir /s /q "%%d"
+	@for /r . %%f in (*.pyc) do @del "%%f"
 
 run:
     $(STREAMLIT) run app.py

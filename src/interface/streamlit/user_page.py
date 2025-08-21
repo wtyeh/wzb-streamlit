@@ -28,16 +28,13 @@ class UserPage:
         """渲染页面"""
         st.title("用户管理系统")
 
-        # 侧边栏操作
-        operation = st.sidebar.selectbox(
-            "选择操作", ["查看用户列表", "添加用户", "编辑用户"]
-        )
-
-        if operation == "查看用户列表":
+        # 页面内操作（不再用侧边栏，改为页面内 tabs）
+        tab = st.tabs(["查看用户列表", "添加用户", "编辑用户"])
+        with tab[0]:
             await self._render_user_list()
-        elif operation == "添加用户":
+        with tab[1]:
             await self._render_add_user()
-        elif operation == "编辑用户":
+        with tab[2]:
             await self._render_edit_user()
 
     async def _render_user_list(self):
