@@ -3,7 +3,13 @@
 """
 from datetime import datetime
 
-import pandas as pd
+try:
+    import pandas as pd
+    PANDAS_AVAILABLE = True
+except ImportError as e:
+    PANDAS_AVAILABLE = False
+    print(f"⚠️ Pandas导入失败: {str(e)}，将使用简化版本")
+
 import streamlit as st
 from app.services.militia_service import militia_service
 from app.services.officer_service import officer_service
@@ -24,6 +30,11 @@ class StatisticsPage:
         """数据统计页面"""
         st.header("📈 数据统计分析")
         st.markdown("---")
+        
+        if not PANDAS_AVAILABLE:
+            st.warning("⚠️ 当前环境缺少必要的依赖包（pandas），统计功能将无法使用。")
+            st.info("💡 请联系管理员安装相关依赖包。")
+            return
         
         # 获取统计数据
         try:

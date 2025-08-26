@@ -11,6 +11,7 @@ from sqlalchemy.pool import StaticPool
 
 from .models.militia import Militia
 from .models.officer import Base, Officer
+from .models.training_record import TrainingRecord
 
 
 class DatabaseManager:
