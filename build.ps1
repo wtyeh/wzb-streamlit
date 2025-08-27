@@ -69,10 +69,10 @@ pip install -r dev-requirements.txt -y
 conda run --live-stream --name wzb-streamlit streamlit run
 
 
-conda create  --no-default-packages --prefix ".\build_env"  python=3.8.10 -y 
+conda create  --no-default-packages --prefix ".\build_env"  python=3.12.10 -y 
 conda activate ".\build_env\" 
 conda install -c conda-forge conda-pack --no-update-deps --freeze-installed -y
-conda install python=3.8.10 -y
+conda install python=3.12.10 -y
 python -m pip uninstall pip -y
 python -m ensurepip
 conda install --file requirements.txt -y

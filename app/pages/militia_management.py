@@ -204,7 +204,11 @@ class MilitiaManagementPage:
             
             # 照片上传
             st.subheader("照片上传")
-            uploaded_file = st.file_uploader("选择照片", type=['png', 'jpg', 'jpeg'])
+            uploaded_file = st.file_uploader(
+                "选择照片", 
+                type=['png', 'jpg', 'jpeg'],
+                help="请选择PNG、JPG或JPEG格式的图片文件，建议大小不超过5MB"
+            )
             
             # 提交按钮
             col1, col2 = st.columns(2)
@@ -290,7 +294,11 @@ class MilitiaManagementPage:
                 st.warning("当前照片加载失败")
         
         # 文件上传
-        uploaded_file = st.file_uploader("选择新照片", type=['png', 'jpg', 'jpeg'])
+        uploaded_file = st.file_uploader(
+            "选择新照片", 
+            type=['png', 'jpg', 'jpeg'],
+            help="选择新照片替换当前照片，支持PNG、JPG、JPEG格式"
+        )
         
         col1, col2 = st.columns(2)
         with col1:

@@ -25,11 +25,12 @@ from app.database import init_database
 from app.pages.dashboard import DashboardPage
 from app.pages.militia_management import MilitiaManagementPage
 from app.pages.militia_roster import MilitiaRosterPage
-from app.pages.officer_management_new import OfficerManagementPage
+from app.pages.officer_management import OfficerManagementPage
 from app.pages.settings import SettingsPage
 from app.pages.training_statistics import TrainingStatisticsPage
 from app.services.militia_service import militia_service
 from app.services.officer_service import officer_service
+from app.utils.chinese_ui import apply_chinese_styling
 
 
 def setup_app():
@@ -40,6 +41,16 @@ def setup_app():
         layout="wide",
         initial_sidebar_state="expanded"
     )
+    
+    # 设置Streamlit的语言环境为中文
+    import locale
+    try:
+        locale.setlocale(locale.LC_ALL, 'zh_CN.UTF-8')
+    except:
+        try:
+            locale.setlocale(locale.LC_ALL, 'Chinese')
+        except:
+            pass  # 如果设置失败，继续使用默认语言
 
 
 def init_app():
@@ -348,9 +359,12 @@ def main():
     setup_app()
     init_app()
     
+    # 应用中文界面样式
+    apply_chinese_styling()
+    
     # 页面标题
-    st.title("🎖️ 专武干部管理系统")
-    st.caption("基层武装工作信息化管理平台")
+    st.title("🎖️ 基层武装工作信息化管理平台")
+    # st.caption("")
     
     # 使用 streamlit-option-menu 创建侧边导航栏
     with st.sidebar:
@@ -384,7 +398,7 @@ def main():
             officer_stats = officer_service.get_statistics()
             militia_stats = militia_service.get_statistics()
             
-            st.subheader("� 人员概览")
+            st.subheader("👥 人员概览")
             col1, col2 = st.columns(2)
             with col1:
                 st.metric("专武干部", officer_stats['total_officers'])
