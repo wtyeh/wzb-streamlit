@@ -66,6 +66,7 @@ conda create -n wzb-streamlit --no-default-packages python=3.8.10 -y
 conda activate wzb-streamlit
 pip install -r requirements.txt -y
 pip install -r dev-requirements.txt -y
+conda run --live-stream --name wzb-streamlit streamlit run
 
 
 conda create  --no-default-packages --prefix ".\build_env"  python=3.8.10 -y 

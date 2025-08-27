@@ -6,7 +6,6 @@ import os
 import sys
 from pathlib import Path
 
-from app.pages.statistics import StatisticsPage
 import streamlit as st
 from streamlit_option_menu import option_menu
 
@@ -14,11 +13,20 @@ from streamlit_option_menu import option_menu
 project_root = Path(__file__).parent
 sys.path.insert(0, str(project_root))
 
+# 尝试导入统计页面，如果失败则跳过
+try:
+    from app.pages.statistics import StatisticsPage
+    STATISTICS_AVAILABLE = True
+except ImportError as e:
+    STATISTICS_AVAILABLE = False
+    print(f"⚠️ 统计页面导入失败: {str(e)}")
+
 from app.database_new import init_database
 from app.pages.dashboard import DashboardPage
-from app.pages.settings import SettingsPage
 from app.pages.militia_management import MilitiaManagementPage
+from app.pages.militia_roster import MilitiaRosterPage
 from app.pages.officer_management_new import OfficerManagementPage
+from app.pages.settings import SettingsPage
 from app.pages.training_statistics import TrainingStatisticsPage
 from app.services.militia_service import militia_service
 from app.services.officer_service import officer_service
@@ -350,8 +358,8 @@ def main():
         
         selected = option_menu(
             menu_title=None,  # 不显示菜单标题
-            options=["📊 仪表板", "👥 专武干部", "🎖️ 基干民兵", "� 训练统计", "�📈 数据统计", "⚙️ 系统设置"],
-            icons=["bar-chart-fill", "people-fill", "award-fill", "journal-text", "graph-up", "gear-fill"],
+            options=["📊 仪表板", "👥 专武干部", "🎖️ 基干民兵", "📋 基干民兵花名册", "📈 训练统计", "📈 数据统计", "⚙️ 系统设置"],
+            icons=["bar-chart-fill", "people-fill", "award-fill", "clipboard-data-fill", "journal-text", "graph-up", "gear-fill"],
             menu_icon="cast",
             default_index=0,
             orientation="vertical",
@@ -402,10 +410,13 @@ def main():
     elif selected == "🎖️ 基干民兵":
         militia_page = MilitiaManagementPage()
         militia_page.render()
-    elif selected == "� 训练统计":
+    elif selected == "📋 基干民兵花名册":
+        militia_roster_page = MilitiaRosterPage()
+        militia_roster_page.render()
+    elif selected == "📈 训练统计":
         training_page = TrainingStatisticsPage()
         training_page.render()
-    elif selected == "�📈 数据统计":
+    elif selected == "📈 数据统计":
         statistics_page = StatisticsPage()
         statistics_page.render()
     elif selected == "⚙️ 系统设置":
