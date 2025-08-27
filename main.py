@@ -42,16 +42,8 @@ def setup_app():
         initial_sidebar_state="expanded"
     )
     
-    # 设置Streamlit的语言环境为中文
-    import locale
-    try:
-        locale.setlocale(locale.LC_ALL, 'zh_CN.UTF-8')
-    except:
-        try:
-            locale.setlocale(locale.LC_ALL, 'Chinese')
-        except:
-            pass  # 如果设置失败，继续使用默认语言
-
+    # 应用中文界面样式
+    apply_chinese_styling()
 
 def init_app():
     """初始化应用程序"""

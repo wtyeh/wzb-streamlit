@@ -23,7 +23,7 @@ class OfficerManagementPage:
     def render(self):
         """渲染页面"""
         st.header("👥 专武干部管理")
-        
+
         try:
             # 加载数据
             officers = self.service.get_all_officers()
@@ -138,7 +138,7 @@ class OfficerManagementPage:
             selected_count = len(st.session_state.selected_officers)
             st.info(f"已选择 {selected_count} 条数据")
     
-    @st.dialog("添加专武干部")
+    @st.dialog("添加专武干部", width="large")
     def _show_add_dialog(self):
         """显示添加对话框"""
         st.subheader("新增专武干部信息")
@@ -211,7 +211,7 @@ class OfficerManagementPage:
                 if st.form_submit_button("❌ 取消"):
                     st.rerun()
     
-    @st.dialog("编辑专武干部")
+    @st.dialog("编辑专武干部", width="large")
     def _show_edit_dialog(self, officer_id: int):
         """显示编辑对话框"""
         try:

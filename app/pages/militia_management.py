@@ -175,7 +175,7 @@ class MilitiaManagementPage:
         if st.session_state.get("show_delete_dialog", False):
             self._render_delete_dialog()
     
-    @st.dialog("添加基干民兵")
+    @st.dialog("添加基干民兵", width="large")
     def _render_add_dialog(self):
         """渲染添加基干民兵对话框"""
         with st.form("add_militia_form", clear_on_submit=True):
@@ -224,8 +224,8 @@ class MilitiaManagementPage:
                 if st.form_submit_button("❌ 取消", use_container_width=True):
                     st.session_state.show_add_dialog = False
                     st.rerun()
-    
-    @st.dialog("编辑基干民兵")
+
+    @st.dialog("编辑基干民兵", width="large")
     def _render_edit_dialog(self):
         """渲染编辑基干民兵对话框"""
         militia = st.session_state.get("edit_militia")

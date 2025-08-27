@@ -147,6 +147,18 @@ CHINESE_CSS = """
 """
 
 def apply_chinese_styling():
-    """应用中文样式"""
+    """应用中文样式和语言设置"""
     import streamlit as st
+
+    # 应用CSS样式
     st.markdown(CHINESE_CSS, unsafe_allow_html=True)
+    
+    # 尝试设置streamlit-change-language为中文
+    try:
+        from streamlit_change_language import cst
+        cst.change('cn')
+        print("✅ 成功设置Streamlit界面语言为中文")
+    except ImportError:
+        print("⚠️ streamlit-change-language未安装，跳过界面语言设置")
+    except Exception as e:
+        print(f"⚠️ 设置界面语言失败: {e}")
