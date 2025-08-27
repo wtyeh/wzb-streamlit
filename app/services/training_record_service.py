@@ -2,12 +2,12 @@
 民兵军事训练记录服务
 """
 from datetime import date, datetime, timedelta
-from typing import List, Optional, Dict, Any
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy import desc, and_, func
+from typing import Any, Dict, List, Optional
 
-from app.database_new import get_db_session
+from app.database import get_db_session
 from app.models.training_record import TrainingRecord
+from sqlalchemy import and_, desc, func
+from sqlalchemy.orm import sessionmaker
 
 
 class TrainingRecordService:

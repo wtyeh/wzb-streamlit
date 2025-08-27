@@ -6,6 +6,9 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from sqlalchemy import func
+
+from ..database import get_db_context
 from ..models.militia import Militia
 from ..repositories.militia_repository import (
     MilitiaRepositoryInterface,
@@ -137,10 +140,6 @@ class MilitiaService:
         """获取统计信息"""
         # 直接从repository获取基础数据
         try:
-            from sqlalchemy import func
-
-            from ..database_new import get_db_context
-            
             with get_db_context() as session:
                 # 基本统计
                 total_count = session.query(Militia).count()

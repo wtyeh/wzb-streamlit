@@ -6,7 +6,7 @@ from typing import Any, Dict, List, Optional
 from sqlalchemy import and_, func, or_
 from sqlalchemy.orm import Session, joinedload
 
-from ..database_new import get_db_session
+from ..database import get_db_session
 from ..models.militia import Militia
 from ..models.militia_roster import MilitiaRoster
 
@@ -203,8 +203,4 @@ class MilitiaRosterRepository:
 
 
 # 创建全局实例
-militia_roster_repository = MilitiaRosterRepository()
-militia_roster_repository = MilitiaRosterRepository()
-militia_roster_repository = MilitiaRosterRepository()
-militia_roster_repository = MilitiaRosterRepository()
 militia_roster_repository = MilitiaRosterRepository()

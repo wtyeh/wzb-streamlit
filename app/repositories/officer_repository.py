@@ -7,7 +7,7 @@ from typing import List, Optional
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from ..database_new import get_db_context
+from ..database import get_db_context
 from ..models.officer import Officer
 
 

@@ -21,7 +21,7 @@ except ImportError as e:
     STATISTICS_AVAILABLE = False
     print(f"⚠️ 统计页面导入失败: {str(e)}")
 
-from app.database_new import init_database
+from app.database import init_database
 from app.pages.dashboard import DashboardPage
 from app.pages.militia_management import MilitiaManagementPage
 from app.pages.militia_roster import MilitiaRosterPage

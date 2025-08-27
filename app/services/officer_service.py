@@ -6,6 +6,9 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from sqlalchemy import func
+
+from ..database import get_db_context
 from ..models.officer import Officer
 from ..repositories.officer_repository import (
     OfficerRepositoryInterface,
@@ -129,11 +132,7 @@ class OfficerService:
     def get_statistics(self) -> Dict[str, Any]:
         """获取统计信息"""
         # 直接从repository获取基础数据
-        try:
-            from sqlalchemy import func
-
-            from ..database_new import get_db_context
-            
+        try:            
             with get_db_context() as session:
                 # 基本统计
                 total_count = session.query(Officer).count()
