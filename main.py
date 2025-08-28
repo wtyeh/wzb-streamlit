@@ -2,6 +2,7 @@
 专武干部管理系统 - 简化版主入口
 适用于快速开发和单机部署
 """
+
 import os
 import sys
 from pathlib import Path
@@ -16,6 +17,7 @@ sys.path.insert(0, str(project_root))
 # 尝试导入统计页面，如果失败则跳过
 try:
     from app.pages.statistics import StatisticsPage
+
     STATISTICS_AVAILABLE = True
 except ImportError as e:
     STATISTICS_AVAILABLE = False
@@ -39,11 +41,12 @@ def setup_app():
         page_title="专武干部管理系统",
         page_icon="🎖️",
         layout="wide",
-        initial_sidebar_state="expanded"
+        initial_sidebar_state="expanded",
     )
-    
+
     # 应用中文界面样式
     apply_chinese_styling()
+
 
 def init_app():
     """初始化应用程序"""
@@ -52,7 +55,7 @@ def init_app():
     for directory in directories:
         dir_path = project_root / directory
         dir_path.mkdir(exist_ok=True)
-    
+
     # 初始化数据库
     init_database()
 
@@ -61,26 +64,26 @@ def show_system_info():
     """显示系统信息"""
     with st.sidebar:
         st.header("📋 系统信息")
-        
+
         # 获取统计数据
         officer_stats = officer_service.get_statistics()
         militia_stats = militia_service.get_statistics()
-        
-        st.metric("专武干部总数", officer_stats['total_officers'])
-        st.metric("基干民兵总数", militia_stats['total_militias'])
-        
+
+        st.metric("专武干部总数", officer_stats["total_officers"])
+        st.metric("基干民兵总数", militia_stats["total_militias"])
+
         # 按职务统计
-        if officer_stats['position_stats']:
+        if officer_stats["position_stats"]:
             st.subheader("专武干部职务分布")
-            for pos, count in officer_stats['position_stats'].items():
+            for pos, count in officer_stats["position_stats"].items():
                 st.write(f"• {pos}: {count}人")
-        
+
         # 按部职别统计
-        if militia_stats['position_stats']:
+        if militia_stats["position_stats"]:
             st.subheader("基干民兵部职别分布")
-            for pos, count in militia_stats['position_stats'].items():
+            for pos, count in militia_stats["position_stats"].items():
                 st.write(f"• {pos}: {count}人")
-        
+
         st.divider()
         st.caption("💡 提示：双击表格行可编辑信息")
 
@@ -88,62 +91,58 @@ def show_system_info():
 def render_dashboard_page():
     """渲染仪表板页面"""
     st.header("📊 系统仪表板")
-    
+
     # 获取统计数据
     officer_stats = officer_service.get_statistics()
     militia_stats = militia_service.get_statistics()
-    
+
     # 关键指标卡片
     col1, col2, col3, col4 = st.columns(4)
-    
+
     with col1:
         st.metric(
             label="👥 专武干部",
-            value=officer_stats['total_officers'],
-            help="当前系统中的专武干部总数"
+            value=officer_stats["total_officers"],
+            help="当前系统中的专武干部总数",
         )
-    
+
     with col2:
         st.metric(
-            label="🎖️ 基干民兵", 
-            value=militia_stats['total_militias'],
-            help="当前系统中的基干民兵总数"
+            label="🎖️ 基干民兵",
+            value=militia_stats["total_militias"],
+            help="当前系统中的基干民兵总数",
         )
-    
+
     with col3:
-        total_people = officer_stats['total_officers'] + militia_stats['total_militias']
+        total_people = officer_stats["total_officers"] + militia_stats["total_militias"]
         st.metric(
-            label="👨‍👩‍👧‍👦 总计",
-            value=total_people,
-            help="专武干部和基干民兵总人数"
+            label="👨‍👩‍👧‍👦 总计", value=total_people, help="专武干部和基干民兵总人数"
         )
-    
+
     with col4:
-        total_photos = officer_stats.get('has_photo_count', 0) + militia_stats.get('has_photo_count', 0)
-        st.metric(
-            label="📷 有照片", 
-            value=total_photos,
-            help="已上传照片的人员数量"
+        total_photos = officer_stats.get("has_photo_count", 0) + militia_stats.get(
+            "has_photo_count", 0
         )
-    
+        st.metric(label="📷 有照片", value=total_photos, help="已上传照片的人员数量")
+
     st.markdown("---")
-    
+
     # 快速操作
     st.subheader("🚀 快速操作")
     col1, col2, col3, col4 = st.columns(4)
-    
+
     with col1:
         if st.button("➕ 添加专武干部", use_container_width=True):
             st.info("请切换到专武干部管理页面进行添加")
-    
+
     with col2:
         if st.button("➕ 添加基干民兵", use_container_width=True):
             st.info("请切换到基干民兵管理页面进行添加")
-    
+
     with col3:
         if st.button("📊 查看统计", use_container_width=True):
             st.info("请切换到数据统计页面查看详细信息")
-    
+
     with col4:
         if st.button("📤 导出数据", use_container_width=True):
             st.info("请切换到系统设置页面进行数据导出")
@@ -152,87 +151,95 @@ def render_dashboard_page():
 def render_statistics_page():
     """渲染数据统计页面"""
     st.header("📊 数据统计")
-    
+
     # 获取统计数据
     officer_stats = officer_service.get_statistics()
     militia_stats = militia_service.get_statistics()
-    
+
     # 总体统计
     st.subheader("📈 总体统计")
     col1, col2, col3, col4 = st.columns(4)
-    
+
     with col1:
-        st.metric("专武干部总数", officer_stats['total_officers'])
-    
+        st.metric("专武干部总数", officer_stats["total_officers"])
+
     with col2:
-        st.metric("基干民兵总数", militia_stats['total_militias'])
-    
+        st.metric("基干民兵总数", militia_stats["total_militias"])
+
     with col3:
-        total_people = officer_stats['total_officers'] + militia_stats['total_militias']
+        total_people = officer_stats["total_officers"] + militia_stats["total_militias"]
         st.metric("总人数", total_people)
-    
+
     with col4:
-        total_photos = officer_stats.get('has_photo_count', 0) + militia_stats.get('has_photo_count', 0)
+        total_photos = officer_stats.get("has_photo_count", 0) + militia_stats.get(
+            "has_photo_count", 0
+        )
         st.metric("有照片人数", total_photos)
-    
+
     # 专武干部统计
-    if officer_stats['total_officers'] > 0:
+    if officer_stats["total_officers"] > 0:
         st.subheader("👥 专武干部统计")
         col1, col2, col3, col4 = st.columns(4)
-        
+
         with col1:
-            教导员数 = officer_stats['position_stats'].get("武装部教导员", 0)
+            教导员数 = officer_stats["position_stats"].get("武装部教导员", 0)
             st.metric("教导员", 教导员数)
-        
+
         with col2:
-            部长数 = officer_stats['position_stats'].get("武装部部长", 0)
+            部长数 = officer_stats["position_stats"].get("武装部部长", 0)
             st.metric("部长", 部长数)
-        
+
         with col3:
-            干事数 = officer_stats['position_stats'].get("武装部干事", 0)
+            干事数 = officer_stats["position_stats"].get("武装部干事", 0)
             st.metric("干事", 干事数)
-        
+
         with col4:
-            其他数 = officer_stats['total_officers'] - 教导员数 - 部长数 - 干事数
+            其他数 = officer_stats["total_officers"] - 教导员数 - 部长数 - 干事数
             st.metric("其他", 其他数)
-    
+
     # 基干民兵统计
-    if militia_stats['total_militias'] > 0:
+    if militia_stats["total_militias"] > 0:
         st.subheader("🎖️ 基干民兵统计")
         col1, col2, col3, col4 = st.columns(4)
-        
+
         with col1:
-            连长数 = militia_stats['position_stats'].get("连长", 0) + militia_stats['position_stats'].get("副连长", 0)
+            连长数 = militia_stats["position_stats"].get("连长", 0) + militia_stats[
+                "position_stats"
+            ].get("副连长", 0)
             st.metric("连级干部", 连长数)
-        
+
         with col2:
-            排长数 = militia_stats['position_stats'].get("排长", 0) + militia_stats['position_stats'].get("副排长", 0)
+            排长数 = militia_stats["position_stats"].get("排长", 0) + militia_stats[
+                "position_stats"
+            ].get("副排长", 0)
             st.metric("排级干部", 排长数)
-        
+
         with col3:
-            班长数 = militia_stats['position_stats'].get("班长", 0) + militia_stats['position_stats'].get("副班长", 0)
+            班长数 = militia_stats["position_stats"].get("班长", 0) + militia_stats[
+                "position_stats"
+            ].get("副班长", 0)
             st.metric("班级干部", 班长数)
-        
+
         with col4:
-            战士数 = militia_stats['position_stats'].get("战士", 0)
+            战士数 = militia_stats["position_stats"].get("战士", 0)
             st.metric("战士", 战士数)
-    
+
     # 年龄统计
     st.subheader("📅 年龄分布")
     col1, col2 = st.columns(2)
-    
+
     with col1:
-        if officer_stats.get('age_stats'):
+        if officer_stats.get("age_stats"):
             st.write("**专武干部年龄分布：**")
-            for age in sorted(officer_stats['age_stats'].keys()):
+            for age in sorted(officer_stats["age_stats"].keys()):
                 st.write(f"- {age}岁: {officer_stats['age_stats'][age]}人")
         else:
             st.info("暂无专武干部年龄数据")
-    
+
     with col2:
-        if militia_stats.get('age_stats'):
+        if militia_stats.get("age_stats"):
             st.write("**基干民兵年龄分布：**")
-            for age in sorted(militia_stats['age_stats'].keys()):
+            for age in sorted(militia_stats["age_stats"].keys()):
                 st.write(f"- {age}岁: {militia_stats['age_stats'][age]}人")
         else:
             st.info("暂无基干民兵年龄数据")
@@ -241,12 +248,12 @@ def render_statistics_page():
 def render_settings_page():
     """渲染系统设置页面"""
     st.header("⚙️ 系统设置")
-    
+
     col1, col2 = st.columns(2)
-    
+
     with col1:
         st.subheader("📤 数据管理")
-        
+
         if st.button("导出数据", use_container_width=True):
             # 导出功能
             import csv
@@ -255,82 +262,125 @@ def render_settings_page():
 
             officers = officer_service.get_all_officers()
             militias = militia_service.get_all_militias()
-            
+
             if officers or militias:
                 # 创建CSV内容
                 output = io.StringIO()
                 writer = csv.writer(output)
-                
+
                 # 写入专武干部数据
                 if officers:
                     writer.writerow(["=== 专武干部数据 ==="])
-                    writer.writerow([
-                        "ID", "姓名", "出生年月", "职务", "联系方式", 
-                        "任职时间", "服役经历", "培训情况", "资格认证情况"
-                    ])
-                    
+                    writer.writerow(
+                        [
+                            "ID",
+                            "姓名",
+                            "出生年月",
+                            "职务",
+                            "联系方式",
+                            "任职时间",
+                            "服役经历",
+                            "培训情况",
+                            "资格认证情况",
+                        ]
+                    )
+
                     for officer in officers:
-                        writer.writerow([
-                            officer.id,
-                            officer.name,
-                            officer.birth_date.strftime('%Y-%m-%d') if officer.birth_date else "",
-                            officer.position or "",
-                            officer.contact or "",
-                            officer.start_date.strftime('%Y-%m-%d') if officer.start_date else "",
-                            officer.service_experience or "",
-                            officer.training or "",
-                            officer.qualification or ""
-                        ])
+                        writer.writerow(
+                            [
+                                officer.id,
+                                officer.name,
+                                (
+                                    officer.birth_date.strftime("%Y-%m-%d")
+                                    if officer.birth_date
+                                    else ""
+                                ),
+                                officer.position or "",
+                                officer.contact or "",
+                                (
+                                    officer.start_date.strftime("%Y-%m-%d")
+                                    if officer.start_date
+                                    else ""
+                                ),
+                                officer.service_experience or "",
+                                officer.training or "",
+                                officer.qualification or "",
+                            ]
+                        )
                     writer.writerow([])  # 空行分隔
-                
+
                 # 写入基干民兵数据
                 if militias:
                     writer.writerow(["=== 基干民兵数据 ==="])
-                    writer.writerow([
-                        "ID", "姓名", "出生年月", "身份证号", "部职别", "所在单位",
-                        "联系方式", "家庭住址", "入伍时间", "服役年限", "专业特长"
-                    ])
-                    
+                    writer.writerow(
+                        [
+                            "ID",
+                            "姓名",
+                            "出生年月",
+                            "身份证号",
+                            "部职别",
+                            "所在单位",
+                            "联系方式",
+                            "家庭住址",
+                            "入伍时间",
+                            "服役年限",
+                            "专业特长",
+                        ]
+                    )
+
                     for militia in militias:
-                        writer.writerow([
-                            militia.id,
-                            militia.name,
-                            militia.birth_date.strftime('%Y-%m-%d') if militia.birth_date else "",
-                            militia.id_number or "",
-                            militia.position or "",
-                            militia.unit or "",
-                            militia.contact or "",
-                            militia.address or "",
-                            militia.enlist_date.strftime('%Y-%m-%d') if militia.enlist_date else "",
-                            militia.service_years or "",
-                            militia.specialty or ""
-                        ])
-                
+                        writer.writerow(
+                            [
+                                militia.id,
+                                militia.name,
+                                (
+                                    militia.birth_date.strftime("%Y-%m-%d")
+                                    if militia.birth_date
+                                    else ""
+                                ),
+                                militia.id_number or "",
+                                militia.position or "",
+                                militia.unit or "",
+                                militia.contact or "",
+                                militia.address or "",
+                                (
+                                    militia.enlist_date.strftime("%Y-%m-%d")
+                                    if militia.enlist_date
+                                    else ""
+                                ),
+                                militia.service_years or "",
+                                militia.specialty or "",
+                            ]
+                        )
+
                 csv_content = output.getvalue()
                 output.close()
-                
+
                 # 提供下载
                 st.download_button(
                     label="💾 下载CSV文件",
-                    data=csv_content.encode('utf-8-sig'),
+                    data=csv_content.encode("utf-8-sig"),
                     file_name=f"武装部人员数据_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
-                    mime="text/csv"
+                    mime="text/csv",
                 )
             else:
                 st.warning("暂无数据可导出")
-    
+
     with col2:
         st.subheader("ℹ️ 系统信息")
-        st.info(f"""
+        st.info(
+            f"""
         **系统版本**: 1.0.0  
         **数据库**: SQLite  
         **框架**: Streamlit  
         **部署方式**: 单机版
-        """)
-    
+        """
+        )
+
     st.divider()
     st.subheader("📖 关于系统")
-    st.write("""
+    st.write(
+        """
     本系统是基于Streamlit开发的专武干部管理系统，主要用于：
     
     • **人员管理**: 专武干部基本信息录入、编辑、删除
@@ -343,69 +393,85 @@ def render_settings_page():
     - 💾 **数据安全**: 本地SQLite数据库存储
     - 🎨 **界面友好**: 现代化Web界面
     - 📱 **响应式设计**: 支持不同屏幕尺寸
-    """)
+    """
+    )
 
 
 def main():
     """主程序入口"""
     setup_app()
     init_app()
-    
-    # 应用中文界面样式
-    apply_chinese_styling()
-    
+
     # 页面标题
     st.title("🎖️ 基层武装工作信息化管理平台")
     # st.caption("")
-    
+
     # 使用 streamlit-option-menu 创建侧边导航栏
     with st.sidebar:
         st.header("📋 系统导航")
-        
+
         selected = option_menu(
             menu_title=None,  # 不显示菜单标题
-            options=["📊 仪表板", "👥 专武干部", "🎖️ 基干民兵", "📋 基干民兵花名册", "📈 训练统计", "📈 数据统计", "⚙️ 系统设置"],
-            icons=["bar-chart-fill", "people-fill", "award-fill", "clipboard-data-fill", "journal-text", "graph-up", "gear-fill"],
+            options=[
+                "📊 仪表板",
+                "👥 专武干部",
+                "🎖️ 基干民兵",
+                "📋 基干民兵花名册",
+                "📈 训练统计",
+                "📈 数据统计",
+                "⚙️ 系统设置",
+            ],
+            icons=[
+                "bar-chart-fill",
+                "people-fill",
+                "award-fill",
+                "clipboard-data-fill",
+                "journal-text",
+                "graph-up",
+                "gear-fill",
+            ],
             menu_icon="cast",
             default_index=0,
             orientation="vertical",
             styles={
                 "container": {"padding": "0!important", "background-color": "#fafafa"},
-                "icon": {"color": "#667eea", "font-size": "18px"}, 
+                "icon": {"color": "#667eea", "font-size": "18px"},
                 "nav-link": {
-                    "font-size": "16px", 
-                    "text-align": "left", 
-                    "margin":"0px", 
+                    "font-size": "16px",
+                    "text-align": "left",
+                    "margin": "0px",
                     "--hover-color": "#eee",
-                    "color": "#333"
+                    "color": "#333",
                 },
                 "nav-link-selected": {"background-color": "#667eea"},
-            }
+            },
         )
-        
+
         st.divider()
-        
+
         # 显示系统统计信息
         try:
             officer_stats = officer_service.get_statistics()
             militia_stats = militia_service.get_statistics()
-            
+
             st.subheader("👥 人员概览")
             col1, col2 = st.columns(2)
             with col1:
-                st.metric("专武干部", officer_stats['total_officers'])
+                st.metric("专武干部", officer_stats["total_officers"])
             with col2:
-                st.metric("基干民兵", militia_stats['total_militias'])
-            
-            total_people = officer_stats['total_officers'] + militia_stats['total_militias']
+                st.metric("基干民兵", militia_stats["total_militias"])
+
+            total_people = (
+                officer_stats["total_officers"] + militia_stats["total_militias"]
+            )
             st.metric("总计", total_people)
-            
+
             st.divider()
             st.caption("💡 提示：双击表格行可编辑信息")
-            
+
         except Exception as e:
             st.error(f"获取统计信息失败: {str(e)}")
-    
+
     # 根据选择显示不同页面内容
     if selected == "📊 仪表板":
         dashboard_page = DashboardPage()
