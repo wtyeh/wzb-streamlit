@@ -143,7 +143,11 @@ class OfficerManagementPage:
             with cols[8]:  # 照片
                 if officer.photo:
                     try:
-                        st.image(officer.photo, width=50)
+                        # 显示可点击的照片缩略图按钮
+                        if st.button(
+                            "📷", key=f"photo_{officer.id}", help="点击查看大图"
+                        ):
+                            self._show_photo_dialog(officer)
                     except:
                         st.write("无照片")
                 else:
@@ -576,3 +580,52 @@ class OfficerManagementPage:
 
         except Exception as e:
             st.error(f"加载删除确认页面时发生错误: {str(e)}")
+
+    @st.dialog("查看照片", width="large")
+    def _show_photo_dialog(self, officer: Officer):
+        """显示照片大图对话框"""
+        try:
+            st.subheader(f"{officer.name} 的照片")
+
+            if officer.photo and os.path.exists(officer.photo):
+                # 居中显示大图
+                col1, col2, col3 = st.columns([1, 3, 1])
+                with col2:
+                    st.image(
+                        officer.photo,
+                        caption=f"{officer.name} ({officer.position or '未设置职务'})",
+                        use_container_width=True,
+                    )
+
+                # 显示图片文件信息
+                st.markdown("---")
+                st.markdown("### 📄 文件信息")
+
+                col1, col2 = st.columns(2)
+                with col1:
+                    st.text_input("文件路径", value=officer.photo, disabled=True)
+
+                with col2:
+                    try:
+                        file_size = os.path.getsize(officer.photo)
+                        size_mb = file_size / (1024 * 1024)
+                        st.text_input(
+                            "文件大小", value=f"{size_mb:.2f} MB", disabled=True
+                        )
+                    except:
+                        st.text_input("文件大小", value="未知", disabled=True)
+
+            else:
+                st.error("照片文件不存在或已被移动")
+                st.info("请尝试重新上传照片")
+
+            # 关闭按钮
+            st.markdown("---")
+            col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
+
+            with col3:
+                if st.button("❌ 关闭", use_container_width=True):
+                    st.rerun()
+
+        except Exception as e:
+            st.error(f"显示照片时发生错误: {str(e)}")
