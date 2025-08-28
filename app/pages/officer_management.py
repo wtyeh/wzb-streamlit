@@ -16,6 +16,8 @@ from ..services.officer_service import officer_service
 class OfficerManagementPage:
     """专武干部管理页面"""
 
+    DATE_MIN_VALUE = datetime(1900, 1, 1).date()
+
     def __init__(self):
         self.service = officer_service
         # 初始化session state
@@ -32,37 +34,164 @@ class OfficerManagementPage:
 
             # 数据表格
             if officers:
-                self._render_officers_table(officers)
+                # 应用筛选条件
+                filtered_officers = self._apply_filters(officers)
+                self._render_officers_table(filtered_officers, len(officers))
             else:
-                # 仍在顶部显示操作按钮区域，但没有数据时
-                col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
-
-                with col1:
-                    if st.button("➕ 添加", type="primary"):
-                        self._show_add_dialog()
-
-                with col2:
-                    st.button("👁️ 查看", disabled=True, help="无数据可查看")
-
-                with col3:
-                    st.button("✏️ 编辑", disabled=True, help="无数据可编辑")
-
-                with col4:
-                    st.button("🗑️ 删除", disabled=True, help="无数据可删除")
-
-                with col5:
-                    if st.button("🔄 刷新"):
-                        st.rerun()
-
-                with col6:
-                    st.metric("总人数", 0)
-
-                st.info('暂无数据，点击"添加"开始录入信息')
+                self._render_empty_state()
 
         except Exception as e:
             st.error(f"加载数据时发生错误: {str(e)}")
 
-    def _render_officers_table(self, officers: List[Officer]):
+    def _render_empty_state(self):
+        """渲染无数据状态"""
+        # 仍在顶部显示操作按钮区域，但没有数据时
+        col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
+
+        with col1:
+            if st.button("➕ 添加", type="primary"):
+                self._show_add_dialog()
+
+        with col2:
+            st.button("👁️ 查看", disabled=True, help="无数据可查看")
+
+        with col3:
+            st.button("✏️ 编辑", disabled=True, help="无数据可编辑")
+
+        with col4:
+            st.button("🗑️ 删除", disabled=True, help="无数据可删除")
+
+        with col5:
+            if st.button("🔄 刷新"):
+                st.rerun()
+
+        with col6:
+            st.metric("总人数", 0)
+
+        st.info('暂无数据，点击"添加"开始录入信息')
+
+    def _apply_filters(self, officers: List[Officer]) -> List[Officer]:
+        """应用筛选条件"""
+        st.markdown("### 🔍 数据筛选")
+
+        # 创建筛选条件区域
+        with st.expander("筛选条件", expanded=True):
+            col1, col2, col3 = st.columns(3)
+
+            with col1:
+                # 关键字筛选
+                keyword = st.text_input(
+                    "🔍 关键字搜索",
+                    placeholder="输入姓名或联系方式进行搜索",
+                    help="支持模糊匹配姓名和联系方式",
+                )
+
+            with col2:
+                # 出生年月区间筛选
+                st.markdown("📅 出生年月筛选")
+                birth_col1, birth_col2 = st.columns(2)
+                with birth_col1:
+                    birth_start = st.date_input(
+                        "开始日期",
+                        value=None,
+                        help="选择出生日期起始范围",
+                        key="birth_start_filter",
+                        min_value=self.DATE_MIN_VALUE,
+                    )
+                with birth_col2:
+                    birth_end = st.date_input(
+                        "结束日期",
+                        value=None,
+                        help="选择出生日期结束范围",
+                        key="birth_end_filter",
+                        min_value=self.DATE_MIN_VALUE,
+                    )
+
+            with col3:
+                # 任职时间区间筛选
+                st.markdown("💼 任职时间筛选")
+                work_col1, work_col2 = st.columns(2)
+                with work_col1:
+                    work_start = st.date_input(
+                        "开始日期",
+                        value=None,
+                        help="选择任职日期起始范围",
+                        key="work_start_filter",
+                        min_value=self.DATE_MIN_VALUE,
+                    )
+                with work_col2:
+                    work_end = st.date_input(
+                        "结束日期",
+                        value=None,
+                        help="选择任职日期结束范围",
+                        key="work_end_filter",
+                        min_value=self.DATE_MIN_VALUE,
+                    )
+
+            # 清除筛选按钮
+            col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
+            with col3:
+                if st.button("🗑️ 清除筛选", help="清除所有筛选条件"):
+                    # 重置筛选条件
+                    st.session_state.birth_start_filter = None
+                    st.session_state.birth_end_filter = None
+                    st.session_state.work_start_filter = None
+                    st.session_state.work_end_filter = None
+                    st.rerun()
+
+        # 应用筛选逻辑
+        filtered_officers = officers.copy()
+
+        # 关键字筛选
+        if keyword and keyword.strip():
+            keyword_lower = keyword.strip().lower()
+            filtered_officers = [
+                officer
+                for officer in filtered_officers
+                if (officer.name and keyword_lower in officer.name.lower())
+                or (officer.contact and keyword_lower in officer.contact.lower())
+            ]
+
+        # 出生年月筛选
+        if birth_start:
+            filtered_officers = [
+                officer
+                for officer in filtered_officers
+                if officer.birth_date and officer.birth_date >= birth_start
+            ]
+
+        if birth_end:
+            filtered_officers = [
+                officer
+                for officer in filtered_officers
+                if officer.birth_date and officer.birth_date <= birth_end
+            ]
+
+        # 任职时间筛选
+        if work_start:
+            filtered_officers = [
+                officer
+                for officer in filtered_officers
+                if officer.start_date and officer.start_date >= work_start
+            ]
+
+        if work_end:
+            filtered_officers = [
+                officer
+                for officer in filtered_officers
+                if officer.start_date and officer.start_date <= work_end
+            ]
+
+        # 显示筛选结果统计
+        total_count = len(officers)
+        filtered_count = len(filtered_officers)
+
+        if filtered_count < total_count:
+            st.info(f"📊 筛选结果：显示 {filtered_count} 条记录（共 {total_count} 条）")
+
+        return filtered_officers
+
+    def _render_officers_table(self, officers: List[Officer], total_count: int = None):
         """渲染干部数据表格"""
         if not officers:
             st.info('暂无数据，点击"添加"开始录入信息')
@@ -185,7 +314,7 @@ class OfficerManagementPage:
                 if officer:
                     selected_names.append(officer.name)
             st.success(
-                f"✅ 已选择 {selected_count} 个干部：{', '.join(selected_names)}"
+                f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names)}"
             )
 
         # 统一的操作按钮行
@@ -238,7 +367,10 @@ class OfficerManagementPage:
                 st.rerun()
 
         with col6:
-            st.metric("总人数", len(officers))
+            if total_count and total_count != len(officers):
+                st.metric("显示人数", len(officers), delta=f"共{total_count}人")
+            else:
+                st.metric("总人数", len(officers))
 
     @st.dialog("添加专武干部", width="large")
     def _show_add_dialog(self):
@@ -250,14 +382,20 @@ class OfficerManagementPage:
 
             with col1:
                 name = st.text_input("姓名*", placeholder="请输入姓名")
-                birth_date = st.date_input("出生年月", value=None)
+                birth_date = st.date_input(
+                    "出生年月",
+                    min_value=self.DATE_MIN_VALUE,
+                )
                 position = st.selectbox(
                     "职务", ["", "武装部教导员", "武装部部长", "武装部干事"]
                 )
 
             with col2:
                 contact = st.text_input("联系方式", placeholder="请输入联系方式")
-                start_date = st.date_input("任职时间", value=None)
+                start_date = st.date_input(
+                    "任职时间",
+                    min_value=self.DATE_MIN_VALUE,
+                )
 
             # 详细信息
             service_experience = st.text_area("服役经历", placeholder="请输入服役经历")
@@ -453,7 +591,11 @@ class OfficerManagementPage:
 
                 with col1:
                     name = st.text_input("姓名*", value=officer.name)
-                    birth_date = st.date_input("出生年月", value=officer.birth_date)
+                    birth_date = st.date_input(
+                        "出生年月",
+                        value=officer.birth_date,
+                        min_value=self.DATE_MIN_VALUE,
+                    )
                     position = st.selectbox(
                         "职务",
                         ["", "武装部教导员", "武装部部长", "武装部干事"],
@@ -464,7 +606,11 @@ class OfficerManagementPage:
 
                 with col2:
                     contact = st.text_input("联系方式", value=officer.contact or "")
-                    start_date = st.date_input("任职时间", value=officer.start_date)
+                    start_date = st.date_input(
+                        "任职时间",
+                        value=officer.start_date,
+                        min_value=self.DATE_MIN_VALUE,
+                    )
 
                 # 详细信息
                 service_experience = st.text_area(
