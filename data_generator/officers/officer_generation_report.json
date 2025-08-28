@@ -1,0 +1,610 @@
+{
+  "generation_time": "2025-08-29T01:20:17.347929",
+  "total_requested": 100,
+  "success_count": 100,
+  "failed_count": 0,
+  "success_rate": "100.0%",
+  "photo_directory": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer",
+  "generated_officers": [
+    {
+      "id": 6,
+      "name": "许明",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_001_许明.jpg"
+    },
+    {
+      "id": 7,
+      "name": "侯兵",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_002_侯兵.jpg"
+    },
+    {
+      "id": 8,
+      "name": "曹玉梅",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_003_曹玉梅.jpg"
+    },
+    {
+      "id": 9,
+      "name": "赵旭",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_004_赵旭.jpg"
+    },
+    {
+      "id": 10,
+      "name": "杨秀兰",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_005_杨秀兰.jpg"
+    },
+    {
+      "id": 11,
+      "name": "刘玉兰",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_006_刘玉兰.jpg"
+    },
+    {
+      "id": 12,
+      "name": "张东",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_007_张东.jpg"
+    },
+    {
+      "id": 13,
+      "name": "樊小红",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_008_樊小红.jpg"
+    },
+    {
+      "id": 14,
+      "name": "李磊",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_009_李磊.jpg"
+    },
+    {
+      "id": 15,
+      "name": "郭兰英",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_010_郭兰英.jpg"
+    },
+    {
+      "id": 16,
+      "name": "王娜",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_011_王娜.jpg"
+    },
+    {
+      "id": 17,
+      "name": "刘勇",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_012_刘勇.jpg"
+    },
+    {
+      "id": 18,
+      "name": "陈帆",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_013_陈帆.jpg"
+    },
+    {
+      "id": 19,
+      "name": "张芳",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_014_张芳.jpg"
+    },
+    {
+      "id": 20,
+      "name": "班桂荣",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_015_班桂荣.jpg"
+    },
+    {
+      "id": 21,
+      "name": "彭红霞",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_016_彭红霞.jpg"
+    },
+    {
+      "id": 22,
+      "name": "李晨",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_017_李晨.jpg"
+    },
+    {
+      "id": 23,
+      "name": "穆丽丽",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_018_穆丽丽.jpg"
+    },
+    {
+      "id": 24,
+      "name": "王凤英",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_019_王凤英.jpg"
+    },
+    {
+      "id": 25,
+      "name": "栾帅",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_020_栾帅.jpg"
+    },
+    {
+      "id": 26,
+      "name": "颜志强",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_021_颜志强.jpg"
+    },
+    {
+      "id": 27,
+      "name": "陈阳",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_022_陈阳.jpg"
+    },
+    {
+      "id": 28,
+      "name": "辛健",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_023_辛健.jpg"
+    },
+    {
+      "id": 29,
+      "name": "曹兰英",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_024_曹兰英.jpg"
+    },
+    {
+      "id": 30,
+      "name": "汪畅",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_025_汪畅.jpg"
+    },
+    {
+      "id": 31,
+      "name": "张林",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_026_张林.jpg"
+    },
+    {
+      "id": 32,
+      "name": "王秀芳",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_027_王秀芳.jpg"
+    },
+    {
+      "id": 33,
+      "name": "袁燕",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_028_袁燕.jpg"
+    },
+    {
+      "id": 34,
+      "name": "朱俊",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_029_朱俊.jpg"
+    },
+    {
+      "id": 35,
+      "name": "罗洋",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_030_罗洋.jpg"
+    },
+    {
+      "id": 36,
+      "name": "鞠晶",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_031_鞠晶.jpg"
+    },
+    {
+      "id": 37,
+      "name": "兰雪梅",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_032_兰雪梅.jpg"
+    },
+    {
+      "id": 38,
+      "name": "韩倩",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_033_韩倩.jpg"
+    },
+    {
+      "id": 39,
+      "name": "吴洁",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_034_吴洁.jpg"
+    },
+    {
+      "id": 40,
+      "name": "房小红",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_035_房小红.jpg"
+    },
+    {
+      "id": 41,
+      "name": "李艳",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_036_李艳.jpg"
+    },
+    {
+      "id": 42,
+      "name": "刘想",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_037_刘想.jpg"
+    },
+    {
+      "id": 43,
+      "name": "黄旭",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_038_黄旭.jpg"
+    },
+    {
+      "id": 44,
+      "name": "陆彬",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_039_陆彬.jpg"
+    },
+    {
+      "id": 45,
+      "name": "刘亮",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_040_刘亮.jpg"
+    },
+    {
+      "id": 46,
+      "name": "方岩",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_041_方岩.jpg"
+    },
+    {
+      "id": 47,
+      "name": "孙桂兰",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_042_孙桂兰.jpg"
+    },
+    {
+      "id": 48,
+      "name": "侯秀梅",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_043_侯秀梅.jpg"
+    },
+    {
+      "id": 49,
+      "name": "余艳",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_044_余艳.jpg"
+    },
+    {
+      "id": 50,
+      "name": "王秀兰",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_045_王秀兰.jpg"
+    },
+    {
+      "id": 51,
+      "name": "金秀芳",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_046_金秀芳.jpg"
+    },
+    {
+      "id": 52,
+      "name": "张强",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_047_张强.jpg"
+    },
+    {
+      "id": 53,
+      "name": "郑莉",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_048_郑莉.jpg"
+    },
+    {
+      "id": 54,
+      "name": "邹杰",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_049_邹杰.jpg"
+    },
+    {
+      "id": 55,
+      "name": "刘桂香",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_050_刘桂香.jpg"
+    },
+    {
+      "id": 56,
+      "name": "袁峰",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_051_袁峰.jpg"
+    },
+    {
+      "id": 57,
+      "name": "刘帅",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_052_刘帅.jpg"
+    },
+    {
+      "id": 58,
+      "name": "杨红",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_053_杨红.jpg"
+    },
+    {
+      "id": 59,
+      "name": "苏娟",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_054_苏娟.jpg"
+    },
+    {
+      "id": 60,
+      "name": "马秀珍",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_055_马秀珍.jpg"
+    },
+    {
+      "id": 61,
+      "name": "臧瑜",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_056_臧瑜.jpg"
+    },
+    {
+      "id": 62,
+      "name": "叶玉梅",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_057_叶玉梅.jpg"
+    },
+    {
+      "id": 63,
+      "name": "吴桂芝",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_058_吴桂芝.jpg"
+    },
+    {
+      "id": 64,
+      "name": "孙军",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_059_孙军.jpg"
+    },
+    {
+      "id": 65,
+      "name": "龚玉英",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_060_龚玉英.jpg"
+    },
+    {
+      "id": 66,
+      "name": "李玉",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_061_李玉.jpg"
+    },
+    {
+      "id": 67,
+      "name": "何淑珍",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_062_何淑珍.jpg"
+    },
+    {
+      "id": 68,
+      "name": "冯秀荣",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_063_冯秀荣.jpg"
+    },
+    {
+      "id": 69,
+      "name": "黄娟",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_064_黄娟.jpg"
+    },
+    {
+      "id": 70,
+      "name": "郭秀英",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_065_郭秀英.jpg"
+    },
+    {
+      "id": 71,
+      "name": "谢瑜",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_066_谢瑜.jpg"
+    },
+    {
+      "id": 72,
+      "name": "詹军",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_067_詹军.jpg"
+    },
+    {
+      "id": 73,
+      "name": "袁宇",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_068_袁宇.jpg"
+    },
+    {
+      "id": 74,
+      "name": "高宁",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_069_高宁.jpg"
+    },
+    {
+      "id": 75,
+      "name": "张伟",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_070_张伟.jpg"
+    },
+    {
+      "id": 76,
+      "name": "刘玉",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_071_刘玉.jpg"
+    },
+    {
+      "id": 77,
+      "name": "高秀荣",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_072_高秀荣.jpg"
+    },
+    {
+      "id": 78,
+      "name": "李成",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_073_李成.jpg"
+    },
+    {
+      "id": 79,
+      "name": "杨宇",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_074_杨宇.jpg"
+    },
+    {
+      "id": 80,
+      "name": "田丽",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_075_田丽.jpg"
+    },
+    {
+      "id": 81,
+      "name": "黄慧",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_076_黄慧.jpg"
+    },
+    {
+      "id": 82,
+      "name": "沈琴",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_077_沈琴.jpg"
+    },
+    {
+      "id": 83,
+      "name": "廖红梅",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_078_廖红梅.jpg"
+    },
+    {
+      "id": 84,
+      "name": "赵丽",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_079_赵丽.jpg"
+    },
+    {
+      "id": 85,
+      "name": "陈瑜",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_080_陈瑜.jpg"
+    },
+    {
+      "id": 86,
+      "name": "刘宇",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_081_刘宇.jpg"
+    },
+    {
+      "id": 87,
+      "name": "田凤英",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_082_田凤英.jpg"
+    },
+    {
+      "id": 88,
+      "name": "周慧",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_083_周慧.jpg"
+    },
+    {
+      "id": 89,
+      "name": "冯建平",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_084_冯建平.jpg"
+    },
+    {
+      "id": 90,
+      "name": "祝秀荣",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_085_祝秀荣.jpg"
+    },
+    {
+      "id": 91,
+      "name": "夏艳",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_086_夏艳.jpg"
+    },
+    {
+      "id": 92,
+      "name": "章颖",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_087_章颖.jpg"
+    },
+    {
+      "id": 93,
+      "name": "王鑫",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_088_王鑫.jpg"
+    },
+    {
+      "id": 94,
+      "name": "张秀英",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_089_张秀英.jpg"
+    },
+    {
+      "id": 95,
+      "name": "张桂兰",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_090_张桂兰.jpg"
+    },
+    {
+      "id": 96,
+      "name": "林志强",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_091_林志强.jpg"
+    },
+    {
+      "id": 97,
+      "name": "姚浩",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_092_姚浩.jpg"
+    },
+    {
+      "id": 98,
+      "name": "李东",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_093_李东.jpg"
+    },
+    {
+      "id": 99,
+      "name": "骆建军",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_094_骆建军.jpg"
+    },
+    {
+      "id": 100,
+      "name": "蔡想",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_095_蔡想.jpg"
+    },
+    {
+      "id": 101,
+      "name": "何想",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_096_何想.jpg"
+    },
+    {
+      "id": 102,
+      "name": "朱平",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_097_朱平.jpg"
+    },
+    {
+      "id": 103,
+      "name": "邢莉",
+      "position": "武装部教导员",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_098_邢莉.jpg"
+    },
+    {
+      "id": 104,
+      "name": "李畅",
+      "position": "武装部干事",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_099_李畅.jpg"
+    },
+    {
+      "id": 105,
+      "name": "陈志强",
+      "position": "武装部部长",
+      "photo_path": "D:\\wangtao\\workspace\\projects\\chj\\wzb\\wzb-steamlit\\uploads\\test\\officer\\officer_100_陈志强.jpg"
+    }
+  ]
+}

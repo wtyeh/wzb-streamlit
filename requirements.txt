@@ -5,6 +5,7 @@ streamlit-change-language>=0.0.2
 sqlalchemy>=2.0.0
 pillow>=10.0.0
 pandas
+faker
 
 # 打包工具
 pyinstaller>=5.13.0
