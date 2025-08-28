@@ -6,6 +6,7 @@ import os
 from datetime import date, datetime
 from typing import List
 
+import pandas as pd
 import streamlit as st
 
 from ..models.officer import Officer
@@ -24,11 +25,6 @@ class OfficerManagementPage:
     def render(self):
         """渲染页面"""
         st.header("👥 专武干部管理")
-
-        # 使用说明
-        st.info(
-            "💡 使用提示：点击每行的👁️按钮可快速查看详情，选择复选框后可进行编辑、删除等批量操作"
-        )
 
         try:
             # 加载数据
@@ -72,89 +68,125 @@ class OfficerManagementPage:
             st.info('暂无数据，点击"添加"开始录入信息')
             return
 
-        # 表格标题
-        st.subheader("专武干部信息列表")
-
-        # 创建表格头部
-        header_cols = st.columns([0.8, 1, 0.6, 1.2, 1.5, 1, 1, 1.2, 1])
-        headers = [
-            "查看",
-            "选择",
-            "序号",
-            "姓名",
-            "职务",
-            "出生年月",
-            "联系方式",
-            "任职时间",
-            "照片",
-        ]
-
-        for i, header in enumerate(headers):
-            with header_cols[i]:
-                st.markdown(f"**{header}**")
-
-        st.markdown("---")
-
-        # 渲染每一行数据
-        selected_officers = []
+        # 准备DataFrame数据
+        df_data = []
         for idx, officer in enumerate(officers):
-            cols = st.columns([0.8, 1, 0.6, 1.2, 1.5, 1, 1, 1.2, 1])
+            birth_str = (
+                officer.birth_date.strftime("%Y-%m-%d") if officer.birth_date else ""
+            )
+            start_str = (
+                officer.start_date.strftime("%Y-%m-%d") if officer.start_date else ""
+            )
 
-            with cols[0]:  # 查看按钮
-                if st.button("👁️", key=f"view_{officer.id}", help="查看详情"):
-                    self._show_view_dialog(officer.id)
+            df_data.append(
+                {
+                    "选择": False,  # 添加选择列
+                    "序号": idx + 1,
+                    "姓名": officer.name,
+                    "职务": officer.position or "",
+                    "出生年月": birth_str,
+                    "联系方式": officer.contact or "",
+                    "任职时间": start_str,
+                    "ID": officer.id,  # 隐藏列，用于操作
+                }
+            )
 
-            with cols[1]:  # 选择checkbox
-                if st.checkbox(
-                    f"选择{officer.name}",
-                    key=f"select_{officer.id}",
-                    label_visibility="collapsed",
-                ):
-                    selected_officers.append(officer.id)
+        # 创建DataFrame
+        df = pd.DataFrame(df_data)
 
-            with cols[2]:  # 序号
-                st.write(idx + 1)
+        # 使用data_editor显示可编辑表格
+        edited_df = st.data_editor(
+            df[
+                [
+                    "选择",
+                    "序号",
+                    "姓名",
+                    "职务",
+                    "出生年月",
+                    "联系方式",
+                    "任职时间",
+                ]
+            ],  # 不显示ID列
+            use_container_width=True,
+            hide_index=True,
+            height=400,
+            column_config={
+                "选择": st.column_config.CheckboxColumn(
+                    "选择",
+                    help="选择此行进行操作",
+                    default=False,
+                ),
+                "序号": st.column_config.NumberColumn(
+                    "序号",
+                    help="序号",
+                    disabled=True,
+                ),
+                "姓名": st.column_config.TextColumn(
+                    "姓名",
+                    help="干部姓名",
+                    disabled=True,
+                ),
+                "职务": st.column_config.TextColumn(
+                    "职务",
+                    help="职务",
+                    disabled=True,
+                ),
+                "出生年月": st.column_config.TextColumn(
+                    "出生年月",
+                    help="出生年月",
+                    disabled=True,
+                ),
+                "联系方式": st.column_config.TextColumn(
+                    "联系方式",
+                    help="联系方式",
+                    disabled=True,
+                ),
+                "任职时间": st.column_config.TextColumn(
+                    "任职时间",
+                    help="任职时间",
+                    disabled=True,
+                ),
+            },
+            disabled=[
+                "序号",
+                "姓名",
+                "职务",
+                "出生年月",
+                "联系方式",
+                "任职时间",
+            ],
+        )
 
-            with cols[3]:  # 姓名
-                st.write(officer.name)
+        # 获取选中的行
+        selected_rows = edited_df[edited_df["选择"] == True]
+        selected_officer_ids = []
 
-            with cols[4]:  # 职务
-                st.write(officer.position or "")
+        if not selected_rows.empty:
+            # 根据序号找到对应的officer ID
+            for _, row in selected_rows.iterrows():
+                序号 = row["序号"]
+                if 序号 <= len(officers):
+                    officer = officers[序号 - 1]  # 序号从1开始，索引从0开始
+                    selected_officer_ids.append(officer.id)
 
-            with cols[5]:  # 出生年月
-                birth_str = (
-                    officer.birth_date.strftime("%Y-%m-%d")
-                    if officer.birth_date
-                    else ""
-                )
-                st.write(birth_str)
+        # 更新session state
+        st.session_state.selected_officers = selected_officer_ids
 
-            with cols[6]:  # 联系方式
-                st.write(officer.contact or "")
+        # 在表格下方添加每行的查看按钮
+        if officers:
+            st.markdown("---")
 
-            with cols[7]:  # 任职时间
-                start_str = (
-                    officer.start_date.strftime("%Y-%m-%d")
-                    if officer.start_date
-                    else ""
-                )
-                st.write(start_str)
-
-            with cols[8]:  # 照片
-                if officer.photo:
-                    try:
-                        # 显示可点击的照片缩略图按钮
-                        if st.button(
-                            "📷", key=f"photo_{officer.id}", help="点击查看大图"
-                        ):
-                            self._show_photo_dialog(officer)
-                    except:
-                        st.write("无照片")
-                else:
-                    st.write("无照片")
-
-        # 更新选择状态
-        st.session_state.selected_officers = selected_officers
+        # 显示选择状态
+        if st.session_state.selected_officers:
+            selected_count = len(st.session_state.selected_officers)
+            selected_names = []
+            for officer_id in st.session_state.selected_officers:
+                officer = next((o for o in officers if o.id == officer_id), None)
+                if officer:
+                    selected_names.append(officer.name)
+            st.success(
+                f"✅ 已选择 {selected_count} 个干部：{', '.join(selected_names)}"
+            )
 
         # 统一的操作按钮行
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
@@ -165,41 +197,32 @@ class OfficerManagementPage:
 
         with col2:
             # 查看按钮
-            selected_count = len(st.session_state.selected_officers)
-            if selected_count == 1:
-                officer_id = st.session_state.selected_officers[0]
+            can_view = len(st.session_state.selected_officers) == 1
+            if can_view:
+                view_officer_id = st.session_state.selected_officers[0]
                 if st.button("👁️ 查看", key="view_btn_table", help="查看选中的干部详情"):
-                    self._show_view_dialog(officer_id)
+                    self._show_view_dialog(view_officer_id)
             else:
-                view_disabled = selected_count != 1
-                help_text = (
-                    "请选择一个干部进行查看"
-                    if selected_count == 0
-                    else "只能查看一个干部"
-                )
+                help_text = "请选择一个干部进行查看"
                 st.button(
                     "👁️ 查看",
-                    disabled=view_disabled,
+                    disabled=True,
                     key="view_btn_table_disabled",
                     help=help_text,
                 )
 
         with col3:
-            # 显示可编辑的提示或编辑按钮
-            if selected_count == 1:
-                officer_id = st.session_state.selected_officers[0]
+            # 编辑按钮
+            can_edit = len(st.session_state.selected_officers) == 1
+            if can_edit:
+                edit_officer_id = st.session_state.selected_officers[0]
                 if st.button("✏️ 编辑", key="edit_btn_table", help="编辑选中的干部信息"):
-                    self._show_edit_dialog(officer_id)
+                    self._show_edit_dialog(edit_officer_id)
             else:
-                edit_disabled = selected_count != 1
-                help_text = (
-                    "请选择一个干部进行编辑"
-                    if selected_count == 0
-                    else "只能编辑一个干部"
-                )
+                help_text = "请选择一个干部进行编辑"
                 st.button(
                     "✏️ 编辑",
-                    disabled=edit_disabled,
+                    disabled=True,
                     key="edit_btn_table_disabled",
                     help=help_text,
                 )
@@ -216,11 +239,6 @@ class OfficerManagementPage:
 
         with col6:
             st.metric("总人数", len(officers))
-
-        # 选择状态提示
-        if st.session_state.selected_officers:
-            selected_count = len(st.session_state.selected_officers)
-            st.info(f"已选择 {selected_count} 条数据")
 
     @st.dialog("添加专武干部", width="large")
     def _show_add_dialog(self):
