@@ -42,6 +42,11 @@ def setup_app():
         page_icon="🎖️",
         layout="wide",
         initial_sidebar_state="expanded",
+        menu_items={
+            'Get Help': None,
+            'Report a bug': None,
+            'About': None
+        }
     )
 
     # 应用中文界面样式

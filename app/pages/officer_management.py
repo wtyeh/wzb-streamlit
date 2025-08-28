@@ -62,7 +62,13 @@ class OfficerManagementPage:
             st.button("🗑️ 删除", disabled=True, help="无数据可删除")
 
         with col5:
-            if st.button("🔄 刷新"):
+            if st.button("🔄 重置"):
+                st.session_state.reset_filters = True
+                st.session_state.selected_officers = []  # 清除所有选中的行
+                # 重置表格计数器，强制重新渲染data_editor
+                st.session_state.table_reset_counter = (
+                    st.session_state.get("table_reset_counter", 0) + 1
+                )
                 st.rerun()
 
         with col6:
@@ -76,8 +82,6 @@ class OfficerManagementPage:
         reset_filters = st.session_state.get("reset_filters", False)
         if reset_filters:
             st.session_state.reset_filters = False
-
-        st.markdown("### 🔍 数据筛选")
 
         # 创建筛选条件区域
         with st.expander("筛选条件", expanded=False):
@@ -115,7 +119,7 @@ class OfficerManagementPage:
                     )
                 with birth_col2:
                     birth_end = st.date_input(
-                        "📅 出生 - 结束日期",
+                        "结束日期",
                         value=(
                             None
                             if reset_filters
@@ -144,7 +148,7 @@ class OfficerManagementPage:
                     )
                 with work_col2:
                     work_end = st.date_input(
-                        "💼 任职 - 结束日期",
+                        "结束日期",
                         value=(
                             None
                             if reset_filters
@@ -248,6 +252,9 @@ class OfficerManagementPage:
         # 创建DataFrame
         df = pd.DataFrame(df_data)
 
+        # 为data_editor创建一个唯一的key，当需要重置时会改变
+        editor_key = f"officer_table_{st.session_state.get('table_reset_counter', 0)}"
+
         # 使用data_editor显示可编辑表格
         edited_df = st.data_editor(
             df[
@@ -264,6 +271,7 @@ class OfficerManagementPage:
             use_container_width=True,
             hide_index=True,
             height=400,
+            key=editor_key,
             column_config={
                 "选择": st.column_config.CheckboxColumn(
                     "选择",
@@ -338,9 +346,7 @@ class OfficerManagementPage:
                 officer = next((o for o in officers if o.id == officer_id), None)
                 if officer:
                     selected_names.append(officer.name)
-            st.success(
-                f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names)}"
-            )
+            st.toast(f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names)}")
 
         # 统一的操作按钮行
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
@@ -388,7 +394,13 @@ class OfficerManagementPage:
                     self._show_delete_dialog()
 
         with col5:
-            if st.button("🔄 刷新", key="refresh_btn_table"):
+            if st.button("🔄 重置", key="refresh_btn_table"):
+                st.session_state.reset_filters = True
+                st.session_state.selected_officers = []  # 清除所有选中的行
+                # 重置表格计数器，强制重新渲染data_editor
+                st.session_state.table_reset_counter = (
+                    st.session_state.get("table_reset_counter", 0) + 1
+                )
                 st.rerun()
 
         with col6:
@@ -757,6 +769,10 @@ class OfficerManagementPage:
                         if deleted_count > 0:
                             st.success(f"✅ 已删除 {deleted_count} 条记录")
                             st.session_state.selected_officers = []
+                            # 重置表格计数器，强制重新渲染data_editor
+                            st.session_state.table_reset_counter = (
+                                st.session_state.get("table_reset_counter", 0) + 1
+                            )
                             st.rerun()
                         else:
                             st.error("❌ 删除失败，请重试")

@@ -48,6 +48,51 @@ CHINESE_CSS = """
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
+/* 隐藏右上角菜单按钮 */
+[data-testid="stHeaderActionElements"] {
+    display: none;
+}
+
+/* 隐藏右上角的三点菜单 */
+.stApp > header [data-testid="stHeader"] {
+    background: transparent;
+}
+
+.stApp > header [data-testid="stHeader"] button[kind="header"] {
+    display: none;
+}
+
+/* 隐藏Deploy按钮和菜单 */
+button[data-testid="stHeaderActionElements"] {
+    display: none !important;
+}
+
+/* 隐藏更多选项菜单 */
+[data-testid="stHeader"] button[aria-label="Show more options"] {
+    display: none !important;
+}
+
+/* 完全隐藏header菜单栏 */
+.stApp > header {
+    height: 0px;
+    padding: 0px;
+}
+
+[data-testid="stHeader"] {
+    height: 0px;
+    padding: 0px;
+}
+
+/* 调整主要内容区域位置 */
+.stApp > div:first-child {
+    margin-top: -80px;
+}
+
+/* 更保险的方法：直接隐藏所有header元素 */
+header[data-testid="stHeader"] {
+    display: none !important;
+}
+
 [data-testid="stFileUploader"] label {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
@@ -146,17 +191,19 @@ CHINESE_CSS = """
 </style>
 """
 
+
 def apply_chinese_styling():
     """应用中文样式和语言设置"""
     import streamlit as st
 
     # 应用CSS样式
     st.markdown(CHINESE_CSS, unsafe_allow_html=True)
-    
+
     # 尝试设置streamlit-change-language为中文
     try:
         from streamlit_change_language import cst
-        cst.change('cn')
+
+        cst.change("cn")
         print("✅ 成功设置Streamlit界面语言为中文")
     except ImportError:
         print("⚠️ streamlit-change-language未安装，跳过界面语言设置")
