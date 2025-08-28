@@ -72,11 +72,16 @@ class OfficerManagementPage:
 
     def _apply_filters(self, officers: List[Officer]) -> List[Officer]:
         """应用筛选条件"""
+        # 检查是否需要重置筛选条件
+        reset_filters = st.session_state.get("reset_filters", False)
+        if reset_filters:
+            st.session_state.reset_filters = False
+
         st.markdown("### 🔍 数据筛选")
 
         # 创建筛选条件区域
-        with st.expander("筛选条件", expanded=True):
-            col1, col2, col3 = st.columns(3)
+        with st.expander("筛选条件", expanded=False):
+            col1, col2, col3, col4 = st.columns([2, 2, 2, 1])
 
             with col1:
                 # 关键字筛选
@@ -84,24 +89,38 @@ class OfficerManagementPage:
                     "🔍 关键字搜索",
                     placeholder="输入姓名或联系方式进行搜索",
                     help="支持模糊匹配姓名和联系方式",
+                    value=(
+                        ""
+                        if reset_filters
+                        else st.session_state.get("keyword_filter", "")
+                    ),
+                    key="keyword_filter",
                 )
 
             with col2:
                 # 出生年月区间筛选
-                st.markdown("📅 出生年月筛选")
+                # st.markdown("📅 出生年月筛选")
                 birth_col1, birth_col2 = st.columns(2)
                 with birth_col1:
                     birth_start = st.date_input(
-                        "开始日期",
-                        value=None,
+                        "📅 出生 - 开始日期",
+                        value=(
+                            None
+                            if reset_filters
+                            else st.session_state.get("birth_start_filter")
+                        ),
                         help="选择出生日期起始范围",
                         key="birth_start_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
                 with birth_col2:
                     birth_end = st.date_input(
-                        "结束日期",
-                        value=None,
+                        "📅 出生 - 结束日期",
+                        value=(
+                            None
+                            if reset_filters
+                            else st.session_state.get("birth_end_filter")
+                        ),
                         help="选择出生日期结束范围",
                         key="birth_end_filter",
                         min_value=self.DATE_MIN_VALUE,
@@ -109,34 +128,40 @@ class OfficerManagementPage:
 
             with col3:
                 # 任职时间区间筛选
-                st.markdown("💼 任职时间筛选")
+                # st.markdown("💼 任职时间筛选")
                 work_col1, work_col2 = st.columns(2)
                 with work_col1:
                     work_start = st.date_input(
-                        "开始日期",
-                        value=None,
+                        "💼 任职 - 开始日期",
+                        value=(
+                            None
+                            if reset_filters
+                            else st.session_state.get("work_start_filter")
+                        ),
                         help="选择任职日期起始范围",
                         key="work_start_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
                 with work_col2:
                     work_end = st.date_input(
-                        "结束日期",
-                        value=None,
+                        "💼 任职 - 结束日期",
+                        value=(
+                            None
+                            if reset_filters
+                            else st.session_state.get("work_end_filter")
+                        ),
                         help="选择任职日期结束范围",
                         key="work_end_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
 
             # 清除筛选按钮
-            col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
-            with col3:
+            # col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
+            with col4:
+                st.markdown("")
                 if st.button("🗑️ 清除筛选", help="清除所有筛选条件"):
-                    # 重置筛选条件
-                    st.session_state.birth_start_filter = None
-                    st.session_state.birth_end_filter = None
-                    st.session_state.work_start_filter = None
-                    st.session_state.work_end_filter = None
+                    # 使用标志位来重置筛选条件
+                    st.session_state.reset_filters = True
                     st.rerun()
 
         # 应用筛选逻辑
