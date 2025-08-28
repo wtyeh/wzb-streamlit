@@ -141,18 +141,18 @@ class MilitiaManagementPage:
                         key="enlist_start_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
-            with enlist_col2:
-                enlist_end = st.date_input(
-                    "结束日期",
-                    value=(
-                        None
-                        if reset_filters
-                        else st.session_state.get("enlist_end_filter")
-                    ),
-                    help="选择入伍日期结束范围",
-                    key="enlist_end_filter",
-                    min_value=self.DATE_MIN_VALUE,
-                )
+                with enlist_col2:
+                    enlist_end = st.date_input(
+                        "结束日期",
+                        value=(
+                            None
+                            if reset_filters
+                            else st.session_state.get("enlist_end_filter")
+                        ),
+                        help="选择入伍日期结束范围",
+                        key="enlist_end_filter",
+                        min_value=self.DATE_MIN_VALUE,
+                    )
 
             with col4:
                 # 出生年月和入伍结束日期
@@ -193,7 +193,7 @@ class MilitiaManagementPage:
         # 应用筛选逻辑
         filtered_militias = militias.copy()
 
-        # 关键字筛选
+        # 关键字筛选 - 支持模糊匹配姓名、联系方式、身份证号和所在单位
         if keyword and keyword.strip():
             keyword_lower = keyword.strip().lower()
             filtered_militias = [
@@ -201,6 +201,7 @@ class MilitiaManagementPage:
                 for militia in filtered_militias
                 if (militia.name and keyword_lower in militia.name.lower())
                 or (militia.contact and keyword_lower in militia.contact.lower())
+                or (militia.id_number and keyword_lower in militia.id_number.lower())
                 or (militia.unit and keyword_lower in militia.unit.lower())
             ]
 
@@ -212,7 +213,7 @@ class MilitiaManagementPage:
                 if militia.position == position_filter
             ]
 
-        # 出生日期筛选
+        # 出生日期区间筛选
         if birth_start:
             filtered_militias = [
                 militia
@@ -220,7 +221,14 @@ class MilitiaManagementPage:
                 if militia.birth_date and militia.birth_date >= birth_start
             ]
 
-        # 入伍时间筛选
+        if birth_end:
+            filtered_militias = [
+                militia
+                for militia in filtered_militias
+                if militia.birth_date and militia.birth_date <= birth_end
+            ]
+
+        # 入伍时间区间筛选
         if enlist_start:
             filtered_militias = [
                 militia
