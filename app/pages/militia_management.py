@@ -489,10 +489,6 @@ class MilitiaManagementPage:
         # 初始化session state for form data
         if "add_form_data" not in st.session_state:
             st.session_state.add_form_data = {}
-        
-        # 初始化错误字段追踪
-        if "add_form_error_fields" not in st.session_state:
-            st.session_state.add_form_error_fields = set()
 
         with st.form("add_militia_form", clear_on_submit=False):
             # 基本信息
@@ -500,15 +496,14 @@ class MilitiaManagementPage:
             col1, col2, col3 = st.columns(3)
 
             with col1:
-                # 姓名字段 - 检查是否有错误
-                name_has_error = "name" in st.session_state.add_form_error_fields
-                name_help = "⚠️ 姓名是必填字段" if name_has_error else "请输入姓名"
+                # 姓名字段
                 name = st.text_input(
-                    "姓名*" + (" ❌" if name_has_error else ""),
+                    "姓名*",
                     value=st.session_state.add_form_data.get("name", ""),
                     placeholder="请输入姓名",
-                    help=name_help,
                 )
+                name_error_placeholder = st.empty()  # 错误占位符
+
                 birth_date = st.date_input(
                     "出生年月",
                     value=st.session_state.add_form_data.get("birth_date", None),
@@ -580,26 +575,23 @@ class MilitiaManagementPage:
                     education_options,
                     index=education_index,
                 )
-                # 身份证号字段 - 检查是否有错误
-                id_number_has_error = "id_number" in st.session_state.add_form_error_fields
-                id_number_help = "⚠️ 身份证号必须是15位或18位" if id_number_has_error else "请输入身份证号"
+                # 身份证号字段
                 id_number = st.text_input(
-                    "身份证号" + (" ❌" if id_number_has_error else ""),
+                    "身份证号",
                     value=st.session_state.add_form_data.get("id_number", ""),
                     placeholder="请输入身份证号",
-                    help=id_number_help,
                 )
+                id_number_error_placeholder = st.empty()  # 错误占位符
 
             with col3:
-                # 联系方式字段 - 检查是否有错误
-                contact_has_error = "contact" in st.session_state.add_form_error_fields
-                contact_help = "⚠️ 联系方式格式不正确" if contact_has_error else "请输入联系方式"
+                # 联系方式字段
                 contact = st.text_input(
-                    "联系方式" + (" ❌" if contact_has_error else ""),
+                    "联系方式",
                     value=st.session_state.add_form_data.get("contact", ""),
                     placeholder="请输入联系方式",
-                    help=contact_help,
                 )
+                contact_error_placeholder = st.empty()  # 错误占位符
+
                 address = st.text_area(
                     "家庭住址",
                     value=st.session_state.add_form_data.get("address", ""),
@@ -648,17 +640,15 @@ class MilitiaManagementPage:
                     value=st.session_state.add_form_data.get("enlist_date", None),
                     min_value=self.DATE_MIN_VALUE,
                 )
-                # 服役年限字段 - 检查是否有错误
-                service_years_has_error = "service_years" in st.session_state.add_form_error_fields
-                service_years_help = "⚠️ 服役年限必须是非负整数" if service_years_has_error else "请输入服役年限"
+                # 服役年限字段
                 service_years = st.number_input(
-                    "服役年限" + (" ❌" if service_years_has_error else ""),
+                    "服役年限",
                     value=st.session_state.add_form_data.get("service_years", 0),
                     min_value=0,
                     max_value=50,
                     step=1,
-                    help=service_years_help,
                 )
+                service_years_error_placeholder = st.empty()  # 错误占位符
 
             with col6:
                 is_veteran = st.checkbox(
@@ -735,32 +725,43 @@ class MilitiaManagementPage:
                             ),
                         }
 
-                        # 先验证数据，验证失败则不保存任何数据
-                        errors = self.service.validate_militia_data(militia_data)
-                        if errors:
-                            # 清除之前的错误字段状态
-                            st.session_state.add_form_error_fields = set()
-                            
-                            # 使用toast显示每个错误，突出显示错误字段
-                            for error in errors:
-                                field_name = error["field"]
-                                message = error["message"]
-                                
-                                # 记录错误字段
-                                st.session_state.add_form_error_fields.add(field_name)
-                                
-                                # 中文字段名映射
-                                field_map = {
-                                    "name": "姓名",
-                                    "id_number": "身份证号",
-                                    "service_years": "服役年限",
-                                    "contact": "联系方式"
-                                }
-                                
-                                display_field = field_map.get(field_name, field_name)
-                                st.toast(f"❌ {display_field}: {message}", icon="⚠️")
+                        # 验证数据
+                        validation_errors = self.service.validate_militia_data(
+                            militia_data
+                        )
 
-                            # 保存当前表单数据到session state以便用户修改
+                        # 清除之前的错误信息
+                        name_error_placeholder.empty()
+                        id_number_error_placeholder.empty()
+                        contact_error_placeholder.empty()
+                        service_years_error_placeholder.empty()
+
+                        if validation_errors:
+                            # 显示字段级错误信息
+                            if "name" in validation_errors:
+                                name_error_placeholder.error(
+                                    f"❌ {validation_errors['name']}"
+                                )
+                            if "id_number" in validation_errors:
+                                id_number_error_placeholder.error(
+                                    f"❌ {validation_errors['id_number']}"
+                                )
+                            if "contact" in validation_errors:
+                                contact_error_placeholder.error(
+                                    f"❌ {validation_errors['contact']}"
+                                )
+                            if "service_years" in validation_errors:
+                                service_years_error_placeholder.error(
+                                    f"❌ {validation_errors['service_years']}"
+                                )
+
+                            # 使用toast显示总体提示
+                            error_count = len(validation_errors)
+                            st.toast(
+                                f"⚠️ 发现 {error_count} 个验证错误，请检查表单", icon="⚠️"
+                            )
+
+                            # 保存当前表单数据到session state
                             st.session_state.add_form_data = {
                                 "name": name,
                                 "birth_date": birth_date,
@@ -780,8 +781,7 @@ class MilitiaManagementPage:
                                 "specialty": specialty,
                                 "training_record": training_record,
                             }
-                            st.rerun()  # 重新运行以显示错误状态
-                            return  # 验证失败，不保存数据，直接返回
+                            return  # 验证失败，不保存数据
 
                         # 处理照片上传
                         if uploaded_file:
@@ -795,9 +795,8 @@ class MilitiaManagementPage:
                         st.success(f"✅ 基干民兵 {new_militia.name} 添加成功！")
                         st.toast(f"🎉 {new_militia.name} 已成功添加到系统", icon="✅")
 
-                        # 清除表单数据和错误状态
+                        # 清除表单数据
                         st.session_state.add_form_data = {}
-                        st.session_state.add_form_error_fields = set()
                         st.rerun()
 
                     except Exception as e:
@@ -806,9 +805,8 @@ class MilitiaManagementPage:
 
             with col4:
                 if st.form_submit_button("❌ 取消", use_container_width=True):
-                    # 清除表单数据和错误状态
+                    # 清除表单数据
                     st.session_state.add_form_data = {}
-                    st.session_state.add_form_error_fields = set()
                     st.rerun()
 
     @st.dialog("查看基干民兵详情", width="large")
@@ -959,6 +957,8 @@ class MilitiaManagementPage:
 
                 with col1:
                     name = st.text_input("姓名*", value=militia.name)
+                    name_error_placeholder = st.empty()  # 错误占位符
+
                     birth_date = st.date_input(
                         "出生年月",
                         value=militia.birth_date,
@@ -1018,9 +1018,12 @@ class MilitiaManagementPage:
                     )
 
                     id_number = st.text_input("身份证号", value=militia.id_number or "")
+                    id_number_error_placeholder = st.empty()  # 错误占位符
 
                 with col3:
                     contact = st.text_input("联系方式", value=militia.contact or "")
+                    contact_error_placeholder = st.empty()  # 错误占位符
+
                     address = st.text_area(
                         "家庭住址", value=militia.address or "", height=100
                     )
@@ -1067,6 +1070,7 @@ class MilitiaManagementPage:
                         step=1,
                         value=militia.service_years or 0,
                     )
+                    service_years_error_placeholder = st.empty()  # 错误占位符
 
                 with col6:
                     is_veteran = st.checkbox(
@@ -1156,23 +1160,41 @@ class MilitiaManagementPage:
                             }
 
                             # 验证数据
-                            errors = self.service.validate_militia_data(militia_data)
-                            if errors:
-                                # 使用toast显示每个错误
-                                for error in errors:
-                                    field_name = error["field"]
-                                    message = error["message"]
-                                    
-                                    # 中文字段名映射
-                                    field_map = {
-                                        "name": "姓名",
-                                        "id_number": "身份证号",
-                                        "service_years": "服役年限",
-                                        "contact": "联系方式"
-                                    }
-                                    
-                                    display_field = field_map.get(field_name, field_name)
-                                    st.toast(f"❌ {display_field}: {message}", icon="⚠️")
+                            validation_errors = self.service.validate_militia_data(
+                                militia_data
+                            )
+
+                            # 清除之前的错误信息
+                            name_error_placeholder.empty()
+                            id_number_error_placeholder.empty()
+                            contact_error_placeholder.empty()
+                            service_years_error_placeholder.empty()
+
+                            if validation_errors:
+                                # 显示字段级错误信息
+                                if "name" in validation_errors:
+                                    name_error_placeholder.error(
+                                        f"❌ {validation_errors['name']}"
+                                    )
+                                if "id_number" in validation_errors:
+                                    id_number_error_placeholder.error(
+                                        f"❌ {validation_errors['id_number']}"
+                                    )
+                                if "contact" in validation_errors:
+                                    contact_error_placeholder.error(
+                                        f"❌ {validation_errors['contact']}"
+                                    )
+                                if "service_years" in validation_errors:
+                                    service_years_error_placeholder.error(
+                                        f"❌ {validation_errors['service_years']}"
+                                    )
+
+                                # 使用toast显示总体提示
+                                error_count = len(validation_errors)
+                                st.toast(
+                                    f"⚠️ 发现 {error_count} 个验证错误，请检查表单",
+                                    icon="⚠️",
+                                )
 
                                 return  # 验证失败，不更新数据，直接返回
 
