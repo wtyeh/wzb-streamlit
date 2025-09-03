@@ -274,11 +274,14 @@ class MilitiaManagementPage:
                     "序号": idx + 1,
                     "姓名": militia.name,
                     "部职别": militia.position or "",
-                    "所在单位": militia.unit or "",
-                    "联系方式": militia.contact or "",
-                    "出生年月": birth_str,
-                    "入伍时间": enlist_str,
-                    "专业特长": militia.specialty or "",
+                    "性别": militia.gender or "",
+                    "政治面貌": militia.political_status or "",
+                    "文化程度": militia.education_level or "",
+                    "是否退伍军人": "是" if militia.is_veteran else "否",
+                    "是否参加军事训练": "是" if militia.has_military_training else "否",
+                    "是否专业对口": "是" if militia.is_professional_match else "否",
+                    "工作单位": militia.unit or "",
+                    "联系电话": militia.contact or "",
                     "ID": militia.id,  # 隐藏列，用于操作
                 }
             )
@@ -297,11 +300,14 @@ class MilitiaManagementPage:
                     "序号",
                     "姓名",
                     "部职别",
-                    "所在单位",
-                    "联系方式",
-                    "出生年月",
-                    "入伍时间",
-                    "专业特长",
+                    "性别",
+                    "政治面貌",
+                    "文化程度",
+                    "是否退伍军人",
+                    "是否参加军事训练",
+                    "是否专业对口",
+                    "工作单位",
+                    "联系电话",
                 ]
             ],  # 不显示ID列
             use_container_width=True,
@@ -329,29 +335,44 @@ class MilitiaManagementPage:
                     help="部职别",
                     disabled=True,
                 ),
-                "所在单位": st.column_config.TextColumn(
-                    "所在单位",
-                    help="所在单位",
+                "性别": st.column_config.TextColumn(
+                    "性别",
+                    help="性别",
                     disabled=True,
                 ),
-                "联系方式": st.column_config.TextColumn(
-                    "联系方式",
-                    help="联系方式",
+                "政治面貌": st.column_config.TextColumn(
+                    "政治面貌",
+                    help="政治面貌",
                     disabled=True,
                 ),
-                "出生年月": st.column_config.TextColumn(
-                    "出生年月",
-                    help="出生年月",
+                "文化程度": st.column_config.TextColumn(
+                    "文化程度",
+                    help="文化程度",
                     disabled=True,
                 ),
-                "入伍时间": st.column_config.TextColumn(
-                    "入伍时间",
-                    help="入伍时间",
+                "是否退伍军人": st.column_config.TextColumn(
+                    "退伍军人",
+                    help="是否退伍军人",
                     disabled=True,
                 ),
-                "专业特长": st.column_config.TextColumn(
-                    "专业特长",
-                    help="专业特长",
+                "是否参加军事训练": st.column_config.TextColumn(
+                    "军事训练",
+                    help="是否参加军事训练",
+                    disabled=True,
+                ),
+                "是否专业对口": st.column_config.TextColumn(
+                    "专业对口",
+                    help="是否专业对口",
+                    disabled=True,
+                ),
+                "工作单位": st.column_config.TextColumn(
+                    "工作单位",
+                    help="工作单位",
+                    disabled=True,
+                ),
+                "联系电话": st.column_config.TextColumn(
+                    "联系电话",
+                    help="联系电话",
                     disabled=True,
                 ),
             },
@@ -359,11 +380,14 @@ class MilitiaManagementPage:
                 "序号",
                 "姓名",
                 "部职别",
-                "所在单位",
-                "联系方式",
-                "出生年月",
-                "入伍时间",
-                "专业特长",
+                "性别",
+                "政治面貌",
+                "文化程度",
+                "是否退伍军人",
+                "是否参加军事训练",
+                "是否专业对口",
+                "工作单位",
+                "联系电话",
             ],
         )
 
@@ -463,7 +487,9 @@ class MilitiaManagementPage:
         st.subheader("新增基干民兵信息")
 
         with st.form("add_militia_form", clear_on_submit=True):
-            col1, col2 = st.columns(2)
+            # 基本信息
+            st.subheader("📋 基本信息")
+            col1, col2, col3 = st.columns(3)
 
             with col1:
                 name = st.text_input("姓名*", placeholder="请输入姓名")
@@ -471,6 +497,57 @@ class MilitiaManagementPage:
                     "出生年月",
                     min_value=self.DATE_MIN_VALUE,
                 )
+                gender = st.selectbox(
+                    "性别",
+                    ["", "男", "女"],
+                )
+
+            with col2:
+                political_status = st.selectbox(
+                    "政治面貌",
+                    [
+                        "",
+                        "中共党员",
+                        "中共预备党员",
+                        "共青团员",
+                        "民革党员",
+                        "民盟盟员",
+                        "民建会员",
+                        "民进会员",
+                        "农工党党员",
+                        "致公党党员",
+                        "九三学社社员",
+                        "台盟盟员",
+                        "群众",
+                    ],
+                )
+                education_level = st.selectbox(
+                    "文化程度",
+                    [
+                        "",
+                        "小学",
+                        "初中",
+                        "高中",
+                        "中专",
+                        "大专",
+                        "本科",
+                        "硕士",
+                        "博士",
+                    ],
+                )
+                id_number = st.text_input("身份证号", placeholder="请输入身份证号")
+
+            with col3:
+                contact = st.text_input("联系方式", placeholder="请输入联系方式")
+                address = st.text_area(
+                    "家庭住址", placeholder="请输入家庭住址", height=100
+                )
+
+            # 军事信息
+            st.subheader("🎖️ 军事信息")
+            col4, col5, col6 = st.columns(3)
+
+            with col4:
                 position = st.selectbox(
                     "部职别",
                     [
@@ -490,9 +567,7 @@ class MilitiaManagementPage:
                 )
                 unit = st.text_input("所在单位", placeholder="请输入所在单位")
 
-            with col2:
-                contact = st.text_input("联系方式", placeholder="请输入联系方式")
-                id_number = st.text_input("身份证号", placeholder="请输入身份证号")
+            with col5:
                 enlist_date = st.date_input(
                     "入伍时间",
                     min_value=self.DATE_MIN_VALUE,
@@ -501,8 +576,13 @@ class MilitiaManagementPage:
                     "服役年限", min_value=0, max_value=50, step=1
                 )
 
+            with col6:
+                is_veteran = st.checkbox("是否退伍军人")
+                has_military_training = st.checkbox("是否参加军事训练")
+                is_professional_match = st.checkbox("是否专业对口")
+
             # 详细信息
-            address = st.text_area("家庭住址", placeholder="请输入家庭住址")
+            st.subheader("📝 详细信息")
             specialty = st.text_area("专业特长", placeholder="请输入专业特长")
             training_record = st.text_area("训练记录", placeholder="请输入训练记录")
 
@@ -526,6 +606,16 @@ class MilitiaManagementPage:
                             "name": name,
                             "birth_date": birth_date,
                             "id_number": id_number if id_number.strip() else None,
+                            "gender": gender if gender else None,
+                            "political_status": (
+                                political_status if political_status else None
+                            ),
+                            "education_level": (
+                                education_level if education_level else None
+                            ),
+                            "is_veteran": is_veteran,
+                            "has_military_training": has_military_training,
+                            "is_professional_match": is_professional_match,
                             "position": position if position else None,
                             "unit": unit if unit.strip() else None,
                             "contact": contact if contact.strip() else None,
@@ -589,19 +679,61 @@ class MilitiaManagementPage:
                     else ""
                 )
                 st.text_input("出生年月", value=birth_str, disabled=True)
+                st.text_input("性别", value=militia.gender or "", disabled=True)
 
             with col2:
-                st.text_input("部职别", value=militia.position or "", disabled=True)
-                st.text_input("联系方式", value=militia.contact or "", disabled=True)
+                st.text_input(
+                    "政治面貌", value=militia.political_status or "", disabled=True
+                )
+                st.text_input(
+                    "文化程度", value=militia.education_level or "", disabled=True
+                )
+                st.text_input("身份证号", value=militia.id_number or "", disabled=True)
 
             with col3:
+                st.text_input("联系方式", value=militia.contact or "", disabled=True)
+                st.text_area(
+                    "家庭住址",
+                    value=militia.address or "",
+                    disabled=True,
+                    height=100,
+                )
+
+            st.markdown("---")
+
+            # 军事信息
+            st.markdown("### 🎖️ 军事信息")
+            col1, col2, col3 = st.columns(3)
+
+            with col1:
+                st.text_input("部职别", value=militia.position or "", disabled=True)
                 st.text_input("所在单位", value=militia.unit or "", disabled=True)
+
+            with col2:
                 enlist_str = (
                     militia.enlist_date.strftime("%Y年%m月%d日")
                     if militia.enlist_date
                     else ""
                 )
                 st.text_input("入伍时间", value=enlist_str, disabled=True)
+                st.text_input(
+                    "服役年限", value=f"{militia.service_years or 0}年", disabled=True
+                )
+
+            with col3:
+                st.checkbox(
+                    "是否退伍军人", value=militia.is_veteran or False, disabled=True
+                )
+                st.checkbox(
+                    "是否参加军事训练",
+                    value=militia.has_military_training or False,
+                    disabled=True,
+                )
+                st.checkbox(
+                    "是否专业对口",
+                    value=militia.is_professional_match or False,
+                    disabled=True,
+                )
 
             st.markdown("---")
 
@@ -610,24 +742,14 @@ class MilitiaManagementPage:
             col1, col2 = st.columns(2)
 
             with col1:
-                st.text_input("身份证号", value=militia.id_number or "", disabled=True)
-                st.text_input(
-                    "服役年限", value=f"{militia.service_years or 0}年", disabled=True
-                )
-                st.text_area(
-                    "家庭住址",
-                    value=militia.address or "",
-                    disabled=True,
-                    height=120,
-                )
-
-            with col2:
                 st.text_area(
                     "专业特长",
                     value=militia.specialty or "",
                     disabled=True,
                     height=120,
                 )
+
+            with col2:
                 st.text_area(
                     "训练记录",
                     value=militia.training_record or "",
@@ -676,7 +798,9 @@ class MilitiaManagementPage:
             st.subheader(f"编辑基干民兵信息 - {militia.name}")
 
             with st.form("edit_militia_form"):
-                col1, col2 = st.columns(2)
+                # 基本信息
+                st.subheader("📋 基本信息")
+                col1, col2, col3 = st.columns(3)
 
                 with col1:
                     name = st.text_input("姓名*", value=militia.name)
@@ -685,42 +809,97 @@ class MilitiaManagementPage:
                         value=militia.birth_date,
                         min_value=self.DATE_MIN_VALUE,
                     )
+                    gender_options = ["", "男", "女"]
+                    gender_index = (
+                        gender_options.index(militia.gender)
+                        if militia.gender in gender_options
+                        else 0
+                    )
+                    gender = st.selectbox("性别", gender_options, index=gender_index)
+
+                with col2:
+                    political_options = [
+                        "",
+                        "中共党员",
+                        "中共预备党员",
+                        "共青团员",
+                        "民革党员",
+                        "民盟盟员",
+                        "民建会员",
+                        "民进会员",
+                        "农工党党员",
+                        "致公党党员",
+                        "九三学社社员",
+                        "台盟盟员",
+                        "群众",
+                    ]
+                    political_index = (
+                        political_options.index(militia.political_status)
+                        if militia.political_status in political_options
+                        else 0
+                    )
+                    political_status = st.selectbox(
+                        "政治面貌", political_options, index=political_index
+                    )
+
+                    education_options = [
+                        "",
+                        "小学",
+                        "初中",
+                        "高中",
+                        "中专",
+                        "大专",
+                        "本科",
+                        "硕士",
+                        "博士",
+                    ]
+                    education_index = (
+                        education_options.index(militia.education_level)
+                        if militia.education_level in education_options
+                        else 0
+                    )
+                    education_level = st.selectbox(
+                        "文化程度", education_options, index=education_index
+                    )
+
+                    id_number = st.text_input("身份证号", value=militia.id_number or "")
+
+                with col3:
+                    contact = st.text_input("联系方式", value=militia.contact or "")
+                    address = st.text_area(
+                        "家庭住址", value=militia.address or "", height=100
+                    )
+
+                # 军事信息
+                st.subheader("🎖️ 军事信息")
+                col4, col5, col6 = st.columns(3)
+
+                with col4:
+                    position_options = [
+                        "",
+                        "连长",
+                        "副连长",
+                        "排长",
+                        "副排长",
+                        "班长",
+                        "副班长",
+                        "战士",
+                        "炊事员",
+                        "卫生员",
+                        "通讯员",
+                        "驾驶员",
+                    ]
+                    position_index = (
+                        position_options.index(militia.position)
+                        if militia.position in position_options
+                        else 0
+                    )
                     position = st.selectbox(
-                        "部职别",
-                        [
-                            "",
-                            "连长",
-                            "副连长",
-                            "排长",
-                            "副排长",
-                            "班长",
-                            "副班长",
-                            "战士",
-                            "炊事员",
-                            "卫生员",
-                            "通讯员",
-                            "驾驶员",
-                        ],
-                        index=[
-                            "",
-                            "连长",
-                            "副连长",
-                            "排长",
-                            "副排长",
-                            "班长",
-                            "副班长",
-                            "战士",
-                            "炊事员",
-                            "卫生员",
-                            "通讯员",
-                            "驾驶员",
-                        ].index(militia.position or ""),
+                        "部职别", position_options, index=position_index
                     )
                     unit = st.text_input("所在单位", value=militia.unit or "")
 
-                with col2:
-                    contact = st.text_input("联系方式", value=militia.contact or "")
-                    id_number = st.text_input("身份证号", value=militia.id_number or "")
+                with col5:
                     enlist_date = st.date_input(
                         "入伍时间",
                         value=militia.enlist_date,
@@ -734,8 +913,19 @@ class MilitiaManagementPage:
                         value=militia.service_years or 0,
                     )
 
+                with col6:
+                    is_veteran = st.checkbox(
+                        "是否退伍军人", value=militia.is_veteran or False
+                    )
+                    has_military_training = st.checkbox(
+                        "是否参加军事训练", value=militia.has_military_training or False
+                    )
+                    is_professional_match = st.checkbox(
+                        "是否专业对口", value=militia.is_professional_match or False
+                    )
+
                 # 详细信息
-                address = st.text_area("家庭住址", value=militia.address or "")
+                st.subheader("📝 详细信息")
                 specialty = st.text_area("专业特长", value=militia.specialty or "")
                 training_record = st.text_area(
                     "训练记录", value=militia.training_record or ""
@@ -783,6 +973,16 @@ class MilitiaManagementPage:
                                 "photo": new_photo_path,
                                 "birth_date": birth_date,
                                 "id_number": id_number if id_number.strip() else None,
+                                "gender": gender if gender else None,
+                                "political_status": (
+                                    political_status if political_status else None
+                                ),
+                                "education_level": (
+                                    education_level if education_level else None
+                                ),
+                                "is_veteran": is_veteran,
+                                "has_military_training": has_military_training,
+                                "is_professional_match": is_professional_match,
                                 "position": position if position else None,
                                 "unit": unit if unit.strip() else None,
                                 "contact": contact if contact.strip() else None,

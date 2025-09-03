@@ -65,8 +65,31 @@ def generate_simple_militia_data() -> dict:
         "野战炊事",
     ]
 
+    # 性别列表
+    genders = ["男", "女"]
+
+    # 政治面貌列表
+    political_statuses = [
+        "中共党员",
+        "中共预备党员",
+        "共青团员",
+        "群众",
+    ]
+
+    # 文化程度列表
+    education_levels = [
+        "初中",
+        "高中",
+        "中专",
+        "大专",
+        "本科",
+    ]
+
     # 生成基本信息
     name = fake.name()
+    gender = random.choice(genders)
+    political_status = random.choice(political_statuses)
+    education_level = random.choice(education_levels)
     position = random.choice(positions)
     unit = random.choice(units)
 
@@ -83,6 +106,11 @@ def generate_simple_militia_data() -> dict:
     id_number = fake.ssn()
     specialty = random.choice(specialties)
 
+    # 生成布尔值字段
+    is_veteran = random.choice([True, False])
+    has_military_training = random.choice([True, False])
+    is_professional_match = random.choice([True, False])
+
     # 生成训练记录
     training_record = f"{name}同志于{enlist_date.year}年{enlist_date.month}月入伍，在{unit}担任{position}，专业特长为{specialty}。在{service_years}年的服役期间，积极参与各类军事训练，表现优秀。"
 
@@ -90,6 +118,12 @@ def generate_simple_militia_data() -> dict:
         "name": name,
         "birth_date": birth_date,
         "id_number": id_number,
+        "gender": gender,
+        "political_status": political_status,
+        "education_level": education_level,
+        "is_veteran": is_veteran,
+        "has_military_training": has_military_training,
+        "is_professional_match": is_professional_match,
         "position": position,
         "unit": unit,
         "contact": contact,
