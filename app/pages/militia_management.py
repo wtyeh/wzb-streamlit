@@ -781,25 +781,30 @@ class MilitiaManagementPage:
                                 "specialty": specialty,
                                 "training_record": training_record,
                             }
-                            return  # 验证失败，不保存数据
+                            # 不要return，确保按钮能够渲染
+                            validation_passed = False
+                        else:
+                            # 验证通过，处理照片上传和保存数据
+                            validation_passed = True
+                            
+                            # 处理照片上传
+                            if uploaded_file:
+                                photo_path = self.service.save_uploaded_photo(uploaded_file)
+                                militia_data["photo"] = photo_path
+                                st.image(photo_path, caption="照片预览", width=200)
+                                st.success("照片上传成功")
 
-                        # 处理照片上传
-                        if uploaded_file:
-                            photo_path = self.service.save_uploaded_photo(uploaded_file)
-                            militia_data["photo"] = photo_path
-                            st.image(photo_path, caption="照片预览", width=200)
-                            st.success("照片上传成功")
+                            # 验证通过，保存数据
+                            new_militia = self.service.create_militia(militia_data)
+                            st.success(f"✅ 基干民兵 {new_militia.name} 添加成功！")
+                            st.toast(f"🎉 {new_militia.name} 已成功添加到系统", icon="✅")
 
-                        # 验证通过，保存数据
-                        new_militia = self.service.create_militia(militia_data)
-                        st.success(f"✅ 基干民兵 {new_militia.name} 添加成功！")
-                        st.toast(f"🎉 {new_militia.name} 已成功添加到系统", icon="✅")
-
-                        # 清除表单数据
-                        st.session_state.add_form_data = {}
-                        st.rerun()
+                            # 清除表单数据
+                            st.session_state.add_form_data = {}
+                            st.rerun()
 
                     except Exception as e:
+                        validation_passed = False
                         st.error(f"❌ 添加失败: {str(e)}")
                         st.toast(f"添加失败: {str(e)}", icon="❌")
 
@@ -939,7 +944,7 @@ class MilitiaManagementPage:
         except Exception as e:
             st.error(f"加载民兵信息时发生错误: {str(e)}")
 
-    @st.dialog("编辑基干民兵", width="large")
+    @st.dialog("编辑基干民兵信息", width="large")
     def _show_edit_dialog(self, militia_id: int):
         """显示编辑对话框"""
         try:
@@ -948,7 +953,18 @@ class MilitiaManagementPage:
                 st.error("未找到该民兵信息")
                 return
 
-            st.subheader(f"编辑基干民兵信息 - {militia.name}")
+            # 每次打开编辑对话框都重置表单数据，确保显示最新的数据库数据
+            edit_form_key = f"edit_form_data_{militia_id}"
+            # 检查是否是新打开的对话框
+            dialog_open_key = f"edit_dialog_open_{militia_id}"
+            if dialog_open_key not in st.session_state:
+                # 第一次打开对话框，清除任何之前的表单数据
+                st.session_state[edit_form_key] = {}
+                st.session_state[dialog_open_key] = True
+
+            # 初始化session state
+            if edit_form_key not in st.session_state:
+                st.session_state[edit_form_key] = {}
 
             with st.form("edit_militia_form"):
                 # 基本信息
@@ -956,7 +972,10 @@ class MilitiaManagementPage:
                 col1, col2, col3 = st.columns(3)
 
                 with col1:
-                    name = st.text_input("姓名*", value=militia.name)
+                    name = st.text_input(
+                        "姓名*",
+                        value=st.session_state[edit_form_key].get("name", militia.name),
+                    )
                     name_error_placeholder = st.empty()  # 错误占位符
 
                     birth_date = st.date_input(
@@ -1017,11 +1036,21 @@ class MilitiaManagementPage:
                         "文化程度", education_options, index=education_index
                     )
 
-                    id_number = st.text_input("身份证号", value=militia.id_number or "")
+                    id_number = st.text_input(
+                        "身份证号",
+                        value=st.session_state[edit_form_key].get(
+                            "id_number", militia.id_number or ""
+                        ),
+                    )
                     id_number_error_placeholder = st.empty()  # 错误占位符
 
                 with col3:
-                    contact = st.text_input("联系方式", value=militia.contact or "")
+                    contact = st.text_input(
+                        "联系方式",
+                        value=st.session_state[edit_form_key].get(
+                            "contact", militia.contact or ""
+                        ),
+                    )
                     contact_error_placeholder = st.empty()  # 错误占位符
 
                     address = st.text_area(
@@ -1068,7 +1097,9 @@ class MilitiaManagementPage:
                         min_value=0,
                         max_value=50,
                         step=1,
-                        value=militia.service_years or 0,
+                        value=st.session_state[edit_form_key].get(
+                            "service_years", militia.service_years or 0
+                        ),
                     )
                     service_years_error_placeholder = st.empty()  # 错误占位符
 
@@ -1118,6 +1149,10 @@ class MilitiaManagementPage:
                         except Exception as e:
                             st.error(f"照片上传失败: {str(e)}")
 
+                # 确保按钮区域始终可见
+                st.markdown("---")
+                st.markdown("### 操作")
+                
                 # 操作按钮
                 col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
 
@@ -1196,23 +1231,46 @@ class MilitiaManagementPage:
                                     icon="⚠️",
                                 )
 
-                                return  # 验证失败，不更新数据，直接返回
+                                # 保存当前表单数据到session state
+                                st.session_state[edit_form_key] = {
+                                    "name": name,
+                                    "id_number": id_number,
+                                    "contact": contact,
+                                    "service_years": service_years,
+                                }
+                                
+                                # 不要return，确保按钮能够渲染
+                                validation_passed = False
 
-                            # 验证通过，更新数据
-                            updated_militia = self.service.update_militia(
-                                militia.id, militia_data
-                            )
-                            st.success(f"✅ {updated_militia.name} 信息更新成功！")
-                            st.toast(
-                                f"🎉 {updated_militia.name} 信息已成功更新", icon="✅"
-                            )
-                            st.rerun()
+                            else:
+                                # 验证通过，清除表单数据并更新数据
+                                validation_passed = True
+                                st.session_state[edit_form_key] = {}
+                                dialog_open_key = f"edit_dialog_open_{militia_id}"
+                                if dialog_open_key in st.session_state:
+                                    del st.session_state[
+                                        dialog_open_key
+                                    ]  # 清除对话框打开标记
+                                updated_militia = self.service.update_militia(
+                                    militia.id, militia_data
+                                )
+                                st.success(f"✅ {updated_militia.name} 信息更新成功！")
+                                st.toast(
+                                    f"🎉 {updated_militia.name} 信息已成功更新", icon="✅"
+                                )
+                                st.rerun()
 
                         except Exception as e:
+                            validation_passed = False
                             st.error(f"❌ 更新失败: {str(e)}")
 
                 with col4:
                     if st.form_submit_button("❌ 取消", use_container_width=True):
+                        # 清除表单数据和对话框打开标记
+                        st.session_state[edit_form_key] = {}
+                        dialog_open_key = f"edit_dialog_open_{militia_id}"
+                        if dialog_open_key in st.session_state:
+                            del st.session_state[dialog_open_key]  # 清除对话框打开标记
                         st.rerun()
 
         except Exception as e:
