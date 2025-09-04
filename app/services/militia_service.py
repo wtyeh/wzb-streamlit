@@ -15,6 +15,10 @@ from ..repositories.militia_repository import (
     MilitiaRepositoryInterface,
     militia_repository,
 )
+from ..validators.militia_validator import (
+    FIELD_NAME_MAPPING,
+    validate_militia_data_with_pydantic,
+)
 
 
 class MilitiaService:
@@ -248,41 +252,22 @@ class MilitiaService:
         return str(file_path)
 
     def validate_militia_data(self, militia_data: Dict[str, Any]) -> Dict[str, str]:
-        """验证基干民兵数据
+        """验证基干民兵数据 - 使用 Pydantic
 
         Returns:
             Dict[str, str]: 字段名与错误信息的映射
         """
-        errors = {}
+        # 使用 Pydantic 验证器
+        validated_data, errors = validate_militia_data_with_pydantic(militia_data)
 
-        # 验证必填字段
-        if not militia_data.get("name") or not militia_data["name"].strip():
-            errors["name"] = "姓名是必填字段"
+        # 将字段名转换为中文
+        chinese_errors = {}
+        for field_name, error_message in errors.items():
+            chinese_field_name = FIELD_NAME_MAPPING.get(field_name, field_name)
+            chinese_errors[field_name] = error_message
 
-        # 验证身份证号
-        id_number = militia_data.get("id_number")
-        if id_number and len(id_number) not in [15, 18]:
-            errors["id_number"] = "身份证号必须是15位或18位"
-
-        # 验证服役年限
-        service_years = militia_data.get("service_years")
-        if service_years is not None and (
-            not isinstance(service_years, int) or service_years < 0
-        ):
-            errors["service_years"] = "服役年限必须是非负整数"
-
-        # 验证联系方式
-        contact = militia_data.get("contact")
-        if contact and len(contact.strip()) > 0:
-            import re
-
-            # 简单验证手机号或固话格式
-            if not re.match(r"^1[3-9]\d{9}$|^\d{3,4}-?\d{7,8}$", contact.strip()):
-                errors["contact"] = "联系方式格式不正确"
-
-        return errors
+        return chinese_errors
 
 
 # 默认服务实例
-militia_service = MilitiaService()
 militia_service = MilitiaService()
