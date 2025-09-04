@@ -414,31 +414,67 @@ class OfficerManagementPage:
         """显示添加对话框"""
         st.subheader("新增专武干部信息")
 
-        with st.form("add_officer_form", clear_on_submit=True):
+        # 初始化session state for form data
+        if "add_officer_form_data" not in st.session_state:
+            st.session_state.add_officer_form_data = {}
+
+        with st.form("add_officer_form", clear_on_submit=False):
             col1, col2 = st.columns(2)
 
             with col1:
-                name = st.text_input("姓名*", placeholder="请输入姓名")
+                # 姓名字段
+                name = st.text_input(
+                    "姓名*", 
+                    value=st.session_state.add_officer_form_data.get("name", ""),
+                    placeholder="请输入姓名"
+                )
+                name_error_placeholder = st.empty()  # 错误占位符
+
                 birth_date = st.date_input(
                     "出生年月",
+                    value=st.session_state.add_officer_form_data.get("birth_date", None),
                     min_value=self.DATE_MIN_VALUE,
                 )
+                position_options = ["", "武装部教导员", "武装部部长", "武装部干事"]
+                position_index = 0
+                if st.session_state.add_officer_form_data.get("position") in position_options:
+                    position_index = position_options.index(
+                        st.session_state.add_officer_form_data.get("position")
+                    )
                 position = st.selectbox(
-                    "职务", ["", "武装部教导员", "武装部部长", "武装部干事"]
+                    "职务", position_options, index=position_index
                 )
 
             with col2:
-                contact = st.text_input("联系方式", placeholder="请输入联系方式")
+                # 联系方式字段
+                contact = st.text_input(
+                    "联系方式", 
+                    value=st.session_state.add_officer_form_data.get("contact", ""),
+                    placeholder="请输入联系方式"
+                )
+                contact_error_placeholder = st.empty()  # 错误占位符
+
                 start_date = st.date_input(
                     "任职时间",
+                    value=st.session_state.add_officer_form_data.get("start_date", None),
                     min_value=self.DATE_MIN_VALUE,
                 )
 
             # 详细信息
-            service_experience = st.text_area("服役经历", placeholder="请输入服役经历")
-            training = st.text_area("培训情况", placeholder="请输入培训情况")
+            service_experience = st.text_area(
+                "服役经历", 
+                value=st.session_state.add_officer_form_data.get("service_experience", ""),
+                placeholder="请输入服役经历"
+            )
+            training = st.text_area(
+                "培训情况", 
+                value=st.session_state.add_officer_form_data.get("training", ""),
+                placeholder="请输入培训情况"
+            )
             qualification = st.text_area(
-                "资格认证情况", placeholder="请输入资格认证情况"
+                "资格认证情况", 
+                value=st.session_state.add_officer_form_data.get("qualification", ""),
+                placeholder="请输入资格认证情况"
             )
 
             # 照片上传
@@ -456,7 +492,7 @@ class OfficerManagementPage:
                     "💾 保存", type="primary", use_container_width=True
                 ):
                     try:
-                        # 准备数据
+                        # 准备数据进行验证
                         officer_data = {
                             "name": name,
                             "birth_date": birth_date,
@@ -474,30 +510,71 @@ class OfficerManagementPage:
                             ),
                         }
 
-                        # 处理照片上传
-                        if uploaded_file:
-                            photo_path = self.service.save_uploaded_photo(uploaded_file)
-                            officer_data["photo"] = photo_path
-                            st.image(photo_path, caption="照片预览", width=200)
-                            st.success("照片上传成功")
-
                         # 验证数据
-                        errors = self.service.validate_officer_data(officer_data)
-                        if errors:
-                            for error in errors:
-                                st.error(error)
-                            return
+                        validation_errors = self.service.validate_officer_data(officer_data)
+                        
+                        # 清除之前的错误信息
+                        name_error_placeholder.empty()
+                        contact_error_placeholder.empty()
 
-                        # 保存数据
-                        new_officer = self.service.create_officer(officer_data)
-                        st.success(f"✅ 专武干部 {new_officer.name} 添加成功！")
-                        st.rerun()
+                        if validation_errors:
+                            # 显示字段级错误信息
+                            for error in validation_errors:
+                                if "姓名" in error or "name" in error.lower():
+                                    name_error_placeholder.error(f"❌ {error}")
+                                elif "联系方式" in error or "contact" in error.lower():
+                                    contact_error_placeholder.error(f"❌ {error}")
+                                else:
+                                    st.error(f"❌ {error}")
+
+                            # 使用toast显示总体提示
+                            error_count = len(validation_errors)
+                            st.toast(
+                                f"⚠️ 发现 {error_count} 个验证错误，请检查表单", icon="⚠️"
+                            )
+
+                            # 保存当前表单数据到session state
+                            st.session_state.add_officer_form_data = {
+                                "name": name,
+                                "birth_date": birth_date,
+                                "position": position,
+                                "contact": contact,
+                                "start_date": start_date,
+                                "service_experience": service_experience,
+                                "training": training,
+                                "qualification": qualification,
+                            }
+                            # 不要return，确保按钮能够渲染
+                            validation_passed = False
+                        else:
+                            # 验证通过，处理照片上传和保存数据
+                            validation_passed = True
+                            
+                            # 处理照片上传
+                            if uploaded_file:
+                                photo_path = self.service.save_uploaded_photo(uploaded_file)
+                                officer_data["photo"] = photo_path
+                                st.image(photo_path, caption="照片预览", width=200)
+                                st.success("照片上传成功")
+
+                            # 验证通过，保存数据
+                            new_officer = self.service.create_officer(officer_data)
+                            st.success(f"✅ 专武干部 {new_officer.name} 添加成功！")
+                            st.toast(f"🎉 {new_officer.name} 已成功添加到系统", icon="✅")
+
+                            # 清除表单数据
+                            st.session_state.add_officer_form_data = {}
+                            st.rerun()
 
                     except Exception as e:
+                        validation_passed = False
                         st.error(f"❌ 添加失败: {str(e)}")
+                        st.toast(f"添加失败: {str(e)}", icon="❌")
 
             with col4:
                 if st.form_submit_button("❌ 取消", use_container_width=True):
+                    # 清除表单数据
+                    st.session_state.add_officer_form_data = {}
                     st.rerun()
 
     @st.dialog("查看专武干部详情", width="large")
@@ -621,28 +698,51 @@ class OfficerManagementPage:
                 st.error("未找到该干部信息")
                 return
 
-            st.subheader(f"编辑专武干部信息 - {officer.name}")
+            # 每次打开编辑对话框都重置表单数据，确保显示最新的数据库数据
+            edit_form_key = f"edit_officer_form_data_{officer_id}"
+            # 检查是否是新打开的对话框
+            dialog_open_key = f"edit_officer_dialog_open_{officer_id}"
+            if dialog_open_key not in st.session_state:
+                # 第一次打开对话框，清除任何之前的表单数据
+                st.session_state[edit_form_key] = {}
+                st.session_state[dialog_open_key] = True
+
+            # 初始化session state
+            if edit_form_key not in st.session_state:
+                st.session_state[edit_form_key] = {}
 
             with st.form("edit_officer_form"):
                 col1, col2 = st.columns(2)
 
                 with col1:
-                    name = st.text_input("姓名*", value=officer.name)
+                    name = st.text_input(
+                        "姓名*", 
+                        value=st.session_state[edit_form_key].get("name", officer.name)
+                    )
+                    name_error_placeholder = st.empty()  # 错误占位符
+
                     birth_date = st.date_input(
                         "出生年月",
                         value=officer.birth_date,
                         min_value=self.DATE_MIN_VALUE,
                     )
+                    position_options = ["", "武装部教导员", "武装部部长", "武装部干事"]
+                    position_index = (
+                        position_options.index(officer.position)
+                        if officer.position in position_options
+                        else 0
+                    )
                     position = st.selectbox(
-                        "职务",
-                        ["", "武装部教导员", "武装部部长", "武装部干事"],
-                        index=["", "武装部教导员", "武装部部长", "武装部干事"].index(
-                            officer.position or ""
-                        ),
+                        "职务", position_options, index=position_index
                     )
 
                 with col2:
-                    contact = st.text_input("联系方式", value=officer.contact or "")
+                    contact = st.text_input(
+                        "联系方式", 
+                        value=st.session_state[edit_form_key].get("contact", officer.contact or "")
+                    )
+                    contact_error_placeholder = st.empty()  # 错误占位符
+
                     start_date = st.date_input(
                         "任职时间",
                         value=officer.start_date,
@@ -693,45 +793,65 @@ class OfficerManagementPage:
                     if st.form_submit_button(
                         "💾 保存", type="primary", use_container_width=True
                     ):
-                        try:
-                            # 准备更新数据
-                            officer_data = {
-                                "name": name,
-                                "photo": new_photo_path,
-                                "birth_date": birth_date,
-                                "position": position if position else None,
-                                "contact": contact if contact.strip() else None,
-                                "start_date": start_date,
-                                "service_experience": (
-                                    service_experience
-                                    if service_experience.strip()
-                                    else None
-                                ),
-                                "training": training if training.strip() else None,
-                                "qualification": (
-                                    qualification if qualification.strip() else None
-                                ),
-                            }
+                        # 更新会话状态
+                        st.session_state[edit_form_key]["name"] = name
+                        st.session_state[edit_form_key]["contact"] = contact
 
-                            # 验证数据
-                            errors = self.service.validate_officer_data(officer_data)
-                            if errors:
-                                for error in errors:
-                                    st.error(error)
-                                return
+                        # 清除之前的错误
+                        name_error_placeholder.empty()
+                        contact_error_placeholder.empty()
 
-                            # 更新数据
-                            updated_officer = self.service.update_officer(
-                                officer.id, officer_data
-                            )
-                            st.success(f"✅ {updated_officer.name} 信息更新成功！")
-                            st.rerun()
+                        # 验证表单
+                        validation_passed = True
+                        errors = []
 
-                        except Exception as e:
-                            st.error(f"❌ 更新失败: {str(e)}")
+                        if not name or not name.strip():
+                            name_error_placeholder.error("姓名不能为空")
+                            errors.append("姓名不能为空")
+                            validation_passed = False
+
+                        if not contact or not contact.strip():
+                            contact_error_placeholder.error("联系方式不能为空")
+                            errors.append("联系方式不能为空")
+                            validation_passed = False
+
+                        if validation_passed:
+                            try:
+                                # 准备更新数据
+                                officer_data = {
+                                    "name": name.strip(),
+                                    "photo": new_photo_path,
+                                    "birth_date": birth_date,
+                                    "position": position if position else None,
+                                    "contact": contact.strip(),
+                                    "start_date": start_date,
+                                    "service_experience": (
+                                        service_experience
+                                        if service_experience.strip()
+                                        else None
+                                    ),
+                                    "training": training if training.strip() else None,
+                                    "qualification": (
+                                        qualification if qualification.strip() else None
+                                    ),
+                                }
+
+                                # 更新数据
+                                updated_officer = self.service.update_officer(
+                                    officer.id, officer_data
+                                )
+                                st.toast(f"干部 {updated_officer.name} 信息更新成功！", icon="✅")
+                                st.session_state[dialog_open_key] = False
+                                st.rerun()
+
+                            except Exception as e:
+                                name_error_placeholder.error(f"更新失败：{str(e)}")
+                        else:
+                            st.toast(f"表单验证失败：{', '.join(errors)}", icon="❌")
 
                 with col4:
                     if st.form_submit_button("❌ 取消", use_container_width=True):
+                        st.session_state[dialog_open_key] = False
                         st.rerun()
 
         except Exception as e:
