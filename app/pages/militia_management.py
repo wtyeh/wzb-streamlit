@@ -1,5 +1,5 @@
 """
-基干民兵管理页面 - 使用分层架构
+基干民兵花名册 - 使用分层架构
 """
 
 import os
@@ -14,7 +14,7 @@ from ..services.militia_service import militia_service
 
 
 class MilitiaManagementPage:
-    """基干民兵管理页面"""
+    """基干民兵花名册"""
 
     DATE_MIN_VALUE = datetime(1900, 1, 1).date()
 
@@ -26,7 +26,7 @@ class MilitiaManagementPage:
 
     def render(self):
         """渲染页面"""
-        st.header("🎖️ 基干民兵管理")
+        st.header("🎖️ 基干民兵花名册")
 
         try:
             # 加载数据

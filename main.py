@@ -42,11 +42,7 @@ def setup_app():
         page_icon="🎖️",
         layout="wide",
         initial_sidebar_state="expanded",
-        menu_items={
-            'Get Help': None,
-            'Report a bug': None,
-            'About': None
-        }
+        menu_items={"Get Help": None, "Report a bug": None, "About": None},
     )
 
     # 应用中文界面样式
@@ -418,13 +414,13 @@ def main():
         selected = option_menu(
             menu_title=None,  # 不显示菜单标题
             options=[
-                "📊 仪表板",
-                "👥 专武干部",
-                "🎖️ 基干民兵",
-                "📋 基干民兵花名册",
-                "📈 训练统计",
-                "📈 数据统计",
-                "⚙️ 系统设置",
+                "仪表板",
+                "专武干部",
+                "基干民兵花名册",
+                "基干民兵",
+                "训练统计",
+                "数据统计",
+                "系统设置",
             ],
             icons=[
                 "bar-chart-fill",
@@ -478,25 +474,25 @@ def main():
             st.error(f"获取统计信息失败: {str(e)}")
 
     # 根据选择显示不同页面内容
-    if selected == "📊 仪表板":
+    if selected == "仪表板":
         dashboard_page = DashboardPage()
         dashboard_page.render()
-    elif selected == "👥 专武干部":
+    elif selected == "专武干部":
         officer_page = OfficerManagementPage()
         officer_page.render()
-    elif selected == "🎖️ 基干民兵":
+    elif selected == "基干民兵花名册":
         militia_page = MilitiaManagementPage()
         militia_page.render()
-    elif selected == "📋 基干民兵花名册":
+    elif selected == "基干民兵":
         militia_roster_page = MilitiaRosterPage()
         militia_roster_page.render()
-    elif selected == "📈 训练统计":
+    elif selected == "训练统计":
         training_page = TrainingStatisticsPage()
         training_page.render()
-    elif selected == "📈 数据统计":
+    elif selected == "数据统计":
         statistics_page = StatisticsPage()
         statistics_page.render()
-    elif selected == "⚙️ 系统设置":
+    elif selected == "系统设置":
         setting_page = SettingsPage()
         setting_page.render()
 
