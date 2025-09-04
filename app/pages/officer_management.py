@@ -11,6 +11,7 @@ import streamlit as st
 
 from ..models.officer import Officer
 from ..services.officer_service import officer_service
+from ..validators.officer_validator import validate_officer_data_with_pydantic
 
 
 class OfficerManagementPage:
@@ -430,13 +431,25 @@ class OfficerManagementPage:
                 )
                 name_error_placeholder = st.empty()  # 错误占位符
 
-                birth_date = st.date_input(
-                    "出生年月",
-                    value=st.session_state.add_officer_form_data.get(
-                        "birth_date", None
-                    ),
-                    min_value=self.DATE_MIN_VALUE,
+                # 出生年月处理
+                has_birth_date = st.checkbox(
+                    "设置出生年月", 
+                    value=st.session_state.add_officer_form_data.get("has_birth_date", False),
+                    key="has_birth_date_add"
                 )
+                if has_birth_date:
+                    birth_date = st.date_input(
+                        "出生年月",
+                        value=st.session_state.add_officer_form_data.get(
+                            "birth_date", self.DATE_MIN_VALUE
+                        ),
+                        min_value=self.DATE_MIN_VALUE,
+                        help="请选择出生年月"
+                    )
+                else:
+                    birth_date = None
+                    st.info("💡 未设置出生年月")
+                birth_date_error_placeholder = st.empty()  # 错误占位符
                 position_options = ["", "武装部教导员", "武装部部长", "武装部干事"]
                 position_index = 0
                 if (
@@ -457,13 +470,25 @@ class OfficerManagementPage:
                 )
                 contact_error_placeholder = st.empty()  # 错误占位符
 
-                start_date = st.date_input(
-                    "任职时间",
-                    value=st.session_state.add_officer_form_data.get(
-                        "start_date", None
-                    ),
-                    min_value=self.DATE_MIN_VALUE,
+                # 任职时间处理
+                has_start_date = st.checkbox(
+                    "设置任职时间", 
+                    value=st.session_state.add_officer_form_data.get("has_start_date", False),
+                    key="has_start_date_add"
                 )
+                if has_start_date:
+                    start_date = st.date_input(
+                        "任职时间",
+                        value=st.session_state.add_officer_form_data.get(
+                            "start_date", self.DATE_MIN_VALUE
+                        ),
+                        min_value=self.DATE_MIN_VALUE,
+                        help="请选择任职时间"
+                    )
+                else:
+                    start_date = None
+                    st.info("💡 未设置任职时间")
+                start_date_error_placeholder = st.empty()  # 错误占位符
 
             # 详细信息
             service_experience = st.text_area(
@@ -517,24 +542,38 @@ class OfficerManagementPage:
                             ),
                         }
 
-                        # 验证数据
-                        validation_errors = self.service.validate_officer_data(
-                            officer_data
+                        # 使用 Pydantic 验证数据
+                        validated_data, validation_errors = (
+                            validate_officer_data_with_pydantic(officer_data)
                         )
 
                         # 清除之前的错误信息
                         name_error_placeholder.empty()
                         contact_error_placeholder.empty()
+                        birth_date_error_placeholder.empty()
+                        start_date_error_placeholder.empty()
 
                         if validation_errors:
                             # 显示字段级错误信息
-                            for error in validation_errors:
-                                if "姓名" in error or "name" in error.lower():
-                                    name_error_placeholder.error(f"❌ {error}")
-                                elif "联系方式" in error or "contact" in error.lower():
-                                    contact_error_placeholder.error(f"❌ {error}")
+                            for field_name, error_msg in validation_errors.items():
+                                if field_name == "name":
+                                    name_error_placeholder.error(f"❌ {error_msg}")
+                                elif field_name == "contact":
+                                    contact_error_placeholder.error(f"❌ {error_msg}")
+                                elif field_name == "birth_date":
+                                    birth_date_error_placeholder.error(
+                                        f"❌ {error_msg}"
+                                    )
+                                elif field_name == "start_date":
+                                    start_date_error_placeholder.error(
+                                        f"❌ {error_msg}"
+                                    )
+                                elif field_name == "position":
+                                    # 职务错误显示在职务选择框附近，可以用st.error
+                                    st.error(f"❌ 职务：{error_msg}")
                                 else:
-                                    st.error(f"❌ {error}")
+                                    # 其他字段错误
+                                    st.error(f"❌ {error_msg}")
 
                             # 使用toast显示总体提示
                             error_count = len(validation_errors)
@@ -545,10 +584,12 @@ class OfficerManagementPage:
                             # 保存当前表单数据到session state
                             st.session_state.add_officer_form_data = {
                                 "name": name,
-                                "birth_date": birth_date,
+                                "birth_date": birth_date if has_birth_date else None,
+                                "has_birth_date": has_birth_date,
                                 "position": position,
                                 "contact": contact,
-                                "start_date": start_date,
+                                "start_date": start_date if has_start_date else None,
+                                "has_start_date": has_start_date,
                                 "service_experience": service_experience,
                                 "training": training,
                                 "qualification": qualification,
@@ -734,11 +775,23 @@ class OfficerManagementPage:
                     )
                     name_error_placeholder = st.empty()  # 错误占位符
 
-                    birth_date = st.date_input(
-                        "出生年月",
-                        value=officer.birth_date,
-                        min_value=self.DATE_MIN_VALUE,
+                    # 出生年月处理
+                    has_birth_date = st.checkbox(
+                        "设置出生年月", 
+                        value=officer.birth_date is not None,
+                        key=f"has_birth_date_{officer_id}"
                     )
+                    if has_birth_date:
+                        birth_date = st.date_input(
+                            "出生年月",
+                            value=officer.birth_date if officer.birth_date else self.DATE_MIN_VALUE,
+                            min_value=self.DATE_MIN_VALUE,
+                            help="请选择出生年月"
+                        )
+                    else:
+                        birth_date = None
+                        st.info("💡 未设置出生年月")
+                    birth_date_error_placeholder = st.empty()  # 错误占位符
                     position_options = ["", "武装部教导员", "武装部部长", "武装部干事"]
                     position_index = (
                         position_options.index(officer.position)
@@ -758,11 +811,23 @@ class OfficerManagementPage:
                     )
                     contact_error_placeholder = st.empty()  # 错误占位符
 
-                    start_date = st.date_input(
-                        "任职时间",
-                        value=officer.start_date,
-                        min_value=self.DATE_MIN_VALUE,
+                    # 任职时间处理
+                    has_start_date = st.checkbox(
+                        "设置任职时间", 
+                        value=officer.start_date is not None,
+                        key=f"has_start_date_{officer_id}"
                     )
+                    if has_start_date:
+                        start_date = st.date_input(
+                            "任职时间",
+                            value=officer.start_date if officer.start_date else self.DATE_MIN_VALUE,
+                            min_value=self.DATE_MIN_VALUE,
+                            help="请选择任职时间"
+                        )
+                    else:
+                        start_date = None
+                        st.info("💡 未设置任职时间")
+                    start_date_error_placeholder = st.empty()  # 错误占位符
 
                 # 详细信息
                 service_experience = st.text_area(
@@ -815,42 +880,60 @@ class OfficerManagementPage:
                         # 清除之前的错误
                         name_error_placeholder.empty()
                         contact_error_placeholder.empty()
+                        birth_date_error_placeholder.empty()
+                        start_date_error_placeholder.empty()
 
-                        # 验证表单
-                        validation_passed = True
-                        errors = []
+                        # 准备更新数据
+                        officer_data = {
+                            "name": name,
+                            "photo": new_photo_path,
+                            "birth_date": birth_date,
+                            "position": position if position else None,
+                            "contact": contact,
+                            "start_date": start_date,
+                            "service_experience": (
+                                service_experience
+                                if service_experience.strip()
+                                else None
+                            ),
+                            "training": training if training.strip() else None,
+                            "qualification": (
+                                qualification if qualification.strip() else None
+                            ),
+                        }
 
-                        if not name or not name.strip():
-                            name_error_placeholder.error("姓名不能为空")
-                            errors.append("姓名不能为空")
+                        # 使用 Pydantic 验证数据
+                        validated_data, validation_errors = (
+                            validate_officer_data_with_pydantic(officer_data)
+                        )
+
+                        if validation_errors:
+                            # 显示字段级错误信息
+                            for field_name, error_msg in validation_errors.items():
+                                if field_name == "name":
+                                    name_error_placeholder.error(error_msg)
+                                elif field_name == "contact":
+                                    contact_error_placeholder.error(error_msg)
+                                elif field_name == "birth_date":
+                                    birth_date_error_placeholder.error(error_msg)
+                                elif field_name == "start_date":
+                                    start_date_error_placeholder.error(error_msg)
+                                elif field_name == "position":
+                                    # 职务错误显示在职务选择框附近
+                                    st.error(f"❌ 职务：{error_msg}")
+                                else:
+                                    # 其他字段错误
+                                    st.error(f"❌ {error_msg}")
+
+                            # 使用toast显示总体提示
+                            error_count = len(validation_errors)
+                            st.toast(
+                                f"表单验证失败：发现 {error_count} 个错误", icon="❌"
+                            )
                             validation_passed = False
-
-                        if not contact or not contact.strip():
-                            contact_error_placeholder.error("联系方式不能为空")
-                            errors.append("联系方式不能为空")
-                            validation_passed = False
-
-                        if validation_passed:
+                        else:
+                            validation_passed = True
                             try:
-                                # 准备更新数据
-                                officer_data = {
-                                    "name": name.strip(),
-                                    "photo": new_photo_path,
-                                    "birth_date": birth_date,
-                                    "position": position if position else None,
-                                    "contact": contact.strip(),
-                                    "start_date": start_date,
-                                    "service_experience": (
-                                        service_experience
-                                        if service_experience.strip()
-                                        else None
-                                    ),
-                                    "training": training if training.strip() else None,
-                                    "qualification": (
-                                        qualification if qualification.strip() else None
-                                    ),
-                                }
-
                                 # 更新数据
                                 updated_officer = self.service.update_officer(
                                     officer.id, officer_data
@@ -864,8 +947,7 @@ class OfficerManagementPage:
 
                             except Exception as e:
                                 name_error_placeholder.error(f"更新失败：{str(e)}")
-                        else:
-                            st.toast(f"表单验证失败：{', '.join(errors)}", icon="❌")
+                                validation_passed = False
 
                 with col4:
                     if st.form_submit_button("❌ 取消", use_container_width=True):
