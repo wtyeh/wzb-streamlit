@@ -424,57 +424,64 @@ class OfficerManagementPage:
             with col1:
                 # 姓名字段
                 name = st.text_input(
-                    "姓名*", 
+                    "姓名*",
                     value=st.session_state.add_officer_form_data.get("name", ""),
-                    placeholder="请输入姓名"
+                    placeholder="请输入姓名",
                 )
                 name_error_placeholder = st.empty()  # 错误占位符
 
                 birth_date = st.date_input(
                     "出生年月",
-                    value=st.session_state.add_officer_form_data.get("birth_date", None),
+                    value=st.session_state.add_officer_form_data.get(
+                        "birth_date", None
+                    ),
                     min_value=self.DATE_MIN_VALUE,
                 )
                 position_options = ["", "武装部教导员", "武装部部长", "武装部干事"]
                 position_index = 0
-                if st.session_state.add_officer_form_data.get("position") in position_options:
+                if (
+                    st.session_state.add_officer_form_data.get("position")
+                    in position_options
+                ):
                     position_index = position_options.index(
                         st.session_state.add_officer_form_data.get("position")
                     )
-                position = st.selectbox(
-                    "职务", position_options, index=position_index
-                )
+                position = st.selectbox("职务", position_options, index=position_index)
 
             with col2:
                 # 联系方式字段
                 contact = st.text_input(
-                    "联系方式", 
+                    "联系方式",
                     value=st.session_state.add_officer_form_data.get("contact", ""),
-                    placeholder="请输入联系方式"
+                    placeholder="请输入联系方式",
                 )
                 contact_error_placeholder = st.empty()  # 错误占位符
 
                 start_date = st.date_input(
                     "任职时间",
-                    value=st.session_state.add_officer_form_data.get("start_date", None),
+                    value=st.session_state.add_officer_form_data.get(
+                        "start_date", None
+                    ),
                     min_value=self.DATE_MIN_VALUE,
                 )
 
             # 详细信息
             service_experience = st.text_area(
-                "服役经历", 
-                value=st.session_state.add_officer_form_data.get("service_experience", ""),
-                placeholder="请输入服役经历"
+                "服役经历",
+                value=st.session_state.add_officer_form_data.get(
+                    "service_experience", ""
+                ),
+                placeholder="请输入服役经历",
             )
             training = st.text_area(
-                "培训情况", 
+                "培训情况",
                 value=st.session_state.add_officer_form_data.get("training", ""),
-                placeholder="请输入培训情况"
+                placeholder="请输入培训情况",
             )
             qualification = st.text_area(
-                "资格认证情况", 
+                "资格认证情况",
                 value=st.session_state.add_officer_form_data.get("qualification", ""),
-                placeholder="请输入资格认证情况"
+                placeholder="请输入资格认证情况",
             )
 
             # 照片上传
@@ -511,8 +518,10 @@ class OfficerManagementPage:
                         }
 
                         # 验证数据
-                        validation_errors = self.service.validate_officer_data(officer_data)
-                        
+                        validation_errors = self.service.validate_officer_data(
+                            officer_data
+                        )
+
                         # 清除之前的错误信息
                         name_error_placeholder.empty()
                         contact_error_placeholder.empty()
@@ -549,10 +558,12 @@ class OfficerManagementPage:
                         else:
                             # 验证通过，处理照片上传和保存数据
                             validation_passed = True
-                            
+
                             # 处理照片上传
                             if uploaded_file:
-                                photo_path = self.service.save_uploaded_photo(uploaded_file)
+                                photo_path = self.service.save_uploaded_photo(
+                                    uploaded_file
+                                )
                                 officer_data["photo"] = photo_path
                                 st.image(photo_path, caption="照片预览", width=200)
                                 st.success("照片上传成功")
@@ -560,7 +571,9 @@ class OfficerManagementPage:
                             # 验证通过，保存数据
                             new_officer = self.service.create_officer(officer_data)
                             st.success(f"✅ 专武干部 {new_officer.name} 添加成功！")
-                            st.toast(f"🎉 {new_officer.name} 已成功添加到系统", icon="✅")
+                            st.toast(
+                                f"🎉 {new_officer.name} 已成功添加到系统", icon="✅"
+                            )
 
                             # 清除表单数据
                             st.session_state.add_officer_form_data = {}
@@ -716,8 +729,8 @@ class OfficerManagementPage:
 
                 with col1:
                     name = st.text_input(
-                        "姓名*", 
-                        value=st.session_state[edit_form_key].get("name", officer.name)
+                        "姓名*",
+                        value=st.session_state[edit_form_key].get("name", officer.name),
                     )
                     name_error_placeholder = st.empty()  # 错误占位符
 
@@ -738,8 +751,10 @@ class OfficerManagementPage:
 
                 with col2:
                     contact = st.text_input(
-                        "联系方式", 
-                        value=st.session_state[edit_form_key].get("contact", officer.contact or "")
+                        "联系方式",
+                        value=st.session_state[edit_form_key].get(
+                            "contact", officer.contact or ""
+                        ),
                     )
                     contact_error_placeholder = st.empty()  # 错误占位符
 
@@ -840,7 +855,10 @@ class OfficerManagementPage:
                                 updated_officer = self.service.update_officer(
                                     officer.id, officer_data
                                 )
-                                st.toast(f"干部 {updated_officer.name} 信息更新成功！", icon="✅")
+                                st.toast(
+                                    f"干部 {updated_officer.name} 信息更新成功！",
+                                    icon="✅",
+                                )
                                 st.session_state[dialog_open_key] = False
                                 st.rerun()
 

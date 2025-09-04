@@ -786,10 +786,12 @@ class MilitiaManagementPage:
                         else:
                             # 验证通过，处理照片上传和保存数据
                             validation_passed = True
-                            
+
                             # 处理照片上传
                             if uploaded_file:
-                                photo_path = self.service.save_uploaded_photo(uploaded_file)
+                                photo_path = self.service.save_uploaded_photo(
+                                    uploaded_file
+                                )
                                 militia_data["photo"] = photo_path
                                 st.image(photo_path, caption="照片预览", width=200)
                                 st.success("照片上传成功")
@@ -797,7 +799,9 @@ class MilitiaManagementPage:
                             # 验证通过，保存数据
                             new_militia = self.service.create_militia(militia_data)
                             st.success(f"✅ 基干民兵 {new_militia.name} 添加成功！")
-                            st.toast(f"🎉 {new_militia.name} 已成功添加到系统", icon="✅")
+                            st.toast(
+                                f"🎉 {new_militia.name} 已成功添加到系统", icon="✅"
+                            )
 
                             # 清除表单数据
                             st.session_state.add_form_data = {}
@@ -1152,7 +1156,7 @@ class MilitiaManagementPage:
                 # 确保按钮区域始终可见
                 st.markdown("---")
                 st.markdown("### 操作")
-                
+
                 # 操作按钮
                 col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
 
@@ -1238,7 +1242,7 @@ class MilitiaManagementPage:
                                     "contact": contact,
                                     "service_years": service_years,
                                 }
-                                
+
                                 # 不要return，确保按钮能够渲染
                                 validation_passed = False
 
@@ -1256,7 +1260,8 @@ class MilitiaManagementPage:
                                 )
                                 st.success(f"✅ {updated_militia.name} 信息更新成功！")
                                 st.toast(
-                                    f"🎉 {updated_militia.name} 信息已成功更新", icon="✅"
+                                    f"🎉 {updated_militia.name} 信息已成功更新",
+                                    icon="✅",
                                 )
                                 st.rerun()
 
