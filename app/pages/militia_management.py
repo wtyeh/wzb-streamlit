@@ -6,8 +6,14 @@ import os
 from datetime import date, datetime
 from typing import List
 
-import pandas as pd
 import streamlit as st
+
+# 尝试导入pandas，如果失败则使用简单表格
+try:
+    import pandas as pd
+    PANDAS_AVAILABLE = True
+except ImportError:
+    PANDAS_AVAILABLE = False
 
 from ..models.militia import Militia
 from ..services.militia_service import militia_service

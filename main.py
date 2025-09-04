@@ -26,7 +26,7 @@ except ImportError as e:
 from app.database import init_database
 from app.pages.dashboard import DashboardPage
 from app.pages.militia_management import MilitiaManagementPage
-from app.pages.militia_roster import MilitiaRosterPage
+from app.pages.militia_officer_roster import MilitiaOfficerRosterPage
 from app.pages.officer_management import OfficerManagementPage
 from app.pages.settings import SettingsPage
 from app.pages.training_statistics import TrainingStatisticsPage
@@ -417,7 +417,7 @@ def main():
                 "仪表板",
                 "专武干部",
                 "基干民兵花名册",
-                "基干民兵",
+                "民兵干部花名册",
                 "训练统计",
                 "数据统计",
                 "系统设置",
@@ -426,7 +426,7 @@ def main():
                 "bar-chart-fill",
                 "people-fill",
                 "award-fill",
-                "clipboard-data-fill",
+                "clipboard-check",
                 "journal-text",
                 "graph-up",
                 "gear-fill",
@@ -483,9 +483,9 @@ def main():
     elif selected == "基干民兵花名册":
         militia_page = MilitiaManagementPage()
         militia_page.render()
-    elif selected == "基干民兵":
-        militia_roster_page = MilitiaRosterPage()
-        militia_roster_page.render()
+    elif selected == "民兵干部花名册":
+        militia_officer_roster_page = MilitiaOfficerRosterPage()
+        militia_officer_roster_page.render()
     elif selected == "训练统计":
         training_page = TrainingStatisticsPage()
         training_page.render()

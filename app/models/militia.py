@@ -1,5 +1,5 @@
 """
-基干民兵ORM模型
+基干民兵花名册ORM模型
 """
 
 from datetime import datetime
@@ -11,7 +11,7 @@ from .officer import Base
 
 
 class Militia(Base):
-    """基干民兵ORM模型"""
+    """基干民兵花名册ORM模型"""
 
     __tablename__ = "militia"
 
