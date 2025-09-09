@@ -88,34 +88,34 @@ class MilitiaOfficerRosterPage:
 
     def _render_filters(self):
         """渲染筛选器"""
-        st.subheader("🔍 筛选条件")
 
-        col1, col2, col3 = st.columns([2, 2, 1])
+        with st.expander("筛选条件", expanded=False):
+            col1, col2, col3 = st.columns([2, 2, 1])
 
-        with col1:
-            # 单位筛选
-            available_units = self.roster_service.get_available_units()
-            selected_unit = st.selectbox(
-                "单位",
-                options=available_units,
-                index=0 if available_units else None,
-                key="militia_officer_roster_unit_filter",
-            )
+            with col1:
+                # 单位筛选
+                available_units = self.roster_service.get_available_units()
+                selected_unit = st.selectbox(
+                    "单位",
+                    options=available_units,
+                    index=0 if available_units else None,
+                    key="militia_officer_roster_unit_filter",
+                )
 
-        with col2:
-            # 年度筛选
-            available_years = self.roster_service.get_available_years()
-            selected_year = st.selectbox(
-                "年度",
-                options=available_years,
-                index=0 if available_years else None,
-                key="militia_officer_roster_year_filter",
-            )
+            with col2:
+                # 年度筛选
+                available_years = self.roster_service.get_available_years()
+                selected_year = st.selectbox(
+                    "年度",
+                    options=available_years,
+                    index=0 if available_years else None,
+                    key="militia_officer_roster_year_filter",
+                )
 
-        with col3:
-            st.write("")  # 占位
-            if st.button("🗑️ 清除筛选", use_container_width=True):
-                st.rerun()
+            with col3:
+                st.write("")  # 占位
+                if st.button("🗑️ 清除筛选", use_container_width=True):
+                    st.rerun()
 
     def _render_rosters_table(self, rosters: List[MilitiaOfficerRoster]):
         """渲染民兵干部花名册数据表格"""
