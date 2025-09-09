@@ -37,12 +37,12 @@ class OrdinaryMilitiaRosterPage:
         try:
             # 先获取所有数据
             all_rosters = self.roster_service.get_all_rosters()
-            
+
             # 根据筛选条件生成标题
             county = st.session_state.get("ordinary_roster_county_filter", "")
             town = st.session_state.get("ordinary_roster_town_filter", "")
             village = st.session_state.get("ordinary_roster_village_filter", "")
-            
+
             title = self.roster_service.get_roster_title(county, town, village)
             st.header(f"👥 {title}")
 
@@ -57,7 +57,9 @@ class OrdinaryMilitiaRosterPage:
         except Exception as e:
             st.error(f"加载数据时发生错误: {str(e)}")
 
-    def _apply_filters(self, rosters: List[OrdinaryMilitiaRoster]) -> List[OrdinaryMilitiaRoster]:
+    def _apply_filters(
+        self, rosters: List[OrdinaryMilitiaRoster]
+    ) -> List[OrdinaryMilitiaRoster]:
         """应用筛选条件"""
         # 检查是否需要重置筛选条件
         reset_filters = st.session_state.get("reset_filters", False)
@@ -144,7 +146,7 @@ class OrdinaryMilitiaRosterPage:
 
             with col5:
                 # 重置按钮
-                if st.button("🔄 重置筛选", help="清空所有筛选条件"):
+                if st.button("🔄 清空筛选", help="清空所有筛选条件"):
                     st.session_state.reset_filters = True
                     st.session_state.selected_ordinary_militia_rosters = []
                     st.session_state.table_reset_counter = (
@@ -158,32 +160,37 @@ class OrdinaryMilitiaRosterPage:
         # 地区筛选
         if selected_county and selected_county.strip():
             filtered_rosters = [
-                roster for roster in filtered_rosters
+                roster
+                for roster in filtered_rosters
                 if roster.county == selected_county.strip()
             ]
 
         if selected_town and selected_town.strip():
             filtered_rosters = [
-                roster for roster in filtered_rosters
+                roster
+                for roster in filtered_rosters
                 if roster.town == selected_town.strip()
             ]
 
         if selected_village and selected_village.strip():
             filtered_rosters = [
-                roster for roster in filtered_rosters
+                roster
+                for roster in filtered_rosters
                 if roster.village == selected_village.strip()
             ]
 
         # 填报时间筛选
         if fill_date_start:
             filtered_rosters = [
-                roster for roster in filtered_rosters
+                roster
+                for roster in filtered_rosters
                 if roster.fill_date and roster.fill_date >= fill_date_start
             ]
 
         if fill_date_end:
             filtered_rosters = [
-                roster for roster in filtered_rosters
+                roster
+                for roster in filtered_rosters
                 if roster.fill_date and roster.fill_date <= fill_date_end
             ]
 
@@ -228,7 +235,9 @@ class OrdinaryMilitiaRosterPage:
 
         st.info('暂无数据，点击"新增"开始录入信息')
 
-    def _render_rosters_table(self, rosters: List[OrdinaryMilitiaRoster], total_count: int = None):
+    def _render_rosters_table(
+        self, rosters: List[OrdinaryMilitiaRoster], total_count: int = None
+    ):
         """渲染花名册表格"""
         if not rosters:
             st.info('暂无数据，点击"新增"开始录入信息')
