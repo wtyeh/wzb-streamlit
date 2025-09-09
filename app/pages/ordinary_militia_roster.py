@@ -340,18 +340,16 @@ class OrdinaryMilitiaRosterPage:
                     help="选择要操作的记录",
                     default=False,
                 ),
-                "序号": st.column_config.TextColumn("序号", width="small"),
-                "姓名": st.column_config.TextColumn("姓名", width="medium"),
-                "职务": st.column_config.TextColumn("职务", width="medium"),
-                "身份证号": st.column_config.TextColumn("身份证号", width="large"),
-                "政治面貌": st.column_config.TextColumn("政治面貌", width="medium"),
+                "序号": st.column_config.TextColumn("序号"),
+                "姓名": st.column_config.TextColumn("姓名"),
+                "职务": st.column_config.TextColumn("职务"),
+                "身份证号": st.column_config.TextColumn("身份证号"),
+                "政治面貌": st.column_config.TextColumn("政治面貌"),
                 "是否为退役军人": st.column_config.TextColumn(
                     "是否为退役军人", width="small"
                 ),
-                "工作单位及职务": st.column_config.TextColumn(
-                    "工作单位及职务", width="large"
-                ),
-                "联系电话": st.column_config.TextColumn("联系电话", width="medium"),
+                "工作单位及职务": st.column_config.TextColumn("工作单位及职务"),
+                "联系电话": st.column_config.TextColumn("联系电话"),
                 "是否为'两委'成员": st.column_config.TextColumn(
                     "是否为'两委'成员", width="small"
                 ),
