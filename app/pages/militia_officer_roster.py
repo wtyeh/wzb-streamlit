@@ -114,8 +114,6 @@ class MilitiaOfficerRosterPage:
 
             with col3:
                 st.write("")  # 占位
-                if st.button("🗑️ 清除筛选", use_container_width=True):
-                    st.rerun()
 
     def _render_rosters_table(self, rosters: List[MilitiaOfficerRoster]):
         """渲染民兵干部花名册数据表格"""

@@ -133,7 +133,8 @@ class OrdinaryMilitiaRosterRepository:
         county: Optional[str] = None,
         town: Optional[str] = None,
         village: Optional[str] = None,
-        fill_date: Optional[date] = None,
+        fill_date_start: Optional[date] = None,
+        fill_date_end: Optional[date] = None,
         name_search: Optional[str] = None,
     ) -> List[OrdinaryMilitiaRoster]:
         """根据筛选条件获取记录"""
@@ -149,8 +150,10 @@ class OrdinaryMilitiaRosterRepository:
                 filters.append(OrdinaryMilitiaRoster.town == town)
             if village:
                 filters.append(OrdinaryMilitiaRoster.village == village)
-            if fill_date:
-                filters.append(OrdinaryMilitiaRoster.fill_date == fill_date)
+            if fill_date_start:
+                filters.append(OrdinaryMilitiaRoster.fill_date >= fill_date_start)
+            if fill_date_end:
+                filters.append(OrdinaryMilitiaRoster.fill_date <= fill_date_end)
             if name_search:
                 filters.append(OrdinaryMilitiaRoster.name.contains(name_search))
 

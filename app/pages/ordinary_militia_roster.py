@@ -40,7 +40,8 @@ class OrdinaryMilitiaRosterPage:
             county = st.session_state.get("ordinary_roster_county_filter")
             town = st.session_state.get("ordinary_roster_town_filter")
             village = st.session_state.get("ordinary_roster_village_filter")
-            fill_date = st.session_state.get("ordinary_roster_fill_date_filter")
+            fill_date_start = st.session_state.get("ordinary_roster_fill_date_start")
+            fill_date_end = st.session_state.get("ordinary_roster_fill_date_end")
 
             title = self.roster_service.get_roster_title(county, town, village)
             st.header(f"👥 {title}")
@@ -49,7 +50,7 @@ class OrdinaryMilitiaRosterPage:
             self._render_filters()
 
             rosters = self.roster_service.get_rosters_by_filters(
-                county, town, village, fill_date
+                county, town, village, fill_date_start, fill_date_end
             )
 
             # 数据表格
@@ -96,7 +97,7 @@ class OrdinaryMilitiaRosterPage:
     def _render_filters(self):
         """渲染筛选器"""
         with st.expander("筛选条件", expanded=False):
-            col1, col2, col3, col4, col5 = st.columns([2, 2, 2, 2, 1])
+            col1, col2, col3, col4, col5 = st.columns([2, 2, 2, 3, 1.5])
 
             with col1:
                 # 县（区）筛选
@@ -145,44 +146,31 @@ class OrdinaryMilitiaRosterPage:
                 )
 
             with col4:
-                # 填报时间筛选
-                available_dates = [None] + self.roster_service.get_fill_dates()
-                date_options = ["全部"] + [
-                    d.strftime("%Y-%m-%d") if d else "全部" for d in available_dates[1:]
-                ]
+                # 填报时间区间筛选
+                fill_col1, fill_col2 = st.columns(2)
 
-                selected_date_idx = st.selectbox(
-                    "填报时间",
-                    options=range(len(date_options)),
-                    format_func=lambda x: date_options[x],
-                    index=0,
-                )
+                with fill_col1:
+                    fill_date_start = st.date_input(
+                        "开始日期",
+                        value=None,
+                        help="选择填报时间起始日期",
+                        key="ordinary_roster_fill_date_start_filter",
+                    )
 
-                if selected_date_idx > 0:
-                    st.session_state.ordinary_roster_fill_date_filter = available_dates[
-                        selected_date_idx
-                    ]
-                else:
-                    st.session_state.ordinary_roster_fill_date_filter = None
+                with fill_col2:
+                    fill_date_end = st.date_input(
+                        "结束日期",
+                        value=None,
+                        help="选择填报时间结束日期",
+                        key="ordinary_roster_fill_date_end_filter",
+                    )
+
+                # 将日期区间保存到session state
+                st.session_state.ordinary_roster_fill_date_start = fill_date_start
+                st.session_state.ordinary_roster_fill_date_end = fill_date_end
 
             with col5:
-                if st.button("🔄 重置筛选"):
-                    # 清除所有筛选相关的session state
-                    keys_to_clear = [
-                        "ordinary_roster_county_filter",
-                        "ordinary_roster_town_filter",
-                        "ordinary_roster_village_filter",
-                        "ordinary_roster_fill_date_filter",
-                    ]
-                    for key in keys_to_clear:
-                        if key in st.session_state:
-                            del st.session_state[key]
-
-                    # 清除选中状态
-                    st.session_state.selected_ordinary_militia_rosters = []
-
-                    # 重新运行页面
-                    st.rerun()
+                st.markdown("")
 
     def _render_rosters_table(self, rosters: List[OrdinaryMilitiaRoster]):
         """渲染花名册表格"""

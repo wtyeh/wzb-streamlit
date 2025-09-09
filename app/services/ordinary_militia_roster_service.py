@@ -88,10 +88,13 @@ class OrdinaryMilitiaRosterService:
         county: Optional[str] = None,
         town: Optional[str] = None,
         village: Optional[str] = None,
-        fill_date: Optional[date] = None,
+        fill_date_start: Optional[date] = None,
+        fill_date_end: Optional[date] = None,
     ) -> List[OrdinaryMilitiaRoster]:
         """根据筛选条件获取花名册记录"""
-        return self.repository.get_rosters_by_filters(county, town, village, fill_date)
+        return self.repository.get_rosters_by_filters(
+            county, town, village, fill_date_start, fill_date_end
+        )
 
     def update_roster(
         self, roster_id: int, roster_data: Dict[str, Any]

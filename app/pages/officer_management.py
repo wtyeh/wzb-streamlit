@@ -172,10 +172,6 @@ class OfficerManagementPage:
             # col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
             with col4:
                 st.markdown("")
-                if st.button("🗑️ 清除筛选", help="清除所有筛选条件"):
-                    # 使用标志位来重置筛选条件
-                    st.session_state.reset_filters = True
-                    st.rerun()
 
         # 应用筛选逻辑
         filtered_officers = officers.copy()

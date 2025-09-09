@@ -193,10 +193,6 @@ class MilitiaManagementPage:
             # 清除筛选按钮
             with col5:
                 st.markdown("")
-                if st.button("🗑️ 清除筛选", help="清除所有筛选条件"):
-                    # 使用标志位来重置筛选条件
-                    st.session_state.reset_filters = True
-                    st.rerun()
 
         # 应用筛选逻辑
         filtered_militias = militias.copy()
