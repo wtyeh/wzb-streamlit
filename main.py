@@ -24,6 +24,7 @@ except ImportError as e:
     print(f"⚠️ 统计页面导入失败: {str(e)}")
 
 from app.database import init_database
+from app.pages.annual_training_roster import AnnualTrainingRosterPage
 from app.pages.dashboard import DashboardPage
 from app.pages.militia_management import MilitiaManagementPage
 from app.pages.militia_officer_roster import MilitiaOfficerRosterPage
@@ -420,6 +421,7 @@ def main():
                 "基干民兵花名册",
                 "民兵干部花名册",
                 "普通民兵花名册",
+                "年度参训民兵花名册",
                 "训练统计",
                 "数据统计",
                 "系统设置",
@@ -430,6 +432,7 @@ def main():
                 "award-fill",
                 "clipboard-check",
                 "person-fill",
+                "journal-bookmark",
                 "journal-text",
                 "graph-up",
                 "gear-fill",
@@ -492,6 +495,9 @@ def main():
     elif selected == "普通民兵花名册":
         officer_page = OrdinaryMilitiaRosterPage()
         officer_page.render()
+    elif selected == "年度参训民兵花名册":
+        annual_training_roster_page = AnnualTrainingRosterPage()
+        annual_training_roster_page.render()
     elif selected == "训练统计":
         training_page = TrainingStatisticsPage()
         training_page.render()
