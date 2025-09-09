@@ -303,6 +303,16 @@ class OrdinaryMilitiaRosterPage:
             # 更新session state中的选中记录
             st.session_state.selected_ordinary_militia_rosters = selected_ids
 
+        # 显示选择状态
+        if st.session_state.selected_ordinary_militia_rosters:
+            selected_count = len(st.session_state.selected_ordinary_militia_rosters)
+            selected_names = []
+            for roster_id in st.session_state.selected_ordinary_militia_rosters:
+                roster = next((r for r in rosters if r.id == roster_id), None)
+                if roster:
+                    selected_names.append(f"{roster.name}-{roster.village}")
+            st.toast(f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names)}")
+
     def _render_simple_table(self, rosters: List[OrdinaryMilitiaRoster]):
         """简单表格渲染（无pandas）"""
         st.write("注意：当前环境未安装pandas，使用简单表格显示")
@@ -340,7 +350,7 @@ class OrdinaryMilitiaRosterPage:
                     if st.button(f"删除_{roster.id}", key=f"delete_{roster.id}"):
                         self._show_single_delete_confirmation(roster.id)
 
-    @st.dialog("新增普通民兵")
+    @st.dialog("新增普通民兵", width="large")
     def _show_add_roster_dialog(self):
         """显示新增花名册对话框"""
         try:
@@ -351,10 +361,14 @@ class OrdinaryMilitiaRosterPage:
 
                 with col1:
                     name = st.text_input("姓名 *", placeholder="请输入姓名")
+                    name_error_placeholder = st.empty()  # 错误占位符
+
                     position = st.text_input("职务", placeholder="请输入职务")
                     id_number = st.text_input(
                         "身份证号", placeholder="请输入18位身份证号"
                     )
+                    id_number_error_placeholder = st.empty()  # 错误占位符
+
                     political_status = st.selectbox(
                         "政治面貌",
                         [
@@ -472,12 +486,15 @@ class OrdinaryMilitiaRosterPage:
 
                 with col7:
                     county = st.text_input("县（区） *", placeholder="请输入县（区）")
+                    county_error_placeholder = st.empty()  # 错误占位符
                     town = st.text_input("镇（街道） *", placeholder="请输入镇（街道）")
+                    town_error_placeholder = st.empty()  # 错误占位符
 
                 with col8:
                     village = st.text_input(
                         "村（社区） *", placeholder="请输入村（社区）"
                     )
+                    village_error_placeholder = st.empty()  # 错误占位符
                     fill_date = st.date_input("填报时间", value=datetime.now().date())
 
                 # 其他信息
@@ -504,18 +521,51 @@ class OrdinaryMilitiaRosterPage:
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
                     if st.form_submit_button("保存", type="primary"):
+                        # 清除之前的错误信息
+                        name_error_placeholder.empty()
+                        id_number_error_placeholder.empty()
+                        county_error_placeholder.empty()
+                        town_error_placeholder.empty()
+                        village_error_placeholder.empty()
+
+                        # 收集验证错误
+                        validation_errors = {}
+
                         # 验证必填字段
                         if not name.strip():
-                            st.error("请输入姓名")
-                            return
+                            validation_errors["name"] = "请输入姓名"
                         if not county.strip():
-                            st.error("请输入县（区）")
-                            return
+                            validation_errors["county"] = "请输入县（区）"
                         if not town.strip():
-                            st.error("请输入镇（街道）")
-                            return
+                            validation_errors["town"] = "请输入镇（街道）"
                         if not village.strip():
-                            st.error("请输入村（社区）")
+                            validation_errors["village"] = "请输入村（社区）"
+
+                        # 验证身份证号格式（如果有输入）
+                        if id_number.strip() and len(id_number.strip()) != 18:
+                            validation_errors["id_number"] = "身份证号必须是18位"
+
+                        if validation_errors:
+                            # 显示字段级错误信息
+                            for field_name, error_msg in validation_errors.items():
+                                if field_name == "name":
+                                    name_error_placeholder.error(f"❌ {error_msg}")
+                                elif field_name == "county":
+                                    county_error_placeholder.error(f"❌ {error_msg}")
+                                elif field_name == "town":
+                                    town_error_placeholder.error(f"❌ {error_msg}")
+                                elif field_name == "village":
+                                    village_error_placeholder.error(f"❌ {error_msg}")
+                                elif field_name == "id_number":
+                                    id_number_error_placeholder.error(f"❌ {error_msg}")
+                                else:
+                                    st.error(f"❌ {error_msg}")
+
+                            # 使用toast显示总体提示
+                            error_count = len(validation_errors)
+                            st.toast(
+                                f"⚠️ 发现 {error_count} 个验证错误，请检查表单", icon="⚠️"
+                            )
                             return
 
                         try:
@@ -587,10 +637,12 @@ class OrdinaryMilitiaRosterPage:
                                     )
 
                             st.success(f"成功添加普通民兵: {name}")
+                            st.toast(f"🎉 {name} 已成功添加到系统", icon="✅")
                             st.rerun()
 
                         except Exception as e:
                             st.error(f"添加时发生错误: {str(e)}")
+                            st.toast(f"添加失败: {str(e)}", icon="❌")
 
                 with col_submit2:
                     if st.form_submit_button("取消"):
@@ -599,7 +651,7 @@ class OrdinaryMilitiaRosterPage:
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("查看普通民兵信息")
+    @st.dialog("查看普通民兵信息", width="large")
     def _show_view_roster_dialog(self, roster_id: int):
         """显示查看花名册对话框"""
         try:
@@ -735,7 +787,7 @@ class OrdinaryMilitiaRosterPage:
         except Exception as e:
             st.error(f"查看时发生错误: {str(e)}")
 
-    @st.dialog("编辑普通民兵信息")
+    @st.dialog("编辑普通民兵信息", width="large")
     def _show_edit_roster_dialog(self, roster_id: int):
         """显示编辑花名册对话框"""
         try:
@@ -753,6 +805,8 @@ class OrdinaryMilitiaRosterPage:
                     name = st.text_input(
                         "姓名 *", value=roster.name or "", placeholder="请输入姓名"
                     )
+                    name_error_placeholder = st.empty()  # 错误占位符
+
                     position = st.text_input(
                         "职务", value=roster.position or "", placeholder="请输入职务"
                     )
@@ -761,6 +815,7 @@ class OrdinaryMilitiaRosterPage:
                         value=roster.id_number or "",
                         placeholder="请输入18位身份证号",
                     )
+                    id_number_error_placeholder = st.empty()  # 错误占位符
                     political_status = st.selectbox(
                         "政治面貌",
                         [
@@ -978,11 +1033,13 @@ class OrdinaryMilitiaRosterPage:
                         value=roster.county or "",
                         placeholder="请输入县（区）",
                     )
+                    county_error_placeholder = st.empty()  # 错误占位符
                     town = st.text_input(
                         "镇（街道） *",
                         value=roster.town or "",
                         placeholder="请输入镇（街道）",
                     )
+                    town_error_placeholder = st.empty()  # 错误占位符
 
                 with col8:
                     village = st.text_input(
@@ -990,6 +1047,7 @@ class OrdinaryMilitiaRosterPage:
                         value=roster.village or "",
                         placeholder="请输入村（社区）",
                     )
+                    village_error_placeholder = st.empty()  # 错误占位符
                     fill_date = st.date_input(
                         "填报时间", value=roster.fill_date or datetime.now().date()
                     )
@@ -1032,18 +1090,51 @@ class OrdinaryMilitiaRosterPage:
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
                     if st.form_submit_button("保存", type="primary"):
+                        # 清除之前的错误信息
+                        name_error_placeholder.empty()
+                        id_number_error_placeholder.empty()
+                        county_error_placeholder.empty()
+                        town_error_placeholder.empty()
+                        village_error_placeholder.empty()
+
+                        # 收集验证错误
+                        validation_errors = {}
+
                         # 验证必填字段
                         if not name.strip():
-                            st.error("请输入姓名")
-                            return
+                            validation_errors["name"] = "请输入姓名"
                         if not county.strip():
-                            st.error("请输入县（区）")
-                            return
+                            validation_errors["county"] = "请输入县（区）"
                         if not town.strip():
-                            st.error("请输入镇（街道）")
-                            return
+                            validation_errors["town"] = "请输入镇（街道）"
                         if not village.strip():
-                            st.error("请输入村（社区）")
+                            validation_errors["village"] = "请输入村（社区）"
+
+                        # 验证身份证号格式（如果有输入）
+                        if id_number.strip() and len(id_number.strip()) != 18:
+                            validation_errors["id_number"] = "身份证号必须是18位"
+
+                        if validation_errors:
+                            # 显示字段级错误信息
+                            for field_name, error_msg in validation_errors.items():
+                                if field_name == "name":
+                                    name_error_placeholder.error(f"❌ {error_msg}")
+                                elif field_name == "county":
+                                    county_error_placeholder.error(f"❌ {error_msg}")
+                                elif field_name == "town":
+                                    town_error_placeholder.error(f"❌ {error_msg}")
+                                elif field_name == "village":
+                                    village_error_placeholder.error(f"❌ {error_msg}")
+                                elif field_name == "id_number":
+                                    id_number_error_placeholder.error(f"❌ {error_msg}")
+                                else:
+                                    st.error(f"❌ {error_msg}")
+
+                            # 使用toast显示总体提示
+                            error_count = len(validation_errors)
+                            st.toast(
+                                f"⚠️ 发现 {error_count} 个验证错误，请检查表单", icon="⚠️"
+                            )
                             return
 
                         try:
@@ -1113,10 +1204,12 @@ class OrdinaryMilitiaRosterPage:
                             self.roster_service.update_roster(roster.id, update_data)
 
                             st.success(f"成功更新普通民兵: {name}")
+                            st.toast(f"🎉 {name} 更新成功", icon="✅")
                             st.rerun()
 
                         except Exception as e:
                             st.error(f"修改时发生错误: {str(e)}")
+                            st.toast(f"修改失败: {str(e)}", icon="❌")
 
                 with col_submit2:
                     if st.form_submit_button("取消"):
@@ -1139,10 +1232,12 @@ class OrdinaryMilitiaRosterPage:
                         st.session_state.selected_ordinary_militia_rosters
                     )
                     st.success(f"成功删除 {deleted_count} 条记录")
+                    st.toast(f"🗑️ 已成功删除 {deleted_count} 条记录", icon="✅")
                     st.session_state.selected_ordinary_militia_rosters = []
                     st.rerun()
                 except Exception as e:
                     st.error(f"删除时发生错误: {str(e)}")
+                    st.toast(f"删除失败: {str(e)}", icon="❌")
 
         with col2:
             if st.button("取消"):
@@ -1165,11 +1260,14 @@ class OrdinaryMilitiaRosterPage:
                     success = self.roster_service.delete_roster(roster_id)
                     if success:
                         st.success(f"成功删除 {roster.name} 的记录")
+                        st.toast(f"🗑️ {roster.name} 删除成功", icon="✅")
                         st.rerun()
                     else:
                         st.error("删除失败")
+                        st.toast("删除失败", icon="❌")
                 except Exception as e:
                     st.error(f"删除时发生错误: {str(e)}")
+                    st.toast(f"删除失败: {str(e)}", icon="❌")
 
         with col2:
             if st.button("取消"):
