@@ -13,6 +13,7 @@ from sqlalchemy.pool import StaticPool
 from .models.militia import Militia
 from .models.militia_officer_roster import MilitiaOfficerRoster
 from .models.officer import Base, Officer
+from .models.ordinary_militia_roster import OrdinaryMilitiaRoster
 from .models.training_record import TrainingRecord
 
 

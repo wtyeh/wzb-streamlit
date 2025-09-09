@@ -6,7 +6,15 @@ import os
 from datetime import date, datetime
 from typing import List
 
-import pandas as pd
+try:
+    import pandas as pd
+
+    PANDAS_AVAILABLE = True
+except ImportError:
+    pd = None
+    PANDAS_AVAILABLE = False
+    print("⚠️ Pandas未安装，部分功能可能受限")
+
 import streamlit as st
 
 from ..models.officer import Officer
@@ -251,89 +259,73 @@ class OfficerManagementPage:
             )
 
         # 创建DataFrame
-        df = pd.DataFrame(df_data)
+        if PANDAS_AVAILABLE:
+            df = pd.DataFrame(df_data)
 
-        # 为data_editor创建一个唯一的key，当需要重置时会改变
-        editor_key = f"officer_table_{st.session_state.get('table_reset_counter', 0)}"
+            # 为data_editor创建一个唯一的key，当需要重置时会改变
+            editor_key = (
+                f"officer_table_{st.session_state.get('table_reset_counter', 0)}"
+            )
 
-        # 使用data_editor显示可编辑表格
-        edited_df = st.data_editor(
-            df[
-                [
-                    "选择",
-                    "序号",
-                    "姓名",
-                    "职务",
-                    "出生年月",
-                    "联系方式",
-                    "任职时间",
-                ]
-            ],  # 不显示ID列
-            use_container_width=True,
-            hide_index=True,
-            height=400,
-            key=editor_key,
-            column_config={
-                "选择": st.column_config.CheckboxColumn(
-                    "选择",
-                    help="选择此行进行操作",
-                    default=False,
-                ),
-                "序号": st.column_config.NumberColumn(
-                    "序号",
-                    help="序号",
-                    disabled=True,
-                ),
-                "姓名": st.column_config.TextColumn(
-                    "姓名",
-                    help="干部姓名",
-                    disabled=True,
-                ),
-                "职务": st.column_config.TextColumn(
-                    "职务",
-                    help="职务",
-                    disabled=True,
-                ),
-                "出生年月": st.column_config.TextColumn(
-                    "出生年月",
-                    help="出生年月",
-                    disabled=True,
-                ),
-                "联系方式": st.column_config.TextColumn(
-                    "联系方式",
-                    help="联系方式",
-                    disabled=True,
-                ),
-                "任职时间": st.column_config.TextColumn(
-                    "任职时间",
-                    help="任职时间",
-                    disabled=True,
-                ),
-            },
-            disabled=[
-                "序号",
-                "姓名",
-                "职务",
-                "出生年月",
-                "联系方式",
-                "任职时间",
-            ],
-        )
+            # 使用data_editor显示可编辑表格
+            edited_df = st.data_editor(
+                df[
+                    [
+                        "选择",
+                        "序号",
+                        "姓名",
+                        "职务",
+                        "出生年月",
+                        "联系方式",
+                        "任职时间",
+                    ]
+                ],
+                key=editor_key,
+                use_container_width=True,
+                column_config={
+                    "选择": st.column_config.CheckboxColumn(
+                        "选择", help="选择要编辑或删除的记录", default=False
+                    ),
+                    "序号": st.column_config.NumberColumn("序号", disabled=True),
+                    "姓名": st.column_config.TextColumn("姓名", max_chars=50),
+                    "职务": st.column_config.TextColumn("职务", max_chars=50),
+                    "出生年月": st.column_config.TextColumn("出生年月", disabled=True),
+                    "联系方式": st.column_config.TextColumn("联系方式", max_chars=20),
+                    "任职时间": st.column_config.TextColumn("任职时间", disabled=True),
+                },
+                hide_index=True,
+            )
+        else:
+            # 如果没有pandas，显示简单表格
+            st.warning("⚠️ Pandas未安装，使用简化表格显示")
+            for i, data in enumerate(df_data):
+                col1, col2, col3, col4 = st.columns([1, 2, 2, 2])
+                with col1:
+                    st.write(data["序号"])
+                with col2:
+                    st.write(data["姓名"])
+                with col3:
+                    st.write(data["职务"])
+                with col4:
+                    st.write(data["联系方式"])
+            edited_df = None
 
-        # 获取选中的行
-        selected_rows = edited_df[edited_df["选择"] == True]
-        selected_officer_ids = []
+        # 处理表格操作
+        if PANDAS_AVAILABLE and edited_df is not None:
+            # 获取选中的行
+            selected_rows = edited_df[edited_df["选择"] == True]
+            selected_officer_ids = []
 
-        if not selected_rows.empty:
-            # 根据序号找到对应的officer ID
-            for _, row in selected_rows.iterrows():
-                序号 = row["序号"]
-                if 序号 <= len(officers):
-                    officer = officers[序号 - 1]  # 序号从1开始，索引从0开始
-                    selected_officer_ids.append(officer.id)
+            if not selected_rows.empty:
+                # 根据序号找到对应的officer ID
+                for _, row in selected_rows.iterrows():
+                    序号 = row["序号"]
+                    if 序号 <= len(officers):
+                        officer = officers[序号 - 1]  # 序号从1开始，索引从0开始
+                        selected_officer_ids.append(officer.id)
 
-        # 更新session state
-        st.session_state.selected_officers = selected_officer_ids
+            # 更新session state
+            st.session_state.selected_officers = selected_officer_ids
 
         # 在表格下方添加每行的查看按钮
         if officers:
@@ -433,9 +425,11 @@ class OfficerManagementPage:
 
                 # 出生年月处理
                 has_birth_date = st.checkbox(
-                    "设置出生年月", 
-                    value=st.session_state.add_officer_form_data.get("has_birth_date", False),
-                    key="has_birth_date_add"
+                    "设置出生年月",
+                    value=st.session_state.add_officer_form_data.get(
+                        "has_birth_date", False
+                    ),
+                    key="has_birth_date_add",
                 )
                 if has_birth_date:
                     birth_date = st.date_input(
@@ -444,7 +438,7 @@ class OfficerManagementPage:
                             "birth_date", self.DATE_MIN_VALUE
                         ),
                         min_value=self.DATE_MIN_VALUE,
-                        help="请选择出生年月"
+                        help="请选择出生年月",
                     )
                 else:
                     birth_date = None
@@ -472,9 +466,11 @@ class OfficerManagementPage:
 
                 # 任职时间处理
                 has_start_date = st.checkbox(
-                    "设置任职时间", 
-                    value=st.session_state.add_officer_form_data.get("has_start_date", False),
-                    key="has_start_date_add"
+                    "设置任职时间",
+                    value=st.session_state.add_officer_form_data.get(
+                        "has_start_date", False
+                    ),
+                    key="has_start_date_add",
                 )
                 if has_start_date:
                     start_date = st.date_input(
@@ -483,7 +479,7 @@ class OfficerManagementPage:
                             "start_date", self.DATE_MIN_VALUE
                         ),
                         min_value=self.DATE_MIN_VALUE,
-                        help="请选择任职时间"
+                        help="请选择任职时间",
                     )
                 else:
                     start_date = None
@@ -777,16 +773,20 @@ class OfficerManagementPage:
 
                     # 出生年月处理
                     has_birth_date = st.checkbox(
-                        "设置出生年月", 
+                        "设置出生年月",
                         value=officer.birth_date is not None,
-                        key=f"has_birth_date_{officer_id}"
+                        key=f"has_birth_date_{officer_id}",
                     )
                     if has_birth_date:
                         birth_date = st.date_input(
                             "出生年月",
-                            value=officer.birth_date if officer.birth_date else self.DATE_MIN_VALUE,
+                            value=(
+                                officer.birth_date
+                                if officer.birth_date
+                                else self.DATE_MIN_VALUE
+                            ),
                             min_value=self.DATE_MIN_VALUE,
-                            help="请选择出生年月"
+                            help="请选择出生年月",
                         )
                     else:
                         birth_date = None
@@ -813,16 +813,20 @@ class OfficerManagementPage:
 
                     # 任职时间处理
                     has_start_date = st.checkbox(
-                        "设置任职时间", 
+                        "设置任职时间",
                         value=officer.start_date is not None,
-                        key=f"has_start_date_{officer_id}"
+                        key=f"has_start_date_{officer_id}",
                     )
                     if has_start_date:
                         start_date = st.date_input(
                             "任职时间",
-                            value=officer.start_date if officer.start_date else self.DATE_MIN_VALUE,
+                            value=(
+                                officer.start_date
+                                if officer.start_date
+                                else self.DATE_MIN_VALUE
+                            ),
                             min_value=self.DATE_MIN_VALUE,
-                            help="请选择任职时间"
+                            help="请选择任职时间",
                         )
                     else:
                         start_date = None

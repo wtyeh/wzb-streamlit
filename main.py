@@ -28,6 +28,7 @@ from app.pages.dashboard import DashboardPage
 from app.pages.militia_management import MilitiaManagementPage
 from app.pages.militia_officer_roster import MilitiaOfficerRosterPage
 from app.pages.officer_management import OfficerManagementPage
+from app.pages.ordinary_militia_roster import OrdinaryMilitiaRosterPage
 from app.pages.settings import SettingsPage
 from app.pages.training_statistics import TrainingStatisticsPage
 from app.services.militia_service import militia_service
@@ -418,6 +419,7 @@ def main():
                 "专武干部",
                 "基干民兵花名册",
                 "民兵干部花名册",
+                "普通民兵花名册",
                 "训练统计",
                 "数据统计",
                 "系统设置",
@@ -427,6 +429,7 @@ def main():
                 "people-fill",
                 "award-fill",
                 "clipboard-check",
+                "person-fill",
                 "journal-text",
                 "graph-up",
                 "gear-fill",
@@ -486,6 +489,9 @@ def main():
     elif selected == "民兵干部花名册":
         militia_officer_roster_page = MilitiaOfficerRosterPage()
         militia_officer_roster_page.render()
+    elif selected == "普通民兵花名册":
+        officer_page = OrdinaryMilitiaRosterPage()
+        officer_page.render()
     elif selected == "训练统计":
         training_page = TrainingStatisticsPage()
         training_page.render()

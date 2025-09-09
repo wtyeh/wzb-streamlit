@@ -14,6 +14,7 @@ try:
 
     PANDAS_AVAILABLE = True
 except ImportError:
+    pd = None
     PANDAS_AVAILABLE = False
 
 from ..models.militia import Militia
