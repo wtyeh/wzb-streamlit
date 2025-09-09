@@ -11,6 +11,7 @@ import streamlit as st
 # 尝试导入pandas，如果失败则使用简单表格
 try:
     import pandas as pd
+
     PANDAS_AVAILABLE = True
 except ImportError:
     PANDAS_AVAILABLE = False
