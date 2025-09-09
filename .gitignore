@@ -135,9 +135,9 @@ dmypy.json
 .idea/
 
 # Data files
-data/
+# data/
 storage/
-*.db
+# *.db
 *.sqlite
 *.sqlite3
 
