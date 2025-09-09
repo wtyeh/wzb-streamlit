@@ -35,32 +35,166 @@ class OrdinaryMilitiaRosterPage:
         """渲染页面"""
 
         try:
-
-            # 加载数据
-            county = st.session_state.get("ordinary_roster_county_filter")
-            town = st.session_state.get("ordinary_roster_town_filter")
-            village = st.session_state.get("ordinary_roster_village_filter")
-            fill_date_start = st.session_state.get("ordinary_roster_fill_date_start")
-            fill_date_end = st.session_state.get("ordinary_roster_fill_date_end")
-
+            # 先获取所有数据
+            all_rosters = self.roster_service.get_all_rosters()
+            
+            # 根据筛选条件生成标题
+            county = st.session_state.get("ordinary_roster_county_filter", "")
+            town = st.session_state.get("ordinary_roster_town_filter", "")
+            village = st.session_state.get("ordinary_roster_village_filter", "")
+            
             title = self.roster_service.get_roster_title(county, town, village)
             st.header(f"👥 {title}")
 
-            # 筛选器
-            self._render_filters()
-
-            rosters = self.roster_service.get_rosters_by_filters(
-                county, town, village, fill_date_start, fill_date_end
-            )
-
             # 数据表格
-            if rosters:
-                self._render_rosters_table(rosters)
+            if all_rosters:
+                # 应用筛选条件
+                filtered_rosters = self._apply_filters(all_rosters)
+                self._render_rosters_table(filtered_rosters, len(all_rosters))
             else:
                 self._render_empty_state()
 
         except Exception as e:
             st.error(f"加载数据时发生错误: {str(e)}")
+
+    def _apply_filters(self, rosters: List[OrdinaryMilitiaRoster]) -> List[OrdinaryMilitiaRoster]:
+        """应用筛选条件"""
+        # 检查是否需要重置筛选条件
+        reset_filters = st.session_state.get("reset_filters", False)
+        if reset_filters:
+            st.session_state.reset_filters = False
+
+        # 创建筛选条件区域
+        with st.expander("筛选条件", expanded=False):
+            col1, col2, col3, col4, col5 = st.columns([2, 2, 2, 3, 1.5])
+
+            with col1:
+                # 县（区）筛选
+                available_counties = [""] + self.roster_service.get_counties()
+                selected_county = st.selectbox(
+                    "县（区）",
+                    options=available_counties,
+                    index=0 if reset_filters else None,
+                    key="ordinary_roster_county_filter",
+                )
+
+            with col2:
+                # 镇（街道）筛选
+                if selected_county:
+                    available_towns = [""] + self.roster_service.get_towns(
+                        selected_county
+                    )
+                else:
+                    available_towns = [""] + self.roster_service.get_towns()
+
+                selected_town = st.selectbox(
+                    "镇（街道）",
+                    options=available_towns,
+                    index=0 if reset_filters else None,
+                    key="ordinary_roster_town_filter",
+                )
+
+            with col3:
+                # 村（社区）筛选
+                if selected_county and selected_town:
+                    available_villages = [""] + self.roster_service.get_villages(
+                        selected_county, selected_town
+                    )
+                elif selected_county:
+                    available_villages = [""] + self.roster_service.get_villages(
+                        selected_county
+                    )
+                else:
+                    available_villages = [""] + self.roster_service.get_villages()
+
+                selected_village = st.selectbox(
+                    "村（社区）",
+                    options=available_villages,
+                    index=0 if reset_filters else None,
+                    key="ordinary_roster_village_filter",
+                )
+
+            with col4:
+                # 填报时间区间筛选
+                fill_col1, fill_col2 = st.columns(2)
+
+                with fill_col1:
+                    fill_date_start = st.date_input(
+                        "填报时间 - 开始日期",
+                        value=(
+                            None
+                            if reset_filters
+                            else st.session_state.get("ordinary_roster_fill_date_start")
+                        ),
+                        help="选择填报时间起始日期",
+                        key="ordinary_roster_fill_date_start",
+                    )
+
+                with fill_col2:
+                    fill_date_end = st.date_input(
+                        "结束日期",
+                        value=(
+                            None
+                            if reset_filters
+                            else st.session_state.get("ordinary_roster_fill_date_end")
+                        ),
+                        help="选择填报时间结束日期",
+                        key="ordinary_roster_fill_date_end",
+                    )
+
+            with col5:
+                # 重置按钮
+                if st.button("🔄 重置筛选", help="清空所有筛选条件"):
+                    st.session_state.reset_filters = True
+                    st.session_state.selected_ordinary_militia_rosters = []
+                    st.session_state.table_reset_counter = (
+                        st.session_state.get("table_reset_counter", 0) + 1
+                    )
+                    st.rerun()
+
+        # 应用筛选逻辑
+        filtered_rosters = rosters.copy()
+
+        # 地区筛选
+        if selected_county and selected_county.strip():
+            filtered_rosters = [
+                roster for roster in filtered_rosters
+                if roster.county == selected_county.strip()
+            ]
+
+        if selected_town and selected_town.strip():
+            filtered_rosters = [
+                roster for roster in filtered_rosters
+                if roster.town == selected_town.strip()
+            ]
+
+        if selected_village and selected_village.strip():
+            filtered_rosters = [
+                roster for roster in filtered_rosters
+                if roster.village == selected_village.strip()
+            ]
+
+        # 填报时间筛选
+        if fill_date_start:
+            filtered_rosters = [
+                roster for roster in filtered_rosters
+                if roster.fill_date and roster.fill_date >= fill_date_start
+            ]
+
+        if fill_date_end:
+            filtered_rosters = [
+                roster for roster in filtered_rosters
+                if roster.fill_date and roster.fill_date <= fill_date_end
+            ]
+
+        # 显示筛选结果统计
+        total_count = len(rosters)
+        filtered_count = len(filtered_rosters)
+
+        if filtered_count < total_count:
+            st.info(f"📊 筛选结果：显示 {filtered_count} 条记录（共 {total_count} 条）")
+
+        return filtered_rosters
 
     def _render_empty_state(self):
         """渲染无数据状态"""
@@ -94,86 +228,11 @@ class OrdinaryMilitiaRosterPage:
 
         st.info('暂无数据，点击"新增"开始录入信息')
 
-    def _render_filters(self):
-        """渲染筛选器"""
-        with st.expander("筛选条件", expanded=False):
-            col1, col2, col3, col4, col5 = st.columns([2, 2, 2, 3, 1.5])
-
-            with col1:
-                # 县（区）筛选
-                available_counties = [""] + self.roster_service.get_counties()
-                selected_county = st.selectbox(
-                    "县（区）",
-                    options=available_counties,
-                    index=0,
-                    key="ordinary_roster_county_filter",
-                )
-
-            with col2:
-                # 镇（街道）筛选
-                if selected_county:
-                    available_towns = [""] + self.roster_service.get_towns(
-                        selected_county
-                    )
-                else:
-                    available_towns = [""] + self.roster_service.get_towns()
-
-                selected_town = st.selectbox(
-                    "镇（街道）",
-                    options=available_towns,
-                    index=0,
-                    key="ordinary_roster_town_filter",
-                )
-
-            with col3:
-                # 村（社区）筛选
-                if selected_county and selected_town:
-                    available_villages = [""] + self.roster_service.get_villages(
-                        selected_county, selected_town
-                    )
-                elif selected_county:
-                    available_villages = [""] + self.roster_service.get_villages(
-                        selected_county
-                    )
-                else:
-                    available_villages = [""] + self.roster_service.get_villages()
-
-                selected_village = st.selectbox(
-                    "村（社区）",
-                    options=available_villages,
-                    index=0,
-                    key="ordinary_roster_village_filter",
-                )
-
-            with col4:
-                # 填报时间区间筛选
-                fill_col1, fill_col2 = st.columns(2)
-
-                with fill_col1:
-                    fill_date_start = st.date_input(
-                        "填报时间 - 开始日期",
-                        value=None,
-                        help="选择填报时间起始日期",
-                        key="ordinary_roster_fill_date_start_filter",
-                    )
-
-                with fill_col2:
-                    fill_date_end = st.date_input(
-                        "结束日期",
-                        value=None,
-                        help="选择填报时间结束日期",
-                        key="ordinary_roster_fill_date_end_filter",
-                    )
-
-                # 将日期区间保存到session state
-                st.session_state.ordinary_roster_fill_date_start = fill_date_start
-                st.session_state.ordinary_roster_fill_date_end = fill_date_end
-
-            with col5:
-                st.markdown("")
-
-    def _render_rosters_table(self, rosters: List[OrdinaryMilitiaRoster]):
+    def _render_rosters_table(self, rosters: List[OrdinaryMilitiaRoster], total_count: int = None):
         """渲染花名册表格"""
+        if not rosters:
+            st.info('暂无数据，点击"新增"开始录入信息')
+            return
 
         if PANDAS_AVAILABLE:
             self._render_pandas_table(rosters)

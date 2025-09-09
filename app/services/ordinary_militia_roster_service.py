@@ -92,6 +92,11 @@ class OrdinaryMilitiaRosterService:
         fill_date_end: Optional[date] = None,
     ) -> List[OrdinaryMilitiaRoster]:
         """根据筛选条件获取花名册记录"""
+        # 清理空字符串参数
+        county = county.strip() if county and county.strip() else None
+        town = town.strip() if town and town.strip() else None
+        village = village.strip() if village and village.strip() else None
+
         return self.repository.get_rosters_by_filters(
             county, town, village, fill_date_start, fill_date_end
         )

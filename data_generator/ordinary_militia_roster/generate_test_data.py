@@ -846,7 +846,9 @@ def generate_simple_test_data():
         try:
             roster = ordinary_militia_roster_service.create_roster(roster_data)
             created_count += 1
-            print(f"✅ 创建成功: {roster.name} - {roster.position} - {roster.county} {roster.town} {roster.village}")
+            print(
+                f"✅ 创建成功: {roster.name} - {roster.position} - {roster.county} {roster.town} {roster.village}"
+            )
         except Exception as e:
             print(f"❌ 创建失败: {roster_data['name']} - {str(e)}")
 
