@@ -151,7 +151,7 @@ class OrdinaryMilitiaRosterPage:
 
                 with fill_col1:
                     fill_date_start = st.date_input(
-                        "开始日期",
+                        "填报时间 - 开始日期",
                         value=None,
                         help="选择填报时间起始日期",
                         key="ordinary_roster_fill_date_start_filter",

@@ -98,7 +98,7 @@ class MilitiaManagementPage:
             with col1:
                 # 关键字筛选
                 keyword = st.text_input(
-                    "🔍 关键字搜索",
+                    "关键字搜索",
                     placeholder="输入关键字进行搜索",
                     help="支持模糊匹配姓名、联系方式、身份证号和所在单位",
                     value=(
@@ -112,7 +112,7 @@ class MilitiaManagementPage:
             with col2:
                 # 部职别筛选
                 position_filter = st.selectbox(
-                    "🎖️ 部职别筛选",
+                    "部职别筛选",
                     [
                         "全部",
                         "连长",
@@ -139,7 +139,7 @@ class MilitiaManagementPage:
                 enlist_col1, enlist_col2 = st.columns(2)
                 with enlist_col1:
                     enlist_start = st.date_input(
-                        "🎯 入伍 - 开始日期",
+                        "入伍 - 开始日期",
                         value=(
                             None
                             if reset_filters
@@ -167,7 +167,7 @@ class MilitiaManagementPage:
                 birth_col1, birth_col2 = st.columns(2)
                 with birth_col1:
                     birth_start = st.date_input(
-                        "📅 出生 - 开始日期",
+                        "出生 - 开始日期",
                         value=(
                             None
                             if reset_filters

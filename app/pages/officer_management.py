@@ -99,7 +99,7 @@ class OfficerManagementPage:
             with col1:
                 # 关键字筛选
                 keyword = st.text_input(
-                    "🔍 关键字搜索",
+                    "关键字搜索",
                     placeholder="输入姓名或联系方式进行搜索",
                     help="支持模糊匹配姓名和联系方式",
                     value=(
@@ -112,11 +112,11 @@ class OfficerManagementPage:
 
             with col2:
                 # 出生年月区间筛选
-                # st.markdown("📅 出生年月筛选")
+                # st.markdown("出生年月筛选")
                 birth_col1, birth_col2 = st.columns(2)
                 with birth_col1:
                     birth_start = st.date_input(
-                        "📅 出生 - 开始日期",
+                        "出生 - 开始日期",
                         value=(
                             None
                             if reset_filters
@@ -145,7 +145,7 @@ class OfficerManagementPage:
                 work_col1, work_col2 = st.columns(2)
                 with work_col1:
                     work_start = st.date_input(
-                        "💼 任职 - 开始日期",
+                        "任职 - 开始日期",
                         value=(
                             None
                             if reset_filters
