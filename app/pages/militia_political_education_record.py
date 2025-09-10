@@ -9,7 +9,6 @@ from datetime import date, datetime
 from typing import List
 
 import streamlit as st
-from streamlit_quill import st_quill
 
 # 尝试导入pandas，如果失败则使用简单表格
 try:
@@ -23,6 +22,7 @@ from ..models.militia_political_education_record import MilitiaPoliticalEducatio
 from ..services.militia_political_education_record_service import (
     militia_political_education_record_service,
 )
+from ..utils.chinese_quill_editor import ChineseQuillEditor
 
 
 class MilitiaPoliticalEducationRecordPage:
@@ -37,43 +37,6 @@ class MilitiaPoliticalEducationRecordPage:
     def render(self):
         """渲染页面"""
         st.header("📚 民兵政治教育记录本")
-
-        # 添加CSS样式优化中文显示
-        st.markdown(
-            """
-        <style>
-        .ql-editor {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif !important;
-            line-height: 1.6;
-            font-size: 14px;
-            color: #333;
-        }
-        .ql-toolbar {
-            border-top: 1px solid #ccc;
-            border-left: 1px solid #ccc;
-            border-right: 1px solid #ccc;
-            background-color: #f8f9fa;
-        }
-        .ql-container {
-            border-bottom: 1px solid #ccc;
-            border-left: 1px solid #ccc;
-            border-right: 1px solid #ccc;
-            background-color: white;
-        }
-        .ql-editor h1, .ql-editor h2, .ql-editor h3 {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif !important;
-            color: #333;
-        }
-        .ql-editor p {
-            margin-bottom: 12px;
-        }
-        .ql-editor ul, .ql-editor ol {
-            padding-left: 24px;
-        }
-        </style>
-        """,
-            unsafe_allow_html=True,
-        )
 
         try:
             # 筛选器
@@ -111,14 +74,23 @@ class MilitiaPoliticalEducationRecordPage:
 
     def _render_filters(self):
         """渲染筛选器"""
+        # 检查是否需要重置筛选条件
+        reset_filters = st.session_state.get("reset_filters", False)
+        if reset_filters:
+            st.session_state.reset_filters = False
+
         with st.expander("筛选条件", expanded=False):
             col1, col2, col3, col4 = st.columns([2, 2, 3, 1])
 
             with col1:
                 lesson_name_keyword = st.text_input(
                     "授课名称",
-                    value=st.session_state.get(
-                        "political_education_lesson_name_filter", ""
+                    value=(
+                        ""
+                        if reset_filters
+                        else st.session_state.get(
+                            "political_education_lesson_name_filter", ""
+                        )
                     ),
                     placeholder="输入关键字搜索",
                     key="political_education_lesson_name_filter",
@@ -127,8 +99,12 @@ class MilitiaPoliticalEducationRecordPage:
             with col2:
                 instructor_keyword = st.text_input(
                     "授课人",
-                    value=st.session_state.get(
-                        "political_education_instructor_filter", ""
+                    value=(
+                        ""
+                        if reset_filters
+                        else st.session_state.get(
+                            "political_education_instructor_filter", ""
+                        )
                     ),
                     placeholder="输入关键字搜索",
                     key="political_education_instructor_filter",
@@ -139,8 +115,12 @@ class MilitiaPoliticalEducationRecordPage:
                 with date_col1:
                     lesson_date_start = st.date_input(
                         "授课时间 - 开始日期",
-                        value=st.session_state.get(
-                            "political_education_lesson_date_start"
+                        value=(
+                            None
+                            if reset_filters
+                            else st.session_state.get(
+                                "political_education_lesson_date_start"
+                            )
                         ),
                         help="选择授课时间起始日期",
                         key="political_education_lesson_date_start",
@@ -148,8 +128,12 @@ class MilitiaPoliticalEducationRecordPage:
                 with date_col2:
                     lesson_date_end = st.date_input(
                         "结束日期",
-                        value=st.session_state.get(
-                            "political_education_lesson_date_end"
+                        value=(
+                            None
+                            if reset_filters
+                            else st.session_state.get(
+                                "political_education_lesson_date_end"
+                            )
                         ),
                         help="选择授课时间结束日期",
                         key="political_education_lesson_date_end",
@@ -177,7 +161,16 @@ class MilitiaPoliticalEducationRecordPage:
 
         with col5:
             if st.button("🔄 重置"):
+                # 清空已选择的行
                 st.session_state.selected_militia_political_education_records = []
+                # 设置重置筛选条件标志
+                st.session_state.reset_filters = True
+                # 设置刚刚重置的标志，避免弹出toast
+                st.session_state.just_reset = True
+                # 重置表格计数器，强制重新渲染data_editor
+                st.session_state.table_reset_counter = (
+                    st.session_state.get("table_reset_counter", 0) + 1
+                )
                 st.rerun()
 
         with col6:
@@ -230,7 +223,16 @@ class MilitiaPoliticalEducationRecordPage:
 
         with col5:
             if st.button("🔄 重置"):
+                # 清空已选择的行
                 st.session_state.selected_militia_political_education_records = []
+                # 设置重置筛选条件标志
+                st.session_state.reset_filters = True
+                # 设置刚刚重置的标志，避免弹出toast
+                st.session_state.just_reset = True
+                # 重置表格计数器，强制重新渲染data_editor
+                st.session_state.table_reset_counter = (
+                    st.session_state.get("table_reset_counter", 0) + 1
+                )
                 st.rerun()
 
         with col6:
@@ -265,9 +267,13 @@ class MilitiaPoliticalEducationRecordPage:
 
         df = pd.DataFrame(table_data)
 
+        # 为data_editor创建一个唯一的key，当需要重置时会改变
+        editor_key = f"political_education_record_table_{st.session_state.get('table_reset_counter', 0)}"
+
         # 使用data_editor显示可编辑表格
         edited_df = st.data_editor(
             df,
+            key=editor_key,
             use_container_width=True,
             hide_index=True,
             num_rows="fixed",
@@ -296,7 +302,6 @@ class MilitiaPoliticalEducationRecordPage:
                 "参加人数": st.column_config.NumberColumn("参加人数", width="small"),
                 "ID": None,  # 隐藏ID列
             },
-            key="political_education_record_table",
         )
 
         # 处理选中状态变化
@@ -310,8 +315,11 @@ class MilitiaPoliticalEducationRecordPage:
             # 更新session state中的选中记录
             st.session_state.selected_militia_political_education_records = selected_ids
 
-        # 显示选择状态
-        if st.session_state.selected_militia_political_education_records:
+        # 显示选择状态（避免在重置时弹出toast）
+        if (
+            st.session_state.selected_militia_political_education_records
+            and not st.session_state.get("just_reset", False)
+        ):
             selected_count = len(
                 st.session_state.selected_militia_political_education_records
             )
@@ -323,6 +331,10 @@ class MilitiaPoliticalEducationRecordPage:
                 if record:
                     selected_names.append(record.lesson_name)
             st.toast(f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names)}")
+
+        # 清除重置标志
+        if st.session_state.get("just_reset", False):
+            st.session_state.just_reset = False
 
     def _render_simple_table(self, records: List[MilitiaPoliticalEducationRecord]):
         """简单表格渲染（无pandas）"""
@@ -360,153 +372,145 @@ class MilitiaPoliticalEducationRecordPage:
     def _show_add_record_dialog(self):
         """显示新增记录对话框"""
         try:
-            # 主要内容（在form外面）
-            st.subheader("主要内容")
-            main_content = st_quill(
-                placeholder="请输入主要内容...",
-                html=True,
-                key="add_main_content_quill",
-                toolbar=[
-                    [{"header": [1, 2, 3, False]}],
-                    ["bold", "italic", "underline"],
-                    [{"list": "ordered"}, {"list": "bullet"}],
-                    [{"indent": "-1"}, {"indent": "+1"}],
-                    [{"align": ["", "center", "right", "justify"]}],
-                    [{"color": []}, {"background": []}],
-                    ["blockquote"],
-                    ["clean"],
-                ],
+            # 基本信息（不在表单中，避免与rich text editor冲突）
+            st.subheader("基本信息")
+            col1, col2 = st.columns(2)
+
+            with col1:
+                lesson_name = st.text_input(
+                    "授课名称 *", placeholder="请输入授课名称", key="add_lesson_name"
+                )
+                lesson_name_error_placeholder = st.empty()
+
+                instructor = st.text_input(
+                    "授课人 *", placeholder="请输入授课人", key="add_instructor"
+                )
+                instructor_error_placeholder = st.empty()
+
+                lesson_date = st.date_input(
+                    "授课时间 *",
+                    value=datetime.now().date(),
+                    help="请选择授课时间",
+                    key="add_lesson_date",
+                )
+                lesson_date_error_placeholder = st.empty()
+
+            with col2:
+                lesson_location = st.text_input(
+                    "授课地点 *",
+                    placeholder="请输入授课地点",
+                    key="add_lesson_location",
+                )
+                lesson_location_error_placeholder = st.empty()
+
+                participating_unit = st.text_input(
+                    "参加单位 *",
+                    placeholder="请输入参加单位",
+                    key="add_participating_unit",
+                )
+                participating_unit_error_placeholder = st.empty()
+
+                participant_count = st.number_input(
+                    "参加人数 *",
+                    min_value=1,
+                    value=1,
+                    step=1,
+                    help="请输入参加人数",
+                    key="add_participant_count",
+                )
+
+            # 备注
+            remarks = st.text_area(
+                "备注", placeholder="请输入备注信息", key="add_remarks"
             )
 
-            with st.form("add_political_education_record_form"):
-                # 基本信息
-                st.subheader("基本信息")
-                col1, col2 = st.columns(2)
+            # 主要内容编辑器
+            st.subheader("主要内容")
+            main_content = ChineseQuillEditor.render_editor(
+                key="add_main_content_quill", value=""
+            )
 
-                with col1:
-                    lesson_name = st.text_input(
-                        "授课名称 *", placeholder="请输入授课名称"
-                    )
-                    lesson_name_error_placeholder = st.empty()
+            # 操作按钮区域（最后显示）
+            st.markdown("---")  # 分隔线
+            col_submit1, col_submit2 = st.columns([1, 1])
+            with col_submit1:
+                if st.button("保存", type="primary", use_container_width=True):
+                    # 清除之前的错误信息
+                    lesson_name_error_placeholder.empty()
+                    instructor_error_placeholder.empty()
+                    lesson_date_error_placeholder.empty()
+                    lesson_location_error_placeholder.empty()
+                    participating_unit_error_placeholder.empty()
 
-                    instructor = st.text_input("授课人 *", placeholder="请输入授课人")
-                    instructor_error_placeholder = st.empty()
+                    # 收集验证错误
+                    validation_errors = {}
 
-                    lesson_date = st.date_input(
-                        "授课时间 *", value=datetime.now().date(), help="请选择授课时间"
-                    )
-                    lesson_date_error_placeholder = st.empty()
+                    # 验证必填字段
+                    if not lesson_name or not lesson_name.strip():
+                        validation_errors["lesson_name"] = "请输入授课名称"
+                    if not instructor or not instructor.strip():
+                        validation_errors["instructor"] = "请输入授课人"
+                    if not lesson_date:
+                        validation_errors["lesson_date"] = "请选择授课时间"
+                    if not lesson_location or not lesson_location.strip():
+                        validation_errors["lesson_location"] = "请输入授课地点"
+                    if not participating_unit or not participating_unit.strip():
+                        validation_errors["participating_unit"] = "请输入参加单位"
 
-                with col2:
-                    lesson_location = st.text_input(
-                        "授课地点 *", placeholder="请输入授课地点"
-                    )
-                    lesson_location_error_placeholder = st.empty()
-
-                    participating_unit = st.text_input(
-                        "参加单位 *", placeholder="请输入参加单位"
-                    )
-                    participating_unit_error_placeholder = st.empty()
-
-                    participant_count = st.number_input(
-                        "参加人数 *",
-                        min_value=1,
-                        value=1,
-                        step=1,
-                        help="请输入参加人数",
-                    )
-
-                # 备注
-                remarks = st.text_area("备注", placeholder="请输入备注信息")
-
-                # 提交按钮
-                col_submit1, col_submit2 = st.columns([1, 1])
-                with col_submit1:
-                    if st.form_submit_button("保存", type="primary"):
-                        # 清除之前的错误信息
-                        lesson_name_error_placeholder.empty()
-                        instructor_error_placeholder.empty()
-                        lesson_date_error_placeholder.empty()
-                        lesson_location_error_placeholder.empty()
-                        participating_unit_error_placeholder.empty()
-
-                        # 收集验证错误
-                        validation_errors = {}
-
-                        # 验证必填字段
-                        if not lesson_name or not lesson_name.strip():
-                            validation_errors["lesson_name"] = "请输入授课名称"
-                        if not instructor or not instructor.strip():
-                            validation_errors["instructor"] = "请输入授课人"
-                        if not lesson_date:
-                            validation_errors["lesson_date"] = "请选择授课时间"
-                        if not lesson_location or not lesson_location.strip():
-                            validation_errors["lesson_location"] = "请输入授课地点"
-                        if not participating_unit or not participating_unit.strip():
-                            validation_errors["participating_unit"] = "请输入参加单位"
-
-                        if validation_errors:
-                            # 显示字段级错误信息
-                            for field_name, error_msg in validation_errors.items():
-                                if field_name == "lesson_name":
-                                    lesson_name_error_placeholder.error(
-                                        f"❌ {error_msg}"
-                                    )
-                                elif field_name == "instructor":
-                                    instructor_error_placeholder.error(
-                                        f"❌ {error_msg}"
-                                    )
-                                elif field_name == "lesson_date":
-                                    lesson_date_error_placeholder.error(
-                                        f"❌ {error_msg}"
-                                    )
-                                elif field_name == "lesson_location":
-                                    lesson_location_error_placeholder.error(
-                                        f"❌ {error_msg}"
-                                    )
-                                elif field_name == "participating_unit":
-                                    participating_unit_error_placeholder.error(
-                                        f"❌ {error_msg}"
-                                    )
-
-                            # 使用toast显示总体提示
-                            error_count = len(validation_errors)
-                            st.toast(
-                                f"⚠️ 发现 {error_count} 个验证错误，请检查表单", icon="⚠️"
-                            )
-                            return
-
-                        try:
-                            # 构建数据
-                            record_data = {
-                                "lesson_name": lesson_name.strip(),
-                                "instructor": instructor.strip(),
-                                "lesson_date": lesson_date,
-                                "lesson_location": lesson_location.strip(),
-                                "participating_unit": participating_unit.strip(),
-                                "participant_count": participant_count,
-                                "main_content": main_content if main_content else None,
-                                "remarks": remarks.strip() if remarks else None,
-                            }
-
-                            # 创建记录
-                            if self.record_service.create_record(record_data):
-                                st.success(f"成功添加政治教育记录: {lesson_name}")
-                                st.toast(
-                                    f"🎉 {lesson_name} 已成功添加到系统", icon="✅"
+                    if validation_errors:
+                        # 显示字段级错误信息
+                        for field_name, error_msg in validation_errors.items():
+                            if field_name == "lesson_name":
+                                lesson_name_error_placeholder.error(f"❌ {error_msg}")
+                            elif field_name == "instructor":
+                                instructor_error_placeholder.error(f"❌ {error_msg}")
+                            elif field_name == "lesson_date":
+                                lesson_date_error_placeholder.error(f"❌ {error_msg}")
+                            elif field_name == "lesson_location":
+                                lesson_location_error_placeholder.error(
+                                    f"❌ {error_msg}"
                                 )
-                                st.rerun()
-                            else:
-                                st.error("添加失败，请检查数据后重试")
-                                st.toast("添加失败，请检查数据后重试", icon="❌")
+                            elif field_name == "participating_unit":
+                                participating_unit_error_placeholder.error(
+                                    f"❌ {error_msg}"
+                                )
 
-                        except Exception as e:
-                            st.error(f"添加时发生错误: {str(e)}")
-                            st.toast(f"添加失败: {str(e)}", icon="❌")
+                        # 使用toast显示总体提示
+                        error_count = len(validation_errors)
+                        st.toast(
+                            f"⚠️ 发现 {error_count} 个验证错误，请检查表单", icon="⚠️"
+                        )
+                        return
 
-                with col_submit2:
-                    if st.form_submit_button("取消"):
-                        st.rerun()
+                    try:
+                        # 构建数据
+                        record_data = {
+                            "lesson_name": lesson_name.strip(),
+                            "instructor": instructor.strip(),
+                            "lesson_date": lesson_date,
+                            "lesson_location": lesson_location.strip(),
+                            "participating_unit": participating_unit.strip(),
+                            "participant_count": participant_count,
+                            "main_content": main_content if main_content else None,
+                            "remarks": remarks.strip() if remarks else None,
+                        }
+
+                        # 创建记录
+                        if self.record_service.create_record(record_data):
+                            st.success(f"成功添加政治教育记录: {lesson_name}")
+                            st.toast(f"🎉 {lesson_name} 已成功添加到系统", icon="✅")
+                            st.rerun()
+                        else:
+                            st.error("添加失败，请检查数据后重试")
+                            st.toast("添加失败，请检查数据后重试", icon="❌")
+
+                    except Exception as e:
+                        st.error(f"添加时发生错误: {str(e)}")
+                        st.toast(f"添加失败: {str(e)}", icon="❌")
+
+            with col_submit2:
+                if st.button("取消", use_container_width=True):
+                    st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
@@ -569,168 +573,166 @@ class MilitiaPoliticalEducationRecordPage:
                 st.error("记录不存在")
                 return
 
-            # 主要内容（在form外面）
-            st.subheader("主要内容")
-            main_content = st_quill(
-                value=record.main_content or "",
-                placeholder="请输入主要内容...",
-                html=True,
-                key=f"edit_main_content_quill_{record_id}",
-                toolbar=[
-                    [{"header": [1, 2, 3, False]}],
-                    ["bold", "italic", "underline"],
-                    [{"list": "ordered"}, {"list": "bullet"}],
-                    [{"indent": "-1"}, {"indent": "+1"}],
-                    [{"align": ["", "center", "right", "justify"]}],
-                    [{"color": []}, {"background": []}],
-                    ["blockquote"],
-                    ["clean"],
-                ],
-            )
+            # 基本信息（不在表单中，避免与rich text editor冲突）
+            st.subheader("基本信息")
+            col1, col2 = st.columns(2)
 
-            with st.form("edit_political_education_record_form"):
-                # 基本信息
-                st.subheader("基本信息")
-                col1, col2 = st.columns(2)
+            with col1:
+                lesson_name = st.text_input(
+                    "授课名称 *",
+                    value=record.lesson_name or "",
+                    placeholder="请输入授课名称",
+                    key=f"edit_lesson_name_{record_id}",
+                )
+                lesson_name_error_placeholder = st.empty()
 
-                with col1:
-                    lesson_name = st.text_input(
-                        "授课名称 *",
-                        value=record.lesson_name or "",
-                        placeholder="请输入授课名称",
-                    )
-                    lesson_name_error_placeholder = st.empty()
+                instructor = st.text_input(
+                    "授课人 *",
+                    value=record.instructor or "",
+                    placeholder="请输入授课人",
+                    key=f"edit_instructor_{record_id}",
+                )
+                instructor_error_placeholder = st.empty()
 
-                    instructor = st.text_input(
-                        "授课人 *",
-                        value=record.instructor or "",
-                        placeholder="请输入授课人",
-                    )
-                    instructor_error_placeholder = st.empty()
+                lesson_date = st.date_input(
+                    "授课时间 *",
+                    value=record.lesson_date or datetime.now().date(),
+                    help="请选择授课时间",
+                    key=f"edit_lesson_date_{record_id}",
+                )
+                lesson_date_error_placeholder = st.empty()
 
-                    lesson_date = st.date_input(
-                        "授课时间 *",
-                        value=record.lesson_date or datetime.now().date(),
-                        help="请选择授课时间",
-                    )
-                    lesson_date_error_placeholder = st.empty()
+            with col2:
+                lesson_location = st.text_input(
+                    "授课地点 *",
+                    value=record.lesson_location or "",
+                    placeholder="请输入授课地点",
+                    key=f"edit_lesson_location_{record_id}",
+                )
+                lesson_location_error_placeholder = st.empty()
 
-                with col2:
-                    lesson_location = st.text_input(
-                        "授课地点 *",
-                        value=record.lesson_location or "",
-                        placeholder="请输入授课地点",
-                    )
-                    lesson_location_error_placeholder = st.empty()
+                participating_unit = st.text_input(
+                    "参加单位 *",
+                    value=record.participating_unit or "",
+                    placeholder="请输入参加单位",
+                    key=f"edit_participating_unit_{record_id}",
+                )
+                participating_unit_error_placeholder = st.empty()
 
-                    participating_unit = st.text_input(
-                        "参加单位 *",
-                        value=record.participating_unit or "",
-                        placeholder="请输入参加单位",
-                    )
-                    participating_unit_error_placeholder = st.empty()
-
-                    participant_count = st.number_input(
-                        "参加人数 *",
-                        min_value=1,
-                        value=record.participant_count or 1,
-                        step=1,
-                        help="请输入参加人数",
-                    )
-
-                # 备注
-                remarks = st.text_area(
-                    "备注", value=record.remarks or "", placeholder="请输入备注信息"
+                participant_count = st.number_input(
+                    "参加人数 *",
+                    min_value=1,
+                    value=record.participant_count or 1,
+                    step=1,
+                    help="请输入参加人数",
+                    key=f"edit_participant_count_{record_id}",
                 )
 
-                # 提交按钮
-                col_submit1, col_submit2 = st.columns([1, 1])
-                with col_submit1:
-                    if st.form_submit_button("保存", type="primary"):
-                        # 清除之前的错误信息
-                        lesson_name_error_placeholder.empty()
-                        instructor_error_placeholder.empty()
-                        lesson_date_error_placeholder.empty()
-                        lesson_location_error_placeholder.empty()
-                        participating_unit_error_placeholder.empty()
+            # 备注
+            remarks = st.text_area(
+                "备注",
+                value=record.remarks or "",
+                placeholder="请输入备注信息",
+                key=f"edit_remarks_{record_id}",
+            )
 
-                        # 收集验证错误
-                        validation_errors = {}
+            # 主要内容编辑器
+            st.subheader("主要内容")
+            main_content = ChineseQuillEditor.render_editor(
+                key=f"edit_main_content_quill_{record_id}",
+                placeholder="请输入主要内容...",
+                value=record.main_content or "",
+                apply_styles=True,
+            )
 
-                        # 验证必填字段
-                        if not lesson_name or not lesson_name.strip():
-                            validation_errors["lesson_name"] = "请输入授课名称"
-                        if not instructor or not instructor.strip():
-                            validation_errors["instructor"] = "请输入授课人"
-                        if not lesson_date:
-                            validation_errors["lesson_date"] = "请选择授课时间"
-                        if not lesson_location or not lesson_location.strip():
-                            validation_errors["lesson_location"] = "请输入授课地点"
-                        if not participating_unit or not participating_unit.strip():
-                            validation_errors["participating_unit"] = "请输入参加单位"
+            # 操作按钮区域（最后显示）
+            st.markdown("---")  # 分隔线
+            col_submit1, col_submit2 = st.columns([1, 1])
+            with col_submit1:
+                if st.button(
+                    "保存",
+                    type="primary",
+                    use_container_width=True,
+                    key=f"save_edit_{record_id}",
+                ):
+                    # 清除之前的错误信息
+                    lesson_name_error_placeholder.empty()
+                    instructor_error_placeholder.empty()
+                    lesson_date_error_placeholder.empty()
+                    lesson_location_error_placeholder.empty()
+                    participating_unit_error_placeholder.empty()
 
-                        if validation_errors:
-                            # 显示字段级错误信息
-                            for field_name, error_msg in validation_errors.items():
-                                if field_name == "lesson_name":
-                                    lesson_name_error_placeholder.error(
-                                        f"❌ {error_msg}"
-                                    )
-                                elif field_name == "instructor":
-                                    instructor_error_placeholder.error(
-                                        f"❌ {error_msg}"
-                                    )
-                                elif field_name == "lesson_date":
-                                    lesson_date_error_placeholder.error(
-                                        f"❌ {error_msg}"
-                                    )
-                                elif field_name == "lesson_location":
-                                    lesson_location_error_placeholder.error(
-                                        f"❌ {error_msg}"
-                                    )
-                                elif field_name == "participating_unit":
-                                    participating_unit_error_placeholder.error(
-                                        f"❌ {error_msg}"
-                                    )
+                    # 收集验证错误
+                    validation_errors = {}
 
-                            # 使用toast显示总体提示
-                            error_count = len(validation_errors)
-                            st.toast(
-                                f"⚠️ 发现 {error_count} 个验证错误，请检查表单", icon="⚠️"
-                            )
-                            return
+                    # 验证必填字段
+                    if not lesson_name or not lesson_name.strip():
+                        validation_errors["lesson_name"] = "请输入授课名称"
+                    if not instructor or not instructor.strip():
+                        validation_errors["instructor"] = "请输入授课人"
+                    if not lesson_date:
+                        validation_errors["lesson_date"] = "请选择授课时间"
+                    if not lesson_location or not lesson_location.strip():
+                        validation_errors["lesson_location"] = "请输入授课地点"
+                    if not participating_unit or not participating_unit.strip():
+                        validation_errors["participating_unit"] = "请输入参加单位"
 
-                        try:
-                            # 构建更新数据
-                            update_data = {
-                                "lesson_name": lesson_name.strip(),
-                                "instructor": instructor.strip(),
-                                "lesson_date": lesson_date,
-                                "lesson_location": lesson_location.strip(),
-                                "participating_unit": participating_unit.strip(),
-                                "participant_count": participant_count,
-                                "main_content": main_content if main_content else None,
-                                "remarks": remarks.strip() if remarks else None,
-                            }
+                    if validation_errors:
+                        # 显示字段级错误信息
+                        for field_name, error_msg in validation_errors.items():
+                            if field_name == "lesson_name":
+                                lesson_name_error_placeholder.error(f"❌ {error_msg}")
+                            elif field_name == "instructor":
+                                instructor_error_placeholder.error(f"❌ {error_msg}")
+                            elif field_name == "lesson_date":
+                                lesson_date_error_placeholder.error(f"❌ {error_msg}")
+                            elif field_name == "lesson_location":
+                                lesson_location_error_placeholder.error(
+                                    f"❌ {error_msg}"
+                                )
+                            elif field_name == "participating_unit":
+                                participating_unit_error_placeholder.error(
+                                    f"❌ {error_msg}"
+                                )
 
-                            # 更新记录
-                            if self.record_service.update_record(
-                                record_id, update_data
-                            ):
-                                st.success(f"成功更新政治教育记录: {lesson_name}")
-                                st.toast(f"🎉 {lesson_name} 更新成功", icon="✅")
-                                st.rerun()
-                            else:
-                                st.error("修改失败，请检查数据后重试")
-                                st.toast("修改失败，请检查数据后重试", icon="❌")
+                        # 使用toast显示总体提示
+                        error_count = len(validation_errors)
+                        st.toast(
+                            f"⚠️ 发现 {error_count} 个验证错误，请检查表单", icon="⚠️"
+                        )
+                        return
 
-                        except Exception as e:
-                            st.error(f"修改时发生错误: {str(e)}")
-                            st.toast(f"修改失败: {str(e)}", icon="❌")
+                    try:
+                        # 构建更新数据
+                        update_data = {
+                            "lesson_name": lesson_name.strip(),
+                            "instructor": instructor.strip(),
+                            "lesson_date": lesson_date,
+                            "lesson_location": lesson_location.strip(),
+                            "participating_unit": participating_unit.strip(),
+                            "participant_count": participant_count,
+                            "main_content": main_content if main_content else None,
+                            "remarks": remarks.strip() if remarks else None,
+                        }
 
-                with col_submit2:
-                    if st.form_submit_button("取消"):
-                        st.rerun()
+                        # 更新记录
+                        if self.record_service.update_record(record_id, update_data):
+                            st.success(f"成功更新政治教育记录: {lesson_name}")
+                            st.toast(f"🎉 {lesson_name} 更新成功", icon="✅")
+                            st.rerun()
+                        else:
+                            st.error("修改失败，请检查数据后重试")
+                            st.toast("修改失败，请检查数据后重试", icon="❌")
+
+                    except Exception as e:
+                        st.error(f"修改时发生错误: {str(e)}")
+                        st.toast(f"修改失败: {str(e)}", icon="❌")
+
+            with col_submit2:
+                if st.button(
+                    "取消", use_container_width=True, key=f"cancel_edit_{record_id}"
+                ):
+                    st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
