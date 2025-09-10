@@ -497,13 +497,16 @@ class MilitiaOutingRegisterPage:
 
                         if success_count > 0:
                             st.success(f"✅ 成功删除 {success_count} 条记录")
+                            st.toast(f"🗑️ 已成功删除 {success_count} 条记录", icon="✅")
                             # 清除选择状态
                             st.session_state.selected_militia_outing_registers = []
                             st.rerun()
                         else:
                             st.error("删除失败")
+                            st.toast("删除失败", icon="❌")
                     except Exception as e:
                         st.error(f"删除时发生错误: {str(e)}")
+                        st.toast(f"删除失败: {str(e)}", icon="❌")
 
             with col2:
                 if st.button("❌ 取消", use_container_width=True):
@@ -677,7 +680,6 @@ class MilitiaOutingRegisterPage:
                         }
 
                         if self.register_service.create_register(register_data):
-                            st.success("✅ 民兵外出登记新增成功！")
                             # 清除表单数据
                             st.session_state.add_militia_outing_register_form_data = {}
                             st.rerun()
@@ -687,7 +689,9 @@ class MilitiaOutingRegisterPage:
                     except Exception as e:
                         st.error(f"新增时发生错误: {str(e)}")
                 else:
-                    st.error("请填写所有必填字段")
+                    # 使用toast显示总体提示
+                    error_count = len(errors)
+                    st.toast(f"⚠️ 发现 {error_count} 个验证错误，请检查表单", icon="⚠️")
 
     @st.dialog("查看民兵外出登记详情", width="large")
     def _show_view_dialog(self, register_id: int):
@@ -1018,7 +1022,11 @@ class MilitiaOutingRegisterPage:
                         except Exception as e:
                             st.error(f"修改时发生错误: {str(e)}")
                     else:
-                        st.error("请填写所有必填字段")
+                        # 使用toast显示总体提示
+                        error_count = len(errors)
+                        st.toast(
+                            f"⚠️ 发现 {error_count} 个验证错误，请检查表单", icon="⚠️"
+                        )
 
         except Exception as e:
             st.error(f"加载编辑页面时发生错误: {str(e)}")
