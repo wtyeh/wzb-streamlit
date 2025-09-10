@@ -2,6 +2,7 @@
 民兵外出登记本仓储类
 """
 
+from datetime import date
 from typing import Any, Dict, List, Optional
 
 from sqlalchemy import and_, asc, desc, func
@@ -29,20 +30,41 @@ class MilitiaOutingRegisterRepository:
             return []
 
     def get_registers_by_filters(
-        self, year: Optional[int] = None, unit: Optional[str] = None
+        self,
+        name_keyword: Optional[str] = None,
+        outing_start_date: Optional[date] = None,
+        outing_end_date: Optional[date] = None,
+        return_start_date: Optional[date] = None,
+        return_end_date: Optional[date] = None,
     ) -> List[MilitiaOutingRegister]:
-        """根据年度和单位筛选登记记录"""
+        """根据筛选条件获取登记记录"""
         try:
             query = self.session.query(MilitiaOutingRegister)
 
-            # 年度筛选
-            if year:
-                query = query.filter(MilitiaOutingRegister.year == year)
-
-            # 单位筛选
-            if unit and unit != "全部":
+            # 姓名模糊匹配
+            if name_keyword and name_keyword.strip():
                 query = query.filter(
-                    MilitiaOutingRegister.unit_filter.like(f"%{unit}%")
+                    MilitiaOutingRegister.name.like(f"%{name_keyword.strip()}%")
+                )
+
+            # 外出时间区间筛选
+            if outing_start_date:
+                query = query.filter(
+                    MilitiaOutingRegister.outing_date >= outing_start_date
+                )
+            if outing_end_date:
+                query = query.filter(
+                    MilitiaOutingRegister.outing_date <= outing_end_date
+                )
+
+            # 归队时间区间筛选
+            if return_start_date:
+                query = query.filter(
+                    MilitiaOutingRegister.actual_return_date >= return_start_date
+                )
+            if return_end_date:
+                query = query.filter(
+                    MilitiaOutingRegister.actual_return_date <= return_end_date
                 )
 
             return query.order_by(desc(MilitiaOutingRegister.outing_date)).all()

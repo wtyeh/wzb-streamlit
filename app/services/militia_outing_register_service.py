@@ -27,10 +27,21 @@ class MilitiaOutingRegisterService:
         return self.repository.get_all_registers()
 
     def get_registers_by_filters(
-        self, year: Optional[int] = None, unit: Optional[str] = None
+        self,
+        name_keyword: Optional[str] = None,
+        outing_start_date: Optional[date] = None,
+        outing_end_date: Optional[date] = None,
+        return_start_date: Optional[date] = None,
+        return_end_date: Optional[date] = None,
     ) -> List[MilitiaOutingRegister]:
         """根据筛选条件获取登记记录"""
-        return self.repository.get_registers_by_filters(year, unit)
+        return self.repository.get_registers_by_filters(
+            name_keyword=name_keyword,
+            outing_start_date=outing_start_date,
+            outing_end_date=outing_end_date,
+            return_start_date=return_start_date,
+            return_end_date=return_end_date,
+        )
 
     def create_register(
         self, register_data: Dict[str, Any]

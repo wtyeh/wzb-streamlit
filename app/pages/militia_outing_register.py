@@ -38,9 +38,29 @@ class MilitiaOutingRegisterPage:
             self._render_filters()
 
             # 加载数据
-            year = st.session_state.get("militia_outing_register_year_filter")
-            unit = st.session_state.get("militia_outing_register_unit_filter")
-            registers = self.register_service.get_registers_by_filters(year, unit)
+            name_keyword = st.session_state.get(
+                "militia_outing_register_name_filter", ""
+            )
+            outing_start_date = st.session_state.get(
+                "militia_outing_register_outing_start_date"
+            )
+            outing_end_date = st.session_state.get(
+                "militia_outing_register_outing_end_date"
+            )
+            return_start_date = st.session_state.get(
+                "militia_outing_register_return_start_date"
+            )
+            return_end_date = st.session_state.get(
+                "militia_outing_register_return_end_date"
+            )
+
+            registers = self.register_service.get_registers_by_filters(
+                name_keyword=name_keyword,
+                outing_start_date=outing_start_date,
+                outing_end_date=outing_end_date,
+                return_start_date=return_start_date,
+                return_end_date=return_end_date,
+            )
 
             # 数据表格
             if registers:
@@ -88,30 +108,57 @@ class MilitiaOutingRegisterPage:
         """渲染筛选器"""
 
         with st.expander("筛选条件", expanded=False):
-            col1, col2, col3 = st.columns([2, 2, 1])
+            col1, col2, col3 = st.columns([1, 2, 2])
 
             with col1:
-                # 单位筛选
-                available_units = self.register_service.get_available_units()
-                selected_unit = st.selectbox(
-                    "单位",
-                    options=available_units,
-                    index=0 if available_units else None,
-                    key="militia_outing_register_unit_filter",
+                # 姓名模糊匹配
+                name_keyword = st.text_input(
+                    "姓名关键字",
+                    value=st.session_state.get(
+                        "militia_outing_register_name_filter", ""
+                    ),
+                    placeholder="输入姓名进行模糊匹配",
+                    key="militia_outing_register_name_filter",
                 )
 
             with col2:
-                # 年度筛选
-                available_years = self.register_service.get_available_years()
-                selected_year = st.selectbox(
-                    "年度",
-                    options=available_years,
-                    index=0 if available_years else None,
-                    key="militia_outing_register_year_filter",
+                fill_col1, fill_col2 = st.columns(2)
+                with fill_col1:
+                    outing_start_date = st.date_input(
+                        "外出 - 开始时间",
+                        value=st.session_state.get(
+                            "militia_outing_register_outing_start_date", None
+                        ),
+                        key="militia_outing_register_outing_start_date",
+                    )
+                with fill_col2:
+                    outing_end_date = st.date_input(
+                        "结束时间",
+                        value=st.session_state.get(
+                            "militia_outing_register_outing_end_date", None
+                        ),
+                        key="militia_outing_register_outing_end_date",
+                    )
+
+        with col3:
+            fill_col1, fill_col2 = st.columns(2)
+            with fill_col1:
+                return_start_date = st.date_input(
+                    "归队 - 开始时间",
+                    value=st.session_state.get(
+                        "militia_outing_register_return_start_date", None
+                    ),
+                    key="militia_outing_register_return_start_date",
                 )
 
-            with col3:
-                st.write("")  # 占位
+            with fill_col2:
+                return_end_date = st.date_input(
+                    "归队 - 结束时间",
+                    value=st.session_state.get(
+                        "militia_outing_register_return_end_date", None
+                    ),
+                    key="militia_outing_register_return_end_date",
+                )
 
     def _render_registers_table(self, registers: List[MilitiaOutingRegister]):
         """渲染民兵外出登记本数据表格"""
@@ -567,32 +614,8 @@ class MilitiaOutingRegisterPage:
             with col2:
                 st.write("")  # 占位
 
-            # 管理信息
-            st.markdown("---")
-            st.subheader("🏢 管理信息")
-            col1, col2 = st.columns(2)
-
-            with col1:
-                unit_filter = st.text_input(
-                    "所属单位",
-                    value=st.session_state.add_militia_outing_register_form_data.get(
-                        "unit_filter", ""
-                    ),
-                    placeholder="请输入所属单位",
-                )
-
-            with col2:
-                year = st.number_input(
-                    "年度",
-                    min_value=2000,
-                    max_value=2100,
-                    value=st.session_state.add_militia_outing_register_form_data.get(
-                        "year", datetime.now().year
-                    ),
-                    step=1,
-                )
-
             # 备注
+            st.markdown("---")
             remarks = st.text_area(
                 "备注",
                 value=st.session_state.add_militia_outing_register_form_data.get(
@@ -650,8 +673,6 @@ class MilitiaOutingRegisterPage:
                             "contact_phone": (
                                 contact_phone.strip() if contact_phone else None
                             ),
-                            "unit_filter": unit_filter.strip() if unit_filter else None,
-                            "year": year,
                             "remarks": remarks.strip() if remarks else None,
                         }
 
@@ -736,20 +757,17 @@ class MilitiaOutingRegisterPage:
 
             st.markdown("---")
 
-            # 联系和管理信息
-            st.markdown("### 📞 联系和管理信息")
+            # 联系信息
+            st.markdown("### 📞 联系信息")
             col1, col2 = st.columns(2)
 
             with col1:
                 st.text_input(
                     "联系电话", value=register.contact_phone or "", disabled=True
                 )
-                st.text_input(
-                    "所属单位", value=register.unit_filter or "", disabled=True
-                )
 
             with col2:
-                st.number_input("年度", value=register.year or 0, disabled=True)
+                st.write("")  # 占位
 
             if register.remarks:
                 st.markdown("### 📝 备注")
@@ -823,8 +841,6 @@ class MilitiaOutingRegisterPage:
                     "planned_return_date": register.planned_return_date,
                     "actual_return_date": register.actual_return_date,
                     "contact_phone": register.contact_phone,
-                    "unit_filter": register.unit_filter,
-                    "year": register.year,
                     "remarks": register.remarks,
                 }
 
@@ -839,8 +855,6 @@ class MilitiaOutingRegisterPage:
                     "planned_return_date": register.planned_return_date,
                     "actual_return_date": register.actual_return_date,
                     "contact_phone": register.contact_phone,
-                    "unit_filter": register.unit_filter,
-                    "year": register.year,
                     "remarks": register.remarks,
                 }
 
@@ -927,31 +941,8 @@ class MilitiaOutingRegisterPage:
                 with col2:
                     st.write("")  # 占位
 
-                # 管理信息
-                st.markdown("---")
-                st.subheader("🏢 管理信息")
-                col1, col2 = st.columns(2)
-
-                with col1:
-                    unit_filter = st.text_input(
-                        "所属单位",
-                        value=st.session_state[edit_form_key].get("unit_filter", "")
-                        or "",
-                        placeholder="请输入所属单位",
-                    )
-
-                with col2:
-                    year = st.number_input(
-                        "年度",
-                        min_value=2000,
-                        max_value=2100,
-                        value=st.session_state[edit_form_key].get(
-                            "year", datetime.now().year
-                        ),
-                        step=1,
-                    )
-
                 # 备注
+                st.markdown("---")
                 remarks = st.text_area(
                     "备注",
                     value=st.session_state[edit_form_key].get("remarks", "") or "",
@@ -1010,10 +1001,6 @@ class MilitiaOutingRegisterPage:
                                 "contact_phone": (
                                     contact_phone.strip() if contact_phone else None
                                 ),
-                                "unit_filter": (
-                                    unit_filter.strip() if unit_filter else None
-                                ),
-                                "year": year,
                                 "remarks": remarks.strip() if remarks else None,
                             }
 
