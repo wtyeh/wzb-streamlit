@@ -26,14 +26,22 @@ class MilitiaImportantMatterService:
     def get_matter_by_id(self, matter_id: int) -> Optional[MilitiaImportantMatter]:
         """根据ID获取要事登记记录"""
         with get_db_context() as session:
-            return self.repository.get_by_id(session, matter_id)
+            matter = self.repository.get_by_id(session, matter_id)
+            if matter:
+                # 将对象从session中分离，使其可以在session关闭后使用
+                session.expunge(matter)
+            return matter
 
     def get_matters_by_filters(
         self, year: Optional[int] = None, unit: Optional[str] = None
     ) -> List[MilitiaImportantMatter]:
         """根据筛选条件获取要事登记记录"""
         with get_db_context() as session:
-            return self.repository.get_by_filters(session, year, unit)
+            matters = self.repository.get_by_filters(session, year, unit)
+            # 将对象从session中分离，使其可以在session关闭后使用
+            for matter in matters:
+                session.expunge(matter)
+            return matters
 
     def create_matter(self, matter_data: dict) -> MilitiaImportantMatter:
         """创建新的要事登记记录"""

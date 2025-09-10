@@ -7,7 +7,7 @@ from datetime import datetime
 from sqlalchemy import Column, Date, DateTime, Integer, String, Text
 from sqlalchemy.orm import validates
 
-from .officer import Base
+from .base import Base
 
 
 class MilitiaImportantMatter(Base):

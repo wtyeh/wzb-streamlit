@@ -5,9 +5,8 @@
 from datetime import date, datetime
 
 from sqlalchemy import Boolean, Column, Date, DateTime, Integer, String, Text
-from sqlalchemy.ext.declarative import declarative_base
 
-from ..database import Base
+from .base import Base
 
 
 class AnnualTrainingRoster(Base):

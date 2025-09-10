@@ -7,7 +7,7 @@ from datetime import date, datetime
 from sqlalchemy import Boolean, Column, Date, DateTime, Integer, String, Text
 from sqlalchemy.orm import validates
 
-from ..database import Base
+from .base import Base
 
 
 class MilitiaOutingRegister(Base):

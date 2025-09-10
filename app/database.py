@@ -10,9 +10,14 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from .models.annual_training_roster import AnnualTrainingRoster
+from .models.base import Base
 from .models.militia import Militia
+from .models.militia_important_matter import MilitiaImportantMatter
 from .models.militia_officer_roster import MilitiaOfficerRoster
-from .models.officer import Base, Officer
+from .models.militia_outing_register import MilitiaOutingRegister
+from .models.militia_political_education_record import MilitiaPoliticalEducationRecord
+from .models.officer import Officer
 from .models.ordinary_militia_roster import OrdinaryMilitiaRoster
 from .models.training_record import TrainingRecord
 

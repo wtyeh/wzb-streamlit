@@ -5,10 +5,9 @@ from datetime import date, datetime
 from typing import Optional
 
 from sqlalchemy import Column, Date, DateTime, Integer, String, Text
-from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import validates
 
-Base = declarative_base()
+from .base import Base
 
 
 class Officer(Base):

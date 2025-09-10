@@ -7,7 +7,7 @@ from datetime import datetime
 from sqlalchemy import Boolean, Column, Date, DateTime, Integer, String
 from sqlalchemy.orm import validates
 
-from .officer import Base
+from .base import Base
 
 
 class OrdinaryMilitiaRoster(Base):

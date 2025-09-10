@@ -8,7 +8,7 @@ from typing import Optional
 from sqlalchemy import Boolean, Date, DateTime, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from ..database import Base
+from .base import Base
 
 
 class MilitiaPoliticalEducationRecord(Base):

@@ -49,10 +49,14 @@ class MilitiaImportantMatterRepository:
         query = session.query(MilitiaImportantMatter)
 
         # 年份筛选
-        if year:
-            query = query.filter(
-                extract("year", MilitiaImportantMatter.record_date) == year
-            )
+        if year and year != "全部":
+            try:
+                year_int = int(year) if isinstance(year, str) else year
+                query = query.filter(
+                    extract("year", MilitiaImportantMatter.record_date) == year_int
+                )
+            except (ValueError, TypeError):
+                pass  # 忽略无效年份
 
         # 单位筛选
         if unit and unit != "全部":

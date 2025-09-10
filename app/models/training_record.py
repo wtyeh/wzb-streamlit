@@ -3,8 +3,8 @@
 """
 from datetime import date, datetime
 from sqlalchemy import Column, Integer, String, Date, Float, Text, DateTime
-from sqlalchemy.ext.declarative import declarative_base
-from app.models.officer import Base
+
+from .base import Base
 
 
 class TrainingRecord(Base):
