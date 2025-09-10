@@ -1021,25 +1021,22 @@ class MilitiaImportantMatterPage:
 
         # 详细记录
         st.subheader("📝 详细记录")
-        col1, col2 = st.columns(2)
 
-        with col1:
-            if matter.weapon_equipment:
-                st.write("**动用武器装备情况**")
-                st.markdown(matter.weapon_equipment, unsafe_allow_html=True)
+        if matter.weapon_equipment:
+            st.write("**动用武器装备情况**")
+            st.markdown(matter.weapon_equipment, unsafe_allow_html=True)
 
-            if matter.work_evaluation:
-                st.write("**工作（训练）情况讲评**")
-                st.markdown(matter.work_evaluation, unsafe_allow_html=True)
+        if matter.work_evaluation:
+            st.write("**工作（训练）情况讲评**")
+            st.markdown(matter.work_evaluation, unsafe_allow_html=True)
 
-        with col2:
-            if matter.ammunition_fuel:
-                st.write("**训练弹药、油料消耗情况**")
-                st.markdown(matter.ammunition_fuel, unsafe_allow_html=True)
+        if matter.ammunition_fuel:
+            st.write("**训练弹药、油料消耗情况**")
+            st.markdown(matter.ammunition_fuel, unsafe_allow_html=True)
 
-            if matter.other_matters:
-                st.write("**其他事项**")
-                st.markdown(matter.other_matters, unsafe_allow_html=True)
+        if matter.other_matters:
+            st.write("**其他事项**")
+            st.markdown(matter.other_matters, unsafe_allow_html=True)
 
         # 签字信息
         st.subheader("✍️ 签字信息")
