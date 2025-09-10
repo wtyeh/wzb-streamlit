@@ -1345,35 +1345,35 @@ class MilitiaImportantMatterPage:
 
         # 修改为每行一个，不再使用2列布局
         st.write("**动用武器装备情况**")
-        weapon_equipment = ChineseQuillEditor.create_editor(
-            value=matter.weapon_equipment or "",
+        weapon_equipment = ChineseQuillEditor.render_editor(
             key=f"edit_weapon_equipment_{matter_id}",
             placeholder="请输入动用武器装备情况...",
-            toolbar_config="compact",
+            value=matter.weapon_equipment or "",
+            apply_styles=True,
         )
 
         st.write("**训练弹药、油料消耗情况**")
-        ammunition_fuel = ChineseQuillEditor.create_editor(
-            value=matter.ammunition_fuel or "",
+        ammunition_fuel = ChineseQuillEditor.render_editor(
             key=f"edit_ammunition_fuel_{matter_id}",
             placeholder="请输入训练弹药、油料消耗情况...",
-            toolbar_config="compact",
+            value=matter.ammunition_fuel or "",
+            apply_styles=True,
         )
 
         st.write("**工作（训练）情况讲评**")
-        work_evaluation = ChineseQuillEditor.create_editor(
-            value=matter.work_evaluation or "",
+        work_evaluation = ChineseQuillEditor.render_editor(
             key=f"edit_work_evaluation_{matter_id}",
             placeholder="请输入工作（训练）情况讲评...",
-            toolbar_config="compact",
+            value=matter.work_evaluation or "",
+            apply_styles=True,
         )
 
         st.write("**其他事项**")
-        other_matters = ChineseQuillEditor.create_editor(
-            value=matter.other_matters or "",
+        other_matters = ChineseQuillEditor.render_editor(
             key=f"edit_other_matters_{matter_id}",
             placeholder="请输入其他事项...",
-            toolbar_config="compact",
+            value=matter.other_matters or "",
+            apply_styles=True,
         )
 
         # 签字信息
