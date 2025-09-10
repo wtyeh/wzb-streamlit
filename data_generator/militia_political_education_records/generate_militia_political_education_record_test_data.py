@@ -135,7 +135,6 @@ def generate_test_data():
 <li>总结与展望</li>
 </ul>
 <p>通过本次学习，大家对{topic}有了更深入的理解和认识。</p>""",
-        
         """<h2>学习重点</h2>
 <p>本次政治教育课程重点学习{topic}的重要意义和核心要求。</p>
 <h3>学习要点：</h3>
@@ -146,7 +145,6 @@ def generate_test_data():
 <li>提高思想认识</li>
 </ol>
 <p><strong>课程总结：</strong>全体参训人员认真学习，积极参与讨论，取得了良好的教育效果。</p>""",
-        
         """<h2>专题讲座纪要</h2>
 <p>围绕{topic}这一重要主题，组织开展专题学习教育。</p>
 <h3>讲座内容：</h3>
@@ -156,7 +154,6 @@ def generate_test_data():
 <li><strong>第三部分：</strong>互动问答环节</li>
 </ul>
 <p>参训人员表现积极，学习效果显著，达到了预期的教育目标。</p>""",
-
         """<h2>教育培训记录</h2>
 <p>组织开展{topic}专题教育培训活动。</p>
 <h3>培训流程：</h3>
@@ -168,7 +165,6 @@ def generate_test_data():
 <li>总结评价反馈</li>
 </ol>
 <p><em>备注：</em>本次培训取得圆满成功，参训人员收获颇丰。</p>""",
-
         """<h2>理论学习活动</h2>
 <p>深入学习贯彻{topic}相关精神，提高思想政治素质。</p>
 <h3>学习形式：</h3>
@@ -178,18 +174,18 @@ def generate_test_data():
 <li>小组研讨交流</li>
 <li>心得体会分享</li>
 </ul>
-<p>通过多种形式的学习，进一步统一了思想，凝聚了共识，增强了使命感和责任感。</p>"""
+<p>通过多种形式的学习，进一步统一了思想，凝聚了共识，增强了使命感和责任感。</p>""",
     ]
 
     try:
         # 清除现有的测试数据（可选）
         existing_count = session.query(MilitiaPoliticalEducationRecord).count()
         print(f"📊 当前数据库中已有 {existing_count} 条记录")
-        
+
         # 生成100条测试记录
         print("🚀 开始生成测试数据...")
         success_count = 0
-        
+
         for i in range(100):
             try:
                 # 随机生成授课时间（过去2年内）
@@ -206,7 +202,7 @@ def generate_test_data():
                 # 生成主要内容，确保HTML格式正确
                 content_template = random.choice(content_templates)
                 main_content = content_template.format(topic=lesson_name)
-                
+
                 # 验证HTML内容长度，避免过长
                 if len(main_content) > 2000:
                     main_content = main_content[:2000] + "..."
@@ -232,7 +228,7 @@ def generate_test_data():
 
                 session.add(record)
                 success_count += 1
-                
+
                 # 每10条提交一次，避免长事务
                 if (i + 1) % 10 == 0:
                     session.commit()
@@ -246,16 +242,19 @@ def generate_test_data():
         # 提交剩余的记录
         session.commit()
         print(f"✅ 成功生成 {success_count} 条民兵政治教育记录测试数据")
-        
+
         # 显示最终统计
         final_count = session.query(MilitiaPoliticalEducationRecord).count()
-        print(f"📈 数据库中现有 {final_count} 条记录（新增 {final_count - existing_count} 条）")
+        print(
+            f"📈 数据库中现有 {final_count} 条记录（新增 {final_count - existing_count} 条）"
+        )
 
     except Exception as e:
         session.rollback()
         print(f"❌ 生成测试数据失败: {str(e)}")
         print(f"📋 错误详情: {type(e).__name__}")
         import traceback
+
         print(f"🔍 堆栈跟踪: {traceback.format_exc()}")
     finally:
         session.close()

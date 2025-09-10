@@ -10,7 +10,9 @@ project_root = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(project_root))
 
 from app.database import get_db_session
-from app.models.militia_political_education_record import MilitiaPoliticalEducationRecord
+from app.models.militia_political_education_record import (
+    MilitiaPoliticalEducationRecord,
+)
 
 
 def clear_test_data():
@@ -28,8 +30,8 @@ def clear_test_data():
 
         # 确认清理操作
         confirm = input(f"⚠️  确定要删除所有 {total_count} 条记录吗？(y/N): ")
-        
-        if confirm.lower() not in ['y', 'yes']:
+
+        if confirm.lower() not in ["y", "yes"]:
             print("❌ 操作已取消")
             return
 
@@ -37,14 +39,14 @@ def clear_test_data():
         updated_count = session.query(MilitiaPoliticalEducationRecord).update(
             {"is_deleted": True}
         )
-        
+
         session.commit()
         print(f"✅ 成功标记 {updated_count} 条记录为已删除")
 
         # 可选：物理删除记录
         physical_delete = input("🗑️  是否要物理删除这些记录？(y/N): ")
-        
-        if physical_delete.lower() in ['y', 'yes']:
+
+        if physical_delete.lower() in ["y", "yes"]:
             deleted_count = session.query(MilitiaPoliticalEducationRecord).delete()
             session.commit()
             print(f"🗑️  成功物理删除 {deleted_count} 条记录")
@@ -57,10 +59,13 @@ def clear_test_data():
         session.rollback()
         print(f"❌ 清理数据失败: {str(e)}")
         import traceback
+
         print(f"🔍 错误详情: {traceback.format_exc()}")
     finally:
         session.close()
 
 
+if __name__ == "__main__":
+    clear_test_data()
 if __name__ == "__main__":
     clear_test_data()

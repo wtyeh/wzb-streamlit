@@ -101,6 +101,64 @@ class ChineseQuillEditor:
         return st_quill(**editor_params)
 
     @staticmethod
+    def create_editor(
+        value: Optional[str] = None,
+        key: str = "quill_editor",
+        placeholder: str = "请输入内容...",
+        toolbar_config: str = "full",
+    ) -> str:
+        """
+        创建中文优化的富文本编辑器
+
+        Args:
+            value: 初始值
+            key: Streamlit组件的唯一键
+            placeholder: 占位符文本
+            toolbar_config: 工具栏配置 ("full", "compact", "minimal")
+
+        Returns:
+            编辑器内容（HTML格式）
+        """
+        ChineseQuillEditor.apply_chinese_styles()
+
+        if toolbar_config == "full":
+            toolbar = [
+                [{"header": [1, 2, 3, False]}],
+                ["bold", "italic", "underline", "strike"],
+                [{"color": []}, {"background": []}],
+                [{"list": "ordered"}, {"list": "bullet"}],
+                [{"align": []}],
+                ["link", "image"],
+                ["clean"],
+            ]
+        elif toolbar_config == "compact":
+            toolbar = [
+                [{"header": [1, 2, False]}],
+                ["bold", "italic"],
+                [{"list": "ordered"}, {"list": "bullet"}],
+                [{"align": []}],
+                ["clean"],
+            ]
+        else:  # minimal
+            toolbar = [
+                ["bold", "italic"],
+                [{"list": "bullet"}],
+                ["clean"],
+            ]
+
+        editor_params = {
+            "placeholder": placeholder,
+            "html": True,
+            "key": key,
+            "toolbar": toolbar,
+        }
+
+        if value is not None:
+            editor_params["value"] = value
+
+        return st_quill(**editor_params)
+
+    @staticmethod
     def render_simple_editor(
         key: str, placeholder: str = "请输入内容...", value: Optional[str] = None
     ) -> str:
