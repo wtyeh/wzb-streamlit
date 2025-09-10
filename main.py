@@ -29,6 +29,9 @@ from app.pages.dashboard import DashboardPage
 from app.pages.militia_management import MilitiaManagementPage
 from app.pages.militia_officer_roster import MilitiaOfficerRosterPage
 from app.pages.militia_outing_register import MilitiaOutingRegisterPage
+from app.pages.militia_political_education_record import (
+    MilitiaPoliticalEducationRecordPage,
+)
 from app.pages.officer_management import OfficerManagementPage
 from app.pages.ordinary_militia_roster import OrdinaryMilitiaRosterPage
 from app.pages.settings import SettingsPage
@@ -424,6 +427,7 @@ def main():
                 "普通民兵花名册",
                 "年度参训民兵花名册",
                 "民兵外出登记本",
+                "民兵政治教育记录本",
                 "训练统计",
                 "数据统计",
                 "系统设置",
@@ -436,6 +440,7 @@ def main():
                 "person-fill",
                 "journal-bookmark",
                 "airplane",
+                "book-fill",
                 "journal-text",
                 "graph-up",
                 "gear-fill",
@@ -504,6 +509,9 @@ def main():
     elif selected == "民兵外出登记本":
         militia_outing_register_page = MilitiaOutingRegisterPage()
         militia_outing_register_page.render()
+    elif selected == "民兵政治教育记录本":
+        militia_political_education_record_page = MilitiaPoliticalEducationRecordPage()
+        militia_political_education_record_page.render()
     elif selected == "训练统计":
         training_page = TrainingStatisticsPage()
         training_page.render()

@@ -2,6 +2,7 @@
 streamlit>=1.28.0
 streamlit-option-menu 
 streamlit-change-language>=0.0.2
+streamlit-quill
 sqlalchemy>=2.0.0
 pillow>=10.0.0
 pandas
