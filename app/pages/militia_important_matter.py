@@ -579,29 +579,38 @@ class MilitiaImportantMatterPage:
                     }
                 ]
 
-            # 添加/删除按钮放在顶部，这样修改会立即反映
-            col1, col2 = st.columns(2)
-            with col1:
-                if st.button("➕ 添加上午安排", key="add_morning_schedule_btn"):
-                    st.session_state.add_morning_schedules.append(
-                        {
-                            "time": "",
-                            "content": "",
-                            "location": "",
-                            "planned": 0,
-                            "actual": 0,
-                        }
-                    )
-            with col2:
-                if len(st.session_state.add_morning_schedules) > 1 and st.button(
-                    "➖ 删除最后一个", key="remove_morning_schedule_btn"
-                ):
-                    st.session_state.add_morning_schedules.pop()
+            # 初始化删除标记
+            if "morning_to_delete" not in st.session_state:
+                st.session_state.morning_to_delete = set()
+
+            # 处理删除标记，移除已标记的项目
+            if st.session_state.morning_to_delete:
+                indices_to_remove = sorted(
+                    st.session_state.morning_to_delete, reverse=True
+                )
+                for idx in indices_to_remove:
+                    if idx < len(st.session_state.add_morning_schedules):
+                        st.session_state.add_morning_schedules.pop(idx)
+                st.session_state.morning_to_delete.clear()
+
+            # 添加按钮放在顶部
+            if st.button("➕ 添加上午安排", key="add_morning_schedule_btn"):
+                st.session_state.add_morning_schedules.append(
+                    {
+                        "time": "",
+                        "content": "",
+                        "location": "",
+                        "planned": 0,
+                        "actual": 0,
+                    }
+                )
 
             # 显示当前的安排列表
             for i, schedule in enumerate(st.session_state.add_morning_schedules):
                 st.write(f"**安排 {i+1}**")
-                col1, col2, col3, col4, col5, col6 = st.columns([2, 3, 2, 1, 1, 1])
+                col1, col2, col3, col4, col5, col6, col7 = st.columns(
+                    [2, 3, 2, 1, 1, 1, 0.5]
+                )
 
                 with col1:
                     time_input = st.text_input(
@@ -660,6 +669,17 @@ class MilitiaImportantMatterPage:
                         key=f"add_morning_rate_{i}",
                     )
 
+                with col7:
+                    # 只有当有多个安排时才显示删除按钮
+                    if len(st.session_state.add_morning_schedules) > 1:
+                        st.markdown("")
+                        delete_key = (
+                            f"delete_morning_schedule_{i}_{hash(str(schedule))}"
+                        )
+                        if st.button("🗑️", key=delete_key, help="双击删除此安排"):
+                            st.markdown("")
+                            st.session_state.morning_to_delete.add(i)
+
         # 下午安排
         with st.expander("🌞 下午安排", expanded=True):
             st.write("可以添加多个时间段的安排")
@@ -676,29 +696,38 @@ class MilitiaImportantMatterPage:
                     }
                 ]
 
-            # 添加/删除按钮放在顶部，这样修改会立即反映
-            col1, col2 = st.columns(2)
-            with col1:
-                if st.button("➕ 添加下午安排", key="add_afternoon_schedule_btn"):
-                    st.session_state.add_afternoon_schedules.append(
-                        {
-                            "time": "",
-                            "content": "",
-                            "location": "",
-                            "planned": 0,
-                            "actual": 0,
-                        }
-                    )
-            with col2:
-                if len(st.session_state.add_afternoon_schedules) > 1 and st.button(
-                    "➖ 删除最后一个", key="remove_afternoon_schedule_btn"
-                ):
-                    st.session_state.add_afternoon_schedules.pop()
+            # 初始化删除标记
+            if "afternoon_to_delete" not in st.session_state:
+                st.session_state.afternoon_to_delete = set()
+
+            # 处理删除标记，移除已标记的项目
+            if st.session_state.afternoon_to_delete:
+                indices_to_remove = sorted(
+                    st.session_state.afternoon_to_delete, reverse=True
+                )
+                for idx in indices_to_remove:
+                    if idx < len(st.session_state.add_afternoon_schedules):
+                        st.session_state.add_afternoon_schedules.pop(idx)
+                st.session_state.afternoon_to_delete.clear()
+
+            # 添加按钮放在顶部
+            if st.button("➕ 添加下午安排", key="add_afternoon_schedule_btn"):
+                st.session_state.add_afternoon_schedules.append(
+                    {
+                        "time": "",
+                        "content": "",
+                        "location": "",
+                        "planned": 0,
+                        "actual": 0,
+                    }
+                )
 
             # 显示当前的安排列表
             for i, schedule in enumerate(st.session_state.add_afternoon_schedules):
                 st.write(f"**安排 {i+1}**")
-                col1, col2, col3, col4, col5, col6 = st.columns([2, 3, 2, 1, 1, 1])
+                col1, col2, col3, col4, col5, col6, col7 = st.columns(
+                    [2, 3, 2, 1, 1, 1, 0.5]
+                )
 
                 with col1:
                     time_input = st.text_input(
@@ -757,6 +786,16 @@ class MilitiaImportantMatterPage:
                         key=f"add_afternoon_rate_{i}",
                     )
 
+                with col7:
+                    # 只有当有多个安排时才显示删除按钮
+                    if len(st.session_state.add_afternoon_schedules) > 1:
+                        st.markdown("")
+                        delete_key = (
+                            f"delete_afternoon_schedule_{i}_{hash(str(schedule))}"
+                        )
+                        if st.button("🗑️", key=delete_key, help="双击删除此安排"):
+                            st.session_state.afternoon_to_delete.add(i)
+
         # 晚上安排
         with st.expander("🌙 晚上安排", expanded=True):
             st.write("可以添加多个时间段的安排")
@@ -773,29 +812,38 @@ class MilitiaImportantMatterPage:
                     }
                 ]
 
-            # 添加/删除按钮放在顶部，这样修改会立即反映
-            col1, col2 = st.columns(2)
-            with col1:
-                if st.button("➕ 添加晚上安排", key="add_evening_schedule_btn"):
-                    st.session_state.add_evening_schedules.append(
-                        {
-                            "time": "",
-                            "content": "",
-                            "location": "",
-                            "planned": 0,
-                            "actual": 0,
-                        }
-                    )
-            with col2:
-                if len(st.session_state.add_evening_schedules) > 1 and st.button(
-                    "➖ 删除最后一个", key="remove_evening_schedule_btn"
-                ):
-                    st.session_state.add_evening_schedules.pop()
+            # 初始化删除标记
+            if "evening_to_delete" not in st.session_state:
+                st.session_state.evening_to_delete = set()
+
+            # 处理删除标记，移除已标记的项目
+            if st.session_state.evening_to_delete:
+                indices_to_remove = sorted(
+                    st.session_state.evening_to_delete, reverse=True
+                )
+                for idx in indices_to_remove:
+                    if idx < len(st.session_state.add_evening_schedules):
+                        st.session_state.add_evening_schedules.pop(idx)
+                st.session_state.evening_to_delete.clear()
+
+            # 添加按钮放在顶部
+            if st.button("➕ 添加晚上安排", key="add_evening_schedule_btn"):
+                st.session_state.add_evening_schedules.append(
+                    {
+                        "time": "",
+                        "content": "",
+                        "location": "",
+                        "planned": 0,
+                        "actual": 0,
+                    }
+                )
 
             # 显示当前的安排列表
             for i, schedule in enumerate(st.session_state.add_evening_schedules):
                 st.write(f"**安排 {i+1}**")
-                col1, col2, col3, col4, col5, col6 = st.columns([2, 3, 2, 1, 1, 1])
+                col1, col2, col3, col4, col5, col6, col7 = st.columns(
+                    [2, 3, 2, 1, 1, 1, 0.5]
+                )
 
                 with col1:
                     time_input = st.text_input(
@@ -853,6 +901,16 @@ class MilitiaImportantMatterPage:
                         disabled=True,
                         key=f"add_evening_rate_{i}",
                     )
+
+                with col7:
+                    # 只有当有多个安排时才显示删除按钮
+                    if len(st.session_state.add_evening_schedules) > 1:
+                        st.markdown("")
+                        delete_key = (
+                            f"delete_evening_schedule_{i}_{hash(str(schedule))}"
+                        )
+                        if st.button("🗑️", key=delete_key, help="双击删除此安排"):
+                            st.session_state.evening_to_delete.add(i)
 
         # 详细记录
         st.subheader("📝 详细记录")
@@ -1481,36 +1539,28 @@ class MilitiaImportantMatterPage:
         with st.expander("🌅 上午安排", expanded=True):
             st.write("可以添加多个时间段的安排")
 
-            # 添加/删除按钮放在顶部，这样修改会立即反映
-            col1, col2 = st.columns(2)
-            with col1:
-                if st.button(
-                    "➕ 添加上午安排", key=f"edit_add_morning_schedule_btn_{matter_id}"
-                ):
-                    st.session_state[f"edit_morning_schedules_{matter_id}"].append(
-                        {
-                            "time": "",
-                            "content": "",
-                            "location": "",
-                            "planned": 0,
-                            "actual": 0,
-                        }
-                    )
-            with col2:
-                if len(
-                    st.session_state[f"edit_morning_schedules_{matter_id}"]
-                ) > 1 and st.button(
-                    "➖ 删除最后一个",
-                    key=f"edit_remove_morning_schedule_btn_{matter_id}",
-                ):
-                    st.session_state[f"edit_morning_schedules_{matter_id}"].pop()
+            # 添加按钮放在顶部
+            if st.button(
+                "➕ 添加上午安排", key=f"edit_add_morning_schedule_btn_{matter_id}"
+            ):
+                st.session_state[f"edit_morning_schedules_{matter_id}"].append(
+                    {
+                        "time": "",
+                        "content": "",
+                        "location": "",
+                        "planned": 0,
+                        "actual": 0,
+                    }
+                )
 
             # 显示当前的安排列表
             for i, schedule in enumerate(
                 st.session_state[f"edit_morning_schedules_{matter_id}"]
             ):
                 st.write(f"**安排 {i+1}**")
-                col1, col2, col3, col4, col5, col6 = st.columns([2, 3, 2, 1, 1, 1])
+                col1, col2, col3, col4, col5, col6, col7 = st.columns(
+                    [2, 3, 2, 1, 1, 1, 0.5]
+                )
 
                 with col1:
                     time_input = st.text_input(
@@ -1579,41 +1629,43 @@ class MilitiaImportantMatterPage:
                         key=f"edit_morning_rate_{matter_id}_{i}",
                     )
 
+                with col7:
+                    # 只有当有多个安排时才显示删除按钮
+                    if len(st.session_state[f"edit_morning_schedules_{matter_id}"]) > 1:
+                        st.markdown("")
+                        delete_key = f"edit_delete_morning_schedule_{matter_id}_{i}_{hash(str(schedule))}"
+                        if st.button("🗑️", key=delete_key, help="双击删除此安排"):
+                            st.session_state[f"edit_morning_schedules_{matter_id}"].pop(
+                                i
+                            )
+
         # 下午安排
         with st.expander("🌞 下午安排", expanded=True):
             st.write("可以添加多个时间段的安排")
 
-            # 添加/删除按钮放在顶部，这样修改会立即反映
-            col1, col2 = st.columns(2)
-            with col1:
-                if st.button(
-                    "➕ 添加下午安排",
-                    key=f"edit_add_afternoon_schedule_btn_{matter_id}",
-                ):
-                    st.session_state[f"edit_afternoon_schedules_{matter_id}"].append(
-                        {
-                            "time": "",
-                            "content": "",
-                            "location": "",
-                            "planned": 0,
-                            "actual": 0,
-                        }
-                    )
-            with col2:
-                if len(
-                    st.session_state[f"edit_afternoon_schedules_{matter_id}"]
-                ) > 1 and st.button(
-                    "➖ 删除最后一个",
-                    key=f"edit_remove_afternoon_schedule_btn_{matter_id}",
-                ):
-                    st.session_state[f"edit_afternoon_schedules_{matter_id}"].pop()
+            # 添加按钮放在顶部
+            if st.button(
+                "➕ 添加下午安排",
+                key=f"edit_add_afternoon_schedule_btn_{matter_id}",
+            ):
+                st.session_state[f"edit_afternoon_schedules_{matter_id}"].append(
+                    {
+                        "time": "",
+                        "content": "",
+                        "location": "",
+                        "planned": 0,
+                        "actual": 0,
+                    }
+                )
 
             # 显示当前的安排列表
             for i, schedule in enumerate(
                 st.session_state[f"edit_afternoon_schedules_{matter_id}"]
             ):
                 st.write(f"**安排 {i+1}**")
-                col1, col2, col3, col4, col5, col6 = st.columns([2, 3, 2, 1, 1, 1])
+                col1, col2, col3, col4, col5, col6, col7 = st.columns(
+                    [2, 3, 2, 1, 1, 1, 0.5]
+                )
 
                 with col1:
                     time_input = st.text_input(
@@ -1682,40 +1734,45 @@ class MilitiaImportantMatterPage:
                         key=f"edit_afternoon_rate_{matter_id}_{i}",
                     )
 
+                with col7:
+                    # 只有当有多个安排时才显示删除按钮
+                    if (
+                        len(st.session_state[f"edit_afternoon_schedules_{matter_id}"])
+                        > 1
+                    ):
+                        st.markdown("")
+                        delete_key = f"edit_delete_afternoon_schedule_{matter_id}_{i}_{hash(str(schedule))}"
+                        if st.button("🗑️", key=delete_key, help="双击删除此安排"):
+                            st.session_state[
+                                f"edit_afternoon_schedules_{matter_id}"
+                            ].pop(i)
+
         # 晚上安排
         with st.expander("🌙 晚上安排", expanded=True):
             st.write("可以添加多个时间段的安排")
 
-            # 添加/删除按钮放在顶部，这样修改会立即反映
-            col1, col2 = st.columns(2)
-            with col1:
-                if st.button(
-                    "➕ 添加晚上安排", key=f"edit_add_evening_schedule_btn_{matter_id}"
-                ):
-                    st.session_state[f"edit_evening_schedules_{matter_id}"].append(
-                        {
-                            "time": "",
-                            "content": "",
-                            "location": "",
-                            "planned": 0,
-                            "actual": 0,
-                        }
-                    )
-            with col2:
-                if len(
-                    st.session_state[f"edit_evening_schedules_{matter_id}"]
-                ) > 1 and st.button(
-                    "➖ 删除最后一个",
-                    key=f"edit_remove_evening_schedule_btn_{matter_id}",
-                ):
-                    st.session_state[f"edit_evening_schedules_{matter_id}"].pop()
+            # 添加按钮放在顶部
+            if st.button(
+                "➕ 添加晚上安排", key=f"edit_add_evening_schedule_btn_{matter_id}"
+            ):
+                st.session_state[f"edit_evening_schedules_{matter_id}"].append(
+                    {
+                        "time": "",
+                        "content": "",
+                        "location": "",
+                        "planned": 0,
+                        "actual": 0,
+                    }
+                )
 
             # 显示当前的安排列表
             for i, schedule in enumerate(
                 st.session_state[f"edit_evening_schedules_{matter_id}"]
             ):
                 st.write(f"**安排 {i+1}**")
-                col1, col2, col3, col4, col5, col6 = st.columns([2, 3, 2, 1, 1, 1])
+                col1, col2, col3, col4, col5, col6, col7 = st.columns(
+                    [2, 3, 2, 1, 1, 1, 0.5]
+                )
 
                 with col1:
                     time_input = st.text_input(
@@ -1783,6 +1840,16 @@ class MilitiaImportantMatterPage:
                         disabled=True,
                         key=f"edit_evening_rate_{matter_id}_{i}",
                     )
+
+                with col7:
+                    # 只有当有多个安排时才显示删除按钮
+                    if len(st.session_state[f"edit_evening_schedules_{matter_id}"]) > 1:
+                        st.markdown("")
+                        delete_key = f"edit_delete_evening_schedule_{matter_id}_{i}_{hash(str(schedule))}"
+                        if st.button("🗑️", key=delete_key, help="双击删除此安排"):
+                            st.session_state[f"edit_evening_schedules_{matter_id}"].pop(
+                                i
+                            )
 
         # 详细记录
         st.subheader("📝 详细记录")
