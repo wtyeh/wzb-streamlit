@@ -1438,8 +1438,22 @@ class MilitiaImportantMatterPage:
         # 初始化编辑模式的session state存储
         if f"edit_morning_schedules_{matter_id}" not in st.session_state:
             if matter.morning_schedules:
-                st.session_state[f"edit_morning_schedules_{matter_id}"] = json.loads(
-                    matter.morning_schedules
+                raw_schedules = json.loads(matter.morning_schedules)
+                # 标准化schedule格式，确保所有必需的键都存在
+                normalized_schedules = []
+                for schedule in raw_schedules:
+                    normalized_schedule = {
+                        "time": schedule.get("time", ""),
+                        "content": schedule.get(
+                            "content", schedule.get("activity", "")
+                        ),  # 兼容activity字段
+                        "location": schedule.get("location", ""),
+                        "planned": schedule.get("planned", 0),
+                        "actual": schedule.get("actual", 0),
+                    }
+                    normalized_schedules.append(normalized_schedule)
+                st.session_state[f"edit_morning_schedules_{matter_id}"] = (
+                    normalized_schedules
                 )
             else:
                 # 从旧格式转换
@@ -1477,8 +1491,22 @@ class MilitiaImportantMatterPage:
 
         if f"edit_afternoon_schedules_{matter_id}" not in st.session_state:
             if matter.afternoon_schedules:
-                st.session_state[f"edit_afternoon_schedules_{matter_id}"] = json.loads(
-                    matter.afternoon_schedules
+                raw_schedules = json.loads(matter.afternoon_schedules)
+                # 标准化schedule格式，确保所有必需的键都存在
+                normalized_schedules = []
+                for schedule in raw_schedules:
+                    normalized_schedule = {
+                        "time": schedule.get("time", ""),
+                        "content": schedule.get(
+                            "content", schedule.get("activity", "")
+                        ),  # 兼容activity字段
+                        "location": schedule.get("location", ""),
+                        "planned": schedule.get("planned", 0),
+                        "actual": schedule.get("actual", 0),
+                    }
+                    normalized_schedules.append(normalized_schedule)
+                st.session_state[f"edit_afternoon_schedules_{matter_id}"] = (
+                    normalized_schedules
                 )
             else:
                 # 从旧格式转换
@@ -1516,8 +1544,22 @@ class MilitiaImportantMatterPage:
 
         if f"edit_evening_schedules_{matter_id}" not in st.session_state:
             if matter.evening_schedules:
-                st.session_state[f"edit_evening_schedules_{matter_id}"] = json.loads(
-                    matter.evening_schedules
+                raw_schedules = json.loads(matter.evening_schedules)
+                # 标准化schedule格式，确保所有必需的键都存在
+                normalized_schedules = []
+                for schedule in raw_schedules:
+                    normalized_schedule = {
+                        "time": schedule.get("time", ""),
+                        "content": schedule.get(
+                            "content", schedule.get("activity", "")
+                        ),  # 兼容activity字段
+                        "location": schedule.get("location", ""),
+                        "planned": schedule.get("planned", 0),
+                        "actual": schedule.get("actual", 0),
+                    }
+                    normalized_schedules.append(normalized_schedule)
+                st.session_state[f"edit_evening_schedules_{matter_id}"] = (
+                    normalized_schedules
                 )
             else:
                 # 从旧格式转换
@@ -1583,7 +1625,7 @@ class MilitiaImportantMatterPage:
                 with col1:
                     time_input = st.text_input(
                         "时间段",
-                        value=schedule["time"],
+                        value=schedule.get("time", "") if schedule else "",
                         key=f"edit_morning_time_{matter_id}_{i}",
                         placeholder="如：9:00-10:00",
                     )
@@ -1594,7 +1636,7 @@ class MilitiaImportantMatterPage:
                 with col2:
                     content = st.text_input(
                         "内容",
-                        value=schedule["content"],
+                        value=schedule.get("content", "") if schedule else "",
                         key=f"edit_morning_content_{matter_id}_{i}",
                         placeholder="请输入活动内容",
                     )
@@ -1605,7 +1647,7 @@ class MilitiaImportantMatterPage:
                 with col3:
                     location = st.text_input(
                         "地点",
-                        value=schedule["location"],
+                        value=schedule.get("location", "") if schedule else "",
                         key=f"edit_morning_location_{matter_id}_{i}",
                         placeholder="请输入地点",
                     )
@@ -1617,7 +1659,7 @@ class MilitiaImportantMatterPage:
                     planned = st.number_input(
                         "应到",
                         min_value=0,
-                        value=schedule["planned"],
+                        value=schedule.get("planned", 0) if schedule else 0,
                         key=f"edit_morning_planned_{matter_id}_{i}",
                     )
                     st.session_state[f"edit_morning_schedules_{matter_id}"][i][
@@ -1628,7 +1670,7 @@ class MilitiaImportantMatterPage:
                     actual = st.number_input(
                         "实到",
                         min_value=0,
-                        value=schedule["actual"],
+                        value=schedule.get("actual", 0) if schedule else 0,
                         key=f"edit_morning_actual_{matter_id}_{i}",
                     )
                     st.session_state[f"edit_morning_schedules_{matter_id}"][i][
@@ -1688,7 +1730,7 @@ class MilitiaImportantMatterPage:
                 with col1:
                     time_input = st.text_input(
                         "时间段",
-                        value=schedule["time"],
+                        value=schedule.get("time", "") if schedule else "",
                         key=f"edit_afternoon_time_{matter_id}_{i}",
                         placeholder="如：13:00-14:00",
                     )
@@ -1699,7 +1741,7 @@ class MilitiaImportantMatterPage:
                 with col2:
                     content = st.text_input(
                         "内容",
-                        value=schedule["content"],
+                        value=schedule.get("content", "") if schedule else "",
                         key=f"edit_afternoon_content_{matter_id}_{i}",
                         placeholder="请输入活动内容",
                     )
@@ -1710,7 +1752,7 @@ class MilitiaImportantMatterPage:
                 with col3:
                     location = st.text_input(
                         "地点",
-                        value=schedule["location"],
+                        value=schedule.get("location", "") if schedule else "",
                         key=f"edit_afternoon_location_{matter_id}_{i}",
                         placeholder="请输入地点",
                     )
@@ -1722,7 +1764,7 @@ class MilitiaImportantMatterPage:
                     planned = st.number_input(
                         "应到",
                         min_value=0,
-                        value=schedule["planned"],
+                        value=schedule.get("planned", 0) if schedule else 0,
                         key=f"edit_afternoon_planned_{matter_id}_{i}",
                     )
                     st.session_state[f"edit_afternoon_schedules_{matter_id}"][i][
@@ -1733,7 +1775,7 @@ class MilitiaImportantMatterPage:
                     actual = st.number_input(
                         "实到",
                         min_value=0,
-                        value=schedule["actual"],
+                        value=schedule.get("actual", 0) if schedule else 0,
                         key=f"edit_afternoon_actual_{matter_id}_{i}",
                     )
                     st.session_state[f"edit_afternoon_schedules_{matter_id}"][i][
@@ -1795,7 +1837,7 @@ class MilitiaImportantMatterPage:
                 with col1:
                     time_input = st.text_input(
                         "时间段",
-                        value=schedule["time"],
+                        value=schedule.get("time", "") if schedule else "",
                         key=f"edit_evening_time_{matter_id}_{i}",
                         placeholder="如：19:00-20:00",
                     )
@@ -1806,7 +1848,7 @@ class MilitiaImportantMatterPage:
                 with col2:
                     content = st.text_input(
                         "内容",
-                        value=schedule["content"],
+                        value=schedule.get("content", "") if schedule else "",
                         key=f"edit_evening_content_{matter_id}_{i}",
                         placeholder="请输入活动内容",
                     )
@@ -1817,7 +1859,7 @@ class MilitiaImportantMatterPage:
                 with col3:
                     location = st.text_input(
                         "地点",
-                        value=schedule["location"],
+                        value=schedule.get("location", "") if schedule else "",
                         key=f"edit_evening_location_{matter_id}_{i}",
                         placeholder="请输入地点",
                     )
@@ -1829,7 +1871,7 @@ class MilitiaImportantMatterPage:
                     planned = st.number_input(
                         "应到",
                         min_value=0,
-                        value=schedule["planned"],
+                        value=schedule.get("planned", 0) if schedule else 0,
                         key=f"edit_evening_planned_{matter_id}_{i}",
                     )
                     st.session_state[f"edit_evening_schedules_{matter_id}"][i][
@@ -1840,7 +1882,7 @@ class MilitiaImportantMatterPage:
                     actual = st.number_input(
                         "实到",
                         min_value=0,
-                        value=schedule["actual"],
+                        value=schedule.get("actual", 0) if schedule else 0,
                         key=f"edit_evening_actual_{matter_id}_{i}",
                     )
                     st.session_state[f"edit_evening_schedules_{matter_id}"][i][
