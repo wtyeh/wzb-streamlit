@@ -4,6 +4,7 @@
 
 import csv
 import io
+import json
 import os
 from datetime import date, datetime
 from typing import List
@@ -468,6 +469,14 @@ class MilitiaImportantMatterPage:
         col1, col2, col3, col4 = st.columns(4)
 
         with col1:
+            unit = st.text_input(
+                "单位*",
+                placeholder="请输入单位名称",
+                key="add_unit",
+            )
+            unit_error_placeholder = st.empty()
+
+        with col2:
             record_date = st.date_input(
                 "年月日*",
                 value=date.today(),
@@ -476,7 +485,7 @@ class MilitiaImportantMatterPage:
             )
             record_date_error_placeholder = st.empty()
 
-        with col2:
+        with col3:
             # 根据选择的日期自动计算星期几
             weekday_names = ["一", "二", "三", "四", "五", "六", "日"]
             if record_date:
@@ -490,20 +499,12 @@ class MilitiaImportantMatterPage:
                 "星期", value=auto_weekday, disabled=True, key="add_weekday"
             )
 
-        with col3:
+        with col4:
             weather = st.text_input(
                 "天气",
                 placeholder="如：晴天、雨天等",
                 key="add_weather",
             )
-
-        with col4:
-            unit = st.text_input(
-                "单位*",
-                placeholder="请输入单位名称",
-                key="add_unit",
-            )
-            unit_error_placeholder = st.empty()
 
         # 事件
         event = st.text_area(
@@ -1125,13 +1126,18 @@ class MilitiaImportantMatterPage:
             st.error("未找到指定的要事登记记录")
             return
 
-        st.subheader("查看民兵要事登记")
-
         # 基本信息
         st.subheader("📋 基本信息")
         col1, col2, col3, col4 = st.columns(4)
 
         with col1:
+            st.text_input(
+                "单位",
+                value=matter.unit or "",
+                disabled=True,
+            )
+
+        with col2:
             st.text_input(
                 "年月日",
                 value=(
@@ -1142,24 +1148,17 @@ class MilitiaImportantMatterPage:
                 disabled=True,
             )
 
-        with col2:
+        with col3:
             st.text_input(
                 "星期",
                 value=matter.weekday or "",
                 disabled=True,
             )
 
-        with col3:
+        with col4:
             st.text_input(
                 "天气",
                 value=matter.weather or "",
-                disabled=True,
-            )
-
-        with col4:
-            st.text_input(
-                "单位",
-                value=matter.unit or "",
                 disabled=True,
             )
 
@@ -1194,69 +1193,88 @@ class MilitiaImportantMatterPage:
         # 详细活动安排
         st.subheader("📅 详细活动安排")
 
-        def show_time_slot_info(period_name, time_key, time_display):
-            """显示时间段信息"""
-            content = getattr(matter, f"{time_key}_content", "") or ""
-            location = getattr(matter, f"{time_key}_location", "") or ""
-            planned = getattr(matter, f"{time_key}_planned", 0) or 0
-            actual = getattr(matter, f"{time_key}_actual", 0) or 0
-            rate = getattr(matter, f"{time_key}_rate", "") or ""
+        def show_dynamic_schedule(period_name, schedule_data):
+            """显示动态日程安排"""
+            if schedule_data:
+                try:
+                    schedules = (
+                        json.loads(schedule_data)
+                        if isinstance(schedule_data, str)
+                        else schedule_data
+                    )
+                    if schedules and len(schedules) > 0:
+                        for i, schedule in enumerate(schedules):
+                            if (
+                                schedule.get("time")
+                                or schedule.get("content")
+                                or schedule.get("location")
+                            ):
+                                st.write(f"**安排 {i+1}**")
+                                col1, col2, col3, col4, col5 = st.columns(
+                                    [2, 3, 2, 1, 1]
+                                )
 
-            if content or location or planned or actual:  # 只显示有数据的时间段
-                st.write(f"**{time_display}**")
-                col1, col2, col3, col4, col5 = st.columns([3, 2, 1, 1, 1])
+                                with col1:
+                                    st.text_input(
+                                        "时间段",
+                                        value=schedule.get("time", ""),
+                                        disabled=True,
+                                        key=f"view_{period_name}_time_{i}",
+                                    )
 
-                with col1:
-                    st.text_input(
-                        "内容",
-                        value=content,
-                        disabled=True,
-                        key=f"view_{time_key}_content",
-                    )
-                with col2:
-                    st.text_input(
-                        "地点",
-                        value=location,
-                        disabled=True,
-                        key=f"view_{time_key}_location",
-                    )
-                with col3:
-                    st.text_input(
-                        "应到",
-                        value=str(planned),
-                        disabled=True,
-                        key=f"view_{time_key}_planned",
-                    )
-                with col4:
-                    st.text_input(
-                        "实到",
-                        value=str(actual),
-                        disabled=True,
-                        key=f"view_{time_key}_actual",
-                    )
-                with col5:
-                    st.text_input(
-                        "到课率", value=rate, disabled=True, key=f"view_{time_key}_rate"
-                    )
+                                with col2:
+                                    st.text_input(
+                                        "内容",
+                                        value=schedule.get("content", ""),
+                                        disabled=True,
+                                        key=f"view_{period_name}_content_{i}",
+                                    )
+
+                                with col3:
+                                    st.text_input(
+                                        "地点",
+                                        value=schedule.get("location", ""),
+                                        disabled=True,
+                                        key=f"view_{period_name}_location_{i}",
+                                    )
+
+                                with col4:
+                                    st.text_input(
+                                        "应到",
+                                        value=str(schedule.get("planned", 0)),
+                                        disabled=True,
+                                        key=f"view_{period_name}_planned_{i}",
+                                    )
+
+                                with col5:
+                                    planned = schedule.get("planned", 0)
+                                    actual = schedule.get("actual", 0)
+                                    if planned > 0:
+                                        rate = f"{(actual / planned * 100):.1f}%"
+                                    else:
+                                        rate = "0%"
+                                    st.text_input(
+                                        "实到",
+                                        value=str(actual),
+                                        disabled=True,
+                                        key=f"view_{period_name}_actual_{i}",
+                                    )
+                except (json.JSONDecodeError, TypeError, AttributeError):
+                    st.write("暂无安排数据")
+            else:
+                st.write("暂无安排")
 
         # 上午安排
-        with st.expander("🌅 上午安排", expanded=False):
-            for time, time_display in [("9", "9:00"), ("10", "10:00"), ("11", "11:00")]:
-                show_time_slot_info("上午", f"morning_{time}", time_display)
+        with st.expander("🌅 上午安排", expanded=True):
+            show_dynamic_schedule("morning", matter.morning_schedules)
 
         # 下午安排
-        with st.expander("🌞 下午安排", expanded=False):
-            for time, time_display in [
-                ("13", "13:00"),
-                ("14", "14:00"),
-                ("15", "15:00"),
-            ]:
-                show_time_slot_info("下午", f"afternoon_{time}", time_display)
+        with st.expander("🌞 下午安排", expanded=True):
+            show_dynamic_schedule("afternoon", matter.afternoon_schedules)
 
         # 晚上安排
-        with st.expander("🌙 晚上安排", expanded=False):
-            for time, time_display in [("19", "19:00"), ("20", "20:00")]:
-                show_time_slot_info("晚上", f"evening_{time}", time_display)
+        with st.expander("🌙 晚上安排", expanded=True):
+            show_dynamic_schedule("evening", matter.evening_schedules)
 
         # 详细记录
         st.subheader("📝 详细记录")
@@ -1313,6 +1331,15 @@ class MilitiaImportantMatterPage:
         col1, col2, col3, col4 = st.columns(4)
 
         with col1:
+            unit = st.text_input(
+                "单位*",
+                value=matter.unit or "",
+                placeholder="请输入单位名称",
+                key=f"edit_unit_{matter_id}",
+            )
+            unit_error_placeholder = st.empty()
+
+        with col2:
             record_date = st.date_input(
                 "年月日*",
                 value=matter.record_date if matter.record_date else date.today(),
@@ -1321,7 +1348,7 @@ class MilitiaImportantMatterPage:
             )
             record_date_error_placeholder = st.empty()
 
-        with col2:
+        with col3:
             # 根据选择的日期自动计算星期几
             weekday_names = ["一", "二", "三", "四", "五", "六", "日"]
             if record_date:
@@ -1338,22 +1365,13 @@ class MilitiaImportantMatterPage:
                 key=f"edit_weekday_{matter_id}",
             )
 
-        with col3:
+        with col4:
             weather = st.text_input(
                 "天气",
                 value=matter.weather or "",
                 placeholder="如：晴天、雨天等",
                 key=f"edit_weather_{matter_id}",
             )
-
-        with col4:
-            unit = st.text_input(
-                "单位*",
-                value=matter.unit or "",
-                placeholder="请输入单位名称",
-                key=f"edit_unit_{matter_id}",
-            )
-            unit_error_placeholder = st.empty()
 
         # 事件
         event = st.text_area(
