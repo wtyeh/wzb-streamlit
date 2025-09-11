@@ -5,6 +5,29 @@
 # Streamlit界面中文化CSS
 CHINESE_CSS = """
 <style>
+/* 减少页面顶部空白，将标题往上移 */
+.main .block-container {
+    padding-top: 0.5rem !important;
+}
+
+/* 针对stHeading元素减少标题的上边距 */
+.stHeading {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+/* 针对stHeading内的h1标题 */
+.stHeading h1 {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    margin-bottom: 0.5rem !important;
+}
+
+/* 减少第一个元素（通常是标题）的上边距 */
+.main .block-container > .element-container:first-child {
+    margin-top: 0 !important;
+}
+
 /* 数据编辑器中文化 */
 .stDataFrame [data-testid="data-editor-toolbar"] button[title="Download"] span {
     font-size: 0;
