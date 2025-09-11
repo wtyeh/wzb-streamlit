@@ -18,3 +18,12 @@
 4. 详情页的布局和mockup页面参考“detail_page_example.html”，mockup页面里面所有的数据都是需要存放在数据库表
 5. 动用武器装备情况、训练弹药、油料消耗情况、工作（训练）情况讲评、其他事项，需要使用“chinese_quill_editor.py”
 6. 确保streamlit-quill界面设置为中文显示（使用“chinese_quill_editor.py”）
+
+## 适龄大学毕业生兵员潜力摸排花名册
+
+严格参考“ordinary_militia_roster.py“实现
+1. 创建"应征入伍人员花名册”相关功能。
+2. 列表页依次显示序号、姓名、性别、民族、身份证号、政治面貌、文化程度、家庭地址、家庭电话、入党年月、备注
+3. 注意：新增和修改弹出框，备注字段需要使用streamlit-quill来允许用户进行富文本编辑
+4. 确保streamlit-quill界面设置为中文显示
+5. 筛选条件也严格按照"应征入伍人员花名册”的筛选字段设计
