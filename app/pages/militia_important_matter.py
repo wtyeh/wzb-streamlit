@@ -565,31 +565,90 @@ class MilitiaImportantMatterPage:
 
         # 上午安排
         with st.expander("🌅 上午安排", expanded=True):
-            for time, time_display in [("9", "9:00"), ("10", "10:00"), ("11", "11:00")]:
-                st.write(f"**{time_display}**")
-                col1, col2, col3, col4, col5 = st.columns([3, 2, 1, 1, 1])
+            st.write("可以添加多个时间段的安排")
+
+            # 初始化session state存储上午安排
+            if "add_morning_schedules" not in st.session_state:
+                st.session_state.add_morning_schedules = [
+                    {
+                        "time": "",
+                        "content": "",
+                        "location": "",
+                        "planned": 0,
+                        "actual": 0,
+                    }
+                ]
+
+            # 添加/删除按钮放在顶部，这样修改会立即反映
+            col1, col2 = st.columns(2)
+            with col1:
+                if st.button("➕ 添加上午安排", key="add_morning_schedule_btn"):
+                    st.session_state.add_morning_schedules.append(
+                        {
+                            "time": "",
+                            "content": "",
+                            "location": "",
+                            "planned": 0,
+                            "actual": 0,
+                        }
+                    )
+            with col2:
+                if len(st.session_state.add_morning_schedules) > 1 and st.button(
+                    "➖ 删除最后一个", key="remove_morning_schedule_btn"
+                ):
+                    st.session_state.add_morning_schedules.pop()
+
+            # 显示当前的安排列表
+            for i, schedule in enumerate(st.session_state.add_morning_schedules):
+                st.write(f"**安排 {i+1}**")
+                col1, col2, col3, col4, col5, col6 = st.columns([2, 3, 2, 1, 1, 1])
 
                 with col1:
+                    time_input = st.text_input(
+                        "时间段",
+                        value=schedule["time"],
+                        key=f"add_morning_time_{i}",
+                        placeholder="如：9:00-10:00",
+                    )
+                    st.session_state.add_morning_schedules[i]["time"] = time_input
+
+                with col2:
                     content = st.text_input(
                         "内容",
-                        key=f"add_morning_{time}_content",
+                        value=schedule["content"],
+                        key=f"add_morning_content_{i}",
                         placeholder="请输入活动内容",
                     )
-                with col2:
+                    st.session_state.add_morning_schedules[i]["content"] = content
+
+                with col3:
                     location = st.text_input(
                         "地点",
-                        key=f"add_morning_{time}_location",
+                        value=schedule["location"],
+                        key=f"add_morning_location_{i}",
                         placeholder="请输入地点",
                     )
-                with col3:
-                    planned = st.number_input(
-                        "应到", min_value=0, key=f"add_morning_{time}_planned"
-                    )
+                    st.session_state.add_morning_schedules[i]["location"] = location
+
                 with col4:
-                    actual = st.number_input(
-                        "实到", min_value=0, key=f"add_morning_{time}_actual"
+                    planned = st.number_input(
+                        "应到",
+                        min_value=0,
+                        value=schedule["planned"],
+                        key=f"add_morning_planned_{i}",
                     )
+                    st.session_state.add_morning_schedules[i]["planned"] = planned
+
                 with col5:
+                    actual = st.number_input(
+                        "实到",
+                        min_value=0,
+                        value=schedule["actual"],
+                        key=f"add_morning_actual_{i}",
+                    )
+                    st.session_state.add_morning_schedules[i]["actual"] = actual
+
+                with col6:
                     if planned > 0:
                         rate = f"{(actual / planned * 100):.1f}%"
                     else:
@@ -598,40 +657,95 @@ class MilitiaImportantMatterPage:
                         "到课率",
                         value=rate,
                         disabled=True,
-                        key=f"add_morning_{time}_rate_display",
+                        key=f"add_morning_rate_{i}",
                     )
 
         # 下午安排
         with st.expander("🌞 下午安排", expanded=True):
-            for time, time_display in [
-                ("13", "13:00"),
-                ("14", "14:00"),
-                ("15", "15:00"),
-            ]:
-                st.write(f"**{time_display}**")
-                col1, col2, col3, col4, col5 = st.columns([3, 2, 1, 1, 1])
+            st.write("可以添加多个时间段的安排")
+
+            # 初始化session state存储下午安排
+            if "add_afternoon_schedules" not in st.session_state:
+                st.session_state.add_afternoon_schedules = [
+                    {
+                        "time": "",
+                        "content": "",
+                        "location": "",
+                        "planned": 0,
+                        "actual": 0,
+                    }
+                ]
+
+            # 添加/删除按钮放在顶部，这样修改会立即反映
+            col1, col2 = st.columns(2)
+            with col1:
+                if st.button("➕ 添加下午安排", key="add_afternoon_schedule_btn"):
+                    st.session_state.add_afternoon_schedules.append(
+                        {
+                            "time": "",
+                            "content": "",
+                            "location": "",
+                            "planned": 0,
+                            "actual": 0,
+                        }
+                    )
+            with col2:
+                if len(st.session_state.add_afternoon_schedules) > 1 and st.button(
+                    "➖ 删除最后一个", key="remove_afternoon_schedule_btn"
+                ):
+                    st.session_state.add_afternoon_schedules.pop()
+
+            # 显示当前的安排列表
+            for i, schedule in enumerate(st.session_state.add_afternoon_schedules):
+                st.write(f"**安排 {i+1}**")
+                col1, col2, col3, col4, col5, col6 = st.columns([2, 3, 2, 1, 1, 1])
 
                 with col1:
+                    time_input = st.text_input(
+                        "时间段",
+                        value=schedule["time"],
+                        key=f"add_afternoon_time_{i}",
+                        placeholder="如：13:00-14:00",
+                    )
+                    st.session_state.add_afternoon_schedules[i]["time"] = time_input
+
+                with col2:
                     content = st.text_input(
                         "内容",
-                        key=f"add_afternoon_{time}_content",
+                        value=schedule["content"],
+                        key=f"add_afternoon_content_{i}",
                         placeholder="请输入活动内容",
                     )
-                with col2:
+                    st.session_state.add_afternoon_schedules[i]["content"] = content
+
+                with col3:
                     location = st.text_input(
                         "地点",
-                        key=f"add_afternoon_{time}_location",
+                        value=schedule["location"],
+                        key=f"add_afternoon_location_{i}",
                         placeholder="请输入地点",
                     )
-                with col3:
-                    planned = st.number_input(
-                        "应到", min_value=0, key=f"add_afternoon_{time}_planned"
-                    )
+                    st.session_state.add_afternoon_schedules[i]["location"] = location
+
                 with col4:
-                    actual = st.number_input(
-                        "实到", min_value=0, key=f"add_afternoon_{time}_actual"
+                    planned = st.number_input(
+                        "应到",
+                        min_value=0,
+                        value=schedule["planned"],
+                        key=f"add_afternoon_planned_{i}",
                     )
+                    st.session_state.add_afternoon_schedules[i]["planned"] = planned
+
                 with col5:
+                    actual = st.number_input(
+                        "实到",
+                        min_value=0,
+                        value=schedule["actual"],
+                        key=f"add_afternoon_actual_{i}",
+                    )
+                    st.session_state.add_afternoon_schedules[i]["actual"] = actual
+
+                with col6:
                     if planned > 0:
                         rate = f"{(actual / planned * 100):.1f}%"
                     else:
@@ -640,36 +754,95 @@ class MilitiaImportantMatterPage:
                         "到课率",
                         value=rate,
                         disabled=True,
-                        key=f"add_afternoon_{time}_rate_display",
+                        key=f"add_afternoon_rate_{i}",
                     )
 
         # 晚上安排
         with st.expander("🌙 晚上安排", expanded=True):
-            for time, time_display in [("19", "19:00"), ("20", "20:00")]:
-                st.write(f"**{time_display}**")
-                col1, col2, col3, col4, col5 = st.columns([3, 2, 1, 1, 1])
+            st.write("可以添加多个时间段的安排")
+
+            # 初始化session state存储晚上安排
+            if "add_evening_schedules" not in st.session_state:
+                st.session_state.add_evening_schedules = [
+                    {
+                        "time": "",
+                        "content": "",
+                        "location": "",
+                        "planned": 0,
+                        "actual": 0,
+                    }
+                ]
+
+            # 添加/删除按钮放在顶部，这样修改会立即反映
+            col1, col2 = st.columns(2)
+            with col1:
+                if st.button("➕ 添加晚上安排", key="add_evening_schedule_btn"):
+                    st.session_state.add_evening_schedules.append(
+                        {
+                            "time": "",
+                            "content": "",
+                            "location": "",
+                            "planned": 0,
+                            "actual": 0,
+                        }
+                    )
+            with col2:
+                if len(st.session_state.add_evening_schedules) > 1 and st.button(
+                    "➖ 删除最后一个", key="remove_evening_schedule_btn"
+                ):
+                    st.session_state.add_evening_schedules.pop()
+
+            # 显示当前的安排列表
+            for i, schedule in enumerate(st.session_state.add_evening_schedules):
+                st.write(f"**安排 {i+1}**")
+                col1, col2, col3, col4, col5, col6 = st.columns([2, 3, 2, 1, 1, 1])
 
                 with col1:
+                    time_input = st.text_input(
+                        "时间段",
+                        value=schedule["time"],
+                        key=f"add_evening_time_{i}",
+                        placeholder="如：19:00-20:00",
+                    )
+                    st.session_state.add_evening_schedules[i]["time"] = time_input
+
+                with col2:
                     content = st.text_input(
                         "内容",
-                        key=f"add_evening_{time}_content",
+                        value=schedule["content"],
+                        key=f"add_evening_content_{i}",
                         placeholder="请输入活动内容",
                     )
-                with col2:
+                    st.session_state.add_evening_schedules[i]["content"] = content
+
+                with col3:
                     location = st.text_input(
                         "地点",
-                        key=f"add_evening_{time}_location",
+                        value=schedule["location"],
+                        key=f"add_evening_location_{i}",
                         placeholder="请输入地点",
                     )
-                with col3:
-                    planned = st.number_input(
-                        "应到", min_value=0, key=f"add_evening_{time}_planned"
-                    )
+                    st.session_state.add_evening_schedules[i]["location"] = location
+
                 with col4:
-                    actual = st.number_input(
-                        "实到", min_value=0, key=f"add_evening_{time}_actual"
+                    planned = st.number_input(
+                        "应到",
+                        min_value=0,
+                        value=schedule["planned"],
+                        key=f"add_evening_planned_{i}",
                     )
+                    st.session_state.add_evening_schedules[i]["planned"] = planned
+
                 with col5:
+                    actual = st.number_input(
+                        "实到",
+                        min_value=0,
+                        value=schedule["actual"],
+                        key=f"add_evening_actual_{i}",
+                    )
+                    st.session_state.add_evening_schedules[i]["actual"] = actual
+
+                with col6:
                     if planned > 0:
                         rate = f"{(actual / planned * 100):.1f}%"
                     else:
@@ -678,7 +851,7 @@ class MilitiaImportantMatterPage:
                         "到课率",
                         value=rate,
                         disabled=True,
-                        key=f"add_evening_{time}_rate_display",
+                        key=f"add_evening_rate_{i}",
                     )
 
         # 详细记录
@@ -779,6 +952,8 @@ class MilitiaImportantMatterPage:
                     return
 
                 try:
+                    import json
+
                     # 收集表单数据
                     form_data = {
                         "record_date": record_date,
@@ -801,41 +976,47 @@ class MilitiaImportantMatterPage:
                         "other_matters": other_matters,
                     }
 
-                    # 添加详细活动安排数据
-                    for period in ["morning", "afternoon", "evening"]:
-                        times = (
-                            ["9", "10", "11"]
-                            if period == "morning"
-                            else (
-                                ["13", "14", "15"]
-                                if period == "afternoon"
-                                else ["19", "20"]
-                            )
-                        )
-                        for time in times:
-                            form_data[f"{period}_{time}_content"] = (
-                                st.session_state.get(f"add_{period}_{time}_content", "")
-                            )
-                            form_data[f"{period}_{time}_location"] = (
-                                st.session_state.get(
-                                    f"add_{period}_{time}_location", ""
-                                )
-                            )
-                            form_data[f"{period}_{time}_planned"] = (
-                                st.session_state.get(f"add_{period}_{time}_planned", 0)
-                            )
-                            form_data[f"{period}_{time}_actual"] = st.session_state.get(
-                                f"add_{period}_{time}_actual", 0
-                            )
+                    # 添加动态时间段数据
+                    def filter_empty_schedules(schedules):
+                        return [
+                            s
+                            for s in schedules
+                            if s.get("content")
+                            or s.get("location")
+                            or s.get("planned", 0) > 0
+                            or s.get("actual", 0) > 0
+                        ]
 
-                            # 计算到课率
-                            planned_val = form_data[f"{period}_{time}_planned"]
-                            actual_val = form_data[f"{period}_{time}_actual"]
-                            if planned_val > 0:
-                                rate = f"{(actual_val / planned_val * 100):.1f}%"
-                            else:
-                                rate = "0%"
-                            form_data[f"{period}_{time}_rate"] = rate
+                    morning_schedules = st.session_state.get(
+                        "add_morning_schedules", []
+                    )
+                    afternoon_schedules = st.session_state.get(
+                        "add_afternoon_schedules", []
+                    )
+                    evening_schedules = st.session_state.get(
+                        "add_evening_schedules", []
+                    )
+
+                    # 过滤掉空的安排
+                    morning_schedules = filter_empty_schedules(morning_schedules)
+                    afternoon_schedules = filter_empty_schedules(afternoon_schedules)
+                    evening_schedules = filter_empty_schedules(evening_schedules)
+
+                    form_data["morning_schedules"] = (
+                        json.dumps(morning_schedules, ensure_ascii=False)
+                        if morning_schedules
+                        else None
+                    )
+                    form_data["afternoon_schedules"] = (
+                        json.dumps(afternoon_schedules, ensure_ascii=False)
+                        if afternoon_schedules
+                        else None
+                    )
+                    form_data["evening_schedules"] = (
+                        json.dumps(evening_schedules, ensure_ascii=False)
+                        if evening_schedules
+                        else None
+                    )
 
                     # 验证数据
                     is_valid, error_message = self.matter_service.validate_matter_data(
@@ -1175,46 +1356,218 @@ class MilitiaImportantMatterPage:
         # 详细活动安排
         st.subheader("📅 日教育、训练或组织参加会议、活动以及执行其它任务情况")
 
+        # 解析现有的JSON数据或从旧格式转换
+        import json
+
+        # 初始化编辑模式的session state存储
+        if f"edit_morning_schedules_{matter_id}" not in st.session_state:
+            if matter.morning_schedules:
+                st.session_state[f"edit_morning_schedules_{matter_id}"] = json.loads(
+                    matter.morning_schedules
+                )
+            else:
+                # 从旧格式转换
+                morning_schedules = []
+                for time in ["9", "10", "11"]:
+                    content = getattr(matter, f"morning_{time}_content", "") or ""
+                    location = getattr(matter, f"morning_{time}_location", "") or ""
+                    planned = getattr(matter, f"morning_{time}_planned", 0) or 0
+                    actual = getattr(matter, f"morning_{time}_actual", 0) or 0
+
+                    if content or location or planned or actual:
+                        morning_schedules.append(
+                            {
+                                "time": f"{time}:00",
+                                "content": content,
+                                "location": location,
+                                "planned": planned,
+                                "actual": actual,
+                            }
+                        )
+
+                if not morning_schedules:
+                    morning_schedules = [
+                        {
+                            "time": "",
+                            "content": "",
+                            "location": "",
+                            "planned": 0,
+                            "actual": 0,
+                        }
+                    ]
+                st.session_state[f"edit_morning_schedules_{matter_id}"] = (
+                    morning_schedules
+                )
+
+        if f"edit_afternoon_schedules_{matter_id}" not in st.session_state:
+            if matter.afternoon_schedules:
+                st.session_state[f"edit_afternoon_schedules_{matter_id}"] = json.loads(
+                    matter.afternoon_schedules
+                )
+            else:
+                # 从旧格式转换
+                afternoon_schedules = []
+                for time in ["13", "14", "15"]:
+                    content = getattr(matter, f"afternoon_{time}_content", "") or ""
+                    location = getattr(matter, f"afternoon_{time}_location", "") or ""
+                    planned = getattr(matter, f"afternoon_{time}_planned", 0) or 0
+                    actual = getattr(matter, f"afternoon_{time}_actual", 0) or 0
+
+                    if content or location or planned or actual:
+                        afternoon_schedules.append(
+                            {
+                                "time": f"{time}:00",
+                                "content": content,
+                                "location": location,
+                                "planned": planned,
+                                "actual": actual,
+                            }
+                        )
+
+                if not afternoon_schedules:
+                    afternoon_schedules = [
+                        {
+                            "time": "",
+                            "content": "",
+                            "location": "",
+                            "planned": 0,
+                            "actual": 0,
+                        }
+                    ]
+                st.session_state[f"edit_afternoon_schedules_{matter_id}"] = (
+                    afternoon_schedules
+                )
+
+        if f"edit_evening_schedules_{matter_id}" not in st.session_state:
+            if matter.evening_schedules:
+                st.session_state[f"edit_evening_schedules_{matter_id}"] = json.loads(
+                    matter.evening_schedules
+                )
+            else:
+                # 从旧格式转换
+                evening_schedules = []
+                for time in ["19", "20"]:
+                    content = getattr(matter, f"evening_{time}_content", "") or ""
+                    location = getattr(matter, f"evening_{time}_location", "") or ""
+                    planned = getattr(matter, f"evening_{time}_planned", 0) or 0
+                    actual = getattr(matter, f"evening_{time}_actual", 0) or 0
+
+                    if content or location or planned or actual:
+                        evening_schedules.append(
+                            {
+                                "time": f"{time}:00",
+                                "content": content,
+                                "location": location,
+                                "planned": planned,
+                                "actual": actual,
+                            }
+                        )
+
+                if not evening_schedules:
+                    evening_schedules = [
+                        {
+                            "time": "",
+                            "content": "",
+                            "location": "",
+                            "planned": 0,
+                            "actual": 0,
+                        }
+                    ]
+                st.session_state[f"edit_evening_schedules_{matter_id}"] = (
+                    evening_schedules
+                )
+
         # 上午安排
         with st.expander("🌅 上午安排", expanded=True):
-            for time, time_display in [("9", "9:00"), ("10", "10:00"), ("11", "11:00")]:
-                st.write(f"**{time_display}**")
-                col1, col2, col3, col4, col5 = st.columns([3, 2, 1, 1, 1])
+            st.write("可以添加多个时间段的安排")
 
-                current_content = getattr(matter, f"morning_{time}_content", "") or ""
-                current_location = getattr(matter, f"morning_{time}_location", "") or ""
-                current_planned = getattr(matter, f"morning_{time}_planned", 0) or 0
-                current_actual = getattr(matter, f"morning_{time}_actual", 0) or 0
+            # 添加/删除按钮放在顶部，这样修改会立即反映
+            col1, col2 = st.columns(2)
+            with col1:
+                if st.button(
+                    "➕ 添加上午安排", key=f"edit_add_morning_schedule_btn_{matter_id}"
+                ):
+                    st.session_state[f"edit_morning_schedules_{matter_id}"].append(
+                        {
+                            "time": "",
+                            "content": "",
+                            "location": "",
+                            "planned": 0,
+                            "actual": 0,
+                        }
+                    )
+            with col2:
+                if len(
+                    st.session_state[f"edit_morning_schedules_{matter_id}"]
+                ) > 1 and st.button(
+                    "➖ 删除最后一个",
+                    key=f"edit_remove_morning_schedule_btn_{matter_id}",
+                ):
+                    st.session_state[f"edit_morning_schedules_{matter_id}"].pop()
+
+            # 显示当前的安排列表
+            for i, schedule in enumerate(
+                st.session_state[f"edit_morning_schedules_{matter_id}"]
+            ):
+                st.write(f"**安排 {i+1}**")
+                col1, col2, col3, col4, col5, col6 = st.columns([2, 3, 2, 1, 1, 1])
 
                 with col1:
+                    time_input = st.text_input(
+                        "时间段",
+                        value=schedule["time"],
+                        key=f"edit_morning_time_{matter_id}_{i}",
+                        placeholder="如：9:00-10:00",
+                    )
+                    st.session_state[f"edit_morning_schedules_{matter_id}"][i][
+                        "time"
+                    ] = time_input
+
+                with col2:
                     content = st.text_input(
                         "内容",
-                        key=f"edit_morning_{time}_content_{matter_id}",
-                        value=current_content,
+                        value=schedule["content"],
+                        key=f"edit_morning_content_{matter_id}_{i}",
                         placeholder="请输入活动内容",
                     )
-                with col2:
+                    st.session_state[f"edit_morning_schedules_{matter_id}"][i][
+                        "content"
+                    ] = content
+
+                with col3:
                     location = st.text_input(
                         "地点",
-                        key=f"edit_morning_{time}_location_{matter_id}",
-                        value=current_location,
+                        value=schedule["location"],
+                        key=f"edit_morning_location_{matter_id}_{i}",
                         placeholder="请输入地点",
                     )
-                with col3:
+                    st.session_state[f"edit_morning_schedules_{matter_id}"][i][
+                        "location"
+                    ] = location
+
+                with col4:
                     planned = st.number_input(
                         "应到",
                         min_value=0,
-                        key=f"edit_morning_{time}_planned_{matter_id}",
-                        value=current_planned,
+                        value=schedule["planned"],
+                        key=f"edit_morning_planned_{matter_id}_{i}",
                     )
-                with col4:
+                    st.session_state[f"edit_morning_schedules_{matter_id}"][i][
+                        "planned"
+                    ] = planned
+
+                with col5:
                     actual = st.number_input(
                         "实到",
                         min_value=0,
-                        key=f"edit_morning_{time}_actual_{matter_id}",
-                        value=current_actual,
+                        value=schedule["actual"],
+                        key=f"edit_morning_actual_{matter_id}_{i}",
                     )
-                with col5:
+                    st.session_state[f"edit_morning_schedules_{matter_id}"][i][
+                        "actual"
+                    ] = actual
+
+                with col6:
                     if planned > 0:
                         rate = f"{(actual / planned * 100):.1f}%"
                     else:
@@ -1223,55 +1576,101 @@ class MilitiaImportantMatterPage:
                         "到课率",
                         value=rate,
                         disabled=True,
-                        key=f"edit_morning_{time}_rate_display_{matter_id}",
+                        key=f"edit_morning_rate_{matter_id}_{i}",
                     )
 
         # 下午安排
         with st.expander("🌞 下午安排", expanded=True):
-            for time, time_display in [
-                ("13", "13:00"),
-                ("14", "14:00"),
-                ("15", "15:00"),
-            ]:
-                st.write(f"**{time_display}**")
-                col1, col2, col3, col4, col5 = st.columns([3, 2, 1, 1, 1])
+            st.write("可以添加多个时间段的安排")
 
-                current_content = getattr(matter, f"afternoon_{time}_content", "") or ""
-                current_location = (
-                    getattr(matter, f"afternoon_{time}_location", "") or ""
-                )
-                current_planned = getattr(matter, f"afternoon_{time}_planned", 0) or 0
-                current_actual = getattr(matter, f"afternoon_{time}_actual", 0) or 0
+            # 添加/删除按钮放在顶部，这样修改会立即反映
+            col1, col2 = st.columns(2)
+            with col1:
+                if st.button(
+                    "➕ 添加下午安排",
+                    key=f"edit_add_afternoon_schedule_btn_{matter_id}",
+                ):
+                    st.session_state[f"edit_afternoon_schedules_{matter_id}"].append(
+                        {
+                            "time": "",
+                            "content": "",
+                            "location": "",
+                            "planned": 0,
+                            "actual": 0,
+                        }
+                    )
+            with col2:
+                if len(
+                    st.session_state[f"edit_afternoon_schedules_{matter_id}"]
+                ) > 1 and st.button(
+                    "➖ 删除最后一个",
+                    key=f"edit_remove_afternoon_schedule_btn_{matter_id}",
+                ):
+                    st.session_state[f"edit_afternoon_schedules_{matter_id}"].pop()
+
+            # 显示当前的安排列表
+            for i, schedule in enumerate(
+                st.session_state[f"edit_afternoon_schedules_{matter_id}"]
+            ):
+                st.write(f"**安排 {i+1}**")
+                col1, col2, col3, col4, col5, col6 = st.columns([2, 3, 2, 1, 1, 1])
 
                 with col1:
+                    time_input = st.text_input(
+                        "时间段",
+                        value=schedule["time"],
+                        key=f"edit_afternoon_time_{matter_id}_{i}",
+                        placeholder="如：13:00-14:00",
+                    )
+                    st.session_state[f"edit_afternoon_schedules_{matter_id}"][i][
+                        "time"
+                    ] = time_input
+
+                with col2:
                     content = st.text_input(
                         "内容",
-                        key=f"edit_afternoon_{time}_content_{matter_id}",
-                        value=current_content,
+                        value=schedule["content"],
+                        key=f"edit_afternoon_content_{matter_id}_{i}",
                         placeholder="请输入活动内容",
                     )
-                with col2:
+                    st.session_state[f"edit_afternoon_schedules_{matter_id}"][i][
+                        "content"
+                    ] = content
+
+                with col3:
                     location = st.text_input(
                         "地点",
-                        key=f"edit_afternoon_{time}_location_{matter_id}",
-                        value=current_location,
+                        value=schedule["location"],
+                        key=f"edit_afternoon_location_{matter_id}_{i}",
                         placeholder="请输入地点",
                     )
-                with col3:
+                    st.session_state[f"edit_afternoon_schedules_{matter_id}"][i][
+                        "location"
+                    ] = location
+
+                with col4:
                     planned = st.number_input(
                         "应到",
                         min_value=0,
-                        key=f"edit_afternoon_{time}_planned_{matter_id}",
-                        value=current_planned,
+                        value=schedule["planned"],
+                        key=f"edit_afternoon_planned_{matter_id}_{i}",
                     )
-                with col4:
+                    st.session_state[f"edit_afternoon_schedules_{matter_id}"][i][
+                        "planned"
+                    ] = planned
+
+                with col5:
                     actual = st.number_input(
                         "实到",
                         min_value=0,
-                        key=f"edit_afternoon_{time}_actual_{matter_id}",
-                        value=current_actual,
+                        value=schedule["actual"],
+                        key=f"edit_afternoon_actual_{matter_id}_{i}",
                     )
-                with col5:
+                    st.session_state[f"edit_afternoon_schedules_{matter_id}"][i][
+                        "actual"
+                    ] = actual
+
+                with col6:
                     if planned > 0:
                         rate = f"{(actual / planned * 100):.1f}%"
                     else:
@@ -1280,49 +1679,100 @@ class MilitiaImportantMatterPage:
                         "到课率",
                         value=rate,
                         disabled=True,
-                        key=f"edit_afternoon_{time}_rate_display_{matter_id}",
+                        key=f"edit_afternoon_rate_{matter_id}_{i}",
                     )
 
         # 晚上安排
         with st.expander("🌙 晚上安排", expanded=True):
-            for time, time_display in [("19", "19:00"), ("20", "20:00")]:
-                st.write(f"**{time_display}**")
-                col1, col2, col3, col4, col5 = st.columns([3, 2, 1, 1, 1])
+            st.write("可以添加多个时间段的安排")
 
-                current_content = getattr(matter, f"evening_{time}_content", "") or ""
-                current_location = getattr(matter, f"evening_{time}_location", "") or ""
-                current_planned = getattr(matter, f"evening_{time}_planned", 0) or 0
-                current_actual = getattr(matter, f"evening_{time}_actual", 0) or 0
+            # 添加/删除按钮放在顶部，这样修改会立即反映
+            col1, col2 = st.columns(2)
+            with col1:
+                if st.button(
+                    "➕ 添加晚上安排", key=f"edit_add_evening_schedule_btn_{matter_id}"
+                ):
+                    st.session_state[f"edit_evening_schedules_{matter_id}"].append(
+                        {
+                            "time": "",
+                            "content": "",
+                            "location": "",
+                            "planned": 0,
+                            "actual": 0,
+                        }
+                    )
+            with col2:
+                if len(
+                    st.session_state[f"edit_evening_schedules_{matter_id}"]
+                ) > 1 and st.button(
+                    "➖ 删除最后一个",
+                    key=f"edit_remove_evening_schedule_btn_{matter_id}",
+                ):
+                    st.session_state[f"edit_evening_schedules_{matter_id}"].pop()
+
+            # 显示当前的安排列表
+            for i, schedule in enumerate(
+                st.session_state[f"edit_evening_schedules_{matter_id}"]
+            ):
+                st.write(f"**安排 {i+1}**")
+                col1, col2, col3, col4, col5, col6 = st.columns([2, 3, 2, 1, 1, 1])
 
                 with col1:
+                    time_input = st.text_input(
+                        "时间段",
+                        value=schedule["time"],
+                        key=f"edit_evening_time_{matter_id}_{i}",
+                        placeholder="如：19:00-20:00",
+                    )
+                    st.session_state[f"edit_evening_schedules_{matter_id}"][i][
+                        "time"
+                    ] = time_input
+
+                with col2:
                     content = st.text_input(
                         "内容",
-                        key=f"edit_evening_{time}_content_{matter_id}",
-                        value=current_content,
+                        value=schedule["content"],
+                        key=f"edit_evening_content_{matter_id}_{i}",
                         placeholder="请输入活动内容",
                     )
-                with col2:
+                    st.session_state[f"edit_evening_schedules_{matter_id}"][i][
+                        "content"
+                    ] = content
+
+                with col3:
                     location = st.text_input(
                         "地点",
-                        key=f"edit_evening_{time}_location_{matter_id}",
-                        value=current_location,
+                        value=schedule["location"],
+                        key=f"edit_evening_location_{matter_id}_{i}",
                         placeholder="请输入地点",
                     )
-                with col3:
+                    st.session_state[f"edit_evening_schedules_{matter_id}"][i][
+                        "location"
+                    ] = location
+
+                with col4:
                     planned = st.number_input(
                         "应到",
                         min_value=0,
-                        key=f"edit_evening_{time}_planned_{matter_id}",
-                        value=current_planned,
+                        value=schedule["planned"],
+                        key=f"edit_evening_planned_{matter_id}_{i}",
                     )
-                with col4:
+                    st.session_state[f"edit_evening_schedules_{matter_id}"][i][
+                        "planned"
+                    ] = planned
+
+                with col5:
                     actual = st.number_input(
                         "实到",
                         min_value=0,
-                        key=f"edit_evening_{time}_actual_{matter_id}",
-                        value=current_actual,
+                        value=schedule["actual"],
+                        key=f"edit_evening_actual_{matter_id}_{i}",
                     )
-                with col5:
+                    st.session_state[f"edit_evening_schedules_{matter_id}"][i][
+                        "actual"
+                    ] = actual
+
+                with col6:
                     if planned > 0:
                         rate = f"{(actual / planned * 100):.1f}%"
                     else:
@@ -1331,7 +1781,7 @@ class MilitiaImportantMatterPage:
                         "到课率",
                         value=rate,
                         disabled=True,
-                        key=f"edit_evening_{time}_rate_display_{matter_id}",
+                        key=f"edit_evening_rate_{matter_id}_{i}",
                     )
 
         # 详细记录
@@ -1458,47 +1908,50 @@ class MilitiaImportantMatterPage:
                         "other_matters": other_matters,
                     }
 
-                    # 添加详细活动安排数据
-                    for period in ["morning", "afternoon", "evening"]:
-                        times = (
-                            ["9", "10", "11"]
-                            if period == "morning"
-                            else (
-                                ["13", "14", "15"]
-                                if period == "afternoon"
-                                else ["19", "20"]
-                            )
-                        )
-                        for time in times:
-                            updated_data[f"{period}_{time}_content"] = (
-                                st.session_state.get(
-                                    f"edit_{period}_{time}_content_{matter_id}", ""
-                                )
-                            )
-                            updated_data[f"{period}_{time}_location"] = (
-                                st.session_state.get(
-                                    f"edit_{period}_{time}_location_{matter_id}", ""
-                                )
-                            )
-                            updated_data[f"{period}_{time}_planned"] = (
-                                st.session_state.get(
-                                    f"edit_{period}_{time}_planned_{matter_id}", 0
-                                )
-                            )
-                            updated_data[f"{period}_{time}_actual"] = (
-                                st.session_state.get(
-                                    f"edit_{period}_{time}_actual_{matter_id}", 0
-                                )
-                            )
+                    # 添加新的JSON格式的时间安排数据
+                    import json
 
-                            # 计算到课率
-                            planned_val = updated_data[f"{period}_{time}_planned"]
-                            actual_val = updated_data[f"{period}_{time}_actual"]
-                            if planned_val > 0:
-                                rate = f"{(actual_val / planned_val * 100):.1f}%"
-                            else:
-                                rate = "0%"
-                            updated_data[f"{period}_{time}_rate"] = rate
+                    # 序列化时间安排数据
+                    morning_schedules = st.session_state.get(
+                        f"edit_morning_schedules_{matter_id}", []
+                    )
+                    afternoon_schedules = st.session_state.get(
+                        f"edit_afternoon_schedules_{matter_id}", []
+                    )
+                    evening_schedules = st.session_state.get(
+                        f"edit_evening_schedules_{matter_id}", []
+                    )
+
+                    # 过滤掉空的安排
+                    def filter_empty_schedules(schedules):
+                        return [
+                            s
+                            for s in schedules
+                            if s.get("content")
+                            or s.get("location")
+                            or s.get("planned", 0) > 0
+                            or s.get("actual", 0) > 0
+                        ]
+
+                    morning_schedules = filter_empty_schedules(morning_schedules)
+                    afternoon_schedules = filter_empty_schedules(afternoon_schedules)
+                    evening_schedules = filter_empty_schedules(evening_schedules)
+
+                    updated_data["morning_schedules"] = (
+                        json.dumps(morning_schedules, ensure_ascii=False)
+                        if morning_schedules
+                        else None
+                    )
+                    updated_data["afternoon_schedules"] = (
+                        json.dumps(afternoon_schedules, ensure_ascii=False)
+                        if afternoon_schedules
+                        else None
+                    )
+                    updated_data["evening_schedules"] = (
+                        json.dumps(evening_schedules, ensure_ascii=False)
+                        if evening_schedules
+                        else None
+                    )
 
                     # 验证数据
                     is_valid, error_message = self.matter_service.validate_matter_data(

@@ -45,86 +45,10 @@ class MilitiaImportantMatter(Base):
     actual_total = Column(Integer, nullable=True, default=0, comment="实际参加合计人数")
     attendance_rate = Column(String(20), nullable=True, comment="到位率（参训率）")
 
-    # 详细活动安排 - 上午
-    morning_9_content = Column(String(500), nullable=True, comment="上午9:00内容")
-    morning_9_location = Column(String(200), nullable=True, comment="上午9:00地点")
-    morning_9_planned = Column(
-        Integer, nullable=True, default=0, comment="上午9:00应到"
-    )
-    morning_9_actual = Column(Integer, nullable=True, default=0, comment="上午9:00实到")
-    morning_9_rate = Column(String(20), nullable=True, comment="上午9:00到课率")
-
-    morning_10_content = Column(String(500), nullable=True, comment="上午10:00内容")
-    morning_10_location = Column(String(200), nullable=True, comment="上午10:00地点")
-    morning_10_planned = Column(
-        Integer, nullable=True, default=0, comment="上午10:00应到"
-    )
-    morning_10_actual = Column(
-        Integer, nullable=True, default=0, comment="上午10:00实到"
-    )
-    morning_10_rate = Column(String(20), nullable=True, comment="上午10:00到课率")
-
-    morning_11_content = Column(String(500), nullable=True, comment="上午11:00内容")
-    morning_11_location = Column(String(200), nullable=True, comment="上午11:00地点")
-    morning_11_planned = Column(
-        Integer, nullable=True, default=0, comment="上午11:00应到"
-    )
-    morning_11_actual = Column(
-        Integer, nullable=True, default=0, comment="上午11:00实到"
-    )
-    morning_11_rate = Column(String(20), nullable=True, comment="上午11:00到课率")
-
-    # 详细活动安排 - 下午
-    afternoon_13_content = Column(String(500), nullable=True, comment="下午13:00内容")
-    afternoon_13_location = Column(String(200), nullable=True, comment="下午13:00地点")
-    afternoon_13_planned = Column(
-        Integer, nullable=True, default=0, comment="下午13:00应到"
-    )
-    afternoon_13_actual = Column(
-        Integer, nullable=True, default=0, comment="下午13:00实到"
-    )
-    afternoon_13_rate = Column(String(20), nullable=True, comment="下午13:00到课率")
-
-    afternoon_14_content = Column(String(500), nullable=True, comment="下午14:00内容")
-    afternoon_14_location = Column(String(200), nullable=True, comment="下午14:00地点")
-    afternoon_14_planned = Column(
-        Integer, nullable=True, default=0, comment="下午14:00应到"
-    )
-    afternoon_14_actual = Column(
-        Integer, nullable=True, default=0, comment="下午14:00实到"
-    )
-    afternoon_14_rate = Column(String(20), nullable=True, comment="下午14:00到课率")
-
-    afternoon_15_content = Column(String(500), nullable=True, comment="下午15:00内容")
-    afternoon_15_location = Column(String(200), nullable=True, comment="下午15:00地点")
-    afternoon_15_planned = Column(
-        Integer, nullable=True, default=0, comment="下午15:00应到"
-    )
-    afternoon_15_actual = Column(
-        Integer, nullable=True, default=0, comment="下午15:00实到"
-    )
-    afternoon_15_rate = Column(String(20), nullable=True, comment="下午15:00到课率")
-
-    # 详细活动安排 - 晚上
-    evening_19_content = Column(String(500), nullable=True, comment="晚上19:00内容")
-    evening_19_location = Column(String(200), nullable=True, comment="晚上19:00地点")
-    evening_19_planned = Column(
-        Integer, nullable=True, default=0, comment="晚上19:00应到"
-    )
-    evening_19_actual = Column(
-        Integer, nullable=True, default=0, comment="晚上19:00实到"
-    )
-    evening_19_rate = Column(String(20), nullable=True, comment="晚上19:00到课率")
-
-    evening_20_content = Column(String(500), nullable=True, comment="晚上20:00内容")
-    evening_20_location = Column(String(200), nullable=True, comment="晚上20:00地点")
-    evening_20_planned = Column(
-        Integer, nullable=True, default=0, comment="晚上20:00应到"
-    )
-    evening_20_actual = Column(
-        Integer, nullable=True, default=0, comment="晚上20:00实到"
-    )
-    evening_20_rate = Column(String(20), nullable=True, comment="晚上20:00到课率")
+    # 详细活动安排 - 使用JSON格式存储灵活的时间段
+    morning_schedules = Column(Text, nullable=True, comment="上午安排JSON格式")
+    afternoon_schedules = Column(Text, nullable=True, comment="下午安排JSON格式")
+    evening_schedules = Column(Text, nullable=True, comment="晚上安排JSON格式")
 
     # 富文本内容字段
     weapon_equipment = Column(Text, nullable=True, comment="动用武器装备情况")
