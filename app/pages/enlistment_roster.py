@@ -59,7 +59,18 @@ class EnlistmentRosterPage:
             village = st.session_state.get("enlistment_roster_village_filter", "")
 
             title = self.roster_service.get_roster_title(county, town, village)
-            st.header(f"🎖️ {title}")
+            st.header(f"🎖️ {title}")  # 添加填写说明
+            with st.expander("填写说明", expanded=False):
+                st.markdown(
+                    """
+                **各栏目填写要求：**
+                
+                * **"民族"栏**填写"汉族""回族"等。
+                * **"政治面貌"栏**填写"党员""团员""群众"。
+                * **"文化程度"栏**填写"大学""高中""初中"等。
+                * **"家庭住址"栏**填写"XX市XX县（区）XX乡镇（街道）XX村（社区）XX号（小区名称）X栋X单元X-X"。
+                """
+                )
 
             # 数据表格
             if all_rosters:
