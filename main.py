@@ -28,6 +28,7 @@ from app.pages.annual_training_roster import AnnualTrainingRosterPage
 from app.pages.college_graduate_roster import CollegeGraduateRosterPage
 from app.pages.dashboard import DashboardPage
 from app.pages.enlistment_roster import enlistment_roster_page
+from app.pages.militia_equipment_inventory import MilitiaEquipmentInventoryPage
 from app.pages.militia_equipment_register import militia_equipment_register_page
 from app.pages.militia_important_matter import MilitiaImportantMatterPage
 from app.pages.militia_management import MilitiaManagementPage
@@ -438,6 +439,7 @@ def main():
                 "民兵政治教育记录本",
                 "民兵要事登记本",
                 "民兵装备器材出入库登记本",
+                "民兵装备器材登记簿",
                 "训练统计",
                 "数据统计",
                 "系统设置",
@@ -457,6 +459,7 @@ def main():
                 "journal-check",
                 "journal-text",
                 "box-seam",
+                "clipboard-data",
                 "graph-up",
                 "gear-fill",
             ],
@@ -475,6 +478,7 @@ def main():
                 },
                 "nav-link-selected": {"background-color": "#667eea"},
             },
+            key="main_navigation_menu",
         )
 
         st.divider()
@@ -539,6 +543,9 @@ def main():
         militia_important_matter_page.render()
     elif selected == "民兵装备器材出入库登记本":
         militia_equipment_register_page.render()
+    elif selected == "民兵装备器材登记簿":
+        militia_equipment_inventory = MilitiaEquipmentInventoryPage()
+        militia_equipment_inventory.render()
     elif selected == "训练统计":
         training_page = TrainingStatisticsPage()
         training_page.render()
