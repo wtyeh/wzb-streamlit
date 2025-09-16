@@ -5,6 +5,7 @@
 import csv
 import io
 import os
+import re
 from datetime import date, datetime
 from typing import List
 
@@ -33,6 +34,21 @@ class MilitiaEquipmentRegisterPage:
         # 初始化session state
         if "selected_equipment_registers" not in st.session_state:
             st.session_state.selected_equipment_registers = []
+
+    def _clean_html_for_display(self, html_content: str, max_length: int = 50) -> str:
+        """清理HTML内容用于表格显示"""
+        if not html_content:
+            return ""
+
+        # 移除HTML标签
+        clean_text = re.sub(r"<[^>]+>", "", html_content)
+        # 移除多余的空白字符
+        clean_text = re.sub(r"\s+", " ", clean_text).strip()
+
+        # 如果内容太长，截断并添加省略号
+        if len(clean_text) > max_length:
+            return clean_text[:max_length] + "..."
+        return clean_text
 
     def render(self):
         """渲染页面"""
@@ -168,10 +184,6 @@ class MilitiaEquipmentRegisterPage:
                 if name_filter:
                     filters["name"] = name_filter
 
-                handler_filter = st.text_input("经办人", key="equipment_handler_filter")
-                if handler_filter:
-                    filters["handler"] = handler_filter
-
             with col2:
                 approver_filter = st.text_input(
                     "批准人", key="equipment_approver_filter"
@@ -179,25 +191,10 @@ class MilitiaEquipmentRegisterPage:
                 if approver_filter:
                     filters["approver"] = approver_filter
 
-                # 数量范围筛选
-                min_quantity = st.number_input(
-                    "最小数量",
-                    min_value=0,
-                    value=None,
-                    key="equipment_min_quantity_filter",
-                )
-                if min_quantity is not None:
-                    filters["min_quantity"] = min_quantity
-
             with col3:
-                max_quantity = st.number_input(
-                    "最大数量",
-                    min_value=0,
-                    value=None,
-                    key="equipment_max_quantity_filter",
-                )
-                if max_quantity is not None:
-                    filters["max_quantity"] = max_quantity
+                handler_filter = st.text_input("经办人", key="equipment_handler_filter")
+                if handler_filter:
+                    filters["handler"] = handler_filter
 
             # 时间范围筛选
             st.subheader("时间范围筛选")
@@ -297,7 +294,7 @@ class MilitiaEquipmentRegisterPage:
                     "数量": register.quantity if register.quantity is not None else "",
                     "经办人": register.handler or "",
                     "批准人": register.approver or "",
-                    "备注": register.remarks or "",
+                    "备注": self._clean_html_for_display(register.remarks, 50),
                     "ID": register.id,
                 }
                 table_data.append(row)
@@ -307,18 +304,9 @@ class MilitiaEquipmentRegisterPage:
             # 使用data_editor显示可编辑表格
             edited_df = st.data_editor(
                 df,
-                column_config={
-                    "选择": st.column_config.CheckboxColumn("选择", default=False),
-                    "序号": st.column_config.NumberColumn("序号", disabled=True),
-                    "器材名称": st.column_config.TextColumn("器材名称", disabled=True),
-                    "出库时间": st.column_config.TextColumn("出库时间", disabled=True),
-                    "入库时间": st.column_config.TextColumn("入库时间", disabled=True),
-                    "数量": st.column_config.NumberColumn("数量", disabled=True),
-                    "经办人": st.column_config.TextColumn("经办人", disabled=True),
-                    "批准人": st.column_config.TextColumn("批准人", disabled=True),
-                    "备注": st.column_config.TextColumn("备注", disabled=True),
-                    "ID": st.column_config.NumberColumn("ID", disabled=True),
-                },
+                use_container_width=True,
+                hide_index=True,
+                num_rows="fixed",
                 disabled=[
                     "序号",
                     "器材名称",
@@ -330,16 +318,37 @@ class MilitiaEquipmentRegisterPage:
                     "备注",
                     "ID",
                 ],
-                hide_index=True,
-                use_container_width=True,
+                column_config={
+                    "选择": st.column_config.CheckboxColumn(
+                        "选择",
+                        help="选择要操作的记录",
+                        default=False,
+                    ),
+                    "序号": st.column_config.NumberColumn("序号"),
+                    "器材名称": st.column_config.TextColumn("器材名称"),
+                    "出库时间": st.column_config.TextColumn("出库时间"),
+                    "入库时间": st.column_config.TextColumn("入库时间"),
+                    "数量": st.column_config.NumberColumn("数量"),
+                    "经办人": st.column_config.TextColumn("经办人"),
+                    "批准人": st.column_config.TextColumn("批准人"),
+                    "备注": st.column_config.TextColumn("备注"),
+                    "ID": None,  # 隐藏ID列
+                },
                 key=f"equipment_register_table_{reset_counter}",
             )
 
-            # 更新选中的记录
-            selected_rows = edited_df[edited_df["选择"] == True]
-            st.session_state.selected_equipment_registers = selected_rows["ID"].tolist()
+            # 处理选中状态变化
+            if edited_df is not None:
+                # 获取选中的记录ID
+                selected_ids = []
+                for idx, row in edited_df.iterrows():
+                    if row["选择"]:
+                        selected_ids.append(row["ID"])
 
-            # 显示选择状态（严格参考 ordinary_militia_roster.py）
+                # 更新session state中的选中记录
+                st.session_state.selected_equipment_registers = selected_ids
+
+            # 显示选择状态
             if st.session_state.selected_equipment_registers:
                 selected_count = len(st.session_state.selected_equipment_registers)
                 selected_names = []
@@ -364,7 +373,7 @@ class MilitiaEquipmentRegisterPage:
                 st.session_state.selected_equipment_registers = []
 
             # 表格标题
-            cols = st.columns([1, 2, 3, 3, 2, 2, 2, 3])
+            cols = st.columns([1, 2, 3, 3, 2, 2, 2, 2, 3])
             headers = [
                 "选择",
                 "序号",
@@ -374,13 +383,14 @@ class MilitiaEquipmentRegisterPage:
                 "数量",
                 "经办人",
                 "批准人",
+                "备注",
             ]
             for col, header in zip(cols, headers):
                 col.write(f"**{header}**")
 
             # 表格数据
             for i, register in enumerate(registers):
-                cols = st.columns([1, 2, 3, 3, 2, 2, 2, 3])
+                cols = st.columns([1, 2, 3, 3, 2, 2, 2, 2, 3])
 
                 # 选择框
                 selected = cols[0].checkbox(
@@ -419,6 +429,7 @@ class MilitiaEquipmentRegisterPage:
                 )
                 cols[6].write(register.handler or "")
                 cols[7].write(register.approver or "")
+                cols[8].write(self._clean_html_for_display(register.remarks, 30))
 
         except Exception as e:
             st.error(f"简单表格显示错误: {str(e)}")
