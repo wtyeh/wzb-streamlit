@@ -22,6 +22,7 @@ from .models.militia_political_education_record import MilitiaPoliticalEducation
 from .models.officer import Officer
 from .models.ordinary_militia_roster import OrdinaryMilitiaRoster
 from .models.training_record import TrainingRecord
+from .models.veteran_roster import VeteranRoster
 
 
 class DatabaseManager:

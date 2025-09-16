@@ -39,6 +39,7 @@ from app.pages.officer_management import OfficerManagementPage
 from app.pages.ordinary_militia_roster import OrdinaryMilitiaRosterPage
 from app.pages.settings import SettingsPage
 from app.pages.training_statistics import TrainingStatisticsPage
+from app.pages.veteran_roster import veteran_roster_page
 from app.services.militia_service import militia_service
 from app.services.officer_service import officer_service
 from app.utils.chinese_ui import apply_chinese_styling
@@ -430,6 +431,7 @@ def main():
                 "普通民兵花名册",
                 "年度参训民兵花名册",
                 "应征入伍人员花名册",
+                "退伍军人花名册",
                 "兵员潜力摸排花名册",
                 "民兵外出登记本",
                 "民兵政治教育记录本",
@@ -446,6 +448,7 @@ def main():
                 "person-fill",
                 "journal-bookmark",
                 "person-plus-fill",
+                "shield-check",
                 "mortarboard-fill",
                 "airplane",
                 "book-fill",
@@ -517,6 +520,8 @@ def main():
         annual_training_roster_page.render()
     elif selected == "应征入伍人员花名册":
         enlistment_roster_page.render()
+    elif selected == "退伍军人花名册":
+        veteran_roster_page.render()
     elif selected == "兵员潜力摸排花名册":
         college_graduate_roster_page = CollegeGraduateRosterPage()
         college_graduate_roster_page.render()
