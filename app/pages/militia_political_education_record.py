@@ -246,11 +246,11 @@ class MilitiaPoliticalEducationRecordPage:
         """使用pandas渲染表格"""
         # 构建表格数据
         table_data = []
-        for idx, record in enumerate(records, 1):
+        for idx, record in enumerate(records):
             table_data.append(
                 {
                     "选择": False,
-                    "序号": idx,
+                    "序号": idx + 1,
                     "授课名称": record.lesson_name or "",
                     "授课人": record.instructor or "",
                     "授课时间": (

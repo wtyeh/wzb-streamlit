@@ -314,7 +314,7 @@ class VeteranRosterPage:
             table_data.append(
                 {
                     "选择": False,
-                    "序号": roster.serial_number or (idx + 1),
+                    "序号": idx + 1,
                     "姓名": roster.name or "",
                     "别名": roster.alias or "",
                     "民族": roster.ethnicity or "",

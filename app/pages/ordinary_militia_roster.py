@@ -297,11 +297,11 @@ class OrdinaryMilitiaRosterPage:
         """使用pandas渲染表格"""
         # 构建表格数据
         table_data = []
-        for roster in rosters:
+        for idx, roster in enumerate(rosters):
             table_data.append(
                 {
                     "选择": False,
-                    "序号": roster.serial_number or "",
+                    "序号": idx + 1,
                     "姓名": roster.name or "",
                     "职务": roster.position or "",
                     "身份证号": roster.id_number or "",

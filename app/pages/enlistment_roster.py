@@ -332,7 +332,7 @@ class EnlistmentRosterPage:
             table_data.append(
                 {
                     "选择": False,
-                    "序号": roster.serial_number or (idx + 1),
+                    "序号": idx + 1,
                     "姓名": roster.name or "",
                     "性别": roster.gender or "",
                     "民族": roster.ethnicity or "",

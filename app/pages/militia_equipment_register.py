@@ -279,7 +279,7 @@ class MilitiaEquipmentRegisterPage:
             for i, register in enumerate(registers):
                 row = {
                     "选择": False,
-                    "序号": register.serial_number if register.serial_number else i + 1,
+                    "序号": i + 1,
                     "器材名称": register.name or "",
                     "出库时间": (
                         register.outbound_time.strftime("%Y-%m-%d %H:%M")
