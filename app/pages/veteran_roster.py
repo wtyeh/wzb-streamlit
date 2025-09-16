@@ -485,10 +485,6 @@ class VeteranRosterPage:
     def _show_add_roster_dialog(self):
         """显示新增花名册对话框"""
         try:
-            # 初始化dialog状态
-            if "add_dialog_open" not in st.session_state:
-                st.session_state.add_dialog_open = True
-
             # 应用中文富文本编辑器样式
             ChineseQuillEditor.apply_chinese_styles()
 
@@ -792,33 +788,21 @@ class VeteranRosterPage:
                             st.session_state.table_reset_counter = (
                                 st.session_state.get("table_reset_counter", 0) + 1
                             )
-                            st.session_state.add_dialog_open = False
                             st.rerun()
 
                         except Exception as e:
                             st.toast(f"❌ 保存失败：{str(e)}", icon="❌")
 
                 elif cancel_clicked:
-                    st.session_state.add_dialog_open = False
                     st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
-        finally:
-            # 确保ESC或X关闭时调用st.rerun()
-            if st.session_state.get("add_dialog_open", False):
-                if not submit_clicked and not cancel_clicked:
-                    st.session_state.add_dialog_open = False
-                    st.rerun()
 
     @st.dialog("查看退伍军人信息", width="large")
     def _show_view_roster_dialog(self, roster_id: int):
         """显示查看花名册对话框"""
         try:
-            # 初始化dialog状态
-            if "view_dialog_open" not in st.session_state:
-                st.session_state.view_dialog_open = True
-
             roster = self.roster_service.get_roster_by_id(roster_id)
             if not roster:
                 st.error("记录不存在")
@@ -958,25 +942,15 @@ class VeteranRosterPage:
                 st.text("无备注")
 
             if st.button("❌ 关闭", use_container_width=True):
-                st.session_state.view_dialog_open = False
                 st.rerun()
 
         except Exception as e:
             st.error(f"查看时发生错误: {str(e)}")
-        finally:
-            # 确保ESC或X关闭时调用st.rerun()
-            if st.session_state.get("view_dialog_open", False):
-                st.session_state.view_dialog_open = False
-                st.rerun()
 
     @st.dialog("编辑退伍军人信息", width="large")
     def _show_edit_roster_dialog(self, roster_id: int):
         """显示编辑花名册对话框"""
         try:
-            # 初始化dialog状态
-            if "edit_dialog_open" not in st.session_state:
-                st.session_state.edit_dialog_open = True
-
             roster = self.roster_service.get_roster_by_id(roster_id)
             if not roster:
                 st.error("记录不存在")
@@ -1389,33 +1363,21 @@ class VeteranRosterPage:
                             st.session_state.table_reset_counter = (
                                 st.session_state.get("table_reset_counter", 0) + 1
                             )
-                            st.session_state.edit_dialog_open = False
                             st.rerun()
 
                         except Exception as e:
                             st.toast(f"❌ 更新失败：{str(e)}", icon="❌")
 
                 elif cancel_clicked:
-                    st.session_state.edit_dialog_open = False
                     st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
-        finally:
-            # 确保ESC或X关闭时调用st.rerun()
-            if st.session_state.get("edit_dialog_open", False):
-                if not submit_clicked and not cancel_clicked:
-                    st.session_state.edit_dialog_open = False
-                    st.rerun()
 
     @st.dialog("确认删除")
     def _show_delete_confirmation(self):
         """显示删除确认对话框"""
         try:
-            # 初始化dialog状态
-            if "delete_dialog_open" not in st.session_state:
-                st.session_state.delete_dialog_open = True
-
             selected_count = len(st.session_state.selected_veteran_rosters)
             st.warning(f"确定要删除选中的 {selected_count} 条记录吗？此操作不可撤销！")
 
@@ -1431,32 +1393,21 @@ class VeteranRosterPage:
                         st.session_state.table_reset_counter = (
                             st.session_state.get("table_reset_counter", 0) + 1
                         )
-                        st.session_state.delete_dialog_open = False
                         st.rerun()
                     except Exception as e:
                         st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
 
             with col2:
                 if st.button("取消"):
-                    st.session_state.delete_dialog_open = False
                     st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
-        finally:
-            # 确保ESC或X关闭时调用st.rerun()
-            if st.session_state.get("delete_dialog_open", False):
-                st.session_state.delete_dialog_open = False
-                st.rerun()
 
     @st.dialog("确认删除")
     def _show_single_delete_confirmation(self, roster_id: int):
         """显示单条记录删除确认对话框"""
         try:
-            # 初始化dialog状态
-            if "single_delete_dialog_open" not in st.session_state:
-                st.session_state.single_delete_dialog_open = True
-
             roster = self.roster_service.get_roster_by_id(roster_id)
             if roster:
                 st.warning(f"确定要删除 {roster.name} 的记录吗？此操作不可撤销！")
@@ -1474,7 +1425,6 @@ class VeteranRosterPage:
                             st.session_state.table_reset_counter = (
                                 st.session_state.get("table_reset_counter", 0) + 1
                             )
-                            st.session_state.single_delete_dialog_open = False
                             st.rerun()
                         else:
                             st.toast("❌ 删除失败：记录不存在", icon="❌")
@@ -1483,16 +1433,10 @@ class VeteranRosterPage:
 
             with col2:
                 if st.button("取消"):
-                    st.session_state.single_delete_dialog_open = False
                     st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
-        finally:
-            # 确保ESC或X关闭时调用st.rerun()
-            if st.session_state.get("single_delete_dialog_open", False):
-                st.session_state.single_delete_dialog_open = False
-                st.rerun()
 
 
 # 创建页面实例
