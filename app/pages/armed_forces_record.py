@@ -364,6 +364,60 @@ class ArmedForcesRecordPage:
                     key="add_attachments",
                 )
 
+                # 显示已选择的文件
+                if uploaded_files:
+                    st.write("**已选择的附件：**")
+                    for i, uploaded_file in enumerate(uploaded_files):
+                        # 计算文件大小
+                        file_size_mb = (
+                            uploaded_file.size / (1024 * 1024)
+                            if uploaded_file.size > 0
+                            else 0
+                        )
+
+                        # 显示文件信息和预览下载链接
+                        if file_size_mb > 0:
+                            st.markdown(
+                                f"📎 **{uploaded_file.name}** ({uploaded_file.type}, {file_size_mb:.2f}MB)"
+                            )
+                        else:
+                            st.markdown(
+                                f"📎 **{uploaded_file.name}** ({uploaded_file.type})"
+                            )
+
+                        # 创建预览下载链接
+                        try:
+                            import base64
+                            import mimetypes
+
+                            # 读取文件数据
+                            file_data = uploaded_file.read()
+                            uploaded_file.seek(0)  # 重置文件指针
+
+                            # 获取MIME类型
+                            mime_type = (
+                                uploaded_file.type
+                                or mimetypes.guess_type(uploaded_file.name)[0]
+                                or "application/octet-stream"
+                            )
+
+                            # 编码文件数据
+                            file_b64 = base64.b64encode(file_data).decode()
+                            data_url = f"data:{mime_type};base64,{file_b64}"
+
+                            # 显示下载链接
+                            st.markdown(
+                                f'<a href="{data_url}" download="{uploaded_file.name}" style="color: #1f77b4; text-decoration: none; font-size: 14px;">🔗 点击预览下载</a>',
+                                unsafe_allow_html=True,
+                            )
+                        except Exception as e:
+                            st.write(f"⚠️ 无法生成预览链接")
+
+                        if i < len(uploaded_files) - 1:
+                            st.divider()
+                else:
+                    st.info("📎 暂未选择附件")
+
                 # 提交按钮
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
@@ -646,6 +700,85 @@ class ArmedForcesRecordPage:
 
                 # 显示现有附件
                 existing_attachments = self.record_service.parse_attachments(record)
+
+                if existing_attachments:
+                    st.write("**当前附件：**")
+
+                    # 列出所有附件供用户查看和下载
+                    for i, attachment in enumerate(existing_attachments):
+                        filename = attachment.get("filename", f"附件{i+1}")
+                        file_size = attachment.get("size", 0)
+                        file_type = attachment.get("type", "unknown")
+                        file_path = attachment.get("file_path")
+
+                        # 显示文件信息和下载链接
+                        if file_path and os.path.exists(file_path):
+                            try:
+                                with open(file_path, "rb") as file:
+                                    file_data = file.read()
+
+                                import base64
+                                import mimetypes
+
+                                # 获取MIME类型
+                                mime_type = (
+                                    file_type
+                                    or mimetypes.guess_type(filename)[0]
+                                    or "application/octet-stream"
+                                )
+
+                                # 编码文件数据
+                                file_b64 = base64.b64encode(file_data).decode()
+                                data_url = f"data:{mime_type};base64,{file_b64}"
+
+                                # 显示下载链接
+                                if file_size > 0:
+                                    size_mb = file_size / (1024 * 1024)
+                                    st.markdown(
+                                        f'📎 <a href="{data_url}" download="{filename}" style="color: #1f77b4; text-decoration: none;">{filename} ({file_type}, {size_mb:.2f}MB)</a>',
+                                        unsafe_allow_html=True,
+                                    )
+                                else:
+                                    st.markdown(
+                                        f'📎 <a href="{data_url}" download="{filename}" style="color: #1f77b4; text-decoration: none;">{filename} ({file_type})</a>',
+                                        unsafe_allow_html=True,
+                                    )
+                            except Exception as e:
+                                st.write(f"❌ {filename} (加载失败)")
+                        else:
+                            st.write(f"❌ {filename} (文件缺失)")
+
+                    # 选择要删除的附件（使用multiselect，这在表单中是允许的）
+                    st.write("**选择要删除的附件：**")
+                    attachment_options = []
+                    for i, attachment in enumerate(existing_attachments):
+                        filename = attachment.get("filename", f"附件{i+1}")
+                        file_size = attachment.get("size", 0)
+                        file_type = attachment.get("type", "unknown")
+
+                        if file_size > 0:
+                            size_mb = file_size / (1024 * 1024)
+                            display_name = f"{filename} ({file_type}, {size_mb:.2f}MB)"
+                        else:
+                            display_name = f"{filename} ({file_type})"
+
+                        attachment_options.append((i, display_name))
+
+                    attachments_to_delete_indices = st.multiselect(
+                        "选择要删除的附件",
+                        options=[i for i, _ in attachment_options],
+                        format_func=lambda x: attachment_options[x][1],
+                        key=f"attachments_to_delete_select_{record_id}",
+                        help="选择您要删除的附件",
+                    )
+
+                    if attachments_to_delete_indices:
+                        st.warning(
+                            f"⚠️ 将删除 {len(attachments_to_delete_indices)} 个附件"
+                        )
+                else:
+                    st.info("📎 暂无附件")
+                    attachments_to_delete_indices = []
 
                 # 上传新附件
                 st.write("**上传新附件：**")
