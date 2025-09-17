@@ -290,6 +290,66 @@ def generate_armed_forces_record_data(record_id: int) -> dict:
     if random.random() < 0.7:
         equipment_used = random.choice(equipment_templates)
 
+    # 生成星期几
+    weekdays = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"]
+    day_of_week = weekdays[occurrence_time.weekday()]
+
+    # 生成天气
+    weather_options = [
+        "晴",
+        "多云",
+        "阴",
+        "小雨",
+        "中雨",
+        "大雨",
+        "暴雨",
+        "雷阵雨",
+        "小雪",
+        "中雪",
+        "大雪",
+        "雾",
+        "霾",
+        "沙尘",
+    ]
+    weather = random.choice(weather_options)
+
+    # 生成记录人
+    recorder_names = [
+        "张军",
+        "李强",
+        "王伟",
+        "刘杰",
+        "陈明",
+        "杨勇",
+        "赵磊",
+        "周涛",
+        "吴峰",
+        "郑华",
+        "孙亮",
+        "朱鹏",
+        "徐刚",
+        "何龙",
+        "林虎",
+        "黄豹",
+        "马超",
+        "高飞",
+        "卢健",
+        "蒋锋",
+        "任刚",
+        "石磊",
+        "贾勇",
+        "秦强",
+        "邓辉",
+        "蔡军",
+        "田伟",
+        "白杰",
+        "关明",
+        "包峰",
+        "左强",
+        "史军",
+    ]
+    recorder = random.choice(recorder_names)
+
     # 生成简要经过
     brief_process = random.choice(brief_process_templates)
 
@@ -308,6 +368,9 @@ def generate_armed_forces_record_data(record_id: int) -> dict:
         "serial_number": record_id,
         "name": name,
         "occurrence_time": occurrence_time,
+        "day_of_week": day_of_week,
+        "weather": weather,
+        "recorder": recorder,
         "location": location,
         "personnel": personnel,
         "equipment_used": equipment_used,
@@ -473,6 +536,9 @@ def generate_simple_test_data():
             "serial_number": 1,
             "name": "民兵应急分队拉动训练",
             "occurrence_time": datetime.now() - timedelta(days=30),
+            "day_of_week": "星期三",
+            "weather": "晴",
+            "recorder": "张军",
             "location": "县民兵训练基地",
             "personnel": "县人武部全体官兵、基干民兵连队，共计80人",
             "equipment_used": "自动步枪、防弹衣、对讲机、军用卡车",
@@ -488,6 +554,9 @@ def generate_simple_test_data():
             "serial_number": 2,
             "name": "抗洪抢险救援任务",
             "occurrence_time": datetime.now() - timedelta(days=60),
+            "day_of_week": "星期二",
+            "weather": "大雨",
+            "recorder": "李强",
             "location": "县城河堤段",
             "personnel": "应急救援分队、工兵分队、医疗救护队，共计120人",
             "equipment_used": "橡皮艇、救生设备、抽水机、照明设备、医疗器材",
@@ -503,6 +572,13 @@ def generate_simple_test_data():
             "serial_number": 3,
             "name": "武器装备检查",
             "occurrence_time": datetime.now() - timedelta(days=90),
+            "day_of_week": "星期五",
+            "weather": "多云",
+            "recorder": "王伟",
+            "occurrence_time": datetime.now() - timedelta(days=90),
+            "day_of_week": "星期五",
+            "weather": "多云",
+            "recorder": "王伟",
             "location": "县人武部装备库",
             "personnel": "装备管理人员、技术检验人员，共计15人",
             "equipment_used": "检测仪器、维修工具、清洁用品",
@@ -518,6 +594,9 @@ def generate_simple_test_data():
             "serial_number": 4,
             "name": "重大活动安保",
             "occurrence_time": datetime.now() - timedelta(days=120),
+            "day_of_week": "星期六",
+            "weather": "阴",
+            "recorder": "刘杰",
             "location": "市政府会议中心",
             "personnel": "安保分队、警戒分队、后勤保障组，共计60人",
             "equipment_used": "通信设备、监控器材、安检设备、警戒器材",
@@ -533,6 +612,9 @@ def generate_simple_test_data():
             "serial_number": 5,
             "name": "民兵政治教育",
             "occurrence_time": datetime.now() - timedelta(days=150),
+            "day_of_week": "星期一",
+            "weather": "晴",
+            "recorder": "陈明",
             "location": "县人武部会议室",
             "personnel": "全县基干民兵骨干，共计50人",
             "equipment_used": "多媒体设备、学习资料、宣传展板",

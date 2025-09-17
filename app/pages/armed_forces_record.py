@@ -2,9 +2,11 @@
 武装要事记录本页面 - 严格参考militia_equipment_register.py样式
 """
 
+import base64
 import csv
 import io
 import json
+import mimetypes
 import os
 import re
 from datetime import date, datetime
@@ -236,6 +238,9 @@ class ArmedForcesRecordPage:
                         if record.occurrence_time
                         else ""
                     ),
+                    "星期几": record.day_of_week or "",
+                    "天气": record.weather or "",
+                    "记录人": record.recorder or "",
                     "地点": record.location or "",
                     "人员": record.personnel or "",
                     "动用装备": record.equipment_used or "",
@@ -312,216 +317,266 @@ class ArmedForcesRecordPage:
     def _show_add_record_dialog(self) -> None:
         """显示新增武装要事记录对话框"""
         try:
-            with st.form("add_armed_forces_record_form"):
-                # 基本信息
-                st.subheader("基本信息")
-                col1, col2 = st.columns(2)
+            # 基本信息
+            st.subheader("基本信息")
+            col1, col2 = st.columns(2)
 
-                with col1:
-                    name = st.text_input("名称 *", placeholder="请输入要事名称")
-                    name_error_placeholder = st.empty()
+            with col1:
+                name = st.text_input("名称 *", placeholder="请输入要事名称")
+                name_error_placeholder = st.empty()
 
-                    # 发生时间
-                    st.write("发生时间")
-                    occurrence_date = st.date_input(
-                        "发生日期", value=None, key="add_occurrence_date"
+                # 发生时间
+                occurrence_date = st.date_input(
+                    "发生日期", value=None, key="add_occurrence_date"
+                )
+
+                # 自动计算星期几（只需要日期即可）
+                day_of_week = ""
+                if occurrence_date:
+                    weekdays = [
+                        "星期一",
+                        "星期二",
+                        "星期三",
+                        "星期四",
+                        "星期五",
+                        "星期六",
+                        "星期日",
+                    ]
+                    day_of_week = weekdays[occurrence_date.weekday()]
+
+                # 星期几显示框（自动计算，禁用输入）
+                st.text_input(
+                    "星期几",
+                    value=day_of_week,
+                    disabled=True,
+                    key="add_day_of_week",
+                    help="根据选择的日期自动计算",
+                )
+                occurrence_time_input = st.time_input(
+                    "发生时间", value=None, key="add_occurrence_time"
+                )
+                occurrence_time_error_placeholder = st.empty()
+
+                # 组合日期和时间
+                occurrence_time = None
+                if occurrence_date and occurrence_time_input:
+                    occurrence_time = datetime.combine(
+                        occurrence_date, occurrence_time_input
                     )
-                    occurrence_time_input = st.time_input(
-                        "发生时间", value=None, key="add_occurrence_time"
-                    )
-                    occurrence_time_error_placeholder = st.empty()
-                    occurrence_time = None
-                    if occurrence_date and occurrence_time_input:
-                        occurrence_time = datetime.combine(
-                            occurrence_date, occurrence_time_input
-                        )
 
-                    personnel = st.text_area("人员 *", placeholder="请输入参与人员信息")
-                    personnel_error_placeholder = st.empty()
+                personnel = st.text_area("人员 *", placeholder="请输入参与人员信息")
+                personnel_error_placeholder = st.empty()
 
                 with col2:
                     location = st.text_input("地点 *", placeholder="请输入发生地点")
                     location_error_placeholder = st.empty()
 
+                    # 记录人
+                    recorder = st.text_input("记录人", placeholder="请输入记录人姓名")
+
+                    # 天气
+                    weather_options = [
+                        "晴",
+                        "多云",
+                        "阴",
+                        "小雨",
+                        "中雨",
+                        "大雨",
+                        "暴雨",
+                        "雷阵雨",
+                        "小雪",
+                        "中雪",
+                        "大雪",
+                        "雾",
+                        "霾",
+                        "沙尘",
+                    ]
+                    weather = st.selectbox(
+                        "天气",
+                        options=[""] + weather_options,
+                        help="选择当天的天气状况",
+                    )
+
                     equipment_used = st.text_area(
                         "动用装备", placeholder="请输入动用的装备器材"
                     )
 
-                # 简要经过（使用富文本编辑器）
-                st.subheader("简要经过")
-                brief_process = ChineseQuillEditor.render_editor(
-                    key="add_record_brief_process",
-                    placeholder="请输入简要经过...",
-                    value=None,
-                )
+            # 简要经过（使用富文本编辑器）
+            st.subheader("简要经过")
+            brief_process = ChineseQuillEditor.render_editor(
+                key="add_record_brief_process",
+                placeholder="请输入简要经过...",
+                value=None,
+            )
 
-                # 佐证资料上传
-                st.subheader("佐证资料")
-                uploaded_files = st.file_uploader(
-                    "选择相关图片、文档等佐证资料",
-                    accept_multiple_files=True,
-                    type=["png", "jpg", "jpeg", "gif", "pdf", "doc", "docx", "txt"],
-                    key="add_attachments",
-                )
+            # 佐证资料上传
+            st.subheader("佐证资料")
+            uploaded_files = st.file_uploader(
+                "选择相关图片、文档等佐证资料",
+                accept_multiple_files=True,
+                type=["png", "jpg", "jpeg", "gif", "pdf", "doc", "docx", "txt"],
+                key="add_attachments",
+            )
 
-                # 显示已选择的文件
-                if uploaded_files:
-                    st.write("**已选择的附件：**")
-                    for i, uploaded_file in enumerate(uploaded_files):
-                        # 计算文件大小
-                        file_size_mb = (
-                            uploaded_file.size / (1024 * 1024)
-                            if uploaded_file.size > 0
-                            else 0
+            # 显示已选择的文件
+            if uploaded_files:
+                st.write("**已选择的附件：**")
+                for i, uploaded_file in enumerate(uploaded_files):
+                    # 计算文件大小
+                    file_size_mb = (
+                        uploaded_file.size / (1024 * 1024)
+                        if uploaded_file.size > 0
+                        else 0
+                    )
+
+                    # 显示文件信息和预览下载链接
+                    if file_size_mb > 0:
+                        st.markdown(
+                            f"📎 **{uploaded_file.name}** ({uploaded_file.type}, {file_size_mb:.2f}MB)"
+                        )
+                    else:
+                        st.markdown(
+                            f"📎 **{uploaded_file.name}** ({uploaded_file.type})"
                         )
 
-                        # 显示文件信息和预览下载链接
-                        if file_size_mb > 0:
-                            st.markdown(
-                                f"📎 **{uploaded_file.name}** ({uploaded_file.type}, {file_size_mb:.2f}MB)"
-                            )
-                        else:
-                            st.markdown(
-                                f"📎 **{uploaded_file.name}** ({uploaded_file.type})"
-                            )
+                    # 创建预览下载链接
+                    try:
+                        import base64
+                        import mimetypes
 
-                        # 创建预览下载链接
-                        try:
-                            import base64
-                            import mimetypes
+                        # 读取文件数据
+                        file_data = uploaded_file.read()
+                        uploaded_file.seek(0)  # 重置文件指针
 
-                            # 读取文件数据
-                            file_data = uploaded_file.read()
-                            uploaded_file.seek(0)  # 重置文件指针
+                        # 获取MIME类型
+                        mime_type = (
+                            uploaded_file.type
+                            or mimetypes.guess_type(uploaded_file.name)[0]
+                            or "application/octet-stream"
+                        )
 
-                            # 获取MIME类型
-                            mime_type = (
-                                uploaded_file.type
-                                or mimetypes.guess_type(uploaded_file.name)[0]
-                                or "application/octet-stream"
-                            )
+                        # 编码文件数据
+                        file_b64 = base64.b64encode(file_data).decode()
+                        data_url = f"data:{mime_type};base64,{file_b64}"
 
-                            # 编码文件数据
-                            file_b64 = base64.b64encode(file_data).decode()
-                            data_url = f"data:{mime_type};base64,{file_b64}"
+                        # 显示下载链接
+                        st.markdown(
+                            f'<a href="{data_url}" download="{uploaded_file.name}" style="color: #1f77b4; text-decoration: none; font-size: 14px;">🔗 点击预览下载</a>',
+                            unsafe_allow_html=True,
+                        )
+                    except Exception as e:
+                        st.write(f"⚠️ 无法生成预览链接")
 
-                            # 显示下载链接
-                            st.markdown(
-                                f'<a href="{data_url}" download="{uploaded_file.name}" style="color: #1f77b4; text-decoration: none; font-size: 14px;">🔗 点击预览下载</a>',
-                                unsafe_allow_html=True,
-                            )
-                        except Exception as e:
-                            st.write(f"⚠️ 无法生成预览链接")
+                    if i < len(uploaded_files) - 1:
+                        st.divider()
+            else:
+                st.info("📎 暂未选择附件")
 
-                        if i < len(uploaded_files) - 1:
-                            st.divider()
-                else:
-                    st.info("📎 暂未选择附件")
+            # 提交按钮
+            col_submit1, col_submit2 = st.columns([1, 1])
+            with col_submit1:
+                if st.button("保存", type="primary", key="save_add_record"):
+                    # 清除之前的错误消息
+                    name_error_placeholder.empty()
 
-                # 提交按钮
-                col_submit1, col_submit2 = st.columns([1, 1])
-                with col_submit1:
-                    if st.form_submit_button("保存", type="primary"):
-                        # 清除之前的错误消息
-                        name_error_placeholder.empty()
+                    # 收集验证错误
+                    validation_errors = {}
 
-                        # 收集验证错误
-                        validation_errors = {}
+                    # 验证必填字段
+                    if not name or not name.strip():
+                        validation_errors["name"] = "请输入要事名称"
 
-                        # 验证必填字段
-                        if not name or not name.strip():
-                            validation_errors["name"] = "请输入要事名称"
+                    if not occurrence_time:
+                        validation_errors["occurrence_time"] = "请选择发生时间"
 
-                        if not occurrence_time:
-                            validation_errors["occurrence_time"] = "请选择发生时间"
+                    if not location or not location.strip():
+                        validation_errors["location"] = "请输入发生地点"
 
-                        if not location or not location.strip():
-                            validation_errors["location"] = "请输入发生地点"
+                    if not personnel or not personnel.strip():
+                        validation_errors["personnel"] = "请输入参与人员信息"
 
-                        if not personnel or not personnel.strip():
-                            validation_errors["personnel"] = "请输入参与人员信息"
+                    if validation_errors:
+                        # 创建错误占位符字典
+                        error_placeholders = {
+                            "name": name_error_placeholder,
+                            "occurrence_time": occurrence_time_error_placeholder,
+                            "location": location_error_placeholder,
+                            "personnel": personnel_error_placeholder,
+                        }
 
-                        if validation_errors:
-                            # 创建错误占位符字典
-                            error_placeholders = {
-                                "name": name_error_placeholder,
-                                "occurrence_time": occurrence_time_error_placeholder,
-                                "location": location_error_placeholder,
-                                "personnel": personnel_error_placeholder,
-                            }
+                        # 使用新的方法显示验证错误
+                        self._display_validation_errors(
+                            validation_errors, error_placeholders
+                        )
+                        return
 
-                            # 使用新的方法显示验证错误
-                            self._display_validation_errors(
-                                validation_errors, error_placeholders
-                            )
+                    try:
+                        # 创建记录（先创建记录以获取ID）
+                        record_data = {
+                            "name": name.strip(),
+                            "occurrence_time": occurrence_time,
+                            "day_of_week": day_of_week,
+                            "weather": weather if weather else None,
+                            "recorder": recorder.strip() if recorder else None,
+                            "location": location.strip(),
+                            "personnel": personnel.strip(),
+                            "equipment_used": (
+                                equipment_used.strip() if equipment_used else None
+                            ),
+                            "brief_process": brief_process,
+                            "attachments": "[]",  # 先创建空附件
+                        }
+
+                        # 验证数据
+                        is_valid, error_message = (
+                            self.record_service.validate_record_data(record_data)
+                        )
+                        if not is_valid:
+                            st.error(f"❌ {error_message}")
+                            st.toast(f"⚠️ 验证错误: {error_message}", icon="⚠️")
                             return
 
-                        try:
-                            # 创建记录（先创建记录以获取ID）
-                            record_data = {
-                                "name": name.strip(),
-                                "occurrence_time": occurrence_time,
-                                "location": location.strip(),
-                                "personnel": personnel.strip(),
-                                "equipment_used": (
-                                    equipment_used.strip() if equipment_used else None
-                                ),
-                                "brief_process": brief_process,
-                                "attachments": "[]",  # 先创建空附件
-                            }
+                        # 创建记录
+                        new_record = self.record_service.create_record(record_data)
 
-                            # 验证数据
-                            is_valid, error_message = (
-                                self.record_service.validate_record_data(record_data)
-                            )
-                            if not is_valid:
-                                st.error(f"❌ {error_message}")
-                                st.toast(f"⚠️ 验证错误: {error_message}", icon="⚠️")
-                                return
+                        # 处理附件文件保存
+                        attachments_data = []
+                        if uploaded_files:
+                            for uploaded_file in uploaded_files:
+                                # 保存文件到磁盘
+                                file_path = self.record_service.save_attachment_file(
+                                    new_record.id,
+                                    uploaded_file,
+                                    uploaded_file.name,
+                                )
 
-                            # 创建记录
-                            new_record = self.record_service.create_record(record_data)
+                                attachment_info = {
+                                    "filename": uploaded_file.name,
+                                    "size": uploaded_file.size,
+                                    "type": uploaded_file.type,
+                                    "upload_time": datetime.now().isoformat(),
+                                    "file_path": file_path,
+                                }
+                                attachments_data.append(attachment_info)
 
-                            # 处理附件文件保存
-                            attachments_data = []
-                            if uploaded_files:
-                                for uploaded_file in uploaded_files:
-                                    # 保存文件到磁盘
-                                    file_path = (
-                                        self.record_service.save_attachment_file(
-                                            new_record.id,
-                                            uploaded_file,
-                                            uploaded_file.name,
-                                        )
-                                    )
+                            # 更新记录的附件信息
+                            if attachments_data:
+                                self.record_service.update_record(
+                                    new_record.id, {"attachments": attachments_data}
+                                )
 
-                                    attachment_info = {
-                                        "filename": uploaded_file.name,
-                                        "size": uploaded_file.size,
-                                        "type": uploaded_file.type,
-                                        "upload_time": datetime.now().isoformat(),
-                                        "file_path": file_path,
-                                    }
-                                    attachments_data.append(attachment_info)
-
-                                # 更新记录的附件信息
-                                if attachments_data:
-                                    self.record_service.update_record(
-                                        new_record.id, {"attachments": attachments_data}
-                                    )
-
-                            st.toast("✅ 武装要事记录创建成功！", icon="✅")
-                            st.session_state.table_reset_counter = (
-                                st.session_state.get("table_reset_counter", 0) + 1
-                            )
-                            st.rerun()
-
-                        except Exception as e:
-                            st.toast(f"❌ 创建失败：{str(e)}", icon="❌")
-
-                with col_submit2:
-                    if st.form_submit_button("取消"):
+                        st.toast("✅ 武装要事记录创建成功！", icon="✅")
+                        st.session_state.table_reset_counter = (
+                            st.session_state.get("table_reset_counter", 0) + 1
+                        )
                         st.rerun()
+
+                    except Exception as e:
+                        st.toast(f"❌ 创建失败：{str(e)}", icon="❌")
+
+            with col_submit2:
+                if st.button("取消", key="cancel_add_record"):
+                    st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
@@ -550,12 +605,15 @@ class ArmedForcesRecordPage:
                     ),
                     disabled=True,
                 )
+                st.text_input("星期几", value=record.day_of_week or "", disabled=True)
                 st.text_area(
                     "人员", value=record.personnel or "", disabled=True, height=100
                 )
 
             with col2:
                 st.text_input("地点", value=record.location or "", disabled=True)
+                st.text_input("天气", value=record.weather or "", disabled=True)
+                st.text_input("记录人", value=record.recorder or "", disabled=True)
                 st.text_area(
                     "动用装备",
                     value=record.equipment_used or "",
@@ -628,50 +686,76 @@ class ArmedForcesRecordPage:
             if f"attachments_to_delete_{record_id}" not in st.session_state:
                 st.session_state[f"attachments_to_delete_{record_id}"] = set()
 
-            with st.form("edit_armed_forces_record_form"):
-                # 基本信息
-                st.subheader("基本信息")
-                col1, col2 = st.columns(2)
+            # 基本信息
+            st.subheader("基本信息")
+            col1, col2 = st.columns(2)
 
-                with col1:
-                    name = st.text_input(
-                        "名称 *", value=record.name or "", placeholder="请输入要事名称"
-                    )
-                    name_error_placeholder = st.empty()
+            with col1:
+                name = st.text_input(
+                    "名称 *", value=record.name or "", placeholder="请输入要事名称"
+                )
+                name_error_placeholder = st.empty()
 
-                    # 发生时间
-                    st.write("发生时间")
-                    occurrence_date = st.date_input(
-                        "发生日期",
-                        value=(
-                            record.occurrence_time.date()
-                            if record.occurrence_time
-                            else None
-                        ),
-                        key="edit_occurrence_date",
-                    )
-                    occurrence_time_input = st.time_input(
-                        "发生时间",
-                        value=(
-                            record.occurrence_time.time()
-                            if record.occurrence_time
-                            else None
-                        ),
-                        key="edit_occurrence_time",
-                    )
-                    occurrence_time_error_placeholder = st.empty()
-                    occurrence_time = None
-                    if occurrence_date and occurrence_time_input:
-                        occurrence_time = datetime.combine(
-                            occurrence_date, occurrence_time_input
-                        )
+                # 发生时间
+                occurrence_date = st.date_input(
+                    "发生日期",
+                    value=(
+                        record.occurrence_time.date()
+                        if record.occurrence_time
+                        else None
+                    ),
+                    key="edit_occurrence_date",
+                )
 
-                    personnel = st.text_area(
-                        "人员 *",
-                        value=record.personnel or "",
-                        placeholder="请输入参与人员信息",
+                # 自动计算星期几（只需要日期即可）
+                day_of_week = ""
+                if occurrence_date:
+                    weekdays = [
+                        "星期一",
+                        "星期二",
+                        "星期三",
+                        "星期四",
+                        "星期五",
+                        "星期六",
+                        "星期日",
+                    ]
+                    day_of_week = weekdays[occurrence_date.weekday()]
+                else:
+                    # 如果没有选择日期，使用原有的星期几值
+                    day_of_week = record.day_of_week or ""
+
+                # 星期几显示框（自动计算，禁用输入）
+                st.text_input(
+                    "星期几",
+                    value=day_of_week,
+                    disabled=True,
+                    key=f"edit_day_of_week_{record_id}",
+                    help="根据选择的日期自动计算",
+                )
+                occurrence_time_input = st.time_input(
+                    "发生时间",
+                    value=(
+                        record.occurrence_time.time()
+                        if record.occurrence_time
+                        else None
+                    ),
+                    key="edit_occurrence_time",
+                )
+                occurrence_time_error_placeholder = st.empty()
+
+                # 组合日期和时间
+                occurrence_time = None
+                if occurrence_date and occurrence_time_input:
+                    occurrence_time = datetime.combine(
+                        occurrence_date, occurrence_time_input
                     )
-                    personnel_error_placeholder = st.empty()
+
+                personnel = st.text_area(
+                    "人员 *",
+                    value=record.personnel or "",
+                    placeholder="请输入参与人员信息",
+                )
+                personnel_error_placeholder = st.empty()
 
                 with col2:
                     location = st.text_input(
@@ -681,122 +765,273 @@ class ArmedForcesRecordPage:
                     )
                     location_error_placeholder = st.empty()
 
+                    # 记录人
+                    recorder = st.text_input(
+                        "记录人",
+                        value=record.recorder or "",
+                        placeholder="请输入记录人姓名",
+                    )
+
+                    # 天气
+                    weather_options = [
+                        "晴",
+                        "多云",
+                        "阴",
+                        "小雨",
+                        "中雨",
+                        "大雨",
+                        "暴雨",
+                        "雷阵雨",
+                        "小雪",
+                        "中雪",
+                        "大雪",
+                        "雾",
+                        "霾",
+                        "沙尘",
+                    ]
+                    current_weather = record.weather or ""
+                    weather_index = 0
+                    if current_weather in weather_options:
+                        weather_index = weather_options.index(current_weather) + 1
+                    weather = st.selectbox(
+                        "天气",
+                        options=[""] + weather_options,
+                        index=weather_index,
+                        help="选择当天的天气状况",
+                    )
+
                     equipment_used = st.text_area(
                         "动用装备",
                         value=record.equipment_used or "",
                         placeholder="请输入动用的装备器材",
                     )
 
-                # 简要经过（使用富文本编辑器）
-                st.subheader("简要经过")
-                brief_process = ChineseQuillEditor.render_editor(
-                    key="edit_record_brief_process",
-                    placeholder="请输入简要经过...",
-                    value=record.brief_process or "",
+            # 简要经过（使用富文本编辑器）
+            st.subheader("简要经过")
+            brief_process = ChineseQuillEditor.render_editor(
+                key="edit_record_brief_process",
+                placeholder="请输入简要经过...",
+                value=record.brief_process or "",
+            )
+
+            # 佐证资料
+            st.subheader("佐证资料")
+
+            # 显示现有附件
+            existing_attachments = self.record_service.parse_attachments(record)
+
+            if existing_attachments:
+                st.write("**当前附件：**")
+
+                # 初始化删除状态字典
+                attachments_to_delete_indices = []
+
+                # 列出所有附件供用户查看和下载
+                for i, attachment in enumerate(existing_attachments):
+                    filename = attachment.get("filename", f"附件{i+1}")
+                    file_size = attachment.get("size", 0)
+                    file_type = attachment.get("type", "unknown")
+                    file_path = attachment.get("file_path")
+
+                    # 创建两列布局：附件信息 + 删除复选框
+                    col_attachment, col_delete = st.columns([4, 1])
+
+                    with col_attachment:
+                        # 显示文件信息和下载链接
+                        if file_path and os.path.exists(file_path):
+                            try:
+                                with open(file_path, "rb") as file:
+                                    file_data = file.read()
+
+                                import base64
+                                import mimetypes
+
+                                # 获取MIME类型
+                                mime_type = (
+                                    file_type
+                                    or mimetypes.guess_type(filename)[0]
+                                    or "application/octet-stream"
+                                )
+
+                                # 编码文件数据
+                                file_b64 = base64.b64encode(file_data).decode()
+                                data_url = f"data:{mime_type};base64,{file_b64}"
+
+                                # 显示下载链接
+                                if file_size > 0:
+                                    size_mb = file_size / (1024 * 1024)
+                                    st.markdown(
+                                        f'📎 <a href="{data_url}" download="{filename}" style="color: #1f77b4; text-decoration: none;">{filename} ({file_type}, {size_mb:.2f}MB)</a>',
+                                        unsafe_allow_html=True,
+                                    )
+                                else:
+                                    st.markdown(
+                                        f'📎 <a href="{data_url}" download="{filename}" style="color: #1f77b4; text-decoration: none;">{filename} ({file_type})</a>',
+                                        unsafe_allow_html=True,
+                                    )
+                            except Exception as e:
+                                st.write(f"❌ {filename} (加载失败)")
+                        else:
+                            st.write(f"❌ {filename} (文件缺失)")
+
+                    with col_delete:
+                        # 为每个附件添加删除复选框
+                        is_marked_for_deletion = st.checkbox(
+                            "🗑️ 删除",
+                            key=f"delete_attachment_{record_id}_{i}",
+                            help=f"勾选后点击保存将删除 {filename}",
+                        )
+
+                        if is_marked_for_deletion:
+                            attachments_to_delete_indices.append(i)
+
+                # 显示删除提示
+                if attachments_to_delete_indices:
+                    st.warning(
+                        f"⚠️ 已标记删除 {len(attachments_to_delete_indices)} 个附件，点击保存后将永久删除"
+                    )
+            else:
+                st.info("📎 暂无附件")
+                attachments_to_delete_indices = []
+
+            # 上传新附件
+            st.write("**上传新附件：**")
+            uploaded_files = st.file_uploader(
+                "选择相关图片、文档等佐证资料",
+                accept_multiple_files=True,
+                type=["png", "jpg", "jpeg", "gif", "pdf", "doc", "docx", "txt"],
+                key="edit_attachments",
+                help="支持上传图片、PDF、Word文档、文本文件等",
+            )
+
+            # 提交按钮
+            col_submit1, col_submit2 = st.columns([1, 1])
+            with col_submit1:
+                submit_edit = st.button(
+                    "💾 保存修改",
+                    type="primary",
+                    use_container_width=True,
+                    key="save_edit_record",
+                )
+            with col_submit2:
+                cancel_edit = st.button(
+                    "❌ 取消", use_container_width=True, key="cancel_edit_record"
                 )
 
-                # 佐证资料
-                st.subheader("佐证资料")
+            if cancel_edit:
+                # 清理所有相关的session state
+                keys_to_remove = [
+                    key
+                    for key in st.session_state.keys()
+                    if key.startswith(f"delete_attachment_{record_id}_")
+                    or key.startswith(f"attachments_to_delete_{record_id}")
+                ]
+                for key in keys_to_remove:
+                    del st.session_state[key]
+                st.rerun()
 
-                # 显示现有附件
-                existing_attachments = self.record_service.parse_attachments(record)
+            if submit_edit:
+                # 清除之前的错误消息
+                name_error_placeholder.empty()
 
-                if existing_attachments:
-                    st.write("**当前附件：**")
+                # 收集验证错误
+                validation_errors = {}
 
-                    # 初始化删除状态字典
-                    attachments_to_delete_indices = []
+                # 验证必填字段
+                if not name or not name.strip():
+                    validation_errors["name"] = "请输入要事名称"
 
-                    # 列出所有附件供用户查看和下载
+                if not occurrence_time:
+                    validation_errors["occurrence_time"] = "请选择发生时间"
+
+                if not location or not location.strip():
+                    validation_errors["location"] = "请输入发生地点"
+
+                if not personnel or not personnel.strip():
+                    validation_errors["personnel"] = "请输入参与人员信息"
+
+                if validation_errors:
+                    # 创建错误占位符字典
+                    error_placeholders = {
+                        "name": name_error_placeholder,
+                        "occurrence_time": occurrence_time_error_placeholder,
+                        "location": location_error_placeholder,
+                        "personnel": personnel_error_placeholder,
+                    }
+
+                    # 使用新的方法显示验证错误
+                    self._display_validation_errors(
+                        validation_errors, error_placeholders
+                    )
+                    return
+
+                try:
+                    # 处理附件
+                    existing_attachments = self.record_service.parse_attachments(record)
+
+                    # 1. 先处理删除 - 从现有附件列表中移除标记删除的附件
+                    remaining_attachments = []
+                    deleted_file_paths = []
+
                     for i, attachment in enumerate(existing_attachments):
-                        filename = attachment.get("filename", f"附件{i+1}")
-                        file_size = attachment.get("size", 0)
-                        file_type = attachment.get("type", "unknown")
-                        file_path = attachment.get("file_path")
+                        if i in attachments_to_delete_indices:
+                            # 记录要删除的文件路径
+                            file_path = attachment.get("file_path")
+                            if file_path:
+                                deleted_file_paths.append(file_path)
+                        else:
+                            # 保留未删除的附件
+                            remaining_attachments.append(attachment)
 
-                        # 创建两列布局：附件信息 + 删除复选框
-                        col_attachment, col_delete = st.columns([4, 1])
-
-                        with col_attachment:
-                            # 显示文件信息和下载链接
-                            if file_path and os.path.exists(file_path):
-                                try:
-                                    with open(file_path, "rb") as file:
-                                        file_data = file.read()
-
-                                    import base64
-                                    import mimetypes
-
-                                    # 获取MIME类型
-                                    mime_type = (
-                                        file_type
-                                        or mimetypes.guess_type(filename)[0]
-                                        or "application/octet-stream"
-                                    )
-
-                                    # 编码文件数据
-                                    file_b64 = base64.b64encode(file_data).decode()
-                                    data_url = f"data:{mime_type};base64,{file_b64}"
-
-                                    # 显示下载链接
-                                    if file_size > 0:
-                                        size_mb = file_size / (1024 * 1024)
-                                        st.markdown(
-                                            f'📎 <a href="{data_url}" download="{filename}" style="color: #1f77b4; text-decoration: none;">{filename} ({file_type}, {size_mb:.2f}MB)</a>',
-                                            unsafe_allow_html=True,
-                                        )
-                                    else:
-                                        st.markdown(
-                                            f'📎 <a href="{data_url}" download="{filename}" style="color: #1f77b4; text-decoration: none;">{filename} ({file_type})</a>',
-                                            unsafe_allow_html=True,
-                                        )
-                                except Exception as e:
-                                    st.write(f"❌ {filename} (加载失败)")
-                            else:
-                                st.write(f"❌ {filename} (文件缺失)")
-
-                        with col_delete:
-                            # 为每个附件添加删除复选框
-                            is_marked_for_deletion = st.checkbox(
-                                "🗑️ 删除",
-                                key=f"delete_attachment_{record_id}_{i}",
-                                help=f"勾选后点击保存将删除 {filename}",
+                    # 2. 处理新增附件
+                    if uploaded_files:
+                        for uploaded_file in uploaded_files:
+                            # 保存新文件到磁盘
+                            file_path = self.record_service.save_attachment_file(
+                                record.id, uploaded_file, uploaded_file.name
                             )
 
-                            if is_marked_for_deletion:
-                                attachments_to_delete_indices.append(i)
+                            attachment_info = {
+                                "filename": uploaded_file.name,
+                                "size": uploaded_file.size,
+                                "type": uploaded_file.type,
+                                "upload_time": datetime.now().isoformat(),
+                                "file_path": file_path,
+                            }
+                            remaining_attachments.append(attachment_info)
 
-                    # 显示删除提示
-                    if attachments_to_delete_indices:
-                        st.warning(
-                            f"⚠️ 已标记删除 {len(attachments_to_delete_indices)} 个附件，点击保存后将永久删除"
-                        )
-                else:
-                    st.info("📎 暂无附件")
-                    attachments_to_delete_indices = []
+                    # 准备更新数据
+                    update_data = {
+                        "name": name.strip(),
+                        "occurrence_time": occurrence_time,
+                        "day_of_week": day_of_week,
+                        "weather": weather if weather else None,
+                        "recorder": recorder.strip() if recorder else None,
+                        "location": location.strip(),
+                        "personnel": personnel.strip(),
+                        "equipment_used": (
+                            equipment_used.strip() if equipment_used else None
+                        ),
+                        "brief_process": brief_process,
+                        "attachments": remaining_attachments,
+                    }
 
-                # 上传新附件
-                st.write("**上传新附件：**")
-                uploaded_files = st.file_uploader(
-                    "选择相关图片、文档等佐证资料",
-                    accept_multiple_files=True,
-                    type=["png", "jpg", "jpeg", "gif", "pdf", "doc", "docx", "txt"],
-                    key="edit_attachments",
-                    help="支持上传图片、PDF、Word文档、文本文件等",
-                )
-
-                # 提交按钮
-                col_submit1, col_submit2 = st.columns([1, 1])
-                with col_submit1:
-                    submit_edit = st.form_submit_button(
-                        "💾 保存修改", type="primary", use_container_width=True
+                    # 验证数据
+                    is_valid, error_message = self.record_service.validate_record_data(
+                        update_data
                     )
-                with col_submit2:
-                    cancel_edit = st.form_submit_button(
-                        "❌ 取消", use_container_width=True
-                    )
+                    if not is_valid:
+                        st.error(f"验证错误: {error_message}")
+                        st.toast(f"⚠️ 验证错误: {error_message}", icon="⚠️")
+                        return
 
-                if cancel_edit:
+                    # 更新记录
+                    self.record_service.update_record(record.id, update_data)
+
+                    # 3. 最后删除磁盘文件（在数据库更新成功后）
+                    for file_path in deleted_file_paths:
+                        self.record_service.delete_attachment_file(file_path)
+
                     # 清理所有相关的session state
                     keys_to_remove = [
                         key
@@ -806,127 +1041,15 @@ class ArmedForcesRecordPage:
                     ]
                     for key in keys_to_remove:
                         del st.session_state[key]
+
+                    st.toast("✅ 武装要事记录更新成功！", icon="✅")
+                    st.session_state.table_reset_counter = (
+                        st.session_state.get("table_reset_counter", 0) + 1
+                    )
                     st.rerun()
 
-                if submit_edit:
-                    # 清除之前的错误消息
-                    name_error_placeholder.empty()
-
-                    # 收集验证错误
-                    validation_errors = {}
-
-                    # 验证必填字段
-                    if not name or not name.strip():
-                        validation_errors["name"] = "请输入要事名称"
-
-                    if not occurrence_time:
-                        validation_errors["occurrence_time"] = "请选择发生时间"
-
-                    if not location or not location.strip():
-                        validation_errors["location"] = "请输入发生地点"
-
-                    if not personnel or not personnel.strip():
-                        validation_errors["personnel"] = "请输入参与人员信息"
-
-                    if validation_errors:
-                        # 创建错误占位符字典
-                        error_placeholders = {
-                            "name": name_error_placeholder,
-                            "occurrence_time": occurrence_time_error_placeholder,
-                            "location": location_error_placeholder,
-                            "personnel": personnel_error_placeholder,
-                        }
-
-                        # 使用新的方法显示验证错误
-                        self._display_validation_errors(
-                            validation_errors, error_placeholders
-                        )
-                        return
-
-                    try:
-                        # 处理附件
-                        existing_attachments = self.record_service.parse_attachments(
-                            record
-                        )
-
-                        # 1. 先处理删除 - 从现有附件列表中移除标记删除的附件
-                        remaining_attachments = []
-                        deleted_file_paths = []
-
-                        for i, attachment in enumerate(existing_attachments):
-                            if i in attachments_to_delete_indices:
-                                # 记录要删除的文件路径
-                                file_path = attachment.get("file_path")
-                                if file_path:
-                                    deleted_file_paths.append(file_path)
-                            else:
-                                # 保留未删除的附件
-                                remaining_attachments.append(attachment)
-
-                        # 2. 处理新增附件
-                        if uploaded_files:
-                            for uploaded_file in uploaded_files:
-                                # 保存新文件到磁盘
-                                file_path = self.record_service.save_attachment_file(
-                                    record.id, uploaded_file, uploaded_file.name
-                                )
-
-                                attachment_info = {
-                                    "filename": uploaded_file.name,
-                                    "size": uploaded_file.size,
-                                    "type": uploaded_file.type,
-                                    "upload_time": datetime.now().isoformat(),
-                                    "file_path": file_path,
-                                }
-                                remaining_attachments.append(attachment_info)
-
-                        # 准备更新数据
-                        update_data = {
-                            "name": name.strip(),
-                            "occurrence_time": occurrence_time,
-                            "location": location.strip(),
-                            "personnel": personnel.strip(),
-                            "equipment_used": (
-                                equipment_used.strip() if equipment_used else None
-                            ),
-                            "brief_process": brief_process,
-                            "attachments": remaining_attachments,
-                        }
-
-                        # 验证数据
-                        is_valid, error_message = (
-                            self.record_service.validate_record_data(update_data)
-                        )
-                        if not is_valid:
-                            st.error(f"验证错误: {error_message}")
-                            st.toast(f"⚠️ 验证错误: {error_message}", icon="⚠️")
-                            return
-
-                        # 更新记录
-                        self.record_service.update_record(record.id, update_data)
-
-                        # 3. 最后删除磁盘文件（在数据库更新成功后）
-                        for file_path in deleted_file_paths:
-                            self.record_service.delete_attachment_file(file_path)
-
-                        # 清理所有相关的session state
-                        keys_to_remove = [
-                            key
-                            for key in st.session_state.keys()
-                            if key.startswith(f"delete_attachment_{record_id}_")
-                            or key.startswith(f"attachments_to_delete_{record_id}")
-                        ]
-                        for key in keys_to_remove:
-                            del st.session_state[key]
-
-                        st.toast("✅ 武装要事记录更新成功！", icon="✅")
-                        st.session_state.table_reset_counter = (
-                            st.session_state.get("table_reset_counter", 0) + 1
-                        )
-                        st.rerun()
-
-                    except Exception as e:
-                        st.toast(f"❌ 更新失败：{str(e)}", icon="❌")
+                except Exception as e:
+                    st.toast(f"❌ 更新失败：{str(e)}", icon="❌")
 
         except Exception as e:
             st.error(f"显示编辑对话框时发生错误: {str(e)}")

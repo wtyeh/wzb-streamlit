@@ -18,6 +18,9 @@ class ArmedForcesRecord(Base):
     serial_number = Column(Integer, nullable=False, comment="序号")
     name = Column(String(200), nullable=False, comment="名称")
     occurrence_time = Column(DateTime, nullable=False, comment="发生时间")
+    day_of_week = Column(String(10), comment="星期几")
+    weather = Column(String(100), comment="天气")
+    recorder = Column(String(100), comment="记录人")
     location = Column(String(200), nullable=False, comment="地点")
     personnel = Column(String(500), nullable=False, comment="人员")
     equipment_used = Column(String(500), comment="动用装备")
@@ -42,6 +45,9 @@ class ArmedForcesRecord(Base):
             "occurrence_time": (
                 self.occurrence_time.isoformat() if self.occurrence_time else None
             ),
+            "day_of_week": self.day_of_week,
+            "weather": self.weather,
+            "recorder": self.recorder,
             "location": self.location,
             "personnel": self.personnel,
             "equipment_used": self.equipment_used,
