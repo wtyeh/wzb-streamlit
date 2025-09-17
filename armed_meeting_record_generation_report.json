@@ -1,0 +1,423 @@
+{
+  "generation_time": "2025-09-18T03:33:44.877136",
+  "total_requested": 50,
+  "success_count": 46,
+  "failed_count": 4,
+  "success_rate": "92.0%",
+  "generated_records": [
+    {
+      "id": 62,
+      "serial_number": 62,
+      "meeting_name": "森林防火工作会议",
+      "meeting_datetime": "2024-11-18T15:30:00",
+      "location": "县文化中心会议厅",
+      "host": "县长李华",
+      "recorder": "办公室秘书王华"
+    },
+    {
+      "id": 63,
+      "serial_number": 63,
+      "meeting_name": "军事技能培训会议",
+      "meeting_datetime": "2025-07-28T10:30:00",
+      "location": "县宾馆会议厅",
+      "host": "县委组织部长林鹏",
+      "recorder": "政治工作处干事陈鹏"
+    },
+    {
+      "id": 64,
+      "serial_number": 64,
+      "meeting_name": "军事理论学习研讨会",
+      "meeting_datetime": "2025-05-01T10:00:00",
+      "location": "县委党校大礼堂",
+      "host": "人武部副部长周斌",
+      "recorder": "办公室秘书王斌"
+    },
+    {
+      "id": 65,
+      "serial_number": 65,
+      "meeting_name": "国防动员工作会议",
+      "meeting_datetime": "2025-06-30T09:00:00",
+      "location": "县图书馆报告厅",
+      "host": "县长李明",
+      "recorder": "组织干事曹明"
+    },
+    {
+      "id": 66,
+      "serial_number": 66,
+      "meeting_name": "国防教育专题学习会议",
+      "meeting_datetime": "2024-07-15T10:00:00",
+      "location": "公安局会议室",
+      "host": "县委副书记陈超",
+      "recorder": "办公室秘书王超"
+    },
+    {
+      "id": 67,
+      "serial_number": 67,
+      "meeting_name": "抗震救灾部署会议",
+      "meeting_datetime": "2025-02-25T09:00:00",
+      "location": "县宾馆会议厅",
+      "host": "县人大主任孙涛",
+      "recorder": "政工科长吴涛"
+    },
+    {
+      "id": 68,
+      "serial_number": 68,
+      "meeting_name": "春节拥军优属座谈会",
+      "meeting_datetime": "2024-11-18T15:30:00",
+      "location": "县宾馆会议厅",
+      "host": "军分区政治工作处主任吴涛",
+      "recorder": "机关秘书朱涛"
+    },
+    {
+      "id": 69,
+      "serial_number": 69,
+      "meeting_name": "下半年武装工作部署会议",
+      "meeting_datetime": "2025-07-22T14:00:00",
+      "location": "县职业技术学校会议室",
+      "host": "县委常委、人武部政委马辉",
+      "recorder": "人武部参谋杨辉"
+    },
+    {
+      "id": 70,
+      "serial_number": 70,
+      "meeting_name": "军政军民团结会议",
+      "meeting_datetime": "2025-03-17T15:30:00",
+      "location": "人防办会议室",
+      "host": "人武部政委王华",
+      "recorder": "政工干事李华"
+    },
+    {
+      "id": 71,
+      "serial_number": 71,
+      "meeting_name": "国防科技工业会议",
+      "meeting_datetime": "2025-05-23T14:00:00",
+      "location": "县宾馆会议厅",
+      "host": "县委组织部长林勇",
+      "recorder": "政治教导员孙勇"
+    },
+    {
+      "id": 72,
+      "serial_number": 72,
+      "meeting_name": "抗震救灾部署会议",
+      "meeting_datetime": "2025-03-31T10:30:00",
+      "location": "县机关事务管理局会议室",
+      "host": "县政府分管领导杨虎",
+      "recorder": "办公室秘书王虎"
+    },
+    {
+      "id": 73,
+      "serial_number": 73,
+      "meeting_name": "应急管理工作研讨会",
+      "meeting_datetime": "2024-03-04T10:30:00",
+      "location": "应急管理局会议室",
+      "host": "人武部副部长周虎",
+      "recorder": "办公室主任刘虎"
+    },
+    {
+      "id": 74,
+      "serial_number": 74,
+      "meeting_name": "军事训练安全工作会议",
+      "meeting_datetime": "2024-07-10T16:00:00",
+      "location": "县委常委会议室",
+      "host": "县人大主任孙虎",
+      "recorder": "人武部参谋杨虎"
+    },
+    {
+      "id": 75,
+      "serial_number": 75,
+      "meeting_name": "第三季度武装工作例会",
+      "meeting_datetime": "2024-03-19T16:00:00",
+      "location": "武装部办公楼三楼会议室",
+      "host": "县委宣传部长黄虎",
+      "recorder": "参谋张虎"
+    },
+    {
+      "id": 76,
+      "serial_number": 76,
+      "meeting_name": "抗震救灾部署会议",
+      "meeting_datetime": "2025-02-17T15:00:00",
+      "location": "县应急指挥中心",
+      "host": "县人大主任孙鹰",
+      "recorder": "文书档案员徐鹰"
+    },
+    {
+      "id": 77,
+      "serial_number": 77,
+      "meeting_name": "军民融合发展研讨会",
+      "meeting_datetime": "2024-01-19T09:30:00",
+      "location": "县委党校阶梯教室",
+      "host": "人武部副部长周鹰",
+      "recorder": "宣传干事黄鹰"
+    },
+    {
+      "id": 78,
+      "serial_number": 78,
+      "meeting_name": "上半年武装工作总结会议",
+      "meeting_datetime": "2025-08-18T15:30:00",
+      "location": "人武部训练场",
+      "host": "人武部部长赵超",
+      "recorder": "政治教导员孙超"
+    },
+    {
+      "id": 79,
+      "serial_number": 79,
+      "meeting_name": "军政军民团结会议",
+      "meeting_datetime": "2025-07-11T15:30:00",
+      "location": "县委党校阶梯教室",
+      "host": "县长李华",
+      "recorder": "人武部参谋杨华"
+    },
+    {
+      "id": 80,
+      "serial_number": 80,
+      "meeting_name": "应急救援演练部署会议",
+      "meeting_datetime": "2025-08-01T09:30:00",
+      "location": "县职业技术学校会议室",
+      "host": "县委宣传部长黄峰",
+      "recorder": "机关秘书朱峰"
+    },
+    {
+      "id": 81,
+      "serial_number": 81,
+      "meeting_name": "年度民兵整组工作会议",
+      "meeting_datetime": "2023-10-19T14:00:00",
+      "location": "县行政中心会议厅",
+      "host": "县委宣传部长黄峰",
+      "recorder": "宣传干事黄峰"
+    },
+    {
+      "id": 82,
+      "serial_number": 82,
+      "meeting_name": "年度武装工作总结表彰会议",
+      "meeting_datetime": "2025-01-16T15:00:00",
+      "location": "村委会会议室",
+      "host": "县委副书记陈狼",
+      "recorder": "政治工作处干事陈狼"
+    },
+    {
+      "id": 83,
+      "serial_number": 83,
+      "meeting_name": "国庆节安保工作会议",
+      "meeting_datetime": "2025-04-08T14:30:00",
+      "location": "军分区作战指挥中心",
+      "host": "人武部部长赵涛",
+      "recorder": "办公室主任刘涛"
+    },
+    {
+      "id": 84,
+      "serial_number": 84,
+      "meeting_name": "军事理论学习研讨会",
+      "meeting_datetime": "2024-10-14T16:00:00",
+      "location": "武装部办公楼三楼会议室",
+      "host": "县委副书记陈狼",
+      "recorder": "机关秘书朱狼"
+    },
+    {
+      "id": 85,
+      "serial_number": 85,
+      "meeting_name": "年度国防教育工作会议",
+      "meeting_datetime": "2024-05-27T10:30:00",
+      "location": "军分区招待所会议厅",
+      "host": "县委组织部长林超",
+      "recorder": "机关秘书朱超"
+    },
+    {
+      "id": 86,
+      "serial_number": 86,
+      "meeting_name": "森林防火工作会议",
+      "meeting_datetime": "2025-09-03T14:00:00",
+      "location": "军分区作战指挥中心",
+      "host": "人武部部长赵斌",
+      "recorder": "办公室秘书王斌"
+    },
+    {
+      "id": 87,
+      "serial_number": 87,
+      "meeting_name": "春节拥军优属座谈会",
+      "meeting_datetime": "2024-05-30T15:00:00",
+      "location": "县委常委会议室",
+      "host": "军分区参谋长刘强",
+      "recorder": "政治工作处干事陈强"
+    },
+    {
+      "id": 88,
+      "serial_number": 88,
+      "meeting_name": "国防法规学习会议",
+      "meeting_datetime": "2024-01-15T14:00:00",
+      "location": "县人武部会议室",
+      "host": "县人大主任孙明",
+      "recorder": "军务参谋马明"
+    },
+    {
+      "id": 89,
+      "serial_number": 89,
+      "meeting_name": "年度退役军人工作会议",
+      "meeting_datetime": "2024-01-08T09:00:00",
+      "location": "军事训练基地会议室",
+      "host": "县委组织部长林辉",
+      "recorder": "办公室主任刘辉"
+    },
+    {
+      "id": 90,
+      "serial_number": 90,
+      "meeting_name": "军政军民团结会议",
+      "meeting_datetime": "2023-11-13T10:00:00",
+      "location": "县职业技术学校会议室",
+      "host": "军分区副司令员徐军",
+      "recorder": "参谋张军"
+    },
+    {
+      "id": 91,
+      "serial_number": 91,
+      "meeting_name": "年度国防教育工作会议",
+      "meeting_datetime": "2023-10-02T16:00:00",
+      "location": "县人武部会议室",
+      "host": "县委组织部长林华",
+      "recorder": "文书档案员徐华"
+    },
+    {
+      "id": 92,
+      "serial_number": 92,
+      "meeting_name": "防汛抗旱应急部署会议",
+      "meeting_datetime": "2024-09-30T16:30:00",
+      "location": "县委常委会议室",
+      "host": "县委常委、人武部政委马华",
+      "recorder": "办公室主任刘华"
+    },
+    {
+      "id": 93,
+      "serial_number": 93,
+      "meeting_name": "地质灾害防治会议",
+      "meeting_datetime": "2024-04-15T15:00:00",
+      "location": "军分区会议室",
+      "host": "人武部政委王龙",
+      "recorder": "政治教导员孙龙"
+    },
+    {
+      "id": 94,
+      "serial_number": 94,
+      "meeting_name": "五四青年节国防教育会议",
+      "meeting_datetime": "2023-11-13T14:30:00",
+      "location": "县机关事务管理局会议室",
+      "host": "人武部政委王狼",
+      "recorder": "参谋张狼"
+    },
+    {
+      "id": 95,
+      "serial_number": 95,
+      "meeting_name": "清明节烈士纪念活动部署会",
+      "meeting_datetime": "2025-09-16T16:30:00",
+      "location": "县机关事务管理局会议室",
+      "host": "县政协主席朱鹰",
+      "recorder": "办公室秘书王鹰"
+    },
+    {
+      "id": 96,
+      "serial_number": 96,
+      "meeting_name": "军事训练安全工作会议",
+      "meeting_datetime": "2024-07-31T16:00:00",
+      "location": "县政府大会议室",
+      "host": "人武部政委王剑",
+      "recorder": "组织干事曹剑"
+    },
+    {
+      "id": 97,
+      "serial_number": 97,
+      "meeting_name": "抗震救灾部署会议",
+      "meeting_datetime": "2024-11-19T14:30:00",
+      "location": "军分区招待所会议厅",
+      "host": "县委副书记陈龙",
+      "recorder": "办公室秘书王龙"
+    },
+    {
+      "id": 98,
+      "serial_number": 98,
+      "meeting_name": "应急救援技能培训会议",
+      "meeting_datetime": "2024-09-13T16:30:00",
+      "location": "人防办会议室",
+      "host": "县委副书记陈龙",
+      "recorder": "政治工作处干事陈龙"
+    },
+    {
+      "id": 99,
+      "serial_number": 99,
+      "meeting_name": "清明节烈士纪念活动部署会",
+      "meeting_datetime": "2023-10-02T09:00:00",
+      "location": "县政府小会议室",
+      "host": "人武部部长赵超",
+      "recorder": "军务参谋马超"
+    },
+    {
+      "id": 100,
+      "serial_number": 100,
+      "meeting_name": "抗震救灾部署会议",
+      "meeting_datetime": "2023-10-17T10:00:00",
+      "location": "军事训练基地会议室",
+      "host": "县委书记张伟",
+      "recorder": "军务参谋马伟"
+    },
+    {
+      "id": 101,
+      "serial_number": 101,
+      "meeting_name": "国防教育专题学习会议",
+      "meeting_datetime": "2025-07-01T16:00:00",
+      "location": "军分区招待所会议厅",
+      "host": "县长李勇",
+      "recorder": "机关秘书朱勇"
+    },
+    {
+      "id": 102,
+      "serial_number": 102,
+      "meeting_name": "下半年武装工作部署会议",
+      "meeting_datetime": "2024-07-04T14:30:00",
+      "location": "县职业技术学校会议室",
+      "host": "人武部副部长周豹",
+      "recorder": "政工干事李豹"
+    },
+    {
+      "id": 103,
+      "serial_number": 103,
+      "meeting_name": "年度武装工作总结表彰会议",
+      "meeting_datetime": "2024-11-13T14:00:00",
+      "location": "村委会会议室",
+      "host": "人武部部长赵狼",
+      "recorder": "信息员林狼"
+    },
+    {
+      "id": 104,
+      "serial_number": 104,
+      "meeting_name": "应急救援技能培训会议",
+      "meeting_datetime": "2024-02-20T16:00:00",
+      "location": "军事训练基地会议室",
+      "host": "军分区参谋长刘华",
+      "recorder": "政工科长吴华"
+    },
+    {
+      "id": 105,
+      "serial_number": 105,
+      "meeting_name": "年度国防教育工作会议",
+      "meeting_datetime": "2023-10-09T14:30:00",
+      "location": "县人武部会议室",
+      "host": "军分区参谋长刘斌",
+      "recorder": "办公室秘书王斌"
+    },
+    {
+      "id": 106,
+      "serial_number": 106,
+      "meeting_name": "应急管理工作研讨会",
+      "meeting_datetime": "2023-12-21T10:30:00",
+      "location": "县政府小会议室",
+      "host": "县委组织部长林伟",
+      "recorder": "政治教导员孙伟"
+    },
+    {
+      "id": 107,
+      "serial_number": 107,
+      "meeting_name": "第三季度武装工作例会",
+      "meeting_datetime": "2024-07-25T15:30:00",
+      "location": "县政府小会议室",
+      "host": "县政协主席朱强",
+      "recorder": "文书档案员徐强"
+    }
+  ]
+}
