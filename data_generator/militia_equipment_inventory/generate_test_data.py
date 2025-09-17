@@ -346,18 +346,18 @@ def generate_80_equipment_inventories():
         # 统计分析
         unit_stats = {}
         custodian_stats = {}
-        
+
         for inventory in generated_inventories:
             unit = inventory["distribution_unit"]
             custodian = inventory["custodian"]
-            
+
             unit_stats[unit] = unit_stats.get(unit, 0) + 1
             custodian_stats[custodian] = custodian_stats.get(custodian, 0) + 1
 
         print(f"\n📋 数据分析:")
         print(f"   🏢 配发单位数量: {len(unit_stats)} 个")
         print(f"   👤 保管人数量: {len(custodian_stats)} 人")
-        
+
         # 显示前5个配发单位
         top_units = sorted(unit_stats.items(), key=lambda x: x[1], reverse=True)[:5]
         print(f"   📊 主要配发单位:")
@@ -438,7 +438,9 @@ def generate_simple_test_data():
             new_inventory = militia_equipment_inventory_service.create_inventory(data)
             success_count += 1
 
-            print(f"✅ 成功生成: {new_inventory.name} - {new_inventory.distribution_unit} - {new_inventory.custodian}")
+            print(
+                f"✅ 成功生成: {new_inventory.name} - {new_inventory.distribution_unit} - {new_inventory.custodian}"
+            )
 
         except Exception as e:
             print(f"❌ 第{i}条数据生成失败: {str(e)}")

@@ -438,6 +438,7 @@ def main():
                 "民兵外出登记本",
                 "民兵政治教育记录本",
                 "民兵要事登记本",
+                "武装要事记录本",
                 "民兵装备器材出入库登记本",
                 "民兵装备器材登记簿",
                 "训练统计",
@@ -457,6 +458,7 @@ def main():
                 "airplane",
                 "book-fill",
                 "journal-check",
+                "shield-fill",
                 "journal-text",
                 "box-seam",
                 "clipboard-data",
@@ -541,6 +543,10 @@ def main():
     elif selected == "民兵要事登记本":
         militia_important_matter_page = MilitiaImportantMatterPage()
         militia_important_matter_page.render()
+    elif selected == "武装要事记录本":
+        from app.pages.armed_forces_record import show_armed_forces_record
+
+        show_armed_forces_record()
     elif selected == "民兵装备器材出入库登记本":
         militia_equipment_register_page.render()
     elif selected == "民兵装备器材登记簿":
