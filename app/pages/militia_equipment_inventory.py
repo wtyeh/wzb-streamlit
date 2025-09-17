@@ -190,12 +190,6 @@ class MilitiaEquipmentInventoryPage:
                 if name_filter:
                     filters["name"] = name_filter
 
-                distribution_unit_filter = st.text_input(
-                    "配发单位", key="inventory_distribution_unit_filter"
-                )
-                if distribution_unit_filter:
-                    filters["distribution_unit"] = distribution_unit_filter
-
             with col2:
                 custodian_filter = st.text_input(
                     "保管人", key="inventory_custodian_filter"
@@ -203,25 +197,13 @@ class MilitiaEquipmentInventoryPage:
                 if custodian_filter:
                     filters["custodian"] = custodian_filter
 
-                # 数量范围筛选
-                min_quantity = st.number_input(
-                    "最小数量",
-                    min_value=0,
-                    value=None,
-                    key="inventory_min_quantity_filter",
-                )
-                if min_quantity is not None:
-                    filters["min_quantity"] = min_quantity
-
             with col3:
-                max_quantity = st.number_input(
-                    "最大数量",
-                    min_value=0,
-                    value=None,
-                    key="inventory_max_quantity_filter",
+
+                distribution_unit_filter = st.text_input(
+                    "配发单位", key="inventory_distribution_unit_filter"
                 )
-                if max_quantity is not None:
-                    filters["max_quantity"] = max_quantity
+                if distribution_unit_filter:
+                    filters["distribution_unit"] = distribution_unit_filter
 
             # 时间范围筛选
             st.subheader("配发时间范围筛选")
