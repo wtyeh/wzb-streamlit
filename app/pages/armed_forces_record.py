@@ -704,6 +704,9 @@ class ArmedForcesRecordPage:
                 if existing_attachments:
                     st.write("**当前附件：**")
 
+                    # 初始化删除状态字典
+                    attachments_to_delete_indices = []
+
                     # 列出所有附件供用户查看和下载
                     for i, attachment in enumerate(existing_attachments):
                         filename = attachment.get("filename", f"附件{i+1}")
@@ -711,70 +714,62 @@ class ArmedForcesRecordPage:
                         file_type = attachment.get("type", "unknown")
                         file_path = attachment.get("file_path")
 
-                        # 显示文件信息和下载链接
-                        if file_path and os.path.exists(file_path):
-                            try:
-                                with open(file_path, "rb") as file:
-                                    file_data = file.read()
+                        # 创建两列布局：附件信息 + 删除复选框
+                        col_attachment, col_delete = st.columns([4, 1])
 
-                                import base64
-                                import mimetypes
+                        with col_attachment:
+                            # 显示文件信息和下载链接
+                            if file_path and os.path.exists(file_path):
+                                try:
+                                    with open(file_path, "rb") as file:
+                                        file_data = file.read()
 
-                                # 获取MIME类型
-                                mime_type = (
-                                    file_type
-                                    or mimetypes.guess_type(filename)[0]
-                                    or "application/octet-stream"
-                                )
+                                    import base64
+                                    import mimetypes
 
-                                # 编码文件数据
-                                file_b64 = base64.b64encode(file_data).decode()
-                                data_url = f"data:{mime_type};base64,{file_b64}"
-
-                                # 显示下载链接
-                                if file_size > 0:
-                                    size_mb = file_size / (1024 * 1024)
-                                    st.markdown(
-                                        f'📎 <a href="{data_url}" download="{filename}" style="color: #1f77b4; text-decoration: none;">{filename} ({file_type}, {size_mb:.2f}MB)</a>',
-                                        unsafe_allow_html=True,
+                                    # 获取MIME类型
+                                    mime_type = (
+                                        file_type
+                                        or mimetypes.guess_type(filename)[0]
+                                        or "application/octet-stream"
                                     )
-                                else:
-                                    st.markdown(
-                                        f'📎 <a href="{data_url}" download="{filename}" style="color: #1f77b4; text-decoration: none;">{filename} ({file_type})</a>',
-                                        unsafe_allow_html=True,
-                                    )
-                            except Exception as e:
-                                st.write(f"❌ {filename} (加载失败)")
-                        else:
-                            st.write(f"❌ {filename} (文件缺失)")
 
-                    # 选择要删除的附件（使用multiselect，这在表单中是允许的）
-                    st.write("**选择要删除的附件：**")
-                    attachment_options = []
-                    for i, attachment in enumerate(existing_attachments):
-                        filename = attachment.get("filename", f"附件{i+1}")
-                        file_size = attachment.get("size", 0)
-                        file_type = attachment.get("type", "unknown")
+                                    # 编码文件数据
+                                    file_b64 = base64.b64encode(file_data).decode()
+                                    data_url = f"data:{mime_type};base64,{file_b64}"
 
-                        if file_size > 0:
-                            size_mb = file_size / (1024 * 1024)
-                            display_name = f"{filename} ({file_type}, {size_mb:.2f}MB)"
-                        else:
-                            display_name = f"{filename} ({file_type})"
+                                    # 显示下载链接
+                                    if file_size > 0:
+                                        size_mb = file_size / (1024 * 1024)
+                                        st.markdown(
+                                            f'📎 <a href="{data_url}" download="{filename}" style="color: #1f77b4; text-decoration: none;">{filename} ({file_type}, {size_mb:.2f}MB)</a>',
+                                            unsafe_allow_html=True,
+                                        )
+                                    else:
+                                        st.markdown(
+                                            f'📎 <a href="{data_url}" download="{filename}" style="color: #1f77b4; text-decoration: none;">{filename} ({file_type})</a>',
+                                            unsafe_allow_html=True,
+                                        )
+                                except Exception as e:
+                                    st.write(f"❌ {filename} (加载失败)")
+                            else:
+                                st.write(f"❌ {filename} (文件缺失)")
 
-                        attachment_options.append((i, display_name))
+                        with col_delete:
+                            # 为每个附件添加删除复选框
+                            is_marked_for_deletion = st.checkbox(
+                                "🗑️ 删除",
+                                key=f"delete_attachment_{record_id}_{i}",
+                                help=f"勾选后点击保存将删除 {filename}",
+                            )
 
-                    attachments_to_delete_indices = st.multiselect(
-                        "选择要删除的附件",
-                        options=[i for i, _ in attachment_options],
-                        format_func=lambda x: attachment_options[x][1],
-                        key=f"attachments_to_delete_select_{record_id}",
-                        help="选择您要删除的附件",
-                    )
+                            if is_marked_for_deletion:
+                                attachments_to_delete_indices.append(i)
 
+                    # 显示删除提示
                     if attachments_to_delete_indices:
                         st.warning(
-                            f"⚠️ 将删除 {len(attachments_to_delete_indices)} 个附件"
+                            f"⚠️ 已标记删除 {len(attachments_to_delete_indices)} 个附件，点击保存后将永久删除"
                         )
                 else:
                     st.info("📎 暂无附件")
@@ -802,9 +797,15 @@ class ArmedForcesRecordPage:
                     )
 
                 if cancel_edit:
-                    # 清理session state
-                    if f"attachments_to_delete_{record_id}" in st.session_state:
-                        del st.session_state[f"attachments_to_delete_{record_id}"]
+                    # 清理所有相关的session state
+                    keys_to_remove = [
+                        key
+                        for key in st.session_state.keys()
+                        if key.startswith(f"delete_attachment_{record_id}_")
+                        or key.startswith(f"attachments_to_delete_{record_id}")
+                    ]
+                    for key in keys_to_remove:
+                        del st.session_state[key]
                     st.rerun()
 
                 if submit_edit:
@@ -912,7 +913,8 @@ class ArmedForcesRecordPage:
                         keys_to_remove = [
                             key
                             for key in st.session_state.keys()
-                            if key.startswith(f"attachments_to_delete_{record_id}")
+                            if key.startswith(f"delete_attachment_{record_id}_")
+                            or key.startswith(f"attachments_to_delete_{record_id}")
                         ]
                         for key in keys_to_remove:
                             del st.session_state[key]
