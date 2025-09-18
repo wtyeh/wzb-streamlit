@@ -587,6 +587,12 @@ class GrassrootsArmedWorkRecordPage:
                     disabled=True,
                     key="view_director_current",
                 )
+                st.text_input(
+                    "请假天数",
+                    value=str(record.director_leave_days or 0),
+                    disabled=True,
+                    key="view_director_leave_days",
+                )
             with cadre_col2:
                 st.markdown("**副部长**")
                 st.text_input(
@@ -600,6 +606,12 @@ class GrassrootsArmedWorkRecordPage:
                     value=str(record.vice_director_current or 0),
                     disabled=True,
                     key="view_vice_director_current",
+                )
+                st.text_input(
+                    "请假天数",
+                    value=str(record.vice_director_leave_days or 0),
+                    disabled=True,
+                    key="view_vice_director_leave_days",
                 )
             with cadre_col3:
                 st.markdown("**干事**")
@@ -615,12 +627,24 @@ class GrassrootsArmedWorkRecordPage:
                     disabled=True,
                     key="view_officer_current",
                 )
+                st.text_input(
+                    "请假天数",
+                    value=str(record.officer_leave_days or 0),
+                    disabled=True,
+                    key="view_officer_leave_days",
+                )
 
             # 民兵分队情况
             st.subheader("民兵分队情况")
             militia_col1, militia_col2, militia_col3 = st.columns(3)
             with militia_col1:
                 st.markdown("**应急分队**")
+                st.text_input(
+                    "分队名称",
+                    value=record.emergency_team_name or "应急分队",
+                    disabled=True,
+                    key="view_emergency_name",
+                )
                 st.text_input(
                     "编制人数",
                     value=str(record.emergency_team_quota or 0),
@@ -633,8 +657,26 @@ class GrassrootsArmedWorkRecordPage:
                     disabled=True,
                     key="view_emergency_current",
                 )
+                st.text_input(
+                    "在位率",
+                    value=f"{record.emergency_team_rate:.1f}%",
+                    disabled=True,
+                    key="view_emergency_rate",
+                )
+                st.text_input(
+                    "请假情况",
+                    value=str(record.emergency_team_leave or 0),
+                    disabled=True,
+                    key="view_emergency_leave",
+                )
             with militia_col2:
                 st.markdown("**支援分队**")
+                st.text_input(
+                    "分队名称",
+                    value=record.support_team_name or "支援分队",
+                    disabled=True,
+                    key="view_support_name",
+                )
                 st.text_input(
                     "编制人数",
                     value=str(record.support_team_quota or 0),
@@ -647,8 +689,26 @@ class GrassrootsArmedWorkRecordPage:
                     disabled=True,
                     key="view_support_current",
                 )
+                st.text_input(
+                    "在位率",
+                    value=f"{record.support_team_rate:.1f}%",
+                    disabled=True,
+                    key="view_support_rate",
+                )
+                st.text_input(
+                    "请假情况",
+                    value=str(record.support_team_leave or 0),
+                    disabled=True,
+                    key="view_support_leave",
+                )
             with militia_col3:
                 st.markdown("**其他分队**")
+                st.text_input(
+                    "分队名称",
+                    value=record.other_team_name or "其他分队",
+                    disabled=True,
+                    key="view_other_name",
+                )
                 st.text_input(
                     "编制人数",
                     value=str(record.other_team_quota or 0),
@@ -661,9 +721,21 @@ class GrassrootsArmedWorkRecordPage:
                     disabled=True,
                     key="view_other_current",
                 )
+                st.text_input(
+                    "在位率",
+                    value=f"{record.other_team_rate:.1f}%",
+                    disabled=True,
+                    key="view_other_rate",
+                )
+                st.text_input(
+                    "请假情况",
+                    value=str(record.other_team_leave or 0),
+                    disabled=True,
+                    key="view_other_leave",
+                )
 
             # 民兵工作情况
-            st.subheader("民兵工作情况")
+            st.subheader("民兵工作")
 
             st.markdown("**民兵组织整顿工作进度**")
             if record.militia_organization_progress:
@@ -676,6 +748,332 @@ class GrassrootsArmedWorkRecordPage:
                 st.html(record.militia_training_situation)
             else:
                 st.write("无")
+
+            # 兵员征集
+            st.subheader("兵员征集")
+
+            st.markdown("**征兵宣传活动情况**")
+            if record.recruitment_publicity:
+                st.html(record.recruitment_publicity)
+            else:
+                st.write("无")
+
+            # 兵役登记
+            st.markdown("**兵役登记**")
+            recruit_col1, recruit_col2, recruit_col3 = st.columns(3)
+            with recruit_col1:
+                st.text_input(
+                    "辖区18周岁男性公民",
+                    value=f"{record.military_registration_total or 0}人",
+                    disabled=True,
+                    key="view_military_registration_total",
+                )
+            with recruit_col2:
+                st.text_input(
+                    "已进行兵役登记",
+                    value=f"{record.military_registration_registered or 0}人",
+                    disabled=True,
+                    key="view_military_registration_registered",
+                )
+            with recruit_col3:
+                registration_rate = record.military_registration_rate
+                st.text_input(
+                    "登记率",
+                    value=f"{registration_rate:.1f}%",
+                    disabled=True,
+                    key="view_registration_rate",
+                )
+
+            # 征兵任务数及报名数
+            st.markdown("**征兵任务数及报名数**")
+            task_col1, task_col2 = st.columns(2)
+            with task_col1:
+                st.markdown("**任务数**")
+                st.text_input(
+                    "任务数",
+                    value=f"{record.recruitment_task_count or 0}人",
+                    disabled=True,
+                    key="view_task_count",
+                )
+                st.text_input(
+                    "大学生数",
+                    value=f"{record.recruitment_college_count or 0}人",
+                    disabled=True,
+                    key="view_task_college",
+                )
+                st.text_input(
+                    "毕业生数",
+                    value=f"{record.recruitment_graduate_count or 0}人",
+                    disabled=True,
+                    key="view_task_graduate",
+                )
+                st.text_input(
+                    "高中生数",
+                    value=f"{record.recruitment_highschool_count or 0}人",
+                    disabled=True,
+                    key="view_task_highschool",
+                )
+            with task_col2:
+                st.markdown("**报名数**")
+                st.text_input(
+                    "报名数",
+                    value=f"{record.recruitment_signup_count or 0}人",
+                    disabled=True,
+                    key="view_signup_count",
+                )
+                st.text_input(
+                    "大学生数",
+                    value="根据实际情况填写",
+                    disabled=True,
+                    key="view_signup_college",
+                )
+                st.text_input(
+                    "毕业生数",
+                    value="根据实际情况填写",
+                    disabled=True,
+                    key="view_signup_graduate",
+                )
+                st.text_input(
+                    "高中生数",
+                    value="根据实际情况填写",
+                    disabled=True,
+                    key="view_signup_highschool",
+                )
+
+            # 征兵其他情况
+            st.markdown("**初审初检情况**")
+            if record.precheck_situation:
+                st.html(record.precheck_situation)
+            else:
+                st.write("无")
+
+            st.markdown("**走访调查情况**")
+            if record.visit_investigation:
+                st.html(record.visit_investigation)
+            else:
+                st.write("无")
+
+            st.markdown("**新兵欢送及后续工作**")
+            if record.farewell_followup:
+                st.html(record.farewell_followup)
+            else:
+                st.write("无")
+
+            # 战备执勤
+            st.subheader("战备执勤")
+
+            # 战备值班分队
+            st.markdown("**战备值班分队**")
+            duty_col1, duty_col2, duty_col3 = st.columns(3)
+            with duty_col1:
+                st.text_input(
+                    "编制",
+                    value=f"{record.duty_team_quota or 0}人",
+                    disabled=True,
+                    key="view_duty_quota",
+                )
+            with duty_col2:
+                st.text_input(
+                    "在位",
+                    value=f"{record.duty_team_current or 0}人",
+                    disabled=True,
+                    key="view_duty_current",
+                )
+            with duty_col3:
+                duty_rate = record.duty_team_rate
+                st.text_input(
+                    "在位率",
+                    value=f"{duty_rate:.1f}%",
+                    disabled=True,
+                    key="view_duty_rate",
+                )
+
+            # 战备其他情况
+            duty_other_col1, duty_other_col2 = st.columns(2)
+            with duty_other_col1:
+                st.text_input(
+                    "战备方案是否修订",
+                    value="是" if record.duty_plan_revised else "否",
+                    disabled=True,
+                    key="view_plan_revised",
+                )
+                st.text_input(
+                    "战备器材完好率",
+                    value=f"{record.equipment_check_rate or 90.0:.1f}%",
+                    disabled=True,
+                    key="view_equipment_rate",
+                )
+            with duty_other_col2:
+                st.text_input(
+                    "战备教育",
+                    value=f"{record.duty_education_count or 0}次",
+                    disabled=True,
+                    key="view_duty_education",
+                )
+
+            # 重大情况
+            st.markdown("**辖区内发生的重大灾害、安全事故、重大疫情**")
+            if record.disaster_situation:
+                st.html(record.disaster_situation)
+            else:
+                st.write("无")
+
+            st.markdown("**动用民兵情况**")
+            if record.militia_deployment:
+                st.html(record.militia_deployment)
+            else:
+                st.write("无")
+
+            # 动员准备
+            st.subheader("动员准备")
+
+            st.markdown("**国防动员潜力调查工作进度**")
+            if record.mobilization_survey_progress:
+                st.html(record.mobilization_survey_progress)
+            else:
+                st.write("无")
+
+            st.markdown("**上级下达动员需求落实情况**")
+            if record.mobilization_demand_implementation:
+                st.html(record.mobilization_demand_implementation)
+            else:
+                st.write("无")
+
+            st.markdown("**动员演练情况**")
+            if record.mobilization_drill:
+                st.html(record.mobilization_drill)
+            else:
+                st.write("无")
+
+            st.markdown("**退役士兵预备役登记情况**")
+            if record.retired_reserve_registration:
+                st.html(record.retired_reserve_registration)
+            else:
+                st.write("无")
+
+            st.markdown("**地方与军事专业对口技术人员预备役登记情况**")
+            if record.tech_reserve_registration:
+                st.html(record.tech_reserve_registration)
+            else:
+                st.write("无")
+
+            st.markdown("**军民通用物资装备储备情况**")
+            if record.material_reserve:
+                st.html(record.material_reserve)
+            else:
+                st.write("无")
+
+            # 学习教育
+            st.subheader("学习教育")
+
+            edu_col1, edu_col2 = st.columns(2)
+            with edu_col1:
+                st.text_input(
+                    "安全保密排查",
+                    value=f"{record.security_check_count or 0}次",
+                    disabled=True,
+                    key="view_security_check",
+                )
+                st.text_input(
+                    "基干民兵政治教育",
+                    value=f"{record.political_education_count or 0}次 {record.political_education_person_count or 0}人",
+                    disabled=True,
+                    key="view_political_education",
+                )
+                st.text_input(
+                    "专武干部参加集中理论学习",
+                    value=f"{record.theory_study_count or 0}次 {record.theory_study_person_count or 0}人",
+                    disabled=True,
+                    key="view_theory_study",
+                )
+            with edu_col2:
+                st.text_input(
+                    "参加县级人武部专武干部例会",
+                    value=f"{record.meeting_count or 0}次 {record.meeting_person_count or 0}人",
+                    disabled=True,
+                    key="view_meeting",
+                )
+                st.text_input(
+                    "参加训练人员的政治教育情况",
+                    value="根据实际情况填写",
+                    disabled=True,
+                    key="view_training_education",
+                )
+                st.text_input(
+                    "基层武装部政治教导员为民兵上政治教育课",
+                    value=f"{record.instructor_teaching_count or 0}次 {record.instructor_teaching_person_count or 0}人",
+                    disabled=True,
+                    key="view_instructor_teaching",
+                )
+
+            # 双拥工作
+            st.subheader("双拥工作")
+
+            st.markdown("**拥军优属情况**")
+            if record.military_support:
+                st.html(record.military_support)
+            else:
+                st.write("无")
+
+            st.markdown("**乡村振兴情况**")
+            if record.rural_rejuvenation:
+                st.html(record.rural_rejuvenation)
+            else:
+                st.write("无")
+
+            st.markdown("**涉军维权情况**")
+            if record.rights_protection:
+                st.html(record.rights_protection)
+            else:
+                st.write("无")
+
+            # 双拥工作数据
+            support_col1, support_col2 = st.columns(2)
+            with support_col1:
+                st.text_input(
+                    "挂军属光荣牌",
+                    value=f"{record.honor_medal_count or 0}块",
+                    disabled=True,
+                    key="view_honor_medal",
+                )
+                st.text_input(
+                    "组织国防教育活动",
+                    value=f"{record.defense_education_count or 0}次",
+                    disabled=True,
+                    key="view_defense_education",
+                )
+            with support_col2:
+                st.text_input(
+                    "送立功喜报",
+                    value=f"{record.commendation_count or 0}份",
+                    disabled=True,
+                    key="view_commendation",
+                )
+
+            st.markdown("**其他活动情况**")
+            if record.other_activities:
+                st.html(record.other_activities)
+            else:
+                st.write("无")
+
+            # 军事设施保护
+            st.subheader("军事设施保护")
+
+            facility_col1, facility_col2 = st.columns(2)
+            with facility_col1:
+                st.text_input(
+                    "辖区军事设施数量",
+                    value=f"{record.facility_count or 0}处",
+                    disabled=True,
+                    key="view_facility_count",
+                )
+            with facility_col2:
+                st.text_input(
+                    "军事设施是否完好",
+                    value="完好" if record.facility_intact else "不完好",
+                    disabled=True,
+                    key="view_facility_intact",
+                )
 
             # 系统信息
             st.subheader("系统信息")
