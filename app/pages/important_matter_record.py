@@ -84,6 +84,36 @@ class ImportantMatterRecordPage:
         ):
             filters["week"] = st.session_state.filter_week_important
 
+        # 文本筛选条件
+        if (
+            hasattr(st.session_state, "filter_superior_inspection")
+            and st.session_state.filter_superior_inspection
+            and st.session_state.filter_superior_inspection.strip()
+        ):
+            filters["superior_inspection"] = (
+                st.session_state.filter_superior_inspection.strip()
+            )
+        if (
+            hasattr(st.session_state, "filter_important_meeting")
+            and st.session_state.filter_important_meeting
+            and st.session_state.filter_important_meeting.strip()
+        ):
+            filters["important_meeting"] = (
+                st.session_state.filter_important_meeting.strip()
+            )
+        if (
+            hasattr(st.session_state, "filter_major_activity")
+            and st.session_state.filter_major_activity
+            and st.session_state.filter_major_activity.strip()
+        ):
+            filters["major_activity"] = st.session_state.filter_major_activity.strip()
+        if (
+            hasattr(st.session_state, "filter_training_task")
+            and st.session_state.filter_training_task
+            and st.session_state.filter_training_task.strip()
+        ):
+            filters["training_task"] = st.session_state.filter_training_task.strip()
+
         return filters
 
     def _render_records_list(self):
@@ -176,21 +206,18 @@ class ImportantMatterRecordPage:
     def _render_filters(self):
         """渲染筛选器"""
         with st.expander("🔍 筛选条件", expanded=False):
-            filters = {}
             col1, col2, col3 = st.columns(3)
 
             with col1:
                 # 年份筛选
                 current_year = datetime.now().year
-                year_options = [None] + list(range(current_year - 5, current_year + 2))
+                year_options = [None] + list(range(current_year, current_year - 30, -1))
                 year_filter = st.selectbox(
                     "年份",
                     options=year_options,
                     format_func=lambda x: "请选择年份" if x is None else str(x),
                     key="filter_year_important",
                 )
-                if year_filter:
-                    filters["year"] = year_filter
 
             with col2:
                 # 月份筛选
@@ -201,8 +228,6 @@ class ImportantMatterRecordPage:
                     format_func=lambda x: "请选择月份" if x is None else f"{x}月",
                     key="filter_month_important",
                 )
-                if month_filter:
-                    filters["month"] = month_filter
 
             with col3:
                 # 周数筛选
@@ -213,8 +238,6 @@ class ImportantMatterRecordPage:
                     format_func=lambda x: "请选择周数" if x is None else f"第{x}周",
                     key="filter_week_important",
                 )
-                if week_filter:
-                    filters["week"] = week_filter
 
             # 第二行筛选 - 内容关键词筛选
             col4, col5, col6 = st.columns(3)
@@ -223,22 +246,16 @@ class ImportantMatterRecordPage:
                 superior_inspection_filter = st.text_input(
                     "上级检查", key="filter_superior_inspection"
                 )
-                if superior_inspection_filter:
-                    filters["superior_inspection"] = superior_inspection_filter
 
             with col5:
                 important_meeting_filter = st.text_input(
                     "重要会议", key="filter_important_meeting"
                 )
-                if important_meeting_filter:
-                    filters["important_meeting"] = important_meeting_filter
 
             with col6:
                 major_activity_filter = st.text_input(
                     "大项活动", key="filter_major_activity"
                 )
-                if major_activity_filter:
-                    filters["major_activity"] = major_activity_filter
 
             # 第三行筛选
             col7, col8, col9 = st.columns(3)
@@ -247,12 +264,10 @@ class ImportantMatterRecordPage:
                 training_task_filter = st.text_input(
                     "演训任务", key="filter_training_task"
                 )
-                if training_task_filter:
-                    filters["training_task"] = training_task_filter
 
             # 清空按钮
             if st.button("清空筛选", key="clear_important_filters"):
-                # 清除所有筛选相关的session state
+                # 清除所有筛选相关的session state，并设置为None确保页面显示也清空
                 filter_keys = [
                     "filter_year_important",
                     "filter_month_important",
@@ -263,8 +278,18 @@ class ImportantMatterRecordPage:
                     "filter_training_task",
                 ]
                 for key in filter_keys:
+                    # 删除旧值
                     if key in st.session_state:
                         del st.session_state[key]
+                    # 显式设置为None或空字符串，确保页面显示清空
+                    if key in [
+                        "filter_year_important",
+                        "filter_month_important",
+                        "filter_week_important",
+                    ]:
+                        st.session_state[key] = None
+                    else:
+                        st.session_state[key] = ""
 
                 # 增加计数器确保清空
                 st.session_state.important_filter_reset_counter = (
@@ -272,7 +297,8 @@ class ImportantMatterRecordPage:
                 )
                 st.rerun()
 
-            return filters
+            # 返回当前的筛选条件
+            return self._get_current_filters()
 
     def _render_pandas_table(
         self, records: List[ImportantMatterRecord], reset_counter: int
