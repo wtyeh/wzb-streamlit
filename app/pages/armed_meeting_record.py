@@ -237,7 +237,7 @@ class ArmedMeetingRecordPage:
                 row = {
                     "序号": record.serial_number or i + 1,
                     "会议名称": record.meeting_name or "",
-                    "日期及时间": (
+                    "会议时间": (
                         record.meeting_datetime.strftime("%Y-%m-%d %H:%M")
                         if record.meeting_datetime
                         else ""
@@ -291,8 +291,6 @@ class ArmedMeetingRecordPage:
                 meeting_name = st.text_input("会议名称 *", placeholder="请输入会议名称")
                 name_error_placeholder = st.empty()
 
-                # 日期及时间
-                st.write("日期及时间")
                 meeting_date = st.date_input(
                     "会议日期", value=date.today(), key="add_meeting_date"
                 )
@@ -305,20 +303,20 @@ class ArmedMeetingRecordPage:
                 if meeting_date and meeting_time:
                     meeting_datetime = datetime.combine(meeting_date, meeting_time)
 
-                location = st.text_input("地点 *", placeholder="请输入会议地点")
-                location_error_placeholder = st.empty()
-
-            with col2:
                 participants = st.text_area(
                     "参加人员 *", placeholder="请输入参加人员信息"
                 )
                 participants_error_placeholder = st.empty()
+                location_error_placeholder = st.empty()
 
+            with col2:
                 host = st.text_input("主持人 *", placeholder="请输入主持人姓名")
                 host_error_placeholder = st.empty()
 
                 recorder = st.text_input("记录人 *", placeholder="请输入记录人姓名")
                 recorder_error_placeholder = st.empty()
+
+                location = st.text_input("地点 *", placeholder="请输入会议地点")
 
             # 主要内容（使用富文本编辑器）
             st.subheader("主要内容")
@@ -437,7 +435,7 @@ class ArmedMeetingRecordPage:
                     "会议名称", value=record.meeting_name or "", disabled=True
                 )
                 st.text_input(
-                    "日期及时间",
+                    "会议时间",
                     value=(
                         record.meeting_datetime.strftime("%Y-%m-%d %H:%M")
                         if record.meeting_datetime
@@ -448,14 +446,14 @@ class ArmedMeetingRecordPage:
                 st.text_input("地点", value=record.location or "", disabled=True)
 
             with col2:
+                st.text_input("主持人", value=record.host or "", disabled=True)
+                st.text_input("记录人", value=record.recorder or "", disabled=True)
                 st.text_area(
                     "参加人员",
                     value=record.participants or "",
                     disabled=True,
                     height=100,
                 )
-                st.text_input("主持人", value=record.host or "", disabled=True)
-                st.text_input("记录人", value=record.recorder or "", disabled=True)
 
             # 主要内容
             st.subheader("主要内容")
@@ -512,8 +510,6 @@ class ArmedMeetingRecordPage:
                 )
                 name_error_placeholder = st.empty()
 
-                # 日期及时间
-                st.write("日期及时间")
                 meeting_date = st.date_input(
                     "会议日期",
                     value=(
@@ -538,12 +534,6 @@ class ArmedMeetingRecordPage:
                 if meeting_date and meeting_time:
                     meeting_datetime = datetime.combine(meeting_date, meeting_time)
 
-                location = st.text_input(
-                    "地点 *", value=record.location or "", placeholder="请输入会议地点"
-                )
-                location_error_placeholder = st.empty()
-
-            with col2:
                 participants = st.text_area(
                     "参加人员 *",
                     value=record.participants or "",
@@ -551,6 +541,7 @@ class ArmedMeetingRecordPage:
                 )
                 participants_error_placeholder = st.empty()
 
+            with col2:
                 host = st.text_input(
                     "主持人 *", value=record.host or "", placeholder="请输入主持人姓名"
                 )
@@ -562,6 +553,11 @@ class ArmedMeetingRecordPage:
                     placeholder="请输入记录人姓名",
                 )
                 recorder_error_placeholder = st.empty()
+
+                location = st.text_input(
+                    "地点 *", value=record.location or "", placeholder="请输入会议地点"
+                )
+                location_error_placeholder = st.empty()
 
             # 主要内容（使用富文本编辑器）
             st.subheader("主要内容")
