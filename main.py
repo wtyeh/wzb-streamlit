@@ -28,6 +28,7 @@ from app.pages.annual_training_roster import AnnualTrainingRosterPage
 from app.pages.college_graduate_roster import CollegeGraduateRosterPage
 from app.pages.dashboard import DashboardPage
 from app.pages.enlistment_roster import enlistment_roster_page
+from app.pages.important_matter_record import show_important_matter_record
 from app.pages.militia_equipment_inventory import MilitiaEquipmentInventoryPage
 from app.pages.militia_equipment_register import militia_equipment_register_page
 from app.pages.militia_important_matter import MilitiaImportantMatterPage
@@ -440,6 +441,7 @@ def main():
                 "民兵要事登记本",
                 "武装要事记录本",
                 "武装会议记录本",
+                "重要事项登记",
                 "民兵装备器材出入库登记本",
                 "民兵装备器材登记簿",
                 "训练统计",
@@ -461,6 +463,7 @@ def main():
                 "journal-check",
                 "shield-fill",
                 "chat-dots-fill",
+                "calendar-check-fill",
                 "journal-text",
                 "box-seam",
                 "clipboard-data",
@@ -553,6 +556,8 @@ def main():
         from app.pages.armed_meeting_record import show_armed_meeting_record
 
         show_armed_meeting_record()
+    elif selected == "重要事项登记":
+        show_important_matter_record()
     elif selected == "民兵装备器材出入库登记本":
         militia_equipment_register_page.render()
     elif selected == "民兵装备器材登记簿":
