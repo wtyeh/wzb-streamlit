@@ -380,34 +380,34 @@ class GrassrootsArmedWorkRecordPage:
             with cadre_col1:
                 st.markdown("**部长**")
                 director_quota = st.number_input(
-                    "编制人数", min_value=0, value=1, step=1, key="add_director_quota"
+                    "编制人数", min_value=0, value=0, step=1, key="add_director_quota"
                 )
                 director_current = st.number_input(
-                    "现有人数", min_value=0, value=1, step=1, key="add_director_current"
+                    "现有人数", min_value=0, value=0, step=1, key="add_director_current"
                 )
             with cadre_col2:
                 st.markdown("**副部长**")
                 vice_director_quota = st.number_input(
                     "编制人数",
                     min_value=0,
-                    value=1,
+                    value=0,
                     step=1,
                     key="add_vice_director_quota",
                 )
                 vice_director_current = st.number_input(
                     "现有人数",
                     min_value=0,
-                    value=1,
+                    value=0,
                     step=1,
                     key="add_vice_director_current",
                 )
             with cadre_col3:
                 st.markdown("**干事**")
                 officer_quota = st.number_input(
-                    "编制人数", min_value=0, value=2, step=1, key="add_officer_quota"
+                    "编制人数", min_value=0, value=0, step=1, key="add_officer_quota"
                 )
                 officer_current = st.number_input(
-                    "现有人数", min_value=0, value=2, step=1, key="add_officer_current"
+                    "现有人数", min_value=0, value=0, step=1, key="add_officer_current"
                 )
 
             # 基层民兵分队情况
@@ -416,30 +416,30 @@ class GrassrootsArmedWorkRecordPage:
             with militia_col1:
                 st.markdown("**应急分队**")
                 emergency_team_quota = st.number_input(
-                    "编制人数", min_value=0, value=12, step=1, key="add_emergency_quota"
+                    "编制人数", min_value=0, value=0, step=1, key="add_emergency_quota"
                 )
                 emergency_team_current = st.number_input(
                     "在位人数",
                     min_value=0,
-                    value=12,
+                    value=0,
                     step=1,
                     key="add_emergency_current",
                 )
             with militia_col2:
                 st.markdown("**支援分队**")
                 support_team_quota = st.number_input(
-                    "编制人数", min_value=0, value=12, step=1, key="add_support_quota"
+                    "编制人数", min_value=0, value=0, step=1, key="add_support_quota"
                 )
                 support_team_current = st.number_input(
-                    "在位人数", min_value=0, value=12, step=1, key="add_support_current"
+                    "在位人数", min_value=0, value=0, step=1, key="add_support_current"
                 )
             with militia_col3:
                 st.markdown("**其他分队**")
                 other_team_quota = st.number_input(
-                    "编制人数", min_value=0, value=8, step=1, key="add_other_quota"
+                    "编制人数", min_value=0, value=0, step=1, key="add_other_quota"
                 )
                 other_team_current = st.number_input(
-                    "在位人数", min_value=0, value=8, step=1, key="add_other_current"
+                    "在位人数", min_value=0, value=0, step=1, key="add_other_current"
                 )
 
             # 民兵工作情况

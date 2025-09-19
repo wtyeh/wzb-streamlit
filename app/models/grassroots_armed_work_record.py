@@ -27,38 +27,38 @@ class GrassrootsArmedWorkRecord(Base):
     reporter = Column(String(50), comment="填报人")
 
     # 专武干部情况
-    director_quota = Column(Integer, default=1, comment="部长编制人数")
-    director_current = Column(Integer, default=1, comment="部长现有人数")
+    director_quota = Column(Integer, default=0, comment="部长编制人数")
+    director_current = Column(Integer, default=0, comment="部长现有人数")
     director_leave_days = Column(Integer, default=0, comment="部长请假天数")
 
-    vice_director_quota = Column(Integer, default=1, comment="副部长编制人数")
-    vice_director_current = Column(Integer, default=1, comment="副部长现有人数")
+    vice_director_quota = Column(Integer, default=0, comment="副部长编制人数")
+    vice_director_current = Column(Integer, default=0, comment="副部长现有人数")
     vice_director_leave_days = Column(Integer, default=0, comment="副部长请假天数")
 
-    officer_quota = Column(Integer, default=1, comment="干事编制人数")
-    officer_current = Column(Integer, default=1, comment="干事现有人数")
+    officer_quota = Column(Integer, default=0, comment="干事编制人数")
+    officer_current = Column(Integer, default=0, comment="干事现有人数")
     officer_leave_days = Column(Integer, default=0, comment="干事请假天数")
 
     # 基层民兵分队情况
     emergency_team_name = Column(
         String(100), default="应急分队", comment="应急力量分队名称"
     )
-    emergency_team_quota = Column(Integer, default=12, comment="应急力量编制人数")
-    emergency_team_current = Column(Integer, default=12, comment="应急力量在位人数")
+    emergency_team_quota = Column(Integer, default=0, comment="应急力量编制人数")
+    emergency_team_current = Column(Integer, default=0, comment="应急力量在位人数")
     emergency_team_leave = Column(Integer, default=0, comment="应急力量请假情况")
 
     support_team_name = Column(
         String(100), default="支援分队", comment="支援力量分队名称"
     )
-    support_team_quota = Column(Integer, default=12, comment="支援力量编制人数")
-    support_team_current = Column(Integer, default=12, comment="支援力量在位人数")
+    support_team_quota = Column(Integer, default=0, comment="支援力量编制人数")
+    support_team_current = Column(Integer, default=0, comment="支援力量在位人数")
     support_team_leave = Column(Integer, default=0, comment="支援力量请假情况")
 
     other_team_name = Column(
         String(100), default="其他分队", comment="其他力量分队名称"
     )
-    other_team_quota = Column(Integer, default=12, comment="其他力量编制人数")
-    other_team_current = Column(Integer, default=12, comment="其他力量在位人数")
+    other_team_quota = Column(Integer, default=0, comment="其他力量编制人数")
+    other_team_current = Column(Integer, default=0, comment="其他力量在位人数")
     other_team_leave = Column(Integer, default=0, comment="其他力量请假情况")
 
     # 民兵工作
@@ -83,11 +83,11 @@ class GrassrootsArmedWorkRecord(Base):
     farewell_followup = Column(Text, comment="新兵欢送及后续工作")
 
     # 战备执勤
-    duty_team_quota = Column(Integer, default=12, comment="战备值班分队编制")
-    duty_team_current = Column(Integer, default=12, comment="战备值班分队在位")
+    duty_team_quota = Column(Integer, default=0, comment="战备值班分队编制")
+    duty_team_current = Column(Integer, default=0, comment="战备值班分队在位")
     duty_plan_revised = Column(Boolean, default=False, comment="战备方案是否修订")
     duty_education_count = Column(Integer, default=0, comment="战备教育次数")
-    equipment_check_rate = Column(Float, default=90.0, comment="战备器材完好率")
+    equipment_check_rate = Column(Float, default=0.0, comment="战备器材完好率")
 
     # 灾害/安全事故/疫情
     disaster_situation = Column(Text, comment="重大灾害、安全事故、重大疫情")
