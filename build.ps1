@@ -62,14 +62,14 @@ python --version
 
 # Write-Host "构建完成！" -ForegroundColor Green
 # Write-Host "可执行文件位置: dist/wzb-streamlit-app.exe" -ForegroundColor Cyan
-conda create -n wzb-streamlit --no-default-packages python=3.8.10 -y
+conda create -n wzb-streamlit --no-default-packages python=3.12 -y
 conda activate wzb-streamlit
 pip install -r requirements.txt -y
 pip install -r dev-requirements.txt -y
 conda run --live-stream --name wzb-streamlit streamlit run
 
 
-conda create  --no-default-packages --prefix ".\build_env"  python=3.12.10 -y 
+conda create  --no-default-packages --prefix ".\build_env"  python=3.12 -y 
 conda activate ".\build_env\" 
 conda install -c conda-forge conda-pack --no-update-deps --freeze-installed -y
 conda install python=3.12.10 -y

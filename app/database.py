@@ -24,6 +24,7 @@ from .models.officer import Officer
 from .models.ordinary_militia_roster import OrdinaryMilitiaRoster
 from .models.training_record import TrainingRecord
 from .models.veteran_roster import VeteranRoster
+from .models.war_readiness_supply_inventory import WarReadinessSupplyInventory
 
 
 class DatabaseManager:

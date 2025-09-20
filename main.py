@@ -46,9 +46,13 @@ from app.pages.ordinary_militia_roster import OrdinaryMilitiaRosterPage
 from app.pages.settings import SettingsPage
 from app.pages.training_statistics import TrainingStatisticsPage
 from app.pages.veteran_roster import veteran_roster_page
+from app.pages.war_readiness_supply_inventory import war_readiness_supply_inventory_page
 from app.services.militia_service import militia_service
 from app.services.officer_service import officer_service
 from app.utils.chinese_ui import apply_chinese_styling
+from app.pages.armed_forces_record import show_armed_forces_record
+from app.pages.armed_meeting_record import show_armed_meeting_record
+
 
 
 def setup_app():
@@ -77,7 +81,7 @@ def init_app():
     init_database()
 
 
-def show_system_info():
+def show_system_info(selected):
     """显示系统信息"""
     with st.sidebar:
         st.header("📋 系统信息")
@@ -102,6 +106,20 @@ def show_system_info():
                 st.write(f"• {pos}: {count}人")
 
         st.divider()
+
+        # 记录并检测页面切换，用于按需重置特定页面的临时状态
+        if "last_selected_page" not in st.session_state:
+            st.session_state.last_selected_page = selected
+        # 若是从其它页面切换进入“战备物资库一览表”，在进入时重置其报表显示状态
+        entering_war_page = (
+            selected == "战备物资库一览表" and st.session_state.last_selected_page != "战备物资库一览表"
+        )
+        if entering_war_page:
+            try:
+                st.session_state.report_generated = False
+                st.session_state.current_report_data = []
+            except Exception:
+                pass
         st.caption("💡 提示：双击表格行可编辑信息")
 
 
@@ -448,6 +466,7 @@ def main():
                 "基层武装工作要事志",
                 "民兵装备器材出入库登记本",
                 "民兵装备器材登记簿",
+                "战备物资库一览表",
                 "训练统计",
                 "数据统计",
                 "系统设置",
@@ -471,6 +490,7 @@ def main():
                 "journal-bookmark-fill",
                 "journal-text",
                 "box-seam",
+                "archive-fill",
                 "clipboard-data",
                 "graph-up",
                 "gear-fill",
@@ -496,27 +516,7 @@ def main():
         st.divider()
 
         # 显示系统统计信息
-        try:
-            officer_stats = officer_service.get_statistics()
-            militia_stats = militia_service.get_statistics()
-
-            st.subheader("👥 人员概览")
-            col1, col2 = st.columns(2)
-            with col1:
-                st.metric("专武干部", officer_stats["total_officers"])
-            with col2:
-                st.metric("基干民兵", militia_stats["total_militias"])
-
-            total_people = (
-                officer_stats["total_officers"] + militia_stats["total_militias"]
-            )
-            st.metric("总计", total_people)
-
-            st.divider()
-            st.caption("💡 提示：双击表格行可编辑信息")
-
-        except Exception as e:
-            st.error(f"获取统计信息失败: {str(e)}")
+        show_system_info(selected)
 
     # 根据选择显示不同页面内容
     if selected == "仪表板":
@@ -554,12 +554,8 @@ def main():
         militia_important_matter_page = MilitiaImportantMatterPage()
         militia_important_matter_page.render()
     elif selected == "武装要事记录本":
-        from app.pages.armed_forces_record import show_armed_forces_record
-
         show_armed_forces_record()
     elif selected == "武装会议记录本":
-        from app.pages.armed_meeting_record import show_armed_meeting_record
-
         show_armed_meeting_record()
     elif selected == "重要事项登记":
         show_important_matter_record()
@@ -570,6 +566,8 @@ def main():
     elif selected == "民兵装备器材登记簿":
         militia_equipment_inventory = MilitiaEquipmentInventoryPage()
         militia_equipment_inventory.render()
+    elif selected == "战备物资库一览表":
+        war_readiness_supply_inventory_page.render()
     elif selected == "训练统计":
         training_page = TrainingStatisticsPage()
         training_page.render()
@@ -579,6 +577,9 @@ def main():
     elif selected == "系统设置":
         setting_page = SettingsPage()
         setting_page.render()
+
+    # 更新上一次选中的页面名称（用于下次判断是否发生了页面切换）
+    st.session_state.last_selected_page = selected
 
 
 if __name__ == "__main__":
