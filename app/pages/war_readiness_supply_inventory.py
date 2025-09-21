@@ -42,6 +42,21 @@ class WarReadinessSupplyInventoryPage:
 
     def render(self):
         """渲染页面"""
+        # 必须在所有控件渲染前处理重置
+        if st.session_state.get("wrsi_do_reset", False):
+            st.session_state.supply_category_filter = "全部"
+            st.session_state.supply_name_filter = ""
+            st.session_state.supply_unit_filter = "全部"
+            st.session_state.selected_war_supplies = []
+            st.session_state.report_generated = False
+            st.session_state.current_report_data = []
+            # 强制刷新表格控件选中状态
+            if 'table_reset_counter' not in st.session_state:
+                st.session_state.table_reset_counter = 0
+            st.session_state.table_reset_counter += 1
+            st.session_state.wrsi_do_reset = False
+            st.rerun()
+
         st.header("🏥 战备物资库一览表")
 
         supplies = self.supply_service.get_all_supplies()
@@ -56,7 +71,6 @@ class WarReadinessSupplyInventoryPage:
             self._display_report(st.session_state.get("current_report_data", filtered_supplies))
         else:
             # 正常显示操作区、筛选区、数据列表、生成报表按钮
-            self._render_action_buttons()
             self._render_filters()
             if supplies:
                 if PANDAS_AVAILABLE:
@@ -66,14 +80,15 @@ class WarReadinessSupplyInventoryPage:
                 self._render_report_section(filtered_supplies)
             else:
                 st.info("暂无数据，请点击'新增'按钮添加第一条记录。")
+            self._render_action_buttons()
 
     def _hide_report(self):
         st.session_state.report_generated = False
         st.session_state.current_report_data = []
 
     def _render_action_buttons(self):
-        """渲染操作按钮"""
-        col1, col2, col3, col4 = st.columns([1, 1, 1, 1])
+        """渲染所有控制按钮于同一行"""
+        col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1])
 
         with col1:
             if st.button("➕ 新增", use_container_width=True, type="primary"):
@@ -106,10 +121,25 @@ class WarReadinessSupplyInventoryPage:
                 else:
                     st.warning("请选择要删除的记录")
 
+        with col5:
+            if st.button("🔄 重置", use_container_width=True, key="wrsi_reset_btn"):
+                st.session_state.wrsi_do_reset = True
+                st.rerun()
+
+        with col6:
+            if not st.session_state.get("report_generated", False):
+                show_report = st.button("📋 生成报表", type="primary", use_container_width=True, key="wrsi_generate_report_btn")
+                if show_report:
+                    st.session_state.report_generated = True
+                    supplies = self.supply_service.get_all_supplies()
+                    filtered_supplies = self._apply_filters(supplies) if supplies else []
+                    st.session_state.current_report_data = filtered_supplies.copy()
+                    st.rerun()
+
     def _render_filters(self):
         """渲染筛选条件"""
         with st.expander("🔍 筛选条件", expanded=False):
-            col1, col2, col3, col4 = st.columns([1, 1, 1, 1])
+            col1, col2, col3 = st.columns([1, 1, 1])
 
             with col1:
                 # 分类筛选
@@ -159,16 +189,6 @@ class WarReadinessSupplyInventoryPage:
                     index=unit_index,
                     key="supply_unit_filter",
                 )
-
-            with col4:
-                # 重置筛选
-                if st.button("🔄 重置筛选", use_container_width=True):
-                    st.session_state.supply_category_filter = "全部"
-                    st.session_state.supply_name_filter = ""
-                    st.session_state.supply_unit_filter = "全部"
-                    st.session_state.selected_war_supplies = []
-                    # 不再自动重置报表状态，让用户手动决定是否重新生成
-                    st.rerun()
 
     def _apply_filters(self, supplies: List[WarReadinessSupplyInventory]) -> List[WarReadinessSupplyInventory]:
         """应用筛选条件"""
@@ -330,14 +350,8 @@ class WarReadinessSupplyInventoryPage:
     def _render_report_section(self, supplies: List[WarReadinessSupplyInventory]):
         """渲染报表生成区域和报表显示"""
         st.markdown("---")
-        # 只在未生成报表时显示按钮
-        if not st.session_state.get("report_generated", False):
-            show_report = st.button("📋 生成报表", type="primary", use_container_width=True, key="wrsi_generate_report_btn")
-            if show_report:
-                st.session_state.report_generated = True
-                st.session_state.current_report_data = supplies.copy()  # 保存当前数据
-                # 立即重新运行以按新状态渲染报表，避免需要点击两次
-                st.rerun()
+        # 报表按钮已移至操作按钮区
+        pass
 
     def _display_report(self, supplies: List[WarReadinessSupplyInventory]):
         """显示报表内容 - 严格按照参考文档的横向表格格式"""
