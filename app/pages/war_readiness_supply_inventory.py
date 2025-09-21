@@ -654,43 +654,14 @@ class WarReadinessSupplyInventoryPage:
         return display_content, full_html_content
     
     def _group_supplies_by_category(self, supplies: List[WarReadinessSupplyInventory]) -> dict:
-        """按分类分组物资数据"""
-        # 定义预设分类，按照参考文档的顺序
-        predefined_categories = [
-            "携行物资",
-            "维稳处突物资", 
-            "抢险救灾物资",
-            "防化物资",
-            "保障器材"
-        ]
-        
-        # 初始化分类数据结构
-        categories_data = {}
-        for category in predefined_categories:
-            categories_data[category] = []
-        
-        # 添加"其他"分类用于未匹配的物资
-        categories_data["其他"] = []
-        
-        # 将物资分类到对应的分组中
+        """按实际数据动态分组分类，按出现顺序排列；空分类归为“未分类”。"""
+        categories_data: dict[str, list[WarReadinessSupplyInventory]] = {}
         for supply in supplies:
-            category = supply.category or "其他"
-            
-            # 尝试匹配预设分类
-            matched = False
-            for predefined_cat in predefined_categories:
-                if category in predefined_cat or predefined_cat in category:
-                    categories_data[predefined_cat].append(supply)
-                    matched = True
-                    break
-            
-            # 如果没有匹配到预设分类，放入"其他"
-            if not matched:
-                categories_data["其他"].append(supply)
-        
-        # 移除空的分类
-        categories_data = {k: v for k, v in categories_data.items() if v}
-        
+            raw_cat = supply.category.strip() if getattr(supply, "category", None) else ""
+            category = raw_cat or "未分类"
+            if category not in categories_data:
+                categories_data[category] = []
+            categories_data[category].append(supply)
         return categories_data
     
     def _generate_horizontal_table_content(self, categories_data: dict, current_date: str) -> str:
