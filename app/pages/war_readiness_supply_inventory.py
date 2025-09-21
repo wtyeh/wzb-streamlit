@@ -974,36 +974,31 @@ class WarReadinessSupplyInventoryPage:
         self._render_supply_form(supply, readonly=True)
 
     def _render_supply_form(self, supply: WarReadinessSupplyInventory = None, readonly: bool = False):
-        """渲染物资表单"""
+        """严格参照 college_graduate_roster.py 实现弹窗布局和交互"""
         is_edit = supply is not None
-        
-        # 表单字段
+        error_placeholders = {}
+
+        # 基本信息分组
+        st.subheader("📋 基本信息")
         col1, col2 = st.columns(2)
-        
         with col1:
-            # 分类 - 下拉选择现有分类或输入新分类
             categories = self.supply_service.get_unique_categories()
             category_options = ["选择现有分类"] + categories + ["输入新分类"]
-            
             if readonly:
                 st.text_input("分类", value=supply.category or "", disabled=True)
                 category_input = supply.category
             else:
                 current_category = supply.category if is_edit else ""
-                
-                # 确定默认选择项
                 if current_category and current_category in categories:
                     category_index = categories.index(current_category) + 1
                 else:
                     category_index = 0
-                    
                 category_choice = st.selectbox(
                     "分类",
                     options=category_options,
                     index=category_index,
                     key="supply_category_choice"
                 )
-                
                 if category_choice == "输入新分类":
                     category_input = st.text_input(
                         "请输入新分类",
@@ -1014,42 +1009,36 @@ class WarReadinessSupplyInventoryPage:
                     category_input = ""
                 else:
                     category_input = category_choice
+            error_placeholders["category"] = st.empty()
 
         with col2:
-            # 物资名称
             supply_name = st.text_input(
                 "物资名称",
                 value=supply.supply_name if is_edit else "",
                 disabled=readonly,
                 key="supply_name_input"
             )
+            error_placeholders["supply_name"] = st.empty()
 
         col3, col4 = st.columns(2)
-        
         with col3:
-            # 单位 - 下拉选择现有单位或输入新单位
             units = self.supply_service.get_unique_units()
             unit_options = ["选择现有单位"] + units + ["输入新单位"]
-            
             if readonly:
                 st.text_input("单位", value=supply.unit or "", disabled=True)
                 unit_input = supply.unit
             else:
                 current_unit = supply.unit if is_edit else ""
-                
-                # 确定默认选择项
                 if current_unit and current_unit in units:
                     unit_index = units.index(current_unit) + 1
                 else:
                     unit_index = 0
-                    
                 unit_choice = st.selectbox(
                     "单位",
                     options=unit_options,
                     index=unit_index,
                     key="supply_unit_choice"
                 )
-                
                 if unit_choice == "输入新单位":
                     unit_input = st.text_input(
                         "请输入新单位",
@@ -1060,9 +1049,9 @@ class WarReadinessSupplyInventoryPage:
                     unit_input = ""
                 else:
                     unit_input = unit_choice
+            error_placeholders["unit"] = st.empty()
 
         with col4:
-            # 数量
             quantity = st.number_input(
                 "数量",
                 value=supply.quantity if is_edit else 0,
@@ -1071,8 +1060,10 @@ class WarReadinessSupplyInventoryPage:
                 disabled=readonly,
                 key="supply_quantity_input"
             )
+            error_placeholders["quantity"] = st.empty()
 
-        # 备注 - 使用富文本编辑器
+        # 备注分组
+        st.subheader("📝 备注")
         if readonly:
             st.markdown("**备注：**")
             if supply.remarks:
@@ -1087,45 +1078,45 @@ class WarReadinessSupplyInventoryPage:
                 value=supply.remarks if is_edit else "",
             )
 
+        # 按钮区
+        col_btn1, col_btn2, col_btn3 = st.columns([1, 1, 1])
         if not readonly:
-            # 表单提交按钮
-            col1, col2, col3 = st.columns([1, 1, 1])
-            
-            with col2:
+            with col_btn2:
                 submit_button = st.button(
-                    "更新" if is_edit else "保存",
+                    "✅ 确认更新" if is_edit else "✅ 确认新增",
                     type="primary",
                     use_container_width=True
                 )
-                
-                if submit_button:
-                    # 表单验证
-                    if not category_input:
-                        st.error("请选择或输入分类")
-                        return
-                        
-                    if not supply_name:
-                        st.error("请输入物资名称")
-                        return
-                        
-                    if not unit_input:
-                        st.error("请选择或输入单位")
-                        return
+            with col_btn3:
+                cancel_button = st.button("❌ 取消", use_container_width=True)
 
+            if cancel_button:
+                st.rerun()
+
+            if submit_button:
+                errors = []
+                if not category_input:
+                    errors.append("分类不能为空")
+                    error_placeholders["category"].error("请选择或输入分类")
+                if not supply_name:
+                    errors.append("物资名称不能为空")
+                    error_placeholders["supply_name"].error("请输入物资名称")
+                if not unit_input:
+                    errors.append("单位不能为空")
+                    error_placeholders["unit"].error("请选择或输入单位")
+                if not errors:
                     try:
+                        supply_data = {
+                            "category": category_input,
+                            "supply_name": supply_name,
+                            "unit": unit_input,
+                            "quantity": int(quantity),
+                            "remarks": remarks
+                        }
                         if is_edit:
-                            # 更新记录
-                            supply_data = {
-                                "category": category_input,
-                                "supply_name": supply_name,
-                                "unit": unit_input,
-                                "quantity": int(quantity),
-                                "remarks": remarks
-                            }
                             success = self.supply_service.update_supply(supply.id, supply_data)
                             if success:
-                                st.success("更新成功！")
-                                # 重置表格状态
+                                st.success("✅ 更新成功！")
                                 if 'table_reset_counter' not in st.session_state:
                                     st.session_state.table_reset_counter = 0
                                 st.session_state.table_reset_counter += 1
@@ -1134,18 +1125,9 @@ class WarReadinessSupplyInventoryPage:
                             else:
                                 st.error("更新失败")
                         else:
-                            # 创建新记录
-                            supply_data = {
-                                "category": category_input,
-                                "supply_name": supply_name,
-                                "unit": unit_input,
-                                "quantity": int(quantity),
-                                "remarks": remarks
-                            }
                             new_supply = self.supply_service.create_supply(supply_data)
                             if new_supply:
-                                st.success("添加成功！")
-                                # 重置表格状态
+                                st.success("✅ 添加成功！")
                                 if 'table_reset_counter' not in st.session_state:
                                     st.session_state.table_reset_counter = 0
                                 st.session_state.table_reset_counter += 1
@@ -1153,12 +1135,13 @@ class WarReadinessSupplyInventoryPage:
                                 st.rerun()
                             else:
                                 st.error("添加失败")
-                                
                     except Exception as e:
                         st.error(f"操作失败：{str(e)}")
-
-            with col3:
-                if st.button("取消", use_container_width=True):
+                else:
+                    st.toast(f"⚠️ 发现 {len(errors)} 个验证错误，请检查表单", icon="⚠️")
+        else:
+            with col_btn2:
+                if st.button("关闭", use_container_width=True):
                     st.rerun()
 
     def _show_delete_confirmation(self):
