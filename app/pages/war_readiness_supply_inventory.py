@@ -387,17 +387,17 @@ class WarReadinessSupplyInventoryPage:
         
         # 生成分类标题行
         category_header_html = '<tr>\n<th rowspan="1" class="category-header first-column">分类</th>\n'
-        for category, supplies in categories_data.items():
+        for idx, (category, supplies) in enumerate(categories_data.items()):
             if supplies:
-                category_class = self._get_category_class(category)
+                category_class = self._get_category_class(idx)
                 category_header_html += f'<th colspan="{len(supplies)}" class="category-header {category_class}">{category}</th>\n'
         category_header_html += '</tr>\n'
         
         # 生成序号行
         serial_html = '<tr class="serial-numbers">\n<th class="category-header first-column">序号</th>\n'
         serial_number = 1
-        for category, supplies in categories_data.items():
-            category_class = self._get_category_class(category)
+        for idx, (category, supplies) in enumerate(categories_data.items()):
+            category_class = self._get_category_class(idx)
             for _ in supplies:
                 serial_html += f'<th class="{category_class}">{serial_number}</th>\n'
                 serial_number += 1
@@ -405,24 +405,24 @@ class WarReadinessSupplyInventoryPage:
         
         # 生成物资名称行
         supply_name_html = '<tr>\n<th class="first-column">物资</th>\n'
-        for category, supplies in categories_data.items():
-            category_class = self._get_category_class(category)
+        for idx, (category, supplies) in enumerate(categories_data.items()):
+            category_class = self._get_category_class(idx)
             for supply in supplies:
                 supply_name_html += f'<td class="{category_class}">{supply.supply_name or ""}</td>\n'
         supply_name_html += '</tr>\n'
         
         # 生成单位行
         unit_html = '<tr>\n<th class="first-column">单位</th>\n'
-        for category, supplies in categories_data.items():
-            category_class = self._get_category_class(category)
+        for idx, (category, supplies) in enumerate(categories_data.items()):
+            category_class = self._get_category_class(idx)
             for supply in supplies:
                 unit_html += f'<td class="{category_class}">{supply.unit or ""}</td>\n'
         unit_html += '</tr>\n'
         
         # 生成数量行
         quantity_html = '<tr>\n<th class="first-column">数量</th>\n'
-        for category, supplies in categories_data.items():
-            category_class = self._get_category_class(category)
+        for idx, (category, supplies) in enumerate(categories_data.items()):
+            category_class = self._get_category_class(idx)
             for supply in supplies:
                 quantity_html += f'<td class="{category_class}">{supply.quantity or 0}</td>\n'
         quantity_html += '</tr>\n'
@@ -483,27 +483,27 @@ class WarReadinessSupplyInventoryPage:
                 min-width: 80px;
             }}
             
-            .portable-supplies {{
+            .report-category-style-1 {{
                 background-color: #E6F3FF !important;
             }}
             
-            .stability-supplies {{
+            .report-category-style-2 {{
                 background-color: #FFE4CC !important;
             }}
             
-            .rescue-supplies {{
+            .report-category-style-3 {{
                 background-color: #E8F5E8 !important;
             }}
             
-            .chemical-supplies {{
+            .report-category-style-4 {{
                 background-color: #FFFFFF !important;
             }}
             
-            .support-equipment {{
+            .report-category-style-5 {{
                 background-color: #FFFACD !important;
             }}
             
-            .other-supplies {{
+            .report-category-style-6 {{
                 background-color: #F0F0F0 !important;
             }}
         </style>
@@ -608,27 +608,27 @@ class WarReadinessSupplyInventoryPage:
                 background-color: #FFFACD !important;
             }}
             
-            .portable-supplies {{
+            .report-category-style-1 {{
                 background-color: #E6F3FF !important;
             }}
             
-            .stability-supplies {{
+            .report-category-style-2 {{
                 background-color: #FFE4CC !important;
             }}
             
-            .rescue-supplies {{
+            .report-category-style-3 {{
                 background-color: #E8F5E8 !important;
             }}
             
-            .chemical-supplies {{
+            .report-category-style-4 {{
                 background-color: #FFFFFF !important;
             }}
             
-            .support-equipment {{
+            .report-category-style-5 {{
                 background-color: #FFFACD !important;
             }}
             
-            .other-supplies {{
+            .report-category-style-6 {{
                 background-color: #F0F0F0 !important;
             }}
             
@@ -818,27 +818,27 @@ class WarReadinessSupplyInventoryPage:
                     background-color: #FFFACD !important;
                 }}
                 
-                .portable-supplies {{
+                .report-category-style-1 {{
                     background-color: #E6F3FF !important;
                 }}
                 
-                .stability-supplies {{
+                .report-category-style-2 {{
                     background-color: #FFE4CC !important;
                 }}
                 
-                .rescue-supplies {{
+                .report-category-style-3 {{
                     background-color: #E8F5E8 !important;
                 }}
                 
-                .chemical-supplies {{
+                .report-category-style-4 {{
                     background-color: #FFFFFF !important;
                 }}
                 
-                .support-equipment {{
+                .report-category-style-5 {{
                     background-color: #FFFACD !important;
                 }}
                 
-                .other-supplies {{
+                .report-category-style-6 {{
                     background-color: #F0F0F0 !important;
                 }}
                 
@@ -863,18 +863,18 @@ class WarReadinessSupplyInventoryPage:
         
         return html_content
     
-    def _get_category_class(self, category: str) -> str:
-        """根据分类名称获取对应的CSS类名"""
-        category_mapping = {
-            "携行物资": "portable-supplies",
-            "维稳处突物资": "stability-supplies", 
-            "抢险救灾物资": "rescue-supplies",
-            "防化物资": "chemical-supplies",
-            "保障器材": "support-equipment",
-            "其他": "other-supplies"
-        }
-        
-        return category_mapping.get(category, "other-supplies")
+    def _get_category_class(self, idx: int = None) -> str:
+        """根据分类序号循环分配预定样式"""
+        style_list = [
+            "report-category-style-1",
+            "report-category-style-2",
+            "report-category-style-3",
+            "report-category-style-4",
+            "report-category-style-5",
+        ]
+        if idx is not None:
+            return style_list[idx % len(style_list)]
+        return style_list[0]
 
     def _get_star_image_src(self) -> str:
         """返回嵌入式的八一五角星图片 data URI，确保在页面中可显示。
@@ -1008,160 +1008,153 @@ class WarReadinessSupplyInventoryPage:
                 elif category_choice == "选择现有分类":
                     category_input = ""
                 else:
-                    category_input = category_choice
-            error_placeholders["category"] = st.empty()
+                    def _generate_display_table_html(self, categories_data: dict) -> str:
+                        """生成用于页面显示的横向表格HTML - 分类样式动态循环分配"""
+                        # 计算总列数
+                        total_columns = 1  # 第一列是行标题
+                        for category_supplies in categories_data.values():
+                            total_columns += len(category_supplies)
 
-        with col2:
-            supply_name = st.text_input(
-                "物资名称",
-                value=supply.supply_name if is_edit else "",
-                disabled=readonly,
-                key="supply_name_input"
-            )
-            error_placeholders["supply_name"] = st.empty()
+                        # 生成主标题行
+                        star_src = self._get_star_image_src()
+                        header_html = f"""
+                        <tr>
+                            <th colspan="{total_columns}" class="header-main-start">
+                                <img src="{star_src}" alt="八一五角星" style="width: 40px; height: 40px; vertical-align: middle;">
+                            </th>
+                        </tr>
+                        <tr>
+                            <th colspan="{total_columns}" class="header-main">战备物资器材库一览表</th>
+                        </tr>
+                        """
 
-        col3, col4 = st.columns(2)
-        with col3:
-            units = self.supply_service.get_unique_units()
-            unit_options = ["选择现有单位"] + units + ["输入新单位"]
-            if readonly:
-                st.text_input("单位", value=supply.unit or "", disabled=True)
-                unit_input = supply.unit
-            else:
-                current_unit = supply.unit if is_edit else ""
-                if current_unit and current_unit in units:
-                    unit_index = units.index(current_unit) + 1
-                else:
-                    unit_index = 0
-                unit_choice = st.selectbox(
-                    "单位",
-                    options=unit_options,
-                    index=unit_index,
-                    key="supply_unit_choice"
-                )
-                if unit_choice == "输入新单位":
-                    unit_input = st.text_input(
-                        "请输入新单位",
-                        value=current_unit if current_unit not in units else "",
-                        key="supply_new_unit"
-                    )
-                elif unit_choice == "选择现有单位":
-                    unit_input = ""
-                else:
-                    unit_input = unit_choice
-            error_placeholders["unit"] = st.empty()
+                        style_list = [
+                            "report-category-style-1",
+                            "report-category-style-2",
+                            "report-category-style-3",
+                            "report-category-style-4",
+                            "report-category-style-5",
+                        ]
 
-        with col4:
-            quantity = st.number_input(
-                "数量",
-                value=supply.quantity if is_edit else 0,
-                min_value=0,
-                step=1,
-                disabled=readonly,
-                key="supply_quantity_input"
-            )
-            error_placeholders["quantity"] = st.empty()
+                        # 生成分类标题行
+                        category_header_html = '<tr>\n<th rowspan="1" class="category-header first-column">分类</th>\n'
+                        for idx, (category, supplies) in enumerate(categories_data.items()):
+                            if supplies:
+                                category_class = self._get_category_class(idx)
+                                category_header_html += f'<th colspan="{len(supplies)}" class="category-header {category_class}">{category}</th>\n'
+                        category_header_html += '</tr>\n'
 
-        # 备注分组
-        st.subheader("📝 备注")
-        if readonly:
-            st.markdown("**备注：**")
-            if supply.remarks:
-                st.markdown(supply.remarks, unsafe_allow_html=True)
-            else:
-                st.write("无备注")
-            remarks = supply.remarks
-        else:
-            remarks = ChineseQuillEditor.render_editor(
-                key=f"supply_remarks_editor_{supply.id if is_edit else 'new'}",
-                placeholder="请输入备注信息...",
-                value=supply.remarks if is_edit else "",
-            )
+                        # 生成序号行
+                        serial_html = '<tr class="serial-numbers">\n<th class="category-header first-column">序号</th>\n'
+                        serial_number = 1
+                        for idx, (category, supplies) in enumerate(categories_data.items()):
+                            category_class = self._get_category_class(idx)
+                            for _ in supplies:
+                                serial_html += f'<th class="{category_class}">{serial_number}</th>\n'
+                                serial_number += 1
+                        serial_html += '</tr>\n'
 
-        # 按钮区
-        col_btn1, col_btn2, col_btn3 = st.columns([1, 1, 1])
-        if not readonly:
-            with col_btn2:
-                submit_button = st.button(
-                    "✅ 确认更新" if is_edit else "✅ 确认新增",
-                    type="primary",
-                    use_container_width=True
-                )
-            with col_btn3:
-                cancel_button = st.button("❌ 取消", use_container_width=True)
+                        # 生成物资名称行
+                        supply_name_html = '<tr>\n<th class="first-column">物资</th>\n'
+                        for idx, (category, supplies) in enumerate(categories_data.items()):
+                            category_class = self._get_category_class(idx)
+                            for supply in supplies:
+                                supply_name_html += f'<td class="{category_class}">{supply.supply_name or ""}</td>\n'
+                        supply_name_html += '</tr>\n'
 
-            if cancel_button:
-                st.rerun()
+                        # 生成单位行
+                        unit_html = '<tr>\n<th class="first-column">单位</th>\n'
+                        for idx, (category, supplies) in enumerate(categories_data.items()):
+                            category_class = self._get_category_class(idx)
+                            for supply in supplies:
+                                unit_html += f'<td class="{category_class}">{supply.unit or ""}</td>\n'
+                        unit_html += '</tr>\n'
 
-            if submit_button:
-                errors = []
-                if not category_input:
-                    errors.append("分类不能为空")
-                    error_placeholders["category"].error("请选择或输入分类")
-                if not supply_name:
-                    errors.append("物资名称不能为空")
-                    error_placeholders["supply_name"].error("请输入物资名称")
-                if not unit_input:
-                    errors.append("单位不能为空")
-                    error_placeholders["unit"].error("请选择或输入单位")
-                if not errors:
-                    try:
-                        supply_data = {
-                            "category": category_input,
-                            "supply_name": supply_name,
-                            "unit": unit_input,
-                            "quantity": int(quantity),
-                            "remarks": remarks
-                        }
-                        if is_edit:
-                            success = self.supply_service.update_supply(supply.id, supply_data)
-                            if success:
-                                st.success("✅ 更新成功！")
-                                if 'table_reset_counter' not in st.session_state:
-                                    st.session_state.table_reset_counter = 0
-                                st.session_state.table_reset_counter += 1
-                                st.session_state.selected_war_supplies = []
-                                st.rerun()
-                            else:
-                                st.error("更新失败")
-                        else:
-                            new_supply = self.supply_service.create_supply(supply_data)
-                            if new_supply:
-                                st.success("✅ 添加成功！")
-                                if 'table_reset_counter' not in st.session_state:
-                                    st.session_state.table_reset_counter = 0
-                                st.session_state.table_reset_counter += 1
-                                st.session_state.selected_war_supplies = []
-                                st.rerun()
-                            else:
-                                st.error("添加失败")
-                    except Exception as e:
-                        st.error(f"操作失败：{str(e)}")
-                else:
-                    st.toast(f"⚠️ 发现 {len(errors)} 个验证错误，请检查表单", icon="⚠️")
-        else:
-            with col_btn2:
-                if st.button("关闭", use_container_width=True):
-                    st.rerun()
+                        # 生成数量行
+                        quantity_html = '<tr>\n<th class="first-column">数量</th>\n'
+                        for idx, (category, supplies) in enumerate(categories_data.items()):
+                            category_class = self._get_category_class(idx)
+                            for supply in supplies:
+                                quantity_html += f'<td class="{category_class}">{supply.quantity or 0}</td>\n'
+                        quantity_html += '</tr>\n'
 
-    def _show_delete_confirmation(self):
-        """显示删除确认对话框"""
-        selected_supplies = []
-        for supply_id in st.session_state.selected_war_supplies:
-            supply = self.supply_service.get_supply_by_id(supply_id)
-            if supply:
-                selected_supplies.append(supply)
-
-        if not selected_supplies:
-            st.warning("未找到选中的记录")
-            return
-
-        # 使用session state来控制确认对话框的显示
-        if "show_delete_confirmation" not in st.session_state:
-            st.session_state.show_delete_confirmation = False
-
-        if not st.session_state.show_delete_confirmation:
-            st.session_state.show_delete_confirmation = True
+                        # 组装完整的表格HTML（包含样式）
+                        table_html = f"""
+                        <style>
+                            .report-display-table {{
+                                border-collapse: collapse;
+                                width: 100%;
+                                font-family: Arial, sans-serif;
+                                margin: 20px 0;
+                                font-size: 14px;
+                            }}
+                            .report-display-table th {{
+                                background-color: #D9E2F3;
+                                font-weight: bold;
+                                text-align: center;
+                                border: 1px solid #5B9BD5;
+                                padding: 8px;
+                                vertical-align: middle;
+                            }}
+                            .report-display-table td {{
+                                border: 1px solid #5B9BD5;
+                                padding: 8px;
+                                text-align: center;
+                                vertical-align: middle;
+                            }}
+                            .header-main {{
+                                background-color: #FFFFFF !important;
+                                font-size: 18px;
+                                font-weight: bold;
+                            }}
+                            .header-main-start {{
+                                background-color: #FFFFFF !important;
+                                font-size: 18px;
+                                font-weight: bold;
+                                text-align: center;
+                                vertical-align: middle;
+                                padding: 10px;
+                            }}
+                            .category-header {{
+                                background-color: #DDEBF7;
+                            }}
+                            .serial-numbers th {{
+                                background-color: #E2EFDA;
+                            }}
+                            .first-column {{
+                                background-color: #FFFACD !important;
+                                font-weight: bold;
+                                min-width: 80px;
+                            }}
+                            .report-category-style-1 {{
+                                background-color: #E6F3FF !important;
+                            }}
+                            .report-category-style-2 {{
+                                background-color: #FFE4CC !important;
+                            }}
+                            .report-category-style-3 {{
+                                background-color: #E8F5E8 !important;
+                            }}
+                            .report-category-style-4 {{
+                                background-color: #FFFFFF !important;
+                            }}
+                            .report-category-style-5 {{
+                                background-color: #FFFACD !important;
+                            }}
+                            .report-category-style-6 {{
+                                background-color: #F0F0F0 !important;
+                            }}
+                        </style>
+                        <table class="report-display-table">
+                            {header_html}
+                            {category_header_html}
+                            {serial_html}
+                            {supply_name_html}
+                            {unit_html}
+                            {quantity_html}
+                        </table>
+                        """
+                        return table_html
             st.rerun()
 
         if st.session_state.show_delete_confirmation:
