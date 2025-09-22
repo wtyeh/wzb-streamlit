@@ -174,7 +174,7 @@ class CollegeGraduateRosterService:
         self, county: Optional[str] = None, town: Optional[str] = None
     ) -> str:
         """根据筛选条件生成标题"""
-        base_title = "适龄大学毕业生兵员潜力摸排花名册"
+        base_title = "辖区适龄大学毕业生兵员潜力摸排花名册"
 
         if town and town != "全部":
             return f"{town}{base_title}"

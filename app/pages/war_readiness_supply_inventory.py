@@ -57,7 +57,7 @@ class WarReadinessSupplyInventoryPage:
             st.session_state.wrsi_do_reset = False
             st.rerun()
 
-        st.header("🏥 战备物资库一览表")
+        st.header("🏥 物资器材一览表")
 
         supplies = self.supply_service.get_all_supplies()
         filtered_supplies = self._apply_filters(supplies) if supplies else []

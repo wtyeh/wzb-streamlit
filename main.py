@@ -110,9 +110,9 @@ def show_system_info(selected):
         # 记录并检测页面切换，用于按需重置特定页面的临时状态
         if "last_selected_page" not in st.session_state:
             st.session_state.last_selected_page = selected
-        # 若是从其它页面切换进入“战备物资库一览表”，在进入时重置其报表显示状态
+        # 若是从其它页面切换进入“物资器材一览表”，在进入时重置其报表显示状态
         entering_war_page = (
-            selected == "战备物资库一览表" and st.session_state.last_selected_page != "战备物资库一览表"
+            selected == "物资器材一览表" and st.session_state.last_selected_page != "物资器材一览表"
         )
         if entering_war_page:
             try:
@@ -445,73 +445,121 @@ def main():
     with st.sidebar:
         st.header("📋 系统导航")
 
-        selected = option_menu(
-            menu_title=None,  # 不显示菜单标题
-            options=[
-                "仪表板",
-                "专武干部",
-                "基干民兵花名册",
-                "民兵干部花名册",
-                "普通民兵花名册",
-                "年度参训民兵花名册",
-                "应征入伍人员花名册",
-                "退伍军人花名册",
-                "兵员潜力摸排花名册",
-                "民兵外出登记本",
-                "民兵政治教育记录本",
-                "民兵要事登记本",
-                "武装要事记录本",
-                "武装会议记录本",
-                "重要事项登记",
-                "基层武装工作要事志",
-                "民兵装备器材出入库登记本",
-                "民兵装备器材登记簿",
-                "战备物资库一览表",
-                "训练统计",
-                "数据统计",
-                "系统设置",
-            ],
-            icons=[
-                "bar-chart-fill",
-                "people-fill",
-                "award-fill",
-                "clipboard-check",
-                "person-fill",
-                "journal-bookmark",
-                "person-plus-fill",
-                "shield-check",
-                "mortarboard-fill",
-                "airplane",
-                "book-fill",
-                "journal-check",
-                "shield-fill",
-                "chat-dots-fill",
-                "calendar-check-fill",
-                "journal-bookmark-fill",
-                "journal-text",
-                "box-seam",
-                "archive-fill",
-                "clipboard-data",
-                "graph-up",
-                "gear-fill",
-            ],
+        # 目录分组与页面映射（按需归类）
+        nav_structure = {
+            "总览": {
+                "icon": "grid-fill",
+                "pages": [
+                    ("系统仪表板", "bar-chart-fill"),
+                    ("训练统计", "clipboard-data"),
+                    ("数据统计分析", "graph-up"),
+                ],
+            },
+            "基本情况": {
+                "icon": "people-fill",
+                "pages": [
+                    ("专武干部情况", "people-fill"),
+                    ("基干民兵队伍情况", "award-fill"),  # placeholder
+                    ("普通民兵队伍情况", "person-fill"),   # placeholder
+                ],
+            },
+            "日常登统计": {
+                "icon": "journal-text",
+                "pages": [
+                    ("民兵军事训练统计表", "clipboard-data"),
+                    ("基干民兵花名册", "award-fill"),
+                    ("民兵干部花名册", "clipboard-check"),
+                    ("普通民兵花名册", "person-fill"),
+                    ("年度参训民兵花名册", "journal-bookmark"),
+                    ("民兵外出登记本", "airplane"),
+                    ("民兵政治教育记录本", "book-fill"),
+                    ("民兵要事登记本", "journal-check"),
+                ],
+            },
+            "兵役征集": {
+                "icon": "person-plus-fill",
+                "pages": [
+                    ("辖区适龄大学毕业生兵员潜力摸排花名册", "mortarboard-fill"),
+                    ("应征入伍人员花名册", "person-plus-fill"),
+                    ("退伍军人花名册", "shield-check"),
+                ],
+            },
+            "装备器材管理": {
+                "icon": "box-seam",
+                "pages": [
+                    ("物资器材一览表", "archive-fill"),
+                    ("民兵装备器材登记簿", "box-seam"),
+                    ("民兵装备器材出入库登记本", "journal-text"),
+                ],
+            },
+            "武装工作": {
+                "icon": "shield-fill",
+                "pages": [
+                    ("武装要事记录本", "shield-fill"),
+                    ("武装会议记录本", "chat-dots-fill"),
+                    ("基层武装工作要事志", "journal-bookmark-fill"),
+                    ("重要事项登记", "calendar-check-fill"),
+                ],
+            },
+            # 保留系统设置
+            "系统": {
+                "icon": "gear-fill",
+                "pages": [("系统设置", "gear-fill")],
+            },
+        }
+
+        # 共享样式
+        menu_styles = {
+            "container": {"padding": "0!important", "background-color": "#fafafa"},
+            "icon": {"color": "#667eea", "font-size": "18px"},
+            "nav-link": {
+                "font-size": "16px",
+                "text-align": "left",
+                "margin": "0px",
+                "--hover-color": "#eee",
+                "color": "#333",
+            },
+            "nav-link-selected": {"background-color": "#667eea"},
+        }
+
+        # 一级：类别选择
+        categories = list(nav_structure.keys())
+        category_icons = [nav_structure[c]["icon"] for c in categories]
+        selected_category = option_menu(
+            None,
+            categories,
+            icons=category_icons,
             menu_icon="cast",
             default_index=0,
             orientation="vertical",
-            styles={
-                "container": {"padding": "0!important", "background-color": "#fafafa"},
-                "icon": {"color": "#667eea", "font-size": "18px"},
-                "nav-link": {
-                    "font-size": "16px",
-                    "text-align": "left",
-                    "margin": "0px",
-                    "--hover-color": "#eee",
-                    "color": "#333",
-                },
-                "nav-link-selected": {"background-color": "#667eea"},
-            },
-            key="main_navigation_menu",
+            styles=menu_styles,
+            key="nav_category",
         )
+
+        # 若切换了类别，重置二级菜单选择
+        if st.session_state.get("last_selected_category") != selected_category:
+            try:
+                st.session_state.pop("nav_page", None)
+            except Exception:
+                pass
+            st.session_state["last_selected_category"] = selected_category
+
+        # 二级：当前类别下的页面
+        pages = nav_structure[selected_category]["pages"]
+        page_names = [p[0] for p in pages]
+        page_icons = [p[1] for p in pages]
+        selected = option_menu(
+            None,
+            page_names,
+            icons=page_icons,
+            menu_icon="list",
+            default_index=0,
+            orientation="vertical",
+            styles=menu_styles,
+            key="nav_page",
+        )
+
+        st.caption(f"当前分类：{selected_category} · 页面：{selected}")
 
         st.divider()
 
@@ -519,10 +567,10 @@ def main():
         show_system_info(selected)
 
     # 根据选择显示不同页面内容
-    if selected == "仪表板":
+    if selected in ("仪表板", "系统仪表板"):
         dashboard_page = DashboardPage()
         dashboard_page.render()
-    elif selected == "专武干部":
+    elif selected in ("专武干部", "专武干部情况"):
         officer_page = OfficerManagementPage()
         officer_page.render()
     elif selected == "基干民兵花名册":
@@ -541,7 +589,7 @@ def main():
         enlistment_roster_page.render()
     elif selected == "退伍军人花名册":
         veteran_roster_page.render()
-    elif selected == "兵员潜力摸排花名册":
+    elif selected in ("兵员潜力摸排花名册", "辖区适龄大学毕业生兵员潜力摸排花名册"):
         college_graduate_roster_page = CollegeGraduateRosterPage()
         college_graduate_roster_page.render()
     elif selected == "民兵外出登记本":
@@ -566,14 +614,20 @@ def main():
     elif selected == "民兵装备器材登记簿":
         militia_equipment_inventory = MilitiaEquipmentInventoryPage()
         militia_equipment_inventory.render()
-    elif selected == "战备物资库一览表":
+    elif selected == "物资器材一览表":
         war_readiness_supply_inventory_page.render()
-    elif selected == "训练统计":
+    elif selected in ("训练统计", "民兵军事训练统计表"):
         training_page = TrainingStatisticsPage()
         training_page.render()
-    elif selected == "数据统计":
-        statistics_page = StatisticsPage()
-        statistics_page.render()
+    elif selected in ("数据统计", "数据统计分析"):
+        if 'STATISTICS_AVAILABLE' in globals() and STATISTICS_AVAILABLE:
+            statistics_page = StatisticsPage()
+            statistics_page.render()
+        else:
+            st.warning("统计页面不可用：相关模块未成功导入。")
+    # 占位页面（尚未开发）
+    elif selected in ("基干民兵队伍情况", "普通民兵队伍情况"):
+        st.info("该页面正在建设中，敬请期待。")
     elif selected == "系统设置":
         setting_page = SettingsPage()
         setting_page.render()
