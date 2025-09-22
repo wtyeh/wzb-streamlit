@@ -441,81 +441,155 @@ def main():
     st.title("🎖️ 基层武装工作信息化管理平台")
     # st.caption("")
 
-    # 使用 streamlit-option-menu 创建侧边导航栏
+    # 使用 st.expander 对 option_menu 进行分组归类
     with st.sidebar:
         st.header("📋 系统导航")
 
-        selected = option_menu(
-            menu_title=None,  # 不显示菜单标题
-            options=[
-                "仪表板",
-                "专武干部",
-                "基干民兵花名册",
-                "民兵干部花名册",
-                "普通民兵花名册",
-                "年度参训民兵花名册",
-                "应征入伍人员花名册",
-                "退伍军人花名册",
-                "兵员潜力摸排花名册",
-                "民兵外出登记本",
-                "民兵政治教育记录本",
-                "民兵要事登记本",
-                "武装要事记录本",
-                "武装会议记录本",
-                "重要事项登记",
-                "基层武装工作要事志",
-                "民兵装备器材出入库登记本",
-                "民兵装备器材登记簿",
-                "战备物资库一览表",
-                "训练统计",
-                "数据统计",
-                "系统设置",
-            ],
-            icons=[
-                "bar-chart-fill",
-                "people-fill",
-                "award-fill",
-                "clipboard-check",
-                "person-fill",
-                "journal-bookmark",
-                "person-plus-fill",
-                "shield-check",
-                "mortarboard-fill",
-                "airplane",
-                "book-fill",
-                "journal-check",
-                "shield-fill",
-                "chat-dots-fill",
-                "calendar-check-fill",
-                "journal-bookmark-fill",
-                "journal-text",
-                "box-seam",
-                "archive-fill",
-                "clipboard-data",
-                "graph-up",
-                "gear-fill",
-            ],
-            menu_icon="cast",
-            default_index=0,
-            orientation="vertical",
-            styles={
-                "container": {"padding": "0!important", "background-color": "#fafafa"},
-                "icon": {"color": "#667eea", "font-size": "18px"},
-                "nav-link": {
-                    "font-size": "16px",
-                    "text-align": "left",
-                    "margin": "0px",
-                    "--hover-color": "#eee",
-                    "color": "#333",
-                },
-                "nav-link-selected": {"background-color": "#667eea"},
+        menu_groups = [
+            {
+                "label": "基础信息管理",
+                "options": [
+                    "仪表板",
+                    "专武干部",
+                    "基干民兵花名册",
+                    "民兵干部花名册",
+                    "普通民兵花名册",
+                    "年度参训民兵花名册",
+                    "应征入伍人员花名册",
+                    "退伍军人花名册",
+                    "兵员潜力摸排花名册",
+                ],
+                "icons": [
+                    "bar-chart-fill",
+                    "people-fill",
+                    "award-fill",
+                    "clipboard-check",
+                    "person-fill",
+                    "journal-bookmark",
+                    "person-plus-fill",
+                    "shield-check",
+                    "mortarboard-fill",
+                ],
             },
-            key="main_navigation_menu",
-        )
+            {
+                "label": "民兵与武装工作",
+                "options": [
+                    "民兵外出登记本",
+                    "民兵政治教育记录本",
+                    "民兵要事登记本",
+                    "武装要事记录本",
+                    "武装会议记录本",
+                    "重要事项登记",
+                    "基层武装工作要事志",
+                ],
+                "icons": [
+                    "airplane",
+                    "book-fill",
+                    "journal-check",
+                    "shield-fill",
+                    "chat-dots-fill",
+                    "calendar-check-fill",
+                    "journal-bookmark-fill",
+                ],
+            },
+            {
+                "label": "装备与统计",
+                "options": [
+                    "民兵装备器材出入库登记本",
+                    "民兵装备器材登记簿",
+                    "战备物资库一览表",
+                    "训练统计",
+                    "数据统计",
+                ],
+                "icons": [
+                    "journal-text",
+                    "box-seam",
+                    "archive-fill",
+                    "clipboard-data",
+                    "graph-up",
+                ],
+            },
+            {
+                "label": "系统设置",
+                "options": ["系统设置"],
+                "icons": ["gear-fill"],
+            },
+        ]
+
+        # 只允许所有分组菜单高亮和选中一个
+        # 1. 从 session_state 获取当前选中项；首次进入不默认选中任何页面
+        selected = st.session_state.get("main_selected_menu")
+
+        # 2. 渲染所有分组菜单：选中组使用高亮样式；非选中组使用中性样式（不显示选中高亮）
+        active_styles = {
+            "container": {"padding": "0!important", "background-color": "#fafafa"},
+            "icon": {"color": "#667eea", "font-size": "18px"},
+            "nav-link": {
+                "font-size": "16px",
+                "text-align": "left",
+                "margin": "0px",
+                "--hover-color": "#eee",
+                "color": "#333",
+            },
+            "nav-link-selected": {"background-color": "#667eea", "color": "#fff"},
+        }
+
+        # 非选中分组使用与选中分组一致的样式，仅取消“选中态”的高亮
+        neutral_styles = {
+            "container": {"padding": "0!important", "background-color": "#fafafa"},
+            "icon": {"color": "#667eea", "font-size": "18px"},
+            "nav-link": {
+                "font-size": "16px",
+                "text-align": "left",
+                "margin": "0px",
+                "--hover-color": "#eee",
+                "color": "#333",
+            },
+            # 让选中态与普通态一致，从视觉上取消高亮
+            "nav-link-selected": {"background-color": "#fafafa", "color": "#333"},
+        }
+
+        # 记录每个分组上次的选择，用于非当前分组的默认显示；仅在实际变更时更新全局
+        if "nav_selection" not in st.session_state:
+            st.session_state["nav_selection"] = {}
+
+        changed_selected = None
+
+        for group in menu_groups:
+            with st.expander(group["label"], expanded=True):
+                label = group["label"]
+                options = group["options"]
+                prev_val = st.session_state["nav_selection"].get(label, options[0])
+
+                is_current_group = selected in options
+                show_val = selected if is_current_group else prev_val
+                default_index = options.index(show_val) if show_val in options else 0
+
+                cur_val = option_menu(
+                    menu_title=None,
+                    options=options,
+                    icons=group["icons"],
+                    menu_icon="cast",
+                    default_index=default_index,
+                    orientation="vertical",
+                    styles=active_styles if is_current_group else neutral_styles,
+                    key=f"nav_menu_{label}",
+                )
+
+                # 记录该分组本次的值
+                st.session_state["nav_selection"][label] = cur_val
+
+                # 若与上次不同，视为用户在该分组点击了菜单
+                if cur_val != prev_val:
+                    changed_selected = cur_val
+
+        if changed_selected and changed_selected != selected:
+            selected = changed_selected
+            st.session_state["main_selected_menu"] = selected
+            # 立即刷新，让高亮在本次点击后立刻生效
+            st.rerun()
 
         st.divider()
-
-        # 显示系统统计信息
         show_system_info(selected)
 
     # 根据选择显示不同页面内容
@@ -577,6 +651,10 @@ def main():
     elif selected == "系统设置":
         setting_page = SettingsPage()
         setting_page.render()
+    else:
+        # 初始状态未选择任何菜单时的中性提示页
+        st.header("欢迎 👋")
+        st.info("请从左侧导航中选择要访问的页面。")
 
     # 更新上一次选中的页面名称（用于下次判断是否发生了页面切换）
     st.session_state.last_selected_page = selected
