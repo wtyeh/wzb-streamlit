@@ -62,6 +62,15 @@ python --version
 
 # Write-Host "构建完成！" -ForegroundColor Green
 # Write-Host "可执行文件位置: dist/wzb-streamlit-app.exe" -ForegroundColor Cyan
+pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
+
+conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free/
+conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge
+conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/msys2/
+conda config --set show_channel_urls yes
+
+conda info 
+
 conda create -n wzb-streamlit --no-default-packages python=3.12 -y
 conda activate wzb-streamlit
 pip install -r requirements.txt -y
