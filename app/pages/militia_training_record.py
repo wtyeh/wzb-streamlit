@@ -69,23 +69,54 @@ class MilitiaTrainingRecordPage:
         self._render_pandas_table(filtered_records, reset_counter)
 
         st.markdown("---")
-        self._render_action_buttons()
+        self._render_action_buttons(filtered_records)
 
     def _render_filters(self):
         """渲染筛选器"""
         with st.expander("🔍 筛选条件", expanded=False):
-            filters = {}
+            # 使用带 key 的输入框，便于“清空筛选”重置状态
             col1, col2, col3 = st.columns(3)
             with col1:
-                filters["training_unit"] = st.text_input("参训分队")
+                training_unit_val = st.text_input(
+                    "参训分队", key="filter_training_unit", placeholder="输入分队名称"
+                )
             with col2:
-                filters["organizer"] = st.text_input("组训者")
+                organizer_val = st.text_input(
+                    "组训者", key="filter_organizer", placeholder="输入组训者姓名"
+                )
             with col3:
-                filters["training_content"] = st.text_input("训练内容")
+                training_content_val = st.text_input(
+                    "训练内容",
+                    key="filter_training_content",
+                    placeholder="输入训练内容关键词",
+                )
 
-            if st.button("🗑️ 清空筛选"):
+            # 清空筛选：清除并重置 session_state，再强制刷新
+            if st.button("🗑️ 清空筛选", key="clear_militia_training_filters"):
+                filter_keys = [
+                    "filter_training_unit",
+                    "filter_organizer",
+                    "filter_training_content",
+                ]
+                for k in filter_keys:
+                    if k in st.session_state:
+                        del st.session_state[k]
+                    st.session_state[k] = ""
+                st.session_state.militia_training_filter_reset_counter = (
+                    st.session_state.get("militia_training_filter_reset_counter", 0) + 1
+                )
                 st.rerun()
-            return {k: v for k, v in filters.items() if v}
+
+            # 组装返回的过滤条件（去除空值与首尾空白）
+            filters = {}
+            if training_unit_val and training_unit_val.strip():
+                filters["training_unit"] = training_unit_val.strip()
+            if organizer_val and organizer_val.strip():
+                filters["organizer"] = organizer_val.strip()
+            if training_content_val and training_content_val.strip():
+                filters["training_content"] = training_content_val.strip()
+
+            return filters
 
     def _render_pandas_table(
         self, records: List[MilitiaTrainingRecord], reset_counter: int
@@ -122,7 +153,7 @@ class MilitiaTrainingRecordPage:
         )
         st.session_state.selected_records = edited_df[edited_df["选择"]]["ID"].tolist()
 
-    def _render_action_buttons(self):
+    def _render_action_buttons(self, records: List[MilitiaTrainingRecord]):
         """渲染操作按钮"""
         selected_count = len(st.session_state.selected_records)
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
@@ -146,7 +177,16 @@ class MilitiaTrainingRecordPage:
         with col5:
             if st.button("🔄 重置"):
                 st.session_state.selected_records = []
+                st.session_state.table_reset_counter = (
+                    st.session_state.get("table_reset_counter", 0) + 1
+                )
                 st.rerun()
+        with col6:
+            col6_1, col6_2 = st.columns([1, 1])
+            with col6_1:
+                st.metric("总数量", len(records))
+            with col6_2:
+                st.metric("已选", selected_count)
 
     @st.dialog("新增记录", width="large")
     def _show_add_dialog(self):
@@ -181,36 +221,39 @@ class MilitiaTrainingRecordPage:
                 disabled=read_only,
                 key=f"training_date_{record.id if record else 'new'}",
             )
+            training_date_error = st.empty()
             training_time = st.time_input(
-                "时间",
+                "时间 *",
                 value=(
-                    record.training_time
-                    if record and record.training_time
-                    else time(9, 0)
+                    record.training_time if record and record.training_time else None
                 ),
                 disabled=read_only,
                 key=f"training_time_{record.id if record else 'new'}",
             )
+            training_time_error = st.empty()
             training_unit = st.text_input(
-                "参训分队",
+                "参训分队 *",
                 value=record.training_unit if record else "",
                 disabled=read_only,
                 key=f"training_unit_{record.id if record else 'new'}",
             )
+            training_unit_error = st.empty()
             authorized_strength = st.number_input(
-                "编制人数",
+                "编制人数 *",
                 min_value=0,
                 value=record.authorized_strength if record else 0,
                 disabled=read_only,
                 key=f"authorized_strength_{record.id if record else 'new'}",
             )
+            authorized_strength_error = st.empty()
             participants_count = st.number_input(
-                "参训人数",
+                "参训人数 *",
                 min_value=0,
                 value=record.participants_count if record else 0,
                 disabled=read_only,
                 key=f"participants_count_{record.id if record else 'new'}",
             )
+            participants_count_error = st.empty()
         with c2:
             # 在位率计算与显示
             if authorized_strength > 0:
@@ -222,23 +265,26 @@ class MilitiaTrainingRecordPage:
                 participation_rate = 0.0
 
             training_content = st.text_input(
-                "训练内容",
+                "训练内容 *",
                 value=record.training_content if record else "",
                 disabled=read_only,
                 key=f"training_content_{record.id if record else 'new'}",
             )
+            training_content_error = st.empty()
             training_location = st.text_input(
-                "训练地点",
+                "训练地点 *",
                 value=record.training_location if record else "",
                 disabled=read_only,
                 key=f"training_location_{record.id if record else 'new'}",
             )
+            training_location_error = st.empty()
             organizer = st.text_input(
-                "组训者",
+                "组训者 *",
                 value=record.organizer if record else "",
                 disabled=read_only,
                 key=f"organizer_{record.id if record else 'new'}",
             )
+            organizer_error = st.empty()
 
         remarks = ChineseQuillEditor.render_editor(
             key=f"remarks_{record.id if record else 'new'}",
@@ -253,6 +299,19 @@ class MilitiaTrainingRecordPage:
                 if st.button(
                     "保存", type="primary", key=f"save_{record.id if record else 'new'}"
                 ):
+                    # 清除之前的错误提示
+                    for placeholder in [
+                        training_date_error,
+                        training_time_error,
+                        training_unit_error,
+                        authorized_strength_error,
+                        participants_count_error,
+                        training_content_error,
+                        training_location_error,
+                        organizer_error,
+                    ]:
+                        placeholder.empty()
+
                     form_data = {
                         "training_date": training_date,
                         "training_time": training_time,
@@ -265,13 +324,75 @@ class MilitiaTrainingRecordPage:
                         "organizer": organizer,
                         "remarks": remarks,
                     }
+                    # 本地验证（除备注外均为必填）
+                    validation_errors = {}
+                    if not form_data["training_date"]:
+                        validation_errors["training_date"] = "请选择日期"
+                    if not form_data["training_time"]:
+                        validation_errors["training_time"] = "请选择时间"
+                    if not (
+                        form_data["training_unit"]
+                        and form_data["training_unit"].strip()
+                    ):
+                        validation_errors["training_unit"] = "请输入参训分队"
+                    # 数值字段为必填（允许为0，因此仅检查是否为None）
+                    if form_data["authorized_strength"] is None:
+                        validation_errors["authorized_strength"] = "请输入编制人数"
+                    if form_data["participants_count"] is None:
+                        validation_errors["participants_count"] = "请输入参训人数"
+                    if not (
+                        form_data["training_content"]
+                        and form_data["training_content"].strip()
+                    ):
+                        validation_errors["training_content"] = "请输入训练内容"
+                    if not (
+                        form_data["training_location"]
+                        and form_data["training_location"].strip()
+                    ):
+                        validation_errors["training_location"] = "请输入训练地点"
+                    if not (form_data["organizer"] and form_data["organizer"].strip()):
+                        validation_errors["organizer"] = "请输入组训者"
+
+                    if validation_errors:
+                        # 显示验证错误到对应占位符
+                        error_placeholders = {
+                            "training_date": training_date_error,
+                            "training_time": training_time_error,
+                            "training_unit": training_unit_error,
+                            "authorized_strength": authorized_strength_error,
+                            "participants_count": participants_count_error,
+                            "training_content": training_content_error,
+                            "training_location": training_location_error,
+                            "organizer": organizer_error,
+                        }
+                        for field, msg in validation_errors.items():
+                            if field in error_placeholders:
+                                error_placeholders[field].error(f"❌ {msg}")
+                        st.toast(
+                            f"⚠️ 发现 {len(validation_errors)} 个验证错误，请检查表单",
+                            icon="⚠️",
+                        )
+                        return
                     try:
+                        # 服务端验证（与 armed_meeting_record 一致的调用风格）
+                        if hasattr(self.service, "validate_record_data"):
+                            is_valid, error_message = self.service.validate_record_data(
+                                form_data
+                            )
+                            if not is_valid:
+                                st.error(f"❌ {error_message}")
+                                st.toast(f"⚠️ 验证错误: {error_message}", icon="⚠️")
+                                return
                         if is_new:
                             self.service.create_record(form_data)
                             st.toast("新增成功！", icon="✅")
                         else:
                             self.service.update_record(record.id, form_data)
                             st.toast("更新成功！", icon="✅")
+                        # 重置表格以刷新
+                        st.session_state.table_reset_counter = (
+                            st.session_state.get("table_reset_counter", 0) + 1
+                        )
                         st.rerun()
                     except Exception as e:
                         st.error(f"保存失败: {e}")
@@ -284,25 +405,27 @@ class MilitiaTrainingRecordPage:
             if st.button("关闭"):
                 st.rerun()
 
+    @st.dialog("删除确认", width="small")
     def _show_delete_confirmation(self):
-        """显示删除确认对话框"""
-        st.warning(
-            f"确定要删除选中的 {len(st.session_state.selected_records)} 条记录吗？"
-        )
+        """显示删除确认对话框（使用 st.dialog）"""
+        selected_count = len(st.session_state.selected_records)
+        st.warning(f"⚠️ 确定要删除选中的 {selected_count} 条记录吗？此操作不可恢复！")
+
         col1, col2 = st.columns(2)
         with col1:
-            if st.button("确认删除", type="warning"):
+            if st.button("✅ 确认删除", type="primary", key="confirm_delete_mtr"):
                 try:
                     self.service.delete_multiple_records(
                         st.session_state.selected_records
                     )
-                    st.success("删除成功！")
                     st.session_state.selected_records = []
+                    st.toast("删除成功！", icon="✅")
                     st.rerun()
                 except Exception as e:
                     st.error(f"删除失败: {e}")
         with col2:
-            st.button("取消")
+            if st.button("❌ 取消", type="secondary", key="cancel_delete_mtr"):
+                st.rerun()
 
 
 militia_training_record_page = MilitiaTrainingRecordPage()
