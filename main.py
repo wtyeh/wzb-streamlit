@@ -508,18 +508,50 @@ def main():
             },
         }
 
-        # 共享样式
-        menu_styles = {
-            "container": {"padding": "0!important", "background-color": "#fafafa"},
-            "icon": {"color": "#667eea", "font-size": "18px"},
-            "nav-link": {
-                "font-size": "16px",
-                "text-align": "left",
-                "margin": "0px",
-                "--hover-color": "#eee",
-                "color": "#333",
+        # 样式：区分类别与页面菜单
+        category_menu_styles = {
+            "container": {
+                "padding": "6px 8px",
+                "background-color": "#1f2937",  # slate-800
+                "border-radius": "8px",
             },
-            "nav-link-selected": {"background-color": "#667eea"},
+            "icon": {"color": "#60a5fa", "font-size": "18px"},  # blue-400
+            "nav-link": {
+                "font-size": "15px",
+                "font-weight": "700",
+                "text-align": "left",
+                "margin": "2px 0",
+                "--hover-color": "#374151",  # slate-700
+                "color": "#e5e7eb",  # gray-200
+                "padding": "8px 10px",
+                "border-radius": "6px",
+                "letter-spacing": "0.3px",
+            },
+            "nav-link-selected": {
+                "background-color": "#2563eb",  # blue-600
+            },
+        }
+
+        page_menu_styles = {
+            "container": {
+                "padding": "6px 8px",
+                "background-color": "#f8fafc",  # slate-50
+                "border-radius": "8px",
+            },
+            "icon": {"color": "#7c3aed", "font-size": "16px"},  # violet-600
+            "nav-link": {
+                "font-size": "15px",
+                "text-align": "left",
+                "margin": "2px 0",
+                "--hover-color": "#eef2ff",  # indigo-50
+                "color": "#374151",  # slate-700
+                "padding": "8px 10px",
+                "border-radius": "6px",
+                "font-weight": "500",
+            },
+            "nav-link-selected": {
+                "background-color": "#e9d5ff",  # violet-200
+            },
         }
 
         # 一级：类别选择
@@ -532,7 +564,7 @@ def main():
             menu_icon="cast",
             default_index=0,
             orientation="vertical",
-            styles=menu_styles,
+            styles=category_menu_styles,
             key="nav_category",
         )
 
@@ -555,7 +587,7 @@ def main():
             menu_icon="list",
             default_index=0,
             orientation="vertical",
-            styles=menu_styles,
+            styles=page_menu_styles,
             key="nav_page",
         )
 
