@@ -25,6 +25,8 @@ except ImportError as e:
 
 from app.database import init_database
 from app.pages.annual_training_roster import AnnualTrainingRosterPage
+from app.pages.armed_forces_record import show_armed_forces_record
+from app.pages.armed_meeting_record import show_armed_meeting_record
 from app.pages.college_graduate_roster import CollegeGraduateRosterPage
 from app.pages.dashboard import DashboardPage
 from app.pages.enlistment_roster import enlistment_roster_page
@@ -41,18 +43,15 @@ from app.pages.militia_outing_register import MilitiaOutingRegisterPage
 from app.pages.militia_political_education_record import (
     MilitiaPoliticalEducationRecordPage,
 )
+from app.pages.militia_training_record import MilitiaTrainingRecordPage
 from app.pages.officer_management import OfficerManagementPage
 from app.pages.ordinary_militia_roster import OrdinaryMilitiaRosterPage
 from app.pages.settings import SettingsPage
-from app.pages.training_statistics import TrainingStatisticsPage
 from app.pages.veteran_roster import veteran_roster_page
 from app.pages.war_readiness_supply_inventory import war_readiness_supply_inventory_page
 from app.services.militia_service import militia_service
 from app.services.officer_service import officer_service
 from app.utils.chinese_ui import apply_chinese_styling
-from app.pages.armed_forces_record import show_armed_forces_record
-from app.pages.armed_meeting_record import show_armed_meeting_record
-
 
 
 def setup_app():
@@ -112,7 +111,8 @@ def show_system_info(selected):
             st.session_state.last_selected_page = selected
         # 若是从其它页面切换进入“物资器材一览表”，在进入时重置其报表显示状态
         entering_war_page = (
-            selected == "物资器材一览表" and st.session_state.last_selected_page != "物资器材一览表"
+            selected == "物资器材一览表"
+            and st.session_state.last_selected_page != "物资器材一览表"
         )
         if entering_war_page:
             try:
@@ -460,7 +460,7 @@ def main():
                 "pages": [
                     ("专武干部情况", "people-fill"),
                     ("基干民兵队伍情况", "award-fill"),  # placeholder
-                    ("普通民兵队伍情况", "person-fill"),   # placeholder
+                    ("普通民兵队伍情况", "person-fill"),  # placeholder
                 ],
             },
             "日常登统计": {
@@ -616,11 +616,14 @@ def main():
         militia_equipment_inventory.render()
     elif selected == "物资器材一览表":
         war_readiness_supply_inventory_page.render()
+    elif selected == "民兵军事训练统计表":
+        militia_training_record_page = MilitiaTrainingRecordPage()
+        militia_training_record_page.render()
     elif selected in ("训练统计", "民兵军事训练统计表"):
         training_page = TrainingStatisticsPage()
         training_page.render()
     elif selected in ("数据统计", "数据统计分析"):
-        if 'STATISTICS_AVAILABLE' in globals() and STATISTICS_AVAILABLE:
+        if "STATISTICS_AVAILABLE" in globals() and STATISTICS_AVAILABLE:
             statistics_page = StatisticsPage()
             statistics_page.render()
         else:

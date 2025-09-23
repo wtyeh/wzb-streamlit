@@ -72,6 +72,7 @@ class ChineseQuillEditor:
         placeholder: str = "请输入内容...",
         value: Optional[str] = None,
         apply_styles: bool = True,
+        read_only: bool = False,
     ) -> str:
         """
         渲染中文优化的富文本编辑器
@@ -81,6 +82,7 @@ class ChineseQuillEditor:
             placeholder: 占位符文本
             value: 初始值
             apply_styles: 是否应用中文样式
+            read_only: 是否为只读模式
 
         Returns:
             编辑器内容（HTML格式）
@@ -93,6 +95,7 @@ class ChineseQuillEditor:
             "html": True,
             "key": key,
             "toolbar": ChineseQuillEditor.get_chinese_toolbar(),
+            "readonly": read_only,
         }
 
         if value is not None:

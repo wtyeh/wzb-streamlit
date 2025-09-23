@@ -20,9 +20,9 @@ from .models.militia_important_matter import MilitiaImportantMatter
 from .models.militia_officer_roster import MilitiaOfficerRoster
 from .models.militia_outing_register import MilitiaOutingRegister
 from .models.militia_political_education_record import MilitiaPoliticalEducationRecord
+from .models.militia_training_record import MilitiaTrainingRecord
 from .models.officer import Officer
 from .models.ordinary_militia_roster import OrdinaryMilitiaRoster
-from .models.training_record import TrainingRecord
 from .models.veteran_roster import VeteranRoster
 from .models.war_readiness_supply_inventory import WarReadinessSupplyInventory
 
