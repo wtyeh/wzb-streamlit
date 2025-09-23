@@ -28,6 +28,7 @@ class MilitiaManagementPage:
 
     def __init__(self):
         self.service = militia_service
+        self.key_prefix = "militia_mgmt"
         # 初始化session state
         if "selected_militias" not in st.session_state:
             st.session_state.selected_militias = []
@@ -57,20 +58,37 @@ class MilitiaManagementPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
         with col1:
-            if st.button("➕ 添加", type="primary"):
+            if st.button(
+                "➕ 添加", type="primary", key=f"{self.key_prefix}_add_btn_empty"
+            ):
                 self._show_add_dialog()
 
         with col2:
-            st.button("👁️ 查看", disabled=True, help="无数据可查看")
+            st.button(
+                "👁️ 查看",
+                disabled=True,
+                help="无数据可查看",
+                key=f"{self.key_prefix}_view_btn_empty_disabled",
+            )
 
         with col3:
-            st.button("✏️ 编辑", disabled=True, help="无数据可编辑")
+            st.button(
+                "✏️ 编辑",
+                disabled=True,
+                help="无数据可编辑",
+                key=f"{self.key_prefix}_edit_btn_empty_disabled",
+            )
 
         with col4:
-            st.button("🗑️ 删除", disabled=True, help="无数据可删除")
+            st.button(
+                "🗑️ 删除",
+                disabled=True,
+                help="无数据可删除",
+                key=f"{self.key_prefix}_delete_btn_empty_disabled",
+            )
 
         with col5:
-            if st.button("🔄 重置"):
+            if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_empty"):
                 st.session_state.reset_filters = True
                 st.session_state.selected_militias = []  # 清除所有选中的行
                 # 重置表格计数器，强制重新渲染data_editor
@@ -104,9 +122,11 @@ class MilitiaManagementPage:
                     value=(
                         ""
                         if reset_filters
-                        else st.session_state.get("keyword_filter", "")
+                        else st.session_state.get(
+                            f"{self.key_prefix}_keyword_filter", ""
+                        )
                     ),
-                    key="keyword_filter",
+                    key=f"{self.key_prefix}_keyword_filter",
                 )
 
             with col2:
@@ -130,9 +150,11 @@ class MilitiaManagementPage:
                     index=(
                         0
                         if reset_filters
-                        else st.session_state.get("position_filter_idx", 0)
+                        else st.session_state.get(
+                            f"{self.key_prefix}_position_filter_idx", 0
+                        )
                     ),
-                    key="position_filter_select",
+                    key=f"{self.key_prefix}_position_filter_select",
                 )
             with col3:
                 # 入伍时间区间筛选
@@ -143,10 +165,12 @@ class MilitiaManagementPage:
                         value=(
                             None
                             if reset_filters
-                            else st.session_state.get("enlist_start_filter")
+                            else st.session_state.get(
+                                f"{self.key_prefix}_enlist_start_filter"
+                            )
                         ),
                         help="选择入伍日期起始范围",
-                        key="enlist_start_filter",
+                        key=f"{self.key_prefix}_enlist_start_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
                 with enlist_col2:
@@ -155,10 +179,12 @@ class MilitiaManagementPage:
                         value=(
                             None
                             if reset_filters
-                            else st.session_state.get("enlist_end_filter")
+                            else st.session_state.get(
+                                f"{self.key_prefix}_enlist_end_filter"
+                            )
                         ),
                         help="选择入伍日期结束范围",
-                        key="enlist_end_filter",
+                        key=f"{self.key_prefix}_enlist_end_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
 
@@ -171,10 +197,12 @@ class MilitiaManagementPage:
                         value=(
                             None
                             if reset_filters
-                            else st.session_state.get("birth_start_filter")
+                            else st.session_state.get(
+                                f"{self.key_prefix}_birth_start_filter"
+                            )
                         ),
                         help="选择出生日期起始范围",
-                        key="birth_start_filter",
+                        key=f"{self.key_prefix}_birth_start_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
                 with birth_col2:
@@ -183,10 +211,12 @@ class MilitiaManagementPage:
                         value=(
                             None
                             if reset_filters
-                            else st.session_state.get("birth_end_filter")
+                            else st.session_state.get(
+                                f"{self.key_prefix}_birth_end_filter"
+                            )
                         ),
                         help="选择出生日期结束范围",
-                        key="birth_end_filter",
+                        key=f"{self.key_prefix}_birth_end_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
 
@@ -294,7 +324,9 @@ class MilitiaManagementPage:
         df = pd.DataFrame(df_data)
 
         # 为data_editor创建一个唯一的key，当需要重置时会改变
-        editor_key = f"militia_table_{st.session_state.get('table_reset_counter', 0)}"
+        editor_key = (
+            f"{self.key_prefix}_table_{st.session_state.get('table_reset_counter', 0)}"
+        )
 
         # 使用data_editor显示可编辑表格
         edited_df = st.data_editor(
@@ -428,7 +460,9 @@ class MilitiaManagementPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
         with col1:
-            if st.button("➕ 添加", type="primary", key="add_btn_table"):
+            if st.button(
+                "➕ 添加", type="primary", key=f"{self.key_prefix}_add_btn_table"
+            ):
                 self._show_add_dialog()
 
         with col2:
@@ -436,14 +470,18 @@ class MilitiaManagementPage:
             can_view = len(st.session_state.selected_militias) == 1
             if can_view:
                 view_militia_id = st.session_state.selected_militias[0]
-                if st.button("👁️ 查看", key="view_btn_table", help="查看选中的民兵详情"):
+                if st.button(
+                    "👁️ 查看",
+                    key=f"{self.key_prefix}_view_btn_table",
+                    help="查看选中的民兵详情",
+                ):
                     self._show_view_dialog(view_militia_id)
             else:
                 help_text = "请选择一个民兵进行查看"
                 st.button(
                     "👁️ 查看",
                     disabled=True,
-                    key="view_btn_table_disabled",
+                    key=f"{self.key_prefix}_view_btn_table_disabled",
                     help=help_text,
                 )
 
@@ -452,25 +490,33 @@ class MilitiaManagementPage:
             can_edit = len(st.session_state.selected_militias) == 1
             if can_edit:
                 edit_militia_id = st.session_state.selected_militias[0]
-                if st.button("✏️ 编辑", key="edit_btn_table", help="编辑选中的民兵信息"):
+                if st.button(
+                    "✏️ 编辑",
+                    key=f"{self.key_prefix}_edit_btn_table",
+                    help="编辑选中的民兵信息",
+                ):
                     self._show_edit_dialog(edit_militia_id)
             else:
                 help_text = "请选择一个民兵进行编辑"
                 st.button(
                     "✏️ 编辑",
                     disabled=True,
-                    key="edit_btn_table_disabled",
+                    key=f"{self.key_prefix}_edit_btn_table_disabled",
                     help=help_text,
                 )
 
         with col4:
             has_selection = bool(st.session_state.selected_militias)
-            if st.button("🗑️ 删除", disabled=not has_selection, key="delete_btn_table"):
+            if st.button(
+                "🗑️ 删除",
+                disabled=not has_selection,
+                key=f"{self.key_prefix}_delete_btn_table",
+            ):
                 if has_selection:
                     self._show_delete_dialog()
 
         with col5:
-            if st.button("🔄 重置", key="refresh_btn_table"):
+            if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_table"):
                 st.session_state.reset_filters = True
                 st.session_state.selected_militias = []  # 清除所有选中的行
                 # 重置表格计数器，强制重新渲染data_editor
@@ -494,7 +540,7 @@ class MilitiaManagementPage:
         if "add_form_data" not in st.session_state:
             st.session_state.add_form_data = {}
 
-        with st.form("add_militia_form", clear_on_submit=False):
+        with st.form(f"{self.key_prefix}_add_militia_form", clear_on_submit=False):
             # 基本信息
             st.subheader("📋 基本信息")
             col1, col2, col3 = st.columns(3)
@@ -974,7 +1020,7 @@ class MilitiaManagementPage:
             if edit_form_key not in st.session_state:
                 st.session_state[edit_form_key] = {}
 
-            with st.form("edit_militia_form"):
+            with st.form(f"{self.key_prefix}_edit_militia_form"):
                 # 基本信息
                 st.subheader("📋 基本信息")
                 col1, col2, col3 = st.columns(3)

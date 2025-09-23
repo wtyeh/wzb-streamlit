@@ -25,6 +25,8 @@ class AnnualTrainingRosterPage:
 
     def __init__(self):
         self.roster_service = annual_training_roster_service
+        # 为当前页面生成统一的 key 前缀，避免与其它 tabs 内部组件的 key 冲突
+        self.key_prefix = "annual_training_roster"
         # 初始化session state
         if "selected_annual_training_rosters" not in st.session_state:
             st.session_state.selected_annual_training_rosters = []
@@ -57,7 +59,9 @@ class AnnualTrainingRosterPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
         with col1:
-            if st.button("➕ 新增", type="primary"):
+            if st.button(
+                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_empty"
+            ):
                 self._show_add_roster_dialog()
 
         with col2:
@@ -299,7 +303,11 @@ class AnnualTrainingRosterPage:
             col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
             with col1:
-                if st.button("➕ 新增", type="primary", key="add_btn_table"):
+                if st.button(
+                    "➕ 新增",
+                    type="primary",
+                    key=f"{self.key_prefix}_add_btn_table",
+                ):
                     self._show_add_roster_dialog()
 
             with col2:
@@ -310,7 +318,9 @@ class AnnualTrainingRosterPage:
                         0
                     ]
                     if st.button(
-                        "👁️ 查看", key="view_btn_table", help="查看选中的参训民兵详情"
+                        "👁️ 查看",
+                        key=f"{self.key_prefix}_view_btn_table",
+                        help="查看选中的参训民兵详情",
                     ):
                         self._show_view_dialog(view_roster_id)
                 else:
@@ -318,7 +328,7 @@ class AnnualTrainingRosterPage:
                     st.button(
                         "👁️ 查看",
                         disabled=True,
-                        key="view_btn_table_disabled",
+                        key=f"{self.key_prefix}_view_btn_table_disabled",
                         help=help_text,
                     )
 
@@ -330,7 +340,9 @@ class AnnualTrainingRosterPage:
                         0
                     ]
                     if st.button(
-                        "✏️ 编辑", key="edit_btn_table", help="编辑选中的参训民兵信息"
+                        "✏️ 编辑",
+                        key=f"{self.key_prefix}_edit_btn_table",
+                        help="编辑选中的参训民兵信息",
                     ):
                         self._show_edit_dialog(edit_roster_id)
                 else:
@@ -338,20 +350,22 @@ class AnnualTrainingRosterPage:
                     st.button(
                         "✏️ 编辑",
                         disabled=True,
-                        key="edit_btn_table_disabled",
+                        key=f"{self.key_prefix}_edit_btn_table_disabled",
                         help=help_text,
                     )
 
             with col4:
                 has_selection = bool(st.session_state.selected_annual_training_rosters)
                 if st.button(
-                    "🗑️ 删除", disabled=not has_selection, key="delete_btn_table"
+                    "🗑️ 删除",
+                    disabled=not has_selection,
+                    key=f"{self.key_prefix}_delete_btn_table",
                 ):
                     if has_selection:
                         self._show_delete_dialog()
 
             with col5:
-                if st.button("🔄 重置", key="refresh_btn_table"):
+                if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_table"):
                     st.session_state.reset_filters = True
                     st.session_state.selected_annual_training_rosters = []
                     # 重置表格计数器，强制重新渲染data_editor
@@ -421,13 +435,19 @@ class AnnualTrainingRosterPage:
                 with st.expander(f"操作 - {roster.name}"):
                     col1, col2, col3 = st.columns(3)
                     with col1:
-                        if st.button("👁️ 查看", key=f"view_{roster.id}"):
+                        if st.button(
+                            "👁️ 查看", key=f"{self.key_prefix}_view_{roster.id}"
+                        ):
                             self._show_view_dialog(roster.id)
                     with col2:
-                        if st.button("✏️ 编辑", key=f"edit_{roster.id}"):
+                        if st.button(
+                            "✏️ 编辑", key=f"{self.key_prefix}_edit_{roster.id}"
+                        ):
                             self._show_edit_dialog(roster.id)
                     with col3:
-                        if st.button("🗑️ 删除", key=f"delete_{roster.id}"):
+                        if st.button(
+                            "🗑️ 删除", key=f"{self.key_prefix}_delete_{roster.id}"
+                        ):
                             # 临时存储要删除的记录
                             st.session_state.selected_annual_training_rosters = [
                                 roster.id

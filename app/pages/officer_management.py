@@ -29,6 +29,7 @@ class OfficerManagementPage:
 
     def __init__(self):
         self.service = officer_service
+        self.key_prefix = "officer_mgmt"
         # 初始化session state
         if "selected_officers" not in st.session_state:
             st.session_state.selected_officers = []
@@ -105,9 +106,11 @@ class OfficerManagementPage:
                     value=(
                         ""
                         if reset_filters
-                        else st.session_state.get("keyword_filter", "")
+                        else st.session_state.get(
+                            f"{self.key_prefix}_keyword_filter", ""
+                        )
                     ),
-                    key="keyword_filter",
+                    key=f"{self.key_prefix}_keyword_filter",
                 )
 
             with col2:
@@ -120,10 +123,12 @@ class OfficerManagementPage:
                         value=(
                             None
                             if reset_filters
-                            else st.session_state.get("birth_start_filter")
+                            else st.session_state.get(
+                                f"{self.key_prefix}_birth_start_filter"
+                            )
                         ),
                         help="选择出生日期起始范围",
-                        key="birth_start_filter",
+                        key=f"{self.key_prefix}_birth_start_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
                 with birth_col2:
@@ -132,10 +137,12 @@ class OfficerManagementPage:
                         value=(
                             None
                             if reset_filters
-                            else st.session_state.get("birth_end_filter")
+                            else st.session_state.get(
+                                f"{self.key_prefix}_birth_end_filter"
+                            )
                         ),
                         help="选择出生日期结束范围",
-                        key="birth_end_filter",
+                        key=f"{self.key_prefix}_birth_end_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
 
@@ -149,10 +156,12 @@ class OfficerManagementPage:
                         value=(
                             None
                             if reset_filters
-                            else st.session_state.get("work_start_filter")
+                            else st.session_state.get(
+                                f"{self.key_prefix}_work_start_filter"
+                            )
                         ),
                         help="选择任职日期起始范围",
-                        key="work_start_filter",
+                        key=f"{self.key_prefix}_work_start_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
                 with work_col2:
@@ -161,10 +170,12 @@ class OfficerManagementPage:
                         value=(
                             None
                             if reset_filters
-                            else st.session_state.get("work_end_filter")
+                            else st.session_state.get(
+                                f"{self.key_prefix}_work_end_filter"
+                            )
                         ),
                         help="选择任职日期结束范围",
-                        key="work_end_filter",
+                        key=f"{self.key_prefix}_work_end_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
 
@@ -341,7 +352,9 @@ class OfficerManagementPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
         with col1:
-            if st.button("➕ 添加", type="primary", key="add_btn_table"):
+            if st.button(
+                "➕ 添加", type="primary", key=f"{self.key_prefix}_add_btn_table"
+            ):
                 self._show_add_dialog()
 
         with col2:
@@ -349,14 +362,18 @@ class OfficerManagementPage:
             can_view = len(st.session_state.selected_officers) == 1
             if can_view:
                 view_officer_id = st.session_state.selected_officers[0]
-                if st.button("👁️ 查看", key="view_btn_table", help="查看选中的干部详情"):
+                if st.button(
+                    "👁️ 查看",
+                    key=f"{self.key_prefix}_view_btn_table",
+                    help="查看选中的干部详情",
+                ):
                     self._show_view_dialog(view_officer_id)
             else:
                 help_text = "请选择一个干部进行查看"
                 st.button(
                     "👁️ 查看",
                     disabled=True,
-                    key="view_btn_table_disabled",
+                    key=f"{self.key_prefix}_view_btn_table_disabled",
                     help=help_text,
                 )
 
@@ -365,25 +382,33 @@ class OfficerManagementPage:
             can_edit = len(st.session_state.selected_officers) == 1
             if can_edit:
                 edit_officer_id = st.session_state.selected_officers[0]
-                if st.button("✏️ 编辑", key="edit_btn_table", help="编辑选中的干部信息"):
+                if st.button(
+                    "✏️ 编辑",
+                    key=f"{self.key_prefix}_edit_btn_table",
+                    help="编辑选中的干部信息",
+                ):
                     self._show_edit_dialog(edit_officer_id)
             else:
                 help_text = "请选择一个干部进行编辑"
                 st.button(
                     "✏️ 编辑",
                     disabled=True,
-                    key="edit_btn_table_disabled",
+                    key=f"{self.key_prefix}_edit_btn_table_disabled",
                     help=help_text,
                 )
 
         with col4:
             has_selection = bool(st.session_state.selected_officers)
-            if st.button("🗑️ 删除", disabled=not has_selection, key="delete_btn_table"):
+            if st.button(
+                "🗑️ 删除",
+                disabled=not has_selection,
+                key=f"{self.key_prefix}_delete_btn_table",
+            ):
                 if has_selection:
                     self._show_delete_dialog()
 
         with col5:
-            if st.button("🔄 重置", key="refresh_btn_table"):
+            if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_table"):
                 st.session_state.reset_filters = True
                 st.session_state.selected_officers = []  # 清除所有选中的行
                 # 重置表格计数器，强制重新渲染data_editor
@@ -425,7 +450,7 @@ class OfficerManagementPage:
                     value=st.session_state.add_officer_form_data.get(
                         "has_birth_date", False
                     ),
-                    key="has_birth_date_add",
+                    key=f"{self.key_prefix}_has_birth_date_add",
                 )
                 if has_birth_date:
                     birth_date = st.date_input(
@@ -466,7 +491,7 @@ class OfficerManagementPage:
                     value=st.session_state.add_officer_form_data.get(
                         "has_start_date", False
                     ),
-                    key="has_start_date_add",
+                    key=f"{self.key_prefix}_has_start_date_add",
                 )
                 if has_start_date:
                     start_date = st.date_input(
