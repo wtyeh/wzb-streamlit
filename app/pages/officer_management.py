@@ -52,7 +52,7 @@ class OfficerManagementPage:
     def _render_empty_state(self):
         """渲染无数据状态"""
         # 仍在顶部显示操作按钮区域，但没有数据时
-        col1, col2, col3, col4, col5, col6 = st.columns(6)
+        col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
         with col1:
             if st.button(
@@ -376,7 +376,10 @@ class OfficerManagementPage:
 
         with col1:
             if st.button(
-                "➕ 添加", type="primary", key=mk(self.key_prefix, "add_btn_table")
+                "➕ 添加",
+                type="primary",
+                key=mk(self.key_prefix, "add_btn_table"),
+                width="stretch",
             ):
                 self._show_add_dialog()
 
@@ -389,6 +392,7 @@ class OfficerManagementPage:
                     "👁️ 查看",
                     key=mk(self.key_prefix, "view_btn_table"),
                     help="查看选中的干部详情",
+                    width="stretch",
                 ):
                     self._show_view_dialog(view_officer_id)
             else:
@@ -398,6 +402,7 @@ class OfficerManagementPage:
                     disabled=True,
                     key=mk(self.key_prefix, "view_btn_table_disabled"),
                     help=help_text,
+                    width="stretch",
                 )
 
         with col3:
@@ -409,6 +414,7 @@ class OfficerManagementPage:
                     "✏️ 编辑",
                     key=mk(self.key_prefix, "edit_btn_table"),
                     help="编辑选中的干部信息",
+                    width="stretch",
                 ):
                     self._show_edit_dialog(edit_officer_id)
             else:
@@ -418,6 +424,7 @@ class OfficerManagementPage:
                     disabled=True,
                     key=mk(self.key_prefix, "edit_btn_table_disabled"),
                     help=help_text,
+                    width="stretch",
                 )
 
         with col4:
@@ -426,12 +433,15 @@ class OfficerManagementPage:
                 "🗑️ 删除",
                 disabled=not has_selection,
                 key=mk(self.key_prefix, "delete_btn_table"),
+                width="stretch",
             ):
                 if has_selection:
                     self._show_delete_dialog()
 
         with col5:
-            if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_table")):
+            if st.button(
+                "🔄 重置", key=mk(self.key_prefix, "refresh_btn_table"), width="stretch"
+            ):
                 st.session_state.reset_filters = True
                 st.session_state.selected_officers = []  # 清除所有选中的行
                 # 重置表格计数器，强制重新渲染data_editor
@@ -535,7 +545,7 @@ class OfficerManagementPage:
 
         col_submit1, col_submit2 = st.columns([1, 1])
         with col_submit1:
-            if st.button("💾 保存", type="primary"):
+            if st.button("💾 保存", type="primary", width="stretch"):
                 # 清除之前的错误信息
                 name_error_placeholder.empty()
                 contact_error_placeholder.empty()
@@ -605,7 +615,7 @@ class OfficerManagementPage:
                     st.toast(f"添加失败: {str(e)}", icon="❌")
 
         with col_submit2:
-            if st.button("❌ 取消"):
+            if st.button("❌ 取消", width="stretch"):
                 st.session_state.add_officer_form_data = {}
                 st.rerun()
 
@@ -620,8 +630,6 @@ class OfficerManagementPage:
 
             st.subheader(f"查看专武干部信息 - {officer.name}")
 
-            # 基本信息 - 参照编辑对话框的布局
-            st.markdown("### 📋 基本信息")
             col1, col2 = st.columns(2)
 
             with col1:
@@ -664,8 +672,6 @@ class OfficerManagementPage:
 
             # 照片显示
             if officer.photo:
-                st.markdown("---")
-                st.markdown("### 📷 照片信息")
                 col1, col2, col3 = st.columns([1, 2, 1])
                 with col2:
                     try:
@@ -675,9 +681,6 @@ class OfficerManagementPage:
                     except Exception:
                         st.warning("照片文件不存在或已被移动")
 
-            # 系统信息
-            st.markdown("---")
-            st.markdown("### ℹ️ 系统信息")
             col1, col2 = st.columns(2)
 
             with col1:
