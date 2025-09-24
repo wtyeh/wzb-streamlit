@@ -24,6 +24,10 @@ class OfficerService:
     def __init__(self, repository: OfficerRepositoryInterface = None):
         self.repository = repository or officer_repository
 
+    def get_available_positions(self) -> List[str]:
+        """获取所有可用的职务（去重且非空）"""
+        return self.repository.get_available_positions()
+
     def get_all_officers(self) -> List[Officer]:
         """获取所有专武干部"""
         return self.repository.get_all()

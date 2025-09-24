@@ -10,21 +10,13 @@ from typing import Dict, Optional, Tuple
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
 
-class PositionEnum(str, Enum):
-    """职务枚举"""
-
-    INSTRUCTOR = "武装部教导员"
-    MINISTER = "武装部部长"
-    OFFICER = "武装部干事"
-
-
 class OfficerValidationSchema(BaseModel):
     """专武干部数据验证模式"""
 
     # 基本信息
     name: str = Field(..., min_length=1, max_length=50, description="姓名")
     birth_date: Optional[date] = Field(None, description="出生年月")
-    position: Optional[PositionEnum] = Field(None, description="职务")
+    position: Optional[str] = Field(None, description="职务")
     contact: Optional[str] = Field(None, max_length=20, description="联系方式")
     start_date: Optional[date] = Field(None, description="任职时间")
 
@@ -182,12 +174,12 @@ def translate_pydantic_errors(errors: list) -> Dict[str, str]:
                 translated_msg = error_msg.replace("Value error, ", "")
             else:
                 translated_msg = error_msg
-        elif "enum" in error_type:
-            # 枚举类型错误
-            if "position" in field_name.lower():
-                translated_msg = f"{chinese_field_name}选择的值无效，请选择有效的职务"
-            else:
-                translated_msg = f"{chinese_field_name}的值无效，请选择有效选项"
+        # elif "enum" in error_type:
+        #     # 枚举类型错误
+        #     if "position" in field_name.lower():
+        #         translated_msg = f"{chinese_field_name}选择的值无效，请选择有效的职务"
+        #     else:
+        #         translated_msg = f"{chinese_field_name}的值无效，请选择有效选项"
         elif "string_too_short" in error_type:
             limit = error.get("ctx", {}).get("limit_value", 1)
             if field_name == "name":

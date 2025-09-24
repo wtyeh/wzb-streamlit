@@ -45,14 +45,6 @@ class Officer(Base):
             raise ValueError("姓名不能为空")
         return name.strip()
 
-    @validates("position")
-    def validate_position(self, key, position):
-        """验证职务"""
-        valid_positions = ["武装部教导员", "武装部部长", "武装部干事"]
-        if position and position not in valid_positions:
-            raise ValueError(f"职务必须是以下之一: {', '.join(valid_positions)}")
-        return position
-
     def to_dict(self) -> dict:
         """转换为字典"""
         return {
