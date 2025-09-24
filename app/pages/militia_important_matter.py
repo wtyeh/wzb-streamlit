@@ -36,7 +36,7 @@ class MilitiaImportantMatterPage:
 
     def render(self):
         """渲染页面"""
-        st.header("📋 民兵要事登记本")
+        st.subheader("民兵要事登记本")
 
         try:
             # 筛选器
@@ -62,37 +62,20 @@ class MilitiaImportantMatterPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
         with col1:
-            if st.button(
-                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_empty"
-            ):
+            if st.button("➕ 新增", type="primary"):
                 self._show_add_matter_dialog()
 
         with col2:
-            st.button(
-                "👁️ 查看",
-                disabled=True,
-                help="无数据可查看",
-                key=f"{self.key_prefix}_view_btn_empty_disabled",
-            )
+            st.button("👁️ 查看", disabled=True, help="无数据可查看")
 
         with col3:
-            st.button(
-                "✏️ 编辑",
-                disabled=True,
-                help="无数据可编辑",
-                key=f"{self.key_prefix}_edit_btn_empty_disabled",
-            )
+            st.button("✏️ 编辑", disabled=True, help="无数据可编辑")
 
         with col4:
-            st.button(
-                "🗑️ 删除",
-                disabled=True,
-                help="无数据可删除",
-                key=f"{self.key_prefix}_delete_btn_empty_disabled",
-            )
+            st.button("🗑️ 删除", disabled=True, help="无数据可删除")
 
         with col5:
-            if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_empty"):
+            if st.button("🔄 重置"):
                 st.session_state.reset_filters = True
                 st.session_state.selected_militia_important_matters = []
                 # 重置表格计数器，强制重新渲染data_editor

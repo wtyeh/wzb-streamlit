@@ -29,6 +29,8 @@ class ImportantMatterRecordPage:
 
     def __init__(self):
         self.record_service = important_matter_record_service
+        # 页面级组件 key 前缀，防止不同标签页冲突
+        self.key_prefix = "important_matter_record"
         # 初始化session state
         if "selected_important_matter_records" not in st.session_state:
             st.session_state.selected_important_matter_records = []
@@ -59,7 +61,7 @@ class ImportantMatterRecordPage:
             week=filters.get("week"),
         )
 
-        st.header(f"📋 {page_title}")
+        st.subheader(f"{page_title}")
 
         self._render_records_list()
 
@@ -124,7 +126,11 @@ class ImportantMatterRecordPage:
 
             if not records:
                 st.info('暂无重要事项登记数据，请点击"新增"按钮添加数据')
-                if st.button("➕ 新增记录", type="primary"):
+                if st.button(
+                    "➕ 新增记录",
+                    type="primary",
+                    key=f"{self.key_prefix}_add_btn_empty",
+                ):
                     self._show_add_record_dialog()
                 return
 
@@ -155,28 +161,42 @@ class ImportantMatterRecordPage:
             col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
             with col1:
-                if st.button("➕ 新增", type="primary"):
+                if st.button(
+                    "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+                ):
                     self._show_add_record_dialog()
 
             # 检查是否有选中项（在表格渲染之后）
             selected_count = len(st.session_state.selected_important_matter_records)
 
             with col2:
-                if st.button("👁️ 查看", disabled=selected_count != 1):
+                if st.button(
+                    "👁️ 查看",
+                    disabled=selected_count != 1,
+                    key=f"{self.key_prefix}_view_btn_table",
+                ):
                     if selected_count == 1:
                         self._show_view_record_dialog(
                             st.session_state.selected_important_matter_records[0].id
                         )
 
             with col3:
-                if st.button("✏️ 编辑", disabled=selected_count != 1):
+                if st.button(
+                    "✏️ 编辑",
+                    disabled=selected_count != 1,
+                    key=f"{self.key_prefix}_edit_btn_table",
+                ):
                     if selected_count == 1:
                         self._show_edit_record_dialog(
                             st.session_state.selected_important_matter_records[0].id
                         )
 
             with col4:
-                if st.button("🗑️ 删除", disabled=selected_count == 0):
+                if st.button(
+                    "🗑️ 删除",
+                    disabled=selected_count == 0,
+                    key=f"{self.key_prefix}_delete_btn_table",
+                ):
                     if selected_count > 0:
                         if selected_count == 1:
                             self._show_single_delete_confirmation(
@@ -186,7 +206,7 @@ class ImportantMatterRecordPage:
                             self._show_delete_confirmation()
 
             with col5:
-                if st.button("🔄 重置"):
+                if st.button("🔄 重置", key=f"{self.key_prefix}_reset_btn_table"):
                     st.session_state.selected_important_matter_records = []
                     st.session_state.important_table_reset_counter = (
                         st.session_state.get("important_table_reset_counter", 0) + 1
@@ -216,7 +236,7 @@ class ImportantMatterRecordPage:
                     "年份",
                     options=year_options,
                     format_func=lambda x: "请选择年份" if x is None else str(x),
-                    key="filter_year_important",
+                    key=f"{self.key_prefix}_filter_year",
                 )
 
             with col2:
@@ -226,7 +246,7 @@ class ImportantMatterRecordPage:
                     "月份",
                     options=month_options,
                     format_func=lambda x: "请选择月份" if x is None else f"{x}月",
-                    key="filter_month_important",
+                    key=f"{self.key_prefix}_filter_month",
                 )
 
             with col3:
@@ -236,7 +256,7 @@ class ImportantMatterRecordPage:
                     "第几周",
                     options=week_options,
                     format_func=lambda x: "请选择周数" if x is None else f"第{x}周",
-                    key="filter_week_important",
+                    key=f"{self.key_prefix}_filter_week",
                 )
 
             # 第二行筛选 - 内容关键词筛选
@@ -244,17 +264,17 @@ class ImportantMatterRecordPage:
 
             with col4:
                 superior_inspection_filter = st.text_input(
-                    "上级检查", key="filter_superior_inspection"
+                    "上级检查", key=f"{self.key_prefix}_filter_superior_inspection"
                 )
 
             with col5:
                 important_meeting_filter = st.text_input(
-                    "重要会议", key="filter_important_meeting"
+                    "重要会议", key=f"{self.key_prefix}_filter_important_meeting"
                 )
 
             with col6:
                 major_activity_filter = st.text_input(
-                    "大项活动", key="filter_major_activity"
+                    "大项活动", key=f"{self.key_prefix}_filter_major_activity"
                 )
 
             # 第三行筛选
@@ -262,31 +282,31 @@ class ImportantMatterRecordPage:
 
             with col7:
                 training_task_filter = st.text_input(
-                    "演训任务", key="filter_training_task"
+                    "演训任务", key=f"{self.key_prefix}_filter_training_task"
                 )
 
             # 清空按钮
-            if st.button("清空筛选", key="clear_important_filters"):
+            if st.button("清空筛选", key=f"{self.key_prefix}_clear_filters"):
                 # 清除所有筛选相关的session state，并设置为None确保页面显示也清空
                 filter_keys = [
-                    "filter_year_important",
-                    "filter_month_important",
-                    "filter_week_important",
-                    "filter_superior_inspection",
-                    "filter_important_meeting",
-                    "filter_major_activity",
-                    "filter_training_task",
+                    f"{self.key_prefix}_filter_year",
+                    f"{self.key_prefix}_filter_month",
+                    f"{self.key_prefix}_filter_week",
+                    f"{self.key_prefix}_filter_superior_inspection",
+                    f"{self.key_prefix}_filter_important_meeting",
+                    f"{self.key_prefix}_filter_major_activity",
+                    f"{self.key_prefix}_filter_training_task",
                 ]
                 for key in filter_keys:
                     # 删除旧值
                     if key in st.session_state:
                         del st.session_state[key]
                     # 显式设置为None或空字符串，确保页面显示清空
-                    if key in [
-                        "filter_year_important",
-                        "filter_month_important",
-                        "filter_week_important",
-                    ]:
+                    if (
+                        key.endswith("_filter_year")
+                        or key.endswith("_filter_month")
+                        or key.endswith("_filter_week")
+                    ):
                         st.session_state[key] = None
                     else:
                         st.session_state[key] = ""
@@ -332,7 +352,7 @@ class ImportantMatterRecordPage:
                 hide_index=True,
                 on_select="rerun",
                 selection_mode="multi-row",
-                key=f"important_matter_records_table_{reset_counter}",
+                key=f"{self.key_prefix}_table_{reset_counter}",
                 column_config={
                     "序号": st.column_config.NumberColumn("序号", width="small"),
                     "年份": st.column_config.NumberColumn("年份", width="small"),
@@ -391,28 +411,28 @@ class ImportantMatterRecordPage:
 
             st.markdown("**上级检查**")
             superior_inspection = ChineseQuillEditor.render_editor(
-                key="add_superior_inspection",
+                key=f"{self.key_prefix}_add_superior_inspection",
                 placeholder="请输入上级检查相关内容...",
                 value=None,
             )
 
             st.markdown("**大项活动**")
             major_activity = ChineseQuillEditor.render_editor(
-                key="add_major_activity",
+                key=f"{self.key_prefix}_add_major_activity",
                 placeholder="请输入大项活动相关内容...",
                 value=None,
             )
 
             st.markdown("**重要会议**")
             important_meeting = ChineseQuillEditor.render_editor(
-                key="add_important_meeting",
+                key=f"{self.key_prefix}_add_important_meeting",
                 placeholder="请输入重要会议相关内容...",
                 value=None,
             )
 
             st.markdown("**演训任务**")
             training_task = ChineseQuillEditor.render_editor(
-                key="add_training_task",
+                key=f"{self.key_prefix}_add_training_task",
                 placeholder="请输入演训任务相关内容...",
                 value=None,
             )
@@ -420,7 +440,7 @@ class ImportantMatterRecordPage:
             # 提交按钮
             col_submit1, col_submit2 = st.columns([1, 1])
             with col_submit1:
-                if st.button("保存", type="primary", key="save_add_important_record"):
+                if st.button("保存", type="primary", key=f"{self.key_prefix}_save_add"):
                     # 清除之前的错误消息
                     year_error_placeholder.empty()
                     month_error_placeholder.empty()
@@ -487,7 +507,7 @@ class ImportantMatterRecordPage:
                         st.toast(f"❌ 创建失败：{str(e)}", icon="❌")
 
             with col_submit2:
-                if st.button("取消", key="cancel_add_important_record"):
+                if st.button("取消", key=f"{self.key_prefix}_cancel_add"):
                     st.rerun()
 
         except Exception as e:
@@ -620,28 +640,28 @@ class ImportantMatterRecordPage:
 
             st.markdown("**上级检查**")
             superior_inspection = ChineseQuillEditor.render_editor(
-                key="edit_superior_inspection",
+                key=f"{self.key_prefix}_edit_superior_inspection",
                 placeholder="请输入上级检查相关内容...",
                 value=record.superior_inspection or "",
             )
 
             st.markdown("**大项活动**")
             major_activity = ChineseQuillEditor.render_editor(
-                key="edit_major_activity",
+                key=f"{self.key_prefix}_edit_major_activity",
                 placeholder="请输入大项活动相关内容...",
                 value=record.major_activity or "",
             )
 
             st.markdown("**重要会议**")
             important_meeting = ChineseQuillEditor.render_editor(
-                key="edit_important_meeting",
+                key=f"{self.key_prefix}_edit_important_meeting",
                 placeholder="请输入重要会议相关内容...",
                 value=record.important_meeting or "",
             )
 
             st.markdown("**演训任务**")
             training_task = ChineseQuillEditor.render_editor(
-                key="edit_training_task",
+                key=f"{self.key_prefix}_edit_training_task",
                 placeholder="请输入演训任务相关内容...",
                 value=record.training_task or "",
             )
@@ -650,7 +670,7 @@ class ImportantMatterRecordPage:
             col_submit1, col_submit2 = st.columns([1, 1])
             with col_submit1:
                 if st.button(
-                    "💾 保存修改", type="primary", key="save_edit_important_record"
+                    "💾 保存修改", type="primary", key=f"{self.key_prefix}_save_edit"
                 ):
                     # 清除之前的错误消息
                     year_error_placeholder.empty()
@@ -718,7 +738,7 @@ class ImportantMatterRecordPage:
                         st.toast(f"❌ 更新失败：{str(e)}", icon="❌")
 
             with col_submit2:
-                if st.button("❌ 取消", key="cancel_edit_important_record"):
+                if st.button("❌ 取消", key=f"{self.key_prefix}_cancel_edit"):
                     st.rerun()
 
         except Exception as e:

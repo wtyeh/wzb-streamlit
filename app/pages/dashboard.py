@@ -22,7 +22,7 @@ class DashboardPage:
 
     def dashboard_page(self):
         """仪表板页面"""
-        st.header("📊 系统仪表板")
+        st.subheader("系统仪表板")
         st.markdown("---")
 
         # 获取统计数据

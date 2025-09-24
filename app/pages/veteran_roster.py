@@ -30,6 +30,8 @@ class VeteranRosterPage:
         # 初始化session state
         if "selected_veteran_rosters" not in st.session_state:
             st.session_state.selected_veteran_rosters = []
+        # 页面级 key 前缀用于避免与其他页面控件 key 冲突
+        self.key_prefix = "veteran_roster"
 
     def _clean_html_for_display(self, html_content: str, max_length: int = 50) -> str:
         """清理HTML内容用于表格显示"""
@@ -59,7 +61,7 @@ class VeteranRosterPage:
             village = st.session_state.get("veteran_roster_village_filter", "")
 
             title = self.roster_service.get_roster_title(county, town, village)
-            st.header(f"🎖️ {title}")
+            st.subheader(f"{title}")
 
             # 添加填写说明
             with st.expander("填写说明", expanded=False):
@@ -151,7 +153,11 @@ class VeteranRosterPage:
 
             with col5:
                 # 重置按钮
-                if st.button("🔄 清空筛选", help="清空所有筛选条件"):
+                if st.button(
+                    "🔄 清空筛选",
+                    help="清空所有筛选条件",
+                    key=f"{self.key_prefix}_clear_filters",
+                ):
                     # 增加重置计数器，强制重新创建所有筛选组件
                     st.session_state.filter_reset_counter = reset_counter + 1
                     st.session_state.selected_veteran_rosters = []
@@ -208,20 +214,37 @@ class VeteranRosterPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
         with col1:
-            if st.button("➕ 新增", type="primary"):
+            if st.button(
+                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_empty"
+            ):
                 self._show_add_roster_dialog()
 
         with col2:
-            st.button("👁️ 查看", disabled=True, help="无数据可查看")
+            st.button(
+                "👁️ 查看",
+                disabled=True,
+                help="无数据可查看",
+                key=f"{self.key_prefix}_view_btn_empty",
+            )
 
         with col3:
-            st.button("✏️ 编辑", disabled=True, help="无数据可编辑")
+            st.button(
+                "✏️ 编辑",
+                disabled=True,
+                help="无数据可编辑",
+                key=f"{self.key_prefix}_edit_btn_empty",
+            )
 
         with col4:
-            st.button("🗑️ 删除", disabled=True, help="无数据可删除")
+            st.button(
+                "🗑️ 删除",
+                disabled=True,
+                help="无数据可删除",
+                key=f"{self.key_prefix}_delete_btn_empty",
+            )
 
         with col5:
-            if st.button("🔄 重置"):
+            if st.button("🔄 重置", key=f"{self.key_prefix}_reset_btn_empty"):
                 # 增加重置计数器，强制重新创建所有筛选组件
                 current_reset_counter = st.session_state.get("filter_reset_counter", 0)
                 st.session_state.filter_reset_counter = current_reset_counter + 1
@@ -254,33 +277,47 @@ class VeteranRosterPage:
         # 构建操作按钮区域 - 6列统一风格
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
         with col1:
-            if st.button("➕ 新增", type="primary"):
+            if st.button(
+                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+            ):
                 self._show_add_roster_dialog()
 
         # 检查是否有选中项
         selected_count = len(st.session_state.selected_veteran_rosters)
 
         with col2:
-            if st.button("👁️ 查看", disabled=selected_count != 1):
+            if st.button(
+                "👁️ 查看",
+                disabled=selected_count != 1,
+                key=f"{self.key_prefix}_view_btn",
+            ):
                 if selected_count == 1:
                     self._show_view_roster_dialog(
                         st.session_state.selected_veteran_rosters[0]
                     )
 
         with col3:
-            if st.button("✏️ 编辑", disabled=selected_count != 1):
+            if st.button(
+                "✏️ 编辑",
+                disabled=selected_count != 1,
+                key=f"{self.key_prefix}_edit_btn",
+            ):
                 if selected_count == 1:
                     self._show_edit_roster_dialog(
                         st.session_state.selected_veteran_rosters[0]
                     )
 
         with col4:
-            if st.button("🗑️ 删除", disabled=selected_count == 0):
+            if st.button(
+                "🗑️ 删除",
+                disabled=selected_count == 0,
+                key=f"{self.key_prefix}_delete_btn",
+            ):
                 if selected_count > 0:
                     self._show_delete_confirmation()
 
         with col5:
-            if st.button("🔄 重置"):
+            if st.button("🔄 重置", key=f"{self.key_prefix}_reset_btn_table"):
                 # 增加重置计数器，强制重新创建所有筛选组件
                 current_reset_counter = st.session_state.get("filter_reset_counter", 0)
                 st.session_state.filter_reset_counter = current_reset_counter + 1
@@ -941,7 +978,9 @@ class VeteranRosterPage:
             else:
                 st.text("无备注")
 
-            if st.button("❌ 关闭", use_container_width=True):
+            if st.button(
+                "❌ 关闭", use_container_width=True, key=f"{self.key_prefix}_view_close"
+            ):
                 st.rerun()
 
         except Exception as e:
@@ -1383,7 +1422,11 @@ class VeteranRosterPage:
 
             col1, col2 = st.columns([1, 1])
             with col1:
-                if st.button("确认删除", type="primary"):
+                if st.button(
+                    "确认删除",
+                    type="primary",
+                    key=f"{self.key_prefix}_confirm_delete_multi",
+                ):
                     try:
                         deleted_count = self.roster_service.delete_rosters(
                             st.session_state.selected_veteran_rosters
@@ -1398,7 +1441,7 @@ class VeteranRosterPage:
                         st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
 
             with col2:
-                if st.button("取消"):
+                if st.button("取消", key=f"{self.key_prefix}_cancel_delete_multi"):
                     st.rerun()
 
         except Exception as e:
@@ -1417,7 +1460,11 @@ class VeteranRosterPage:
 
             col1, col2 = st.columns([1, 1])
             with col1:
-                if st.button("确认删除", type="primary"):
+                if st.button(
+                    "确认删除",
+                    type="primary",
+                    key=f"{self.key_prefix}_confirm_delete_single_{roster_id}",
+                ):
                     try:
                         success = self.roster_service.delete_roster(roster_id)
                         if success:
@@ -1432,7 +1479,9 @@ class VeteranRosterPage:
                         st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
 
             with col2:
-                if st.button("取消"):
+                if st.button(
+                    "取消", key=f"{self.key_prefix}_cancel_delete_single_{roster_id}"
+                ):
                     st.rerun()
 
         except Exception as e:

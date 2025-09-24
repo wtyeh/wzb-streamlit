@@ -34,7 +34,7 @@ class MilitiaOfficerRosterPage:
 
     def render(self):
         """渲染页面"""
-        st.header("📋 民兵干部花名册")
+        st.subheader("民兵干部花名册")
 
         try:
             # 筛选器
@@ -60,20 +60,37 @@ class MilitiaOfficerRosterPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
         with col1:
-            if st.button("➕ 新增", type="primary"):
+            if st.button(
+                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_empty"
+            ):
                 self._show_add_roster_dialog()
 
         with col2:
-            st.button("👁️ 查看", disabled=True, help="无数据可查看")
+            st.button(
+                "👁️ 查看",
+                disabled=True,
+                help="无数据可查看",
+                key=f"{self.key_prefix}_view_btn_empty",
+            )
 
         with col3:
-            st.button("✏️ 编辑", disabled=True, help="无数据可编辑")
+            st.button(
+                "✏️ 编辑",
+                disabled=True,
+                help="无数据可编辑",
+                key=f"{self.key_prefix}_edit_btn_empty",
+            )
 
         with col4:
-            st.button("🗑️ 删除", disabled=True, help="无数据可删除")
+            st.button(
+                "🗑️ 删除",
+                disabled=True,
+                help="无数据可删除",
+                key=f"{self.key_prefix}_delete_btn_empty",
+            )
 
         with col5:
-            if st.button("🔄 重置"):
+            if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_empty"):
                 st.session_state.reset_filters = True
                 st.session_state.selected_militia_officer_rosters = []
                 # 重置表格计数器，强制重新渲染data_editor
@@ -100,7 +117,7 @@ class MilitiaOfficerRosterPage:
                     "单位",
                     options=available_units,
                     index=0 if available_units else None,
-                    key=f"{self.key_prefix}_unit_filter",
+                    key="militia_officer_roster_unit_filter",
                 )
 
             with col2:
@@ -110,7 +127,7 @@ class MilitiaOfficerRosterPage:
                     "年度",
                     options=available_years,
                     index=0 if available_years else None,
-                    key=f"{self.key_prefix}_year_filter",
+                    key="militia_officer_roster_year_filter",
                 )
 
             with col3:

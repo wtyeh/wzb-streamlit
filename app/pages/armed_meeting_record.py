@@ -29,6 +29,8 @@ class ArmedMeetingRecordPage:
 
     def __init__(self):
         self.record_service = armed_meeting_record_service
+        # 页面级组件 key 前缀，避免与其它页面冲突
+        self.key_prefix = "armed_meeting_record"
         # 初始化session state
         if "selected_meeting_records" not in st.session_state:
             st.session_state.selected_meeting_records = []
@@ -51,7 +53,7 @@ class ArmedMeetingRecordPage:
 
     def render(self):
         """渲染武装会议记录本页面"""
-        st.header("📋 武装会议记录本")
+        st.subheader("武装会议记录本")
 
         self._render_records_list()
 
@@ -63,7 +65,11 @@ class ArmedMeetingRecordPage:
 
             if not records:
                 st.info('暂无武装会议记录数据，请点击"新增"按钮添加数据')
-                if st.button("➕ 新增记录", type="primary"):
+                if st.button(
+                    "➕ 新增记录",
+                    type="primary",
+                    key=f"{self.key_prefix}_add_btn_empty",
+                ):
                     self._show_add_record_dialog()
                 return
 
@@ -94,28 +100,42 @@ class ArmedMeetingRecordPage:
             col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
             with col1:
-                if st.button("➕ 新增", type="primary"):
+                if st.button(
+                    "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+                ):
                     self._show_add_record_dialog()
 
             # 检查是否有选中项（在表格渲染之后）
             selected_count = len(st.session_state.selected_meeting_records)
 
             with col2:
-                if st.button("👁️ 查看", disabled=selected_count != 1):
+                if st.button(
+                    "👁️ 查看",
+                    disabled=selected_count != 1,
+                    key=f"{self.key_prefix}_view_btn_table",
+                ):
                     if selected_count == 1:
                         self._show_view_record_dialog(
                             st.session_state.selected_meeting_records[0].id
                         )
 
             with col3:
-                if st.button("✏️ 编辑", disabled=selected_count != 1):
+                if st.button(
+                    "✏️ 编辑",
+                    disabled=selected_count != 1,
+                    key=f"{self.key_prefix}_edit_btn_table",
+                ):
                     if selected_count == 1:
                         self._show_edit_record_dialog(
                             st.session_state.selected_meeting_records[0].id
                         )
 
             with col4:
-                if st.button("🗑️ 删除", disabled=selected_count == 0):
+                if st.button(
+                    "🗑️ 删除",
+                    disabled=selected_count == 0,
+                    key=f"{self.key_prefix}_delete_btn_table",
+                ):
                     if selected_count > 0:
                         if selected_count == 1:
                             self._show_single_delete_confirmation(
@@ -125,7 +145,7 @@ class ArmedMeetingRecordPage:
                             self._show_delete_confirmation()
 
             with col5:
-                if st.button("🔄 重置"):
+                if st.button("🔄 重置", key=f"{self.key_prefix}_reset_btn_table"):
                     st.session_state.selected_meeting_records = []
                     st.session_state.table_reset_counter = (
                         st.session_state.get("table_reset_counter", 0) + 1
@@ -260,7 +280,7 @@ class ArmedMeetingRecordPage:
                 hide_index=True,
                 on_select="rerun",
                 selection_mode="multi-row",
-                key=f"meeting_records_table_{reset_counter}",
+                key=f"{self.key_prefix}_table_{reset_counter}",
                 column_config={
                     "序号": st.column_config.NumberColumn("序号", width="small"),
                     "ID": None,  # 隐藏ID列
@@ -329,7 +349,9 @@ class ArmedMeetingRecordPage:
             # 提交按钮
             col_submit1, col_submit2 = st.columns([1, 1])
             with col_submit1:
-                if st.button("保存", type="primary", key="save_add_meeting_record"):
+                if st.button(
+                    "保存", type="primary", key=f"{self.key_prefix}_save_add_record"
+                ):
                     # 清除之前的错误消息
                     name_error_placeholder.empty()
                     datetime_error_placeholder.empty()
@@ -411,7 +433,7 @@ class ArmedMeetingRecordPage:
                         st.toast(f"❌ 创建失败：{str(e)}", icon="❌")
 
             with col_submit2:
-                if st.button("取消", key="cancel_add_meeting_record"):
+                if st.button("取消", key=f"{self.key_prefix}_cancel_add_record"):
                     st.rerun()
 
         except Exception as e:
@@ -517,7 +539,7 @@ class ArmedMeetingRecordPage:
                         if record.meeting_datetime
                         else date.today()
                     ),
-                    key="edit_meeting_date",
+                    key=f"{self.key_prefix}_edit_meeting_date",
                 )
                 meeting_time = st.time_input(
                     "会议时间",
@@ -526,7 +548,7 @@ class ArmedMeetingRecordPage:
                         if record.meeting_datetime
                         else None
                     ),
-                    key="edit_meeting_time",
+                    key=f"{self.key_prefix}_edit_meeting_time",
                 )
                 datetime_error_placeholder = st.empty()
 

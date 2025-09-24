@@ -30,6 +30,8 @@ class OrdinaryMilitiaRosterPage:
         # 初始化session state
         if "selected_ordinary_militia_rosters" not in st.session_state:
             st.session_state.selected_ordinary_militia_rosters = []
+        # 页面级 key 前缀
+        self.key_prefix = "ordinary_militia_roster"
 
     def render(self):
         """渲染页面"""
@@ -39,12 +41,12 @@ class OrdinaryMilitiaRosterPage:
             all_rosters = self.roster_service.get_all_rosters()
 
             # 根据筛选条件生成标题
-            county = st.session_state.get("ordinary_roster_county_filter", "")
-            town = st.session_state.get("ordinary_roster_town_filter", "")
-            village = st.session_state.get("ordinary_roster_village_filter", "")
+            county = st.session_state.get(f"{self.key_prefix}_county_filter", "")
+            town = st.session_state.get(f"{self.key_prefix}_town_filter", "")
+            village = st.session_state.get(f"{self.key_prefix}_village_filter", "")
 
             title = self.roster_service.get_roster_title(county, town, village)
-            st.header(f"👥 {title}")
+            st.subheader(f"{title}")
 
             # 数据表格
             if all_rosters:
@@ -77,7 +79,7 @@ class OrdinaryMilitiaRosterPage:
                     "县（区）",
                     options=available_counties,
                     index=0 if reset_filters else None,
-                    key="ordinary_roster_county_filter",
+                    key=f"{self.key_prefix}_county_filter",
                 )
 
             with col2:
@@ -93,7 +95,7 @@ class OrdinaryMilitiaRosterPage:
                     "镇（街道）",
                     options=available_towns,
                     index=0 if reset_filters else None,
-                    key="ordinary_roster_town_filter",
+                    key=f"{self.key_prefix}_town_filter",
                 )
 
             with col3:
@@ -113,7 +115,7 @@ class OrdinaryMilitiaRosterPage:
                     "村（社区）",
                     options=available_villages,
                     index=0 if reset_filters else None,
-                    key="ordinary_roster_village_filter",
+                    key=f"{self.key_prefix}_village_filter",
                 )
 
             with col4:
@@ -126,10 +128,12 @@ class OrdinaryMilitiaRosterPage:
                         value=(
                             None
                             if reset_filters
-                            else st.session_state.get("ordinary_roster_fill_date_start")
+                            else st.session_state.get(
+                                f"{self.key_prefix}_fill_date_start"
+                            )
                         ),
                         help="选择填报时间起始日期",
-                        key="ordinary_roster_fill_date_start",
+                        key=f"{self.key_prefix}_fill_date_start",
                     )
 
                 with fill_col2:
@@ -138,15 +142,21 @@ class OrdinaryMilitiaRosterPage:
                         value=(
                             None
                             if reset_filters
-                            else st.session_state.get("ordinary_roster_fill_date_end")
+                            else st.session_state.get(
+                                f"{self.key_prefix}_fill_date_end"
+                            )
                         ),
                         help="选择填报时间结束日期",
-                        key="ordinary_roster_fill_date_end",
+                        key=f"{self.key_prefix}_fill_date_end",
                     )
 
             with col5:
                 # 重置按钮
-                if st.button("🔄 清空筛选", help="清空所有筛选条件"):
+                if st.button(
+                    "🔄 清空筛选",
+                    help="清空所有筛选条件",
+                    key=f"{self.key_prefix}_clear_filters",
+                ):
                     st.session_state.reset_filters = True
                     st.session_state.selected_ordinary_militia_rosters = []
                     st.session_state.table_reset_counter = (
@@ -209,7 +219,9 @@ class OrdinaryMilitiaRosterPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
         with col1:
-            if st.button("➕ 新增", type="primary"):
+            if st.button(
+                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_empty"
+            ):
                 self._show_add_roster_dialog()
 
         with col2:
@@ -222,7 +234,7 @@ class OrdinaryMilitiaRosterPage:
             st.button("🗑️ 删除", disabled=True, help="无数据可删除")
 
         with col5:
-            if st.button("🔄 重置"):
+            if st.button("🔄 重置", key=f"{self.key_prefix}_reset_btn_empty"):
                 st.session_state.reset_filters = True
                 st.session_state.selected_ordinary_militia_rosters = []
                 st.session_state.table_reset_counter = (
@@ -253,33 +265,47 @@ class OrdinaryMilitiaRosterPage:
         # 构建操作按钮区域 - 6列统一风格
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
         with col1:
-            if st.button("➕ 新增", type="primary"):
+            if st.button(
+                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+            ):
                 self._show_add_roster_dialog()
 
         # 检查是否有选中项
         selected_count = len(st.session_state.selected_ordinary_militia_rosters)
 
         with col2:
-            if st.button("👁️ 查看", disabled=selected_count != 1):
+            if st.button(
+                "👁️ 查看",
+                disabled=selected_count != 1,
+                key=f"{self.key_prefix}_view_btn",
+            ):
                 if selected_count == 1:
                     self._show_view_roster_dialog(
                         st.session_state.selected_ordinary_militia_rosters[0]
                     )
 
         with col3:
-            if st.button("✏️ 编辑", disabled=selected_count != 1):
+            if st.button(
+                "✏️ 编辑",
+                disabled=selected_count != 1,
+                key=f"{self.key_prefix}_edit_btn",
+            ):
                 if selected_count == 1:
                     self._show_edit_roster_dialog(
                         st.session_state.selected_ordinary_militia_rosters[0]
                     )
 
         with col4:
-            if st.button("🗑️ 删除", disabled=selected_count == 0):
+            if st.button(
+                "🗑️ 删除",
+                disabled=selected_count == 0,
+                key=f"{self.key_prefix}_delete_btn",
+            ):
                 if selected_count > 0:
                     self._show_delete_confirmation()
 
         with col5:
-            if st.button("🔄 重置"):
+            if st.button("🔄 重置", key=f"{self.key_prefix}_reset_btn_table"):
                 st.session_state.selected_ordinary_militia_rosters = []
                 st.session_state.table_reset_counter = (
                     st.session_state.get("table_reset_counter", 0) + 1
@@ -355,7 +381,7 @@ class OrdinaryMilitiaRosterPage:
                 ),
                 "ID": None,  # 隐藏ID列
             },
-            key=f"ordinary_roster_table_{st.session_state.get('table_reset_counter', 0)}",
+            key=f"{self.key_prefix}_table_{st.session_state.get('table_reset_counter', 0)}",
         )
 
         # 处理选中状态变化
@@ -407,31 +433,47 @@ class OrdinaryMilitiaRosterPage:
                 # 操作按钮
                 col_btn1, col_btn2, col_btn3 = st.columns(3)
                 with col_btn1:
-                    if st.button(f"查看_{roster.id}", key=f"view_{roster.id}"):
+                    if st.button(
+                        f"查看_{roster.id}", key=f"{self.key_prefix}_view_{roster.id}"
+                    ):
                         self._show_view_roster_dialog(roster.id)
                 with col_btn2:
-                    if st.button(f"编辑_{roster.id}", key=f"edit_{roster.id}"):
+                    if st.button(
+                        f"编辑_{roster.id}", key=f"{self.key_prefix}_edit_{roster.id}"
+                    ):
                         self._show_edit_roster_dialog(roster.id)
                 with col_btn3:
-                    if st.button(f"删除_{roster.id}", key=f"delete_{roster.id}"):
+                    if st.button(
+                        f"删除_{roster.id}", key=f"{self.key_prefix}_delete_{roster.id}"
+                    ):
                         self._show_single_delete_confirmation(roster.id)
 
     @st.dialog("新增普通民兵", width="large")
     def _show_add_roster_dialog(self):
         """显示新增花名册对话框"""
         try:
-            with st.form("add_ordinary_roster_form"):
+            with st.form(f"{self.key_prefix}_add_form"):
                 # 基本信息
                 st.subheader("基本信息")
                 col1, col2 = st.columns(2)
 
                 with col1:
-                    name = st.text_input("姓名 *", placeholder="请输入姓名")
+                    name = st.text_input(
+                        "姓名 *",
+                        placeholder="请输入姓名",
+                        key=f"{self.key_prefix}_add_name",
+                    )
                     name_error_placeholder = st.empty()  # 错误占位符
 
-                    position = st.text_input("职务", placeholder="请输入职务")
+                    position = st.text_input(
+                        "职务",
+                        placeholder="请输入职务",
+                        key=f"{self.key_prefix}_add_position",
+                    )
                     id_number = st.text_input(
-                        "身份证号", placeholder="请输入18位身份证号"
+                        "身份证号",
+                        placeholder="请输入18位身份证号",
+                        key=f"{self.key_prefix}_add_id_number",
                     )
                     id_number_error_placeholder = st.empty()  # 错误占位符
 
@@ -455,9 +497,14 @@ class OrdinaryMilitiaRosterPage:
                     )
 
                 with col2:
-                    gender = st.selectbox("性别", ["", "男", "女"])
+                    gender = st.selectbox(
+                        "性别", ["", "男", "女"], key=f"{self.key_prefix}_add_gender"
+                    )
                     birth_date = st.date_input(
-                        "出生年月", value=None, help="请选择出生日期"
+                        "出生年月",
+                        value=None,
+                        help="请选择出生日期",
+                        key=f"{self.key_prefix}_add_birth_date",
                     )
                     ethnicity = st.selectbox(
                         "民族",
@@ -503,30 +550,52 @@ class OrdinaryMilitiaRosterPage:
                 col3, col4 = st.columns(2)
 
                 with col3:
-                    work_unit = st.text_input("工作单位", placeholder="请输入工作单位")
+                    work_unit = st.text_input(
+                        "工作单位",
+                        placeholder="请输入工作单位",
+                        key=f"{self.key_prefix}_add_work_unit",
+                    )
                     work_position = st.text_input(
-                        "工作职务", placeholder="请输入工作职务"
+                        "工作职务",
+                        placeholder="请输入工作职务",
+                        key=f"{self.key_prefix}_add_work_position",
                     )
 
                 with col4:
                     contact_phone = st.text_input(
-                        "联系电话", placeholder="请输入联系电话"
+                        "联系电话",
+                        placeholder="请输入联系电话",
+                        key=f"{self.key_prefix}_add_contact_phone",
                     )
-                    address = st.text_area("家庭住址", placeholder="请输入家庭住址")
+                    address = st.text_area(
+                        "家庭住址",
+                        placeholder="请输入家庭住址",
+                        key=f"{self.key_prefix}_add_address",
+                    )
 
                 # 特殊身份信息
                 st.subheader("特殊身份")
                 col5, col6 = st.columns(2)
 
                 with col5:
-                    is_veteran = st.checkbox("是否为退役军人")
+                    is_veteran = st.checkbox(
+                        "是否为退役军人", key=f"{self.key_prefix}_add_is_veteran"
+                    )
                     if is_veteran:
                         military_branch = st.text_input(
-                            "原服役部队", placeholder="请输入原服役部队"
+                            "原服役部队",
+                            placeholder="请输入原服役部队",
+                            key=f"{self.key_prefix}_add_military_branch",
                         )
-                        discharge_date = st.date_input("退役时间", value=None)
+                        discharge_date = st.date_input(
+                            "退役时间",
+                            value=None,
+                            key=f"{self.key_prefix}_add_discharge_date",
+                        )
                         military_rank = st.text_input(
-                            "退役时军衔", placeholder="请输入退役时军衔"
+                            "退役时军衔",
+                            placeholder="请输入退役时军衔",
+                            key=f"{self.key_prefix}_add_military_rank",
                         )
                     else:
                         military_branch = ""
@@ -534,13 +603,26 @@ class OrdinaryMilitiaRosterPage:
                         military_rank = ""
 
                 with col6:
-                    is_committee_member = st.checkbox("是否为'两委'成员")
+                    is_committee_member = st.checkbox(
+                        "是否为'两委'成员",
+                        key=f"{self.key_prefix}_add_is_committee_member",
+                    )
                     if is_committee_member:
                         committee_position = st.text_input(
-                            "两委职务", placeholder="请输入两委职务"
+                            "两委职务",
+                            placeholder="请输入两委职务",
+                            key=f"{self.key_prefix}_add_committee_position",
                         )
-                        committee_term_start = st.date_input("任职开始时间", value=None)
-                        committee_term_end = st.date_input("任职结束时间", value=None)
+                        committee_term_start = st.date_input(
+                            "任职开始时间",
+                            value=None,
+                            key=f"{self.key_prefix}_add_committee_term_start",
+                        )
+                        committee_term_end = st.date_input(
+                            "任职结束时间",
+                            value=None,
+                            key=f"{self.key_prefix}_add_committee_term_end",
+                        )
                     else:
                         committee_position = ""
                         committee_term_start = None
@@ -551,42 +633,72 @@ class OrdinaryMilitiaRosterPage:
                 col7, col8 = st.columns(2)
 
                 with col7:
-                    county = st.text_input("县（区） *", placeholder="请输入县（区）")
+                    county = st.text_input(
+                        "县（区） *",
+                        placeholder="请输入县（区）",
+                        key=f"{self.key_prefix}_add_county",
+                    )
                     county_error_placeholder = st.empty()  # 错误占位符
-                    town = st.text_input("镇（街道） *", placeholder="请输入镇（街道）")
+                    town = st.text_input(
+                        "镇（街道） *",
+                        placeholder="请输入镇（街道）",
+                        key=f"{self.key_prefix}_add_town",
+                    )
                     town_error_placeholder = st.empty()  # 错误占位符
 
                 with col8:
                     village = st.text_input(
-                        "村（社区） *", placeholder="请输入村（社区）"
+                        "村（社区） *",
+                        placeholder="请输入村（社区）",
+                        key=f"{self.key_prefix}_add_village",
                     )
                     village_error_placeholder = st.empty()  # 错误占位符
-                    fill_date = st.date_input("填报时间", value=datetime.now().date())
+                    fill_date = st.date_input(
+                        "填报时间",
+                        value=datetime.now().date(),
+                        key=f"{self.key_prefix}_add_fill_date",
+                    )
 
                 # 其他信息
                 st.subheader("其他信息")
                 col9, col10 = st.columns(2)
 
                 with col9:
-                    email = st.text_input("电子邮箱", placeholder="请输入电子邮箱")
+                    email = st.text_input(
+                        "电子邮箱",
+                        placeholder="请输入电子邮箱",
+                        key=f"{self.key_prefix}_add_email",
+                    )
                     emergency_contact = st.text_input(
-                        "紧急联系人", placeholder="请输入紧急联系人"
+                        "紧急联系人",
+                        placeholder="请输入紧急联系人",
+                        key=f"{self.key_prefix}_add_emergency_contact",
                     )
 
                 with col10:
                     emergency_phone = st.text_input(
-                        "紧急联系电话", placeholder="请输入紧急联系电话"
+                        "紧急联系电话",
+                        placeholder="请输入紧急联系电话",
+                        key=f"{self.key_prefix}_add_emergency_phone",
                     )
                     uploaded_file = st.file_uploader(
-                        "上传照片", type=["jpg", "jpeg", "png"]
+                        "上传照片",
+                        type=["jpg", "jpeg", "png"],
+                        key=f"{self.key_prefix}_add_upload_photo",
                     )
 
-                remarks = st.text_area("备注", placeholder="请输入备注信息")
+                remarks = st.text_area(
+                    "备注",
+                    placeholder="请输入备注信息",
+                    key=f"{self.key_prefix}_add_remarks",
+                )
 
                 # 提交按钮
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
-                    if st.form_submit_button("保存", type="primary"):
+                    if st.form_submit_button(
+                        "保存", type="primary", key=f"{self.key_prefix}_add_save"
+                    ):
                         # 清除之前的错误信息
                         name_error_placeholder.empty()
                         id_number_error_placeholder.empty()
@@ -711,7 +823,9 @@ class OrdinaryMilitiaRosterPage:
                             st.toast(f"添加失败: {str(e)}", icon="❌")
 
                 with col_submit2:
-                    if st.form_submit_button("取消"):
+                    if st.form_submit_button(
+                        "取消", key=f"{self.key_prefix}_add_cancel"
+                    ):
                         st.rerun()
 
         except Exception as e:
@@ -847,7 +961,7 @@ class OrdinaryMilitiaRosterPage:
 
             st.text_area("备注", value=roster.remarks or "", disabled=True)
 
-            if st.button("关闭"):
+            if st.button("关闭", key=f"{self.key_prefix}_view_close"):
                 st.rerun()
 
         except Exception as e:
@@ -862,7 +976,7 @@ class OrdinaryMilitiaRosterPage:
                 st.error("记录不存在")
                 return
 
-            with st.form("edit_ordinary_roster_form"):
+            with st.form(f"{self.key_prefix}_edit_form"):
                 # 基本信息
                 st.subheader("基本信息")
                 col1, col2 = st.columns(2)
@@ -1155,7 +1269,9 @@ class OrdinaryMilitiaRosterPage:
                 # 提交按钮
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
-                    if st.form_submit_button("保存", type="primary"):
+                    if st.form_submit_button(
+                        "保存", type="primary", key=f"{self.key_prefix}_edit_save"
+                    ):
                         # 清除之前的错误信息
                         name_error_placeholder.empty()
                         id_number_error_placeholder.empty()
@@ -1278,7 +1394,9 @@ class OrdinaryMilitiaRosterPage:
                             st.toast(f"修改失败: {str(e)}", icon="❌")
 
                 with col_submit2:
-                    if st.form_submit_button("取消"):
+                    if st.form_submit_button(
+                        "取消", key=f"{self.key_prefix}_edit_cancel"
+                    ):
                         st.rerun()
 
         except Exception as e:
@@ -1292,7 +1410,9 @@ class OrdinaryMilitiaRosterPage:
 
         col1, col2 = st.columns([1, 1])
         with col1:
-            if st.button("确认删除", type="primary"):
+            if st.button(
+                "确认删除", type="primary", key=f"{self.key_prefix}_confirm_delete"
+            ):
                 try:
                     deleted_count = self.roster_service.delete_multiple_rosters(
                         st.session_state.selected_ordinary_militia_rosters
@@ -1306,7 +1426,7 @@ class OrdinaryMilitiaRosterPage:
                     st.toast(f"删除失败: {str(e)}", icon="❌")
 
         with col2:
-            if st.button("取消"):
+            if st.button("取消", key=f"{self.key_prefix}_cancel_delete"):
                 st.rerun()
 
     @st.dialog("确认删除")
@@ -1321,7 +1441,11 @@ class OrdinaryMilitiaRosterPage:
 
         col1, col2 = st.columns([1, 1])
         with col1:
-            if st.button("确认删除", type="primary"):
+            if st.button(
+                "确认删除",
+                type="primary",
+                key=f"{self.key_prefix}_confirm_delete_single",
+            ):
                 try:
                     success = self.roster_service.delete_roster(roster_id)
                     if success:
@@ -1336,7 +1460,7 @@ class OrdinaryMilitiaRosterPage:
                     st.toast(f"删除失败: {str(e)}", icon="❌")
 
         with col2:
-            if st.button("取消"):
+            if st.button("取消", key=f"{self.key_prefix}_cancel_delete_single"):
                 st.rerun()
 
 

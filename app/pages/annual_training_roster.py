@@ -25,7 +25,6 @@ class AnnualTrainingRosterPage:
 
     def __init__(self):
         self.roster_service = annual_training_roster_service
-        # 为当前页面生成统一的 key 前缀，避免与其它 tabs 内部组件的 key 冲突
         self.key_prefix = "annual_training_roster"
         # 初始化session state
         if "selected_annual_training_rosters" not in st.session_state:
@@ -33,7 +32,7 @@ class AnnualTrainingRosterPage:
 
     def render(self):
         """渲染页面"""
-        st.header("📋 年度参训民兵花名册")
+        st.subheader("年度参训民兵花名册")
 
         try:
             # 筛选器
@@ -65,16 +64,31 @@ class AnnualTrainingRosterPage:
                 self._show_add_roster_dialog()
 
         with col2:
-            st.button("👁️ 查看", disabled=True, help="无数据可查看")
+            st.button(
+                "👁️ 查看",
+                disabled=True,
+                help="无数据可查看",
+                key=f"{self.key_prefix}_view_btn_empty",
+            )
 
         with col3:
-            st.button("✏️ 编辑", disabled=True, help="无数据可编辑")
+            st.button(
+                "✏️ 编辑",
+                disabled=True,
+                help="无数据可编辑",
+                key=f"{self.key_prefix}_edit_btn_empty",
+            )
 
         with col4:
-            st.button("🗑️ 删除", disabled=True, help="无数据可删除")
+            st.button(
+                "🗑️ 删除",
+                disabled=True,
+                help="无数据可删除",
+                key=f"{self.key_prefix}_delete_btn_empty",
+            )
 
         with col5:
-            if st.button("🔄 重置"):
+            if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_empty"):
                 st.session_state.reset_filters = True
                 st.session_state.selected_annual_training_rosters = []
                 # 重置表格计数器，强制重新渲染data_editor
@@ -161,7 +175,7 @@ class AnnualTrainingRosterPage:
             df = pd.DataFrame(df_data)
 
             # 为data_editor创建一个唯一的key，当需要重置时会改变
-            editor_key = f"annual_training_roster_table_{st.session_state.get('table_reset_counter', 0)}"
+            editor_key = f"{self.key_prefix}_table_{st.session_state.get('table_reset_counter', 0)}"
 
             # 使用data_editor显示可编辑表格
             edited_df = st.data_editor(
@@ -304,9 +318,7 @@ class AnnualTrainingRosterPage:
 
             with col1:
                 if st.button(
-                    "➕ 新增",
-                    type="primary",
-                    key=f"{self.key_prefix}_add_btn_table",
+                    "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
                 ):
                     self._show_add_roster_dialog()
 
@@ -435,19 +447,13 @@ class AnnualTrainingRosterPage:
                 with st.expander(f"操作 - {roster.name}"):
                     col1, col2, col3 = st.columns(3)
                     with col1:
-                        if st.button(
-                            "👁️ 查看", key=f"{self.key_prefix}_view_{roster.id}"
-                        ):
+                        if st.button("👁️ 查看", key=f"view_{roster.id}"):
                             self._show_view_dialog(roster.id)
                     with col2:
-                        if st.button(
-                            "✏️ 编辑", key=f"{self.key_prefix}_edit_{roster.id}"
-                        ):
+                        if st.button("✏️ 编辑", key=f"edit_{roster.id}"):
                             self._show_edit_dialog(roster.id)
                     with col3:
-                        if st.button(
-                            "🗑️ 删除", key=f"{self.key_prefix}_delete_{roster.id}"
-                        ):
+                        if st.button("🗑️ 删除", key=f"delete_{roster.id}"):
                             # 临时存储要删除的记录
                             st.session_state.selected_annual_training_rosters = [
                                 roster.id
@@ -513,7 +519,7 @@ class AnnualTrainingRosterPage:
         if "add_annual_training_roster_form_data" not in st.session_state:
             st.session_state.add_annual_training_roster_form_data = {}
 
-        with st.form("add_annual_training_roster_form", clear_on_submit=False):
+        with st.form(f"{self.key_prefix}_add_form", clear_on_submit=False):
             st.subheader("新增年度参训民兵花名册")
 
             # 基本信息
@@ -1156,7 +1162,7 @@ class AnnualTrainingRosterPage:
             if edit_form_key not in st.session_state:
                 st.session_state[edit_form_key] = {}
 
-            with st.form(f"edit_annual_training_roster_form_{roster_id}"):
+            with st.form(f"{self.key_prefix}_edit_form_{roster_id}"):
                 st.subheader(f"编辑年度参训民兵花名册 - {roster.name}")
 
                 # 基本信息

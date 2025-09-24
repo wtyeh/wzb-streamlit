@@ -58,7 +58,7 @@ class GrassrootsArmedWorkRecordPage:
             week=filters.get("week"),
         )
 
-        st.header(f"📋 {page_title}")
+        st.subheader(f"{page_title}")
 
         self._render_records_list()
 

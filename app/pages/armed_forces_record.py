@@ -32,6 +32,8 @@ class ArmedForcesRecordPage:
 
     def __init__(self):
         self.record_service = armed_forces_record_service
+        # 页面级组件 key 前缀以避免与其它标签页冲突
+        self.key_prefix = "armed_forces_record"
         # 初始化session state
         if "selected_armed_forces_records" not in st.session_state:
             st.session_state.selected_armed_forces_records = []
@@ -54,7 +56,7 @@ class ArmedForcesRecordPage:
 
     def render(self):
         """渲染武装要事记录本页面"""
-        st.header("🔒 武装要事记录本")
+        st.subheader("武装要事记录本")
 
         self._render_records_list()
 
@@ -66,7 +68,11 @@ class ArmedForcesRecordPage:
 
             if not registers:
                 st.info('暂无武装要事记录数据，请点击"新增"按钮添加数据')
-                if st.button("➕ 新增记录", type="primary"):
+                if st.button(
+                    "➕ 新增记录",
+                    type="primary",
+                    key=f"{self.key_prefix}_add_btn_empty",
+                ):
                     self._show_add_record_dialog()
                 return
 
@@ -97,28 +103,42 @@ class ArmedForcesRecordPage:
             col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
             with col1:
-                if st.button("➕ 新增", type="primary"):
+                if st.button(
+                    "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+                ):
                     self._show_add_record_dialog()
 
             # 检查是否有选中项（在表格渲染之后）
             selected_count = len(st.session_state.selected_armed_forces_records)
 
             with col2:
-                if st.button("�️ 查看", disabled=selected_count != 1):
+                if st.button(
+                    "�️ 查看",
+                    disabled=selected_count != 1,
+                    key=f"{self.key_prefix}_view_btn_table",
+                ):
                     if selected_count == 1:
                         self._show_view_record_dialog(
                             st.session_state.selected_armed_forces_records[0].id
                         )
 
             with col3:
-                if st.button("✏️ 编辑", disabled=selected_count != 1):
+                if st.button(
+                    "✏️ 编辑",
+                    disabled=selected_count != 1,
+                    key=f"{self.key_prefix}_edit_btn_table",
+                ):
                     if selected_count == 1:
                         self._show_edit_record_dialog(
                             st.session_state.selected_armed_forces_records[0].id
                         )
 
             with col4:
-                if st.button("🗑️ 删除", disabled=selected_count == 0):
+                if st.button(
+                    "🗑️ 删除",
+                    disabled=selected_count == 0,
+                    key=f"{self.key_prefix}_delete_btn_table",
+                ):
                     if selected_count > 0:
                         if selected_count == 1:
                             self._show_single_delete_confirmation(
@@ -128,7 +148,7 @@ class ArmedForcesRecordPage:
                             self._show_delete_confirmation()
 
             with col5:
-                if st.button("🔄 重置"):
+                if st.button("🔄 重置", key=f"{self.key_prefix}_reset_btn_table"):
                     st.session_state.selected_armed_forces_records = []
                     st.session_state.table_reset_counter = (
                         st.session_state.get("table_reset_counter", 0) + 1
@@ -258,7 +278,7 @@ class ArmedForcesRecordPage:
                 hide_index=True,
                 on_select="rerun",
                 selection_mode="multi-row",
-                key=f"armed_forces_records_table_{reset_counter}",
+                key=f"{self.key_prefix}_table_{reset_counter}",
                 column_config={
                     "序号": st.column_config.NumberColumn("序号", width="small"),
                     "ID": None,  # 隐藏ID列
@@ -285,15 +305,27 @@ class ArmedForcesRecordPage:
         col1, col2, col3 = st.columns(3)
 
         with col1:
-            if st.button("📝 批量编辑", use_container_width=True):
+            if st.button(
+                "📝 批量编辑",
+                use_container_width=True,
+                key=f"{self.key_prefix}_batch_edit_btn",
+            ):
                 st.info("批量编辑功能开发中...")
 
         with col2:
-            if st.button("🗑️ 批量删除", use_container_width=True):
+            if st.button(
+                "🗑️ 批量删除",
+                use_container_width=True,
+                key=f"{self.key_prefix}_batch_delete_btn",
+            ):
                 self._batch_delete_records()
 
         with col3:
-            if st.button("📤 导出选中", use_container_width=True):
+            if st.button(
+                "📤 导出选中",
+                use_container_width=True,
+                key=f"{self.key_prefix}_batch_export_btn",
+            ):
                 self._export_selected_records()
 
         # 显示选中记录的详细操作
@@ -302,15 +334,21 @@ class ArmedForcesRecordPage:
                 col1, col2, col3 = st.columns(3)
 
                 with col1:
-                    if st.button(f"📝 编辑", key=f"edit_selected_{record.id}"):
+                    if st.button(
+                        f"📝 编辑", key=f"{self.key_prefix}_edit_selected_{record.id}"
+                    ):
                         self._show_edit_record_dialog_hyperlink(record.id)
 
                 with col2:
-                    if st.button(f"📋 详情", key=f"detail_selected_{record.id}"):
+                    if st.button(
+                        f"📋 详情", key=f"{self.key_prefix}_detail_selected_{record.id}"
+                    ):
                         self._show_record_detail_dialog(record)
 
                 with col3:
-                    if st.button(f"🗑️ 删除", key=f"delete_selected_{record.id}"):
+                    if st.button(
+                        f"🗑️ 删除", key=f"{self.key_prefix}_delete_selected_{record.id}"
+                    ):
                         self._delete_record(record.id)
 
     @st.dialog("新增武装要事记录", width="large")
@@ -475,7 +513,9 @@ class ArmedForcesRecordPage:
             # 提交按钮
             col_submit1, col_submit2 = st.columns([1, 1])
             with col_submit1:
-                if st.button("保存", type="primary", key="save_add_record"):
+                if st.button(
+                    "保存", type="primary", key=f"{self.key_prefix}_save_add_record"
+                ):
                     # 清除之前的错误消息
                     name_error_placeholder.empty()
 
@@ -575,7 +615,7 @@ class ArmedForcesRecordPage:
                         st.toast(f"❌ 创建失败：{str(e)}", icon="❌")
 
             with col_submit2:
-                if st.button("取消", key="cancel_add_record"):
+                if st.button("取消", key=f"{self.key_prefix}_cancel_add_record"):
                     st.rerun()
 
         except Exception as e:
@@ -729,7 +769,7 @@ class ArmedForcesRecordPage:
                     "星期几",
                     value=day_of_week,
                     disabled=True,
-                    key=f"edit_day_of_week_{record_id}",
+                    key=f"{self.key_prefix}_edit_day_of_week_{record_id}",
                     help="根据选择的日期自动计算",
                 )
                 occurrence_time_input = st.time_input(
@@ -809,7 +849,7 @@ class ArmedForcesRecordPage:
             # 简要经过（使用富文本编辑器）
             st.subheader("简要经过")
             brief_process = ChineseQuillEditor.render_editor(
-                key="edit_record_brief_process",
+                key=f"{self.key_prefix}_edit_record_brief_process",
                 placeholder="请输入简要经过...",
                 value=record.brief_process or "",
             )
@@ -878,7 +918,7 @@ class ArmedForcesRecordPage:
                         # 为每个附件添加删除复选框
                         is_marked_for_deletion = st.checkbox(
                             "🗑️ 删除",
-                            key=f"delete_attachment_{record_id}_{i}",
+                            key=f"{self.key_prefix}_delete_attachment_{record_id}_{i}",
                             help=f"勾选后点击保存将删除 {filename}",
                         )
 
@@ -900,7 +940,7 @@ class ArmedForcesRecordPage:
                 "选择相关图片、文档等佐证资料",
                 accept_multiple_files=True,
                 type=["png", "jpg", "jpeg", "gif", "pdf", "doc", "docx", "txt"],
-                key="edit_attachments",
+                key=f"{self.key_prefix}_edit_attachments",
                 help="支持上传图片、PDF、Word文档、文本文件等",
             )
 
@@ -911,11 +951,13 @@ class ArmedForcesRecordPage:
                     "💾 保存修改",
                     type="primary",
                     use_container_width=True,
-                    key="save_edit_record",
+                    key=f"{self.key_prefix}_save_edit_record",
                 )
             with col_submit2:
                 cancel_edit = st.button(
-                    "❌ 取消", use_container_width=True, key="cancel_edit_record"
+                    "❌ 取消",
+                    use_container_width=True,
+                    key=f"{self.key_prefix}_cancel_edit_record",
                 )
 
             if cancel_edit:
@@ -1311,120 +1353,6 @@ class ArmedForcesRecordPage:
 
         except Exception as e:
             st.error(f"导出选中记录时发生错误: {str(e)}")
-
-    def _render_statistics(self):
-        """渲染统计分析页面"""
-        st.header("📊 统计分析")
-
-        try:
-            stats = self.record_service.get_statistics()
-
-            # 基础统计信息
-            col1, col2, col3 = st.columns(3)
-
-            with col1:
-                st.metric("总记录数", stats["total_records"])
-
-            with col2:
-                monthly_stats = stats.get("monthly_statistics", {})
-                current_month = datetime.now().strftime("%Y-%m")
-                current_month_count = monthly_stats.get(current_month, 0)
-                st.metric("本月记录", current_month_count)
-
-            with col3:
-                location_stats = stats.get("location_statistics", {})
-                location_count = len(location_stats)
-                st.metric("涉及地点", location_count)
-
-            # 月度统计图表
-            if monthly_stats:
-                st.subheader("📈 月度记录统计")
-                if PANDAS_AVAILABLE:
-                    months = list(monthly_stats.keys())
-                    counts = list(monthly_stats.values())
-
-                    df_monthly = pd.DataFrame({"月份": months, "记录数": counts})
-
-                    st.bar_chart(df_monthly.set_index("月份"))
-                else:
-                    for month, count in monthly_stats.items():
-                        st.write(f"{month}: {count} 条记录")
-
-            # 地点统计
-            if location_stats:
-                st.subheader("📍 地点分布统计")
-                if PANDAS_AVAILABLE:
-                    locations = list(location_stats.keys())
-                    counts = list(location_stats.values())
-
-                    df_location = pd.DataFrame({"地点": locations, "记录数": counts})
-
-                    # 显示前10个地点
-                    df_top10 = df_location.nlargest(10, "记录数")
-                    st.bar_chart(df_top10.set_index("地点"))
-                else:
-                    for location, count in sorted(
-                        location_stats.items(), key=lambda x: x[1], reverse=True
-                    )[:10]:
-                        st.write(f"{location}: {count} 条记录")
-
-        except Exception as e:
-            st.error(f"加载统计数据时发生错误: {str(e)}")
-
-    def _show_batch_statistics(self):
-        """显示批量统计信息"""
-        try:
-            with st.expander("📊 批量统计信息", expanded=True):
-                stats = self.record_service.get_statistics()
-
-                st.write("**基础统计**")
-                st.write(f"- 总记录数: {stats['total_records']} 条")
-
-                monthly_stats = stats.get("monthly_statistics", {})
-                if monthly_stats:
-                    st.write(
-                        f"- 最活跃月份: {max(monthly_stats.items(), key=lambda x: x[1])[0]}"
-                    )
-                    st.write(f"- 统计月份数: {len(monthly_stats)} 个月")
-
-                location_stats = stats.get("location_statistics", {})
-                if location_stats:
-                    st.write(f"- 涉及地点数: {len(location_stats)} 个")
-                    st.write(
-                        f"- 最多记录地点: {max(location_stats.items(), key=lambda x: x[1])[0]}"
-                    )
-
-        except Exception as e:
-            st.error(f"获取批量统计信息时发生错误: {str(e)}")
-
-    def _render_system_settings(self):
-        """渲染系统设置页面"""
-        st.header("⚙️ 系统设置")
-
-        st.subheader("📋 武装要事记录本管理")
-
-        # 数据管理
-        with st.expander("🗄️ 数据管理", expanded=False):
-            st.write("**数据清理**")
-            if st.button("🧹 清理空记录", help="清理没有必要信息的记录"):
-                st.info("数据清理功能开发中...")
-
-            st.write("**数据备份**")
-            if st.button("💾 备份数据", help="备份所有武装要事记录数据"):
-                st.info("数据备份功能开发中...")
-
-        # 系统信息
-        with st.expander("ℹ️ 系统信息", expanded=False):
-            try:
-                stats = self.record_service.get_statistics()
-                st.write(f"**数据库状态**: 正常")
-                st.write(f"**总记录数**: {stats['total_records']} 条")
-                st.write(f"**功能版本**: v1.0.0")
-                st.write(
-                    f"**最后更新**: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"
-                )
-            except Exception as e:
-                st.error(f"获取系统信息时发生错误: {str(e)}")
 
     # 创建页面实例
     def _display_validation_errors(self, validation_errors, error_placeholders):

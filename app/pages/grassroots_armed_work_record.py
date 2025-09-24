@@ -28,6 +28,8 @@ class GrassrootsArmedWorkRecordPage:
 
     def __init__(self):
         self.record_service = grassroots_armed_work_record_service
+        # 页面级组件 key 前缀，防止与其它标签页冲突
+        self.key_prefix = "grassroots_armed_work_record"
         # 初始化session state
         if "selected_grassroots_armed_work_records" not in st.session_state:
             st.session_state.selected_grassroots_armed_work_records = []
@@ -58,7 +60,7 @@ class GrassrootsArmedWorkRecordPage:
             week=filters.get("week"),
         )
 
-        st.header(f"📋 {page_title}")
+        st.subheader(f"{page_title}")
 
         self._render_records_list()
 
@@ -134,7 +136,9 @@ class GrassrootsArmedWorkRecordPage:
             col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 2, 1])
 
             with col1:
-                if st.button("➕ 新增", type="primary"):
+                if st.button(
+                    "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+                ):
                     self._show_add_record_dialog()
 
             # 获取选中记录数量
@@ -143,7 +147,11 @@ class GrassrootsArmedWorkRecordPage:
             )
 
             with col2:
-                if st.button("👁️ 查看", disabled=selected_count != 1):
+                if st.button(
+                    "👁️ 查看",
+                    disabled=selected_count != 1,
+                    key=f"{self.key_prefix}_view_btn_table",
+                ):
                     if selected_count == 1:
                         record_id = (
                             st.session_state.selected_grassroots_armed_work_records[
@@ -153,7 +161,11 @@ class GrassrootsArmedWorkRecordPage:
                         self._show_view_record_dialog(record_id)
 
             with col3:
-                if st.button("✏️ 编辑", disabled=selected_count != 1):
+                if st.button(
+                    "✏️ 编辑",
+                    disabled=selected_count != 1,
+                    key=f"{self.key_prefix}_edit_btn_table",
+                ):
                     if selected_count == 1:
                         record_id = (
                             st.session_state.selected_grassroots_armed_work_records[
@@ -163,7 +175,11 @@ class GrassrootsArmedWorkRecordPage:
                         self._show_edit_record_dialog(record_id)
 
             with col4:
-                if st.button("🗑️ 删除", disabled=selected_count == 0):
+                if st.button(
+                    "🗑️ 删除",
+                    disabled=selected_count == 0,
+                    key=f"{self.key_prefix}_delete_btn_table",
+                ):
                     if selected_count > 0:
                         self._show_delete_confirmation()
 
@@ -186,7 +202,10 @@ class GrassrootsArmedWorkRecordPage:
                     str(year) for year in range(current_year - 5, current_year + 1)
                 ]
                 st.selectbox(
-                    "年份", options=year_options, index=0, key="filter_year_grassroots"
+                    "年份",
+                    options=year_options,
+                    index=0,
+                    key=f"{self.key_prefix}_filter_year",
                 )
 
             with col2:
@@ -196,7 +215,7 @@ class GrassrootsArmedWorkRecordPage:
                     "月份",
                     options=month_options,
                     index=0,
-                    key="filter_month_grassroots",
+                    key=f"{self.key_prefix}_filter_month",
                 )
 
             with col3:
@@ -206,7 +225,7 @@ class GrassrootsArmedWorkRecordPage:
                     "第几周",
                     options=week_options,
                     index=0,
-                    key="filter_week_grassroots",
+                    key=f"{self.key_prefix}_filter_week",
                 )
 
             with col4:
@@ -214,18 +233,18 @@ class GrassrootsArmedWorkRecordPage:
                 st.text_input(
                     "填报人",
                     placeholder="输入填报人姓名筛选",
-                    key="filter_reporter_grassroots",
+                    key=f"{self.key_prefix}_filter_reporter",
                 )
 
             with col5:
                 # 重置按钮
-                if st.button("🔄 重置筛选"):
+                if st.button("🔄 重置筛选", key=f"{self.key_prefix}_reset_filters"):
                     # 清除所有筛选条件
                     for key in [
-                        "filter_year_grassroots",
-                        "filter_month_grassroots",
-                        "filter_week_grassroots",
-                        "filter_reporter_grassroots",
+                        f"{self.key_prefix}_filter_year",
+                        f"{self.key_prefix}_filter_month",
+                        f"{self.key_prefix}_filter_week",
+                        f"{self.key_prefix}_filter_reporter",
                     ]:
                         if key in st.session_state:
                             del st.session_state[key]
@@ -305,7 +324,7 @@ class GrassrootsArmedWorkRecordPage:
             hide_index=True,
             on_select="rerun",
             selection_mode="multi-row",
-            key=f"grassroots_table",
+            key=f"{self.key_prefix}_table",
         )
 
         # 更新选中记录
@@ -386,7 +405,11 @@ class GrassrootsArmedWorkRecordPage:
                     "现有人数", min_value=0, value=0, step=1, key="add_director_current"
                 )
                 director_leave_days = st.number_input(
-                    "请假天数", min_value=0, value=0, step=1, key="add_director_leave_days"
+                    "请假天数",
+                    min_value=0,
+                    value=0,
+                    step=1,
+                    key="add_director_leave_days",
                 )
             with cadre_col2:
                 st.markdown("**副部长**")
@@ -420,7 +443,11 @@ class GrassrootsArmedWorkRecordPage:
                     "现有人数", min_value=0, value=0, step=1, key="add_officer_current"
                 )
                 officer_leave_days = st.number_input(
-                    "请假天数", min_value=0, value=0, step=1, key="add_officer_leave_days"
+                    "请假天数",
+                    min_value=0,
+                    value=0,
+                    step=1,
+                    key="add_officer_leave_days",
                 )
 
             # 基层民兵分队情况
@@ -452,7 +479,9 @@ class GrassrootsArmedWorkRecordPage:
                 )
                 # 计算应急分队在位率
                 if emergency_team_quota > 0:
-                    emergency_rate = f"{(emergency_team_current / emergency_team_quota * 100):.1f}%"
+                    emergency_rate = (
+                        f"{(emergency_team_current / emergency_team_quota * 100):.1f}%"
+                    )
                 else:
                     emergency_rate = "0.0%"
                 st.metric("在位率", emergency_rate)
@@ -478,7 +507,9 @@ class GrassrootsArmedWorkRecordPage:
                 )
                 # 计算支援分队在位率
                 if support_team_quota > 0:
-                    support_rate = f"{(support_team_current / support_team_quota * 100):.1f}%"
+                    support_rate = (
+                        f"{(support_team_current / support_team_quota * 100):.1f}%"
+                    )
                 else:
                     support_rate = "0.0%"
                 st.metric("在位率", support_rate)

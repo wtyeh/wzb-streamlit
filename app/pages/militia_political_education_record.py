@@ -33,10 +33,12 @@ class MilitiaPoliticalEducationRecordPage:
         # 初始化session state
         if "selected_militia_political_education_records" not in st.session_state:
             st.session_state.selected_militia_political_education_records = []
+        # 页面级 key 前缀
+        self.key_prefix = "militia_political_education_record"
 
     def render(self):
         """渲染页面"""
-        st.header("📚 民兵政治教育记录本")
+        st.subheader("民兵政治教育记录本")
 
         try:
             # 筛选器
@@ -44,17 +46,15 @@ class MilitiaPoliticalEducationRecordPage:
 
             # 加载数据
             lesson_name_keyword = st.session_state.get(
-                "political_education_lesson_name_filter"
+                f"{self.key_prefix}_lesson_name_filter"
             )
             instructor_keyword = st.session_state.get(
-                "political_education_instructor_filter"
+                f"{self.key_prefix}_instructor_filter"
             )
             lesson_date_start = st.session_state.get(
-                "political_education_lesson_date_start"
+                f"{self.key_prefix}_lesson_date_start"
             )
-            lesson_date_end = st.session_state.get(
-                "political_education_lesson_date_end"
-            )
+            lesson_date_end = st.session_state.get(f"{self.key_prefix}_lesson_date_end")
 
             records = self.record_service.get_records_by_filters(
                 lesson_name_keyword,
@@ -93,7 +93,7 @@ class MilitiaPoliticalEducationRecordPage:
                         )
                     ),
                     placeholder="输入关键字搜索",
-                    key="political_education_lesson_name_filter",
+                    key=f"{self.key_prefix}_lesson_name_filter",
                 )
 
             with col2:
@@ -107,7 +107,7 @@ class MilitiaPoliticalEducationRecordPage:
                         )
                     ),
                     placeholder="输入关键字搜索",
-                    key="political_education_instructor_filter",
+                    key=f"{self.key_prefix}_instructor_filter",
                 )
 
             with col3:
@@ -123,7 +123,7 @@ class MilitiaPoliticalEducationRecordPage:
                             )
                         ),
                         help="选择授课时间起始日期",
-                        key="political_education_lesson_date_start",
+                        key=f"{self.key_prefix}_lesson_date_start",
                     )
                 with date_col2:
                     lesson_date_end = st.date_input(
@@ -136,7 +136,7 @@ class MilitiaPoliticalEducationRecordPage:
                             )
                         ),
                         help="选择授课时间结束日期",
-                        key="political_education_lesson_date_end",
+                        key=f"{self.key_prefix}_lesson_date_end",
                     )
 
             with col4:
@@ -147,7 +147,9 @@ class MilitiaPoliticalEducationRecordPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
         with col1:
-            if st.button("➕ 新增", type="primary"):
+            if st.button(
+                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_empty"
+            ):
                 self._show_add_record_dialog()
 
         with col2:
@@ -160,7 +162,7 @@ class MilitiaPoliticalEducationRecordPage:
             st.button("🗑️ 删除", disabled=True, help="无数据可删除")
 
         with col5:
-            if st.button("🔄 重置"):
+            if st.button("🔄 重置", key=f"{self.key_prefix}_reset_btn_empty"):
                 # 清空已选择的行
                 st.session_state.selected_militia_political_education_records = []
                 # 设置重置筛选条件标志
@@ -194,7 +196,9 @@ class MilitiaPoliticalEducationRecordPage:
         # 构建操作按钮区域 - 6列统一风格
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
         with col1:
-            if st.button("➕ 新增", type="primary"):
+            if st.button(
+                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+            ):
                 self._show_add_record_dialog()
 
         # 检查是否有选中项
@@ -203,26 +207,38 @@ class MilitiaPoliticalEducationRecordPage:
         )
 
         with col2:
-            if st.button("👁️ 查看", disabled=selected_count != 1):
+            if st.button(
+                "👁️ 查看",
+                disabled=selected_count != 1,
+                key=f"{self.key_prefix}_view_btn",
+            ):
                 if selected_count == 1:
                     self._show_view_record_dialog(
                         st.session_state.selected_militia_political_education_records[0]
                     )
 
         with col3:
-            if st.button("✏️ 编辑", disabled=selected_count != 1):
+            if st.button(
+                "✏️ 编辑",
+                disabled=selected_count != 1,
+                key=f"{self.key_prefix}_edit_btn",
+            ):
                 if selected_count == 1:
                     self._show_edit_record_dialog(
                         st.session_state.selected_militia_political_education_records[0]
                     )
 
         with col4:
-            if st.button("🗑️ 删除", disabled=selected_count == 0):
+            if st.button(
+                "🗑️ 删除",
+                disabled=selected_count == 0,
+                key=f"{self.key_prefix}_delete_btn",
+            ):
                 if selected_count > 0:
                     self._show_delete_confirmation()
 
         with col5:
-            if st.button("🔄 重置"):
+            if st.button("🔄 重置", key=f"{self.key_prefix}_reset_btn_table"):
                 # 清空已选择的行
                 st.session_state.selected_militia_political_education_records = []
                 # 设置重置筛选条件标志
@@ -268,7 +284,9 @@ class MilitiaPoliticalEducationRecordPage:
         df = pd.DataFrame(table_data)
 
         # 为data_editor创建一个唯一的key，当需要重置时会改变
-        editor_key = f"political_education_record_table_{st.session_state.get('table_reset_counter', 0)}"
+        editor_key = (
+            f"{self.key_prefix}_table_{st.session_state.get('table_reset_counter', 0)}"
+        )
 
         # 使用data_editor显示可编辑表格
         edited_df = st.data_editor(
@@ -378,12 +396,16 @@ class MilitiaPoliticalEducationRecordPage:
 
             with col1:
                 lesson_name = st.text_input(
-                    "授课名称 *", placeholder="请输入授课名称", key="add_lesson_name"
+                    "授课名称 *",
+                    placeholder="请输入授课名称",
+                    key=f"{self.key_prefix}_add_lesson_name",
                 )
                 lesson_name_error_placeholder = st.empty()
 
                 instructor = st.text_input(
-                    "授课人 *", placeholder="请输入授课人", key="add_instructor"
+                    "授课人 *",
+                    placeholder="请输入授课人",
+                    key=f"{self.key_prefix}_add_instructor",
                 )
                 instructor_error_placeholder = st.empty()
 
@@ -391,7 +413,7 @@ class MilitiaPoliticalEducationRecordPage:
                     "授课时间 *",
                     value=datetime.now().date(),
                     help="请选择授课时间",
-                    key="add_lesson_date",
+                    key=f"{self.key_prefix}_add_lesson_date",
                 )
                 lesson_date_error_placeholder = st.empty()
 
@@ -399,14 +421,14 @@ class MilitiaPoliticalEducationRecordPage:
                 lesson_location = st.text_input(
                     "授课地点 *",
                     placeholder="请输入授课地点",
-                    key="add_lesson_location",
+                    key=f"{self.key_prefix}_add_lesson_location",
                 )
                 lesson_location_error_placeholder = st.empty()
 
                 participating_unit = st.text_input(
                     "参加单位 *",
                     placeholder="请输入参加单位",
-                    key="add_participating_unit",
+                    key=f"{self.key_prefix}_add_participating_unit",
                 )
                 participating_unit_error_placeholder = st.empty()
 
@@ -416,25 +438,32 @@ class MilitiaPoliticalEducationRecordPage:
                     value=1,
                     step=1,
                     help="请输入参加人数",
-                    key="add_participant_count",
+                    key=f"{self.key_prefix}_add_participant_count",
                 )
 
             # 备注
             remarks = st.text_area(
-                "备注", placeholder="请输入备注信息", key="add_remarks"
+                "备注",
+                placeholder="请输入备注信息",
+                key=f"{self.key_prefix}_add_remarks",
             )
 
             # 主要内容编辑器
             st.subheader("主要内容")
             main_content = ChineseQuillEditor.render_editor(
-                key="add_main_content_quill", value=""
+                key=f"{self.key_prefix}_add_main_content_quill", value=""
             )
 
             # 操作按钮区域（最后显示）
             st.markdown("---")  # 分隔线
             col_submit1, col_submit2 = st.columns([1, 1])
             with col_submit1:
-                if st.button("保存", type="primary", use_container_width=True):
+                if st.button(
+                    "保存",
+                    type="primary",
+                    use_container_width=True,
+                    key=f"{self.key_prefix}_add_save",
+                ):
                     # 清除之前的错误信息
                     lesson_name_error_placeholder.empty()
                     instructor_error_placeholder.empty()
@@ -509,7 +538,11 @@ class MilitiaPoliticalEducationRecordPage:
                         st.toast(f"添加失败: {str(e)}", icon="❌")
 
             with col_submit2:
-                if st.button("取消", use_container_width=True):
+                if st.button(
+                    "取消",
+                    use_container_width=True,
+                    key=f"{self.key_prefix}_add_cancel",
+                ):
                     st.rerun()
 
         except Exception as e:
@@ -558,7 +591,7 @@ class MilitiaPoliticalEducationRecordPage:
             st.subheader("备注")
             st.text_area("备注", value=record.remarks or "", disabled=True)
 
-            if st.button("关闭"):
+            if st.button("关闭", key=f"{self.key_prefix}_view_close"):
                 st.rerun()
 
         except Exception as e:
@@ -582,7 +615,7 @@ class MilitiaPoliticalEducationRecordPage:
                     "授课名称 *",
                     value=record.lesson_name or "",
                     placeholder="请输入授课名称",
-                    key=f"edit_lesson_name_{record_id}",
+                    key=f"{self.key_prefix}_edit_lesson_name_{record_id}",
                 )
                 lesson_name_error_placeholder = st.empty()
 
@@ -590,7 +623,7 @@ class MilitiaPoliticalEducationRecordPage:
                     "授课人 *",
                     value=record.instructor or "",
                     placeholder="请输入授课人",
-                    key=f"edit_instructor_{record_id}",
+                    key=f"{self.key_prefix}_edit_instructor_{record_id}",
                 )
                 instructor_error_placeholder = st.empty()
 
@@ -598,7 +631,7 @@ class MilitiaPoliticalEducationRecordPage:
                     "授课时间 *",
                     value=record.lesson_date or datetime.now().date(),
                     help="请选择授课时间",
-                    key=f"edit_lesson_date_{record_id}",
+                    key=f"{self.key_prefix}_edit_lesson_date_{record_id}",
                 )
                 lesson_date_error_placeholder = st.empty()
 
@@ -607,7 +640,7 @@ class MilitiaPoliticalEducationRecordPage:
                     "授课地点 *",
                     value=record.lesson_location or "",
                     placeholder="请输入授课地点",
-                    key=f"edit_lesson_location_{record_id}",
+                    key=f"{self.key_prefix}_edit_lesson_location_{record_id}",
                 )
                 lesson_location_error_placeholder = st.empty()
 
@@ -615,7 +648,7 @@ class MilitiaPoliticalEducationRecordPage:
                     "参加单位 *",
                     value=record.participating_unit or "",
                     placeholder="请输入参加单位",
-                    key=f"edit_participating_unit_{record_id}",
+                    key=f"{self.key_prefix}_edit_participating_unit_{record_id}",
                 )
                 participating_unit_error_placeholder = st.empty()
 
@@ -625,7 +658,7 @@ class MilitiaPoliticalEducationRecordPage:
                     value=record.participant_count or 1,
                     step=1,
                     help="请输入参加人数",
-                    key=f"edit_participant_count_{record_id}",
+                    key=f"{self.key_prefix}_edit_participant_count_{record_id}",
                 )
 
             # 备注
@@ -633,13 +666,13 @@ class MilitiaPoliticalEducationRecordPage:
                 "备注",
                 value=record.remarks or "",
                 placeholder="请输入备注信息",
-                key=f"edit_remarks_{record_id}",
+                key=f"{self.key_prefix}_edit_remarks_{record_id}",
             )
 
             # 主要内容编辑器
             st.subheader("主要内容")
             main_content = ChineseQuillEditor.render_editor(
-                key=f"edit_main_content_quill_{record_id}",
+                key=f"{self.key_prefix}_edit_main_content_quill_{record_id}",
                 placeholder="请输入主要内容...",
                 value=record.main_content or "",
                 apply_styles=True,
@@ -653,7 +686,7 @@ class MilitiaPoliticalEducationRecordPage:
                     "保存",
                     type="primary",
                     use_container_width=True,
-                    key=f"save_edit_{record_id}",
+                    key=f"{self.key_prefix}_save_edit_{record_id}",
                 ):
                     # 清除之前的错误信息
                     lesson_name_error_placeholder.empty()
@@ -730,7 +763,9 @@ class MilitiaPoliticalEducationRecordPage:
 
             with col_submit2:
                 if st.button(
-                    "取消", use_container_width=True, key=f"cancel_edit_{record_id}"
+                    "取消",
+                    use_container_width=True,
+                    key=f"{self.key_prefix}_cancel_edit_{record_id}",
                 ):
                     st.rerun()
 
@@ -747,7 +782,11 @@ class MilitiaPoliticalEducationRecordPage:
 
         col1, col2 = st.columns([1, 1])
         with col1:
-            if st.button("确认删除", type="primary"):
+            if st.button(
+                "确认删除",
+                type="primary",
+                key=f"{self.key_prefix}_confirm_delete_multi",
+            ):
                 try:
                     deleted_count = self.record_service.delete_multiple_records(
                         st.session_state.selected_militia_political_education_records
@@ -761,7 +800,7 @@ class MilitiaPoliticalEducationRecordPage:
                     st.toast(f"删除失败: {str(e)}", icon="❌")
 
         with col2:
-            if st.button("取消"):
+            if st.button("取消", key=f"{self.key_prefix}_cancel_delete_multi"):
                 st.rerun()
 
     @st.dialog("确认删除")
@@ -776,7 +815,11 @@ class MilitiaPoliticalEducationRecordPage:
 
         col1, col2 = st.columns([1, 1])
         with col1:
-            if st.button("确认删除", type="primary"):
+            if st.button(
+                "确认删除",
+                type="primary",
+                key=f"{self.key_prefix}_confirm_delete_single_{record_id}",
+            ):
                 try:
                     success = self.record_service.delete_record(record_id)
                     if success:
@@ -791,7 +834,9 @@ class MilitiaPoliticalEducationRecordPage:
                     st.toast(f"删除失败: {str(e)}", icon="❌")
 
         with col2:
-            if st.button("取消"):
+            if st.button(
+                "取消", key=f"{self.key_prefix}_cancel_delete_single_{record_id}"
+            ):
                 st.rerun()
 
 

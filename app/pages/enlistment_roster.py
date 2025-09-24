@@ -27,6 +27,8 @@ class EnlistmentRosterPage:
 
     def __init__(self):
         self.roster_service = enlistment_roster_service
+        # 页面级组件 key 前缀，避免不同标签页冲突
+        self.key_prefix = "enlistment_roster"
         # 初始化session state
         if "selected_enlistment_rosters" not in st.session_state:
             st.session_state.selected_enlistment_rosters = []
@@ -59,7 +61,7 @@ class EnlistmentRosterPage:
             village = st.session_state.get("enlistment_roster_village_filter", "")
 
             title = self.roster_service.get_roster_title(county, town, village)
-            st.header(f"🎖️ {title}")  # 添加填写说明
+            st.subheader(f"{title}")  # 添加填写说明
             with st.expander("填写说明", expanded=False):
                 st.markdown(
                     """
@@ -101,7 +103,7 @@ class EnlistmentRosterPage:
                     "县（区）",
                     options=available_counties,
                     index=0 if reset_filters else None,
-                    key="enlistment_roster_county_filter",
+                    key=f"{self.key_prefix}_county_filter",
                 )
 
             with col2:
@@ -117,7 +119,7 @@ class EnlistmentRosterPage:
                     "镇（街道）",
                     options=available_towns,
                     index=0 if reset_filters else None,
-                    key="enlistment_roster_town_filter",
+                    key=f"{self.key_prefix}_town_filter",
                 )
 
             with col3:
@@ -137,7 +139,7 @@ class EnlistmentRosterPage:
                     "村（社区）",
                     options=available_villages,
                     index=0 if reset_filters else None,
-                    key="enlistment_roster_village_filter",
+                    key=f"{self.key_prefix}_village_filter",
                 )
 
             with col4:
@@ -155,7 +157,7 @@ class EnlistmentRosterPage:
                             )
                         ),
                         help="选择填报时间起始日期",
-                        key="enlistment_roster_fill_date_start",
+                        key=f"{self.key_prefix}_fill_date_start",
                     )
 
                 with fill_col2:
@@ -167,7 +169,7 @@ class EnlistmentRosterPage:
                             else st.session_state.get("enlistment_roster_fill_date_end")
                         ),
                         help="选择填报时间结束日期",
-                        key="enlistment_roster_fill_date_end",
+                        key=f"{self.key_prefix}_fill_date_end",
                     )
 
             with col5:
@@ -235,7 +237,9 @@ class EnlistmentRosterPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
         with col1:
-            if st.button("➕ 新增", type="primary"):
+            if st.button(
+                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_empty"
+            ):
                 self._show_add_roster_dialog()
 
         with col2:
@@ -248,7 +252,7 @@ class EnlistmentRosterPage:
             st.button("🗑️ 删除", disabled=True, help="无数据可删除")
 
         with col5:
-            if st.button("🔄 重置"):
+            if st.button("🔄 重置", key=f"{self.key_prefix}_reset_btn_empty"):
                 st.session_state.reset_filters = True
                 st.session_state.selected_enlistment_rosters = []
                 st.session_state.table_reset_counter = (
@@ -279,33 +283,47 @@ class EnlistmentRosterPage:
         # 构建操作按钮区域 - 6列统一风格
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
         with col1:
-            if st.button("➕ 新增", type="primary"):
+            if st.button(
+                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+            ):
                 self._show_add_roster_dialog()
 
         # 检查是否有选中项
         selected_count = len(st.session_state.selected_enlistment_rosters)
 
         with col2:
-            if st.button("👁️ 查看", disabled=selected_count != 1):
+            if st.button(
+                "👁️ 查看",
+                disabled=selected_count != 1,
+                key=f"{self.key_prefix}_view_btn_table",
+            ):
                 if selected_count == 1:
                     self._show_view_roster_dialog(
                         st.session_state.selected_enlistment_rosters[0]
                     )
 
         with col3:
-            if st.button("✏️ 编辑", disabled=selected_count != 1):
+            if st.button(
+                "✏️ 编辑",
+                disabled=selected_count != 1,
+                key=f"{self.key_prefix}_edit_btn_table",
+            ):
                 if selected_count == 1:
                     self._show_edit_roster_dialog(
                         st.session_state.selected_enlistment_rosters[0]
                     )
 
         with col4:
-            if st.button("🗑️ 删除", disabled=selected_count == 0):
+            if st.button(
+                "🗑️ 删除",
+                disabled=selected_count == 0,
+                key=f"{self.key_prefix}_delete_btn_table",
+            ):
                 if selected_count > 0:
                     self._show_delete_confirmation()
 
         with col5:
-            if st.button("🔄 重置"):
+            if st.button("🔄 重置", key=f"{self.key_prefix}_reset_btn_table"):
                 st.session_state.selected_enlistment_rosters = []
                 st.session_state.table_reset_counter = (
                     st.session_state.get("table_reset_counter", 0) + 1
@@ -388,7 +406,7 @@ class EnlistmentRosterPage:
                 "备注": st.column_config.TextColumn("备注"),
                 "ID": None,  # 隐藏ID列
             },
-            key=f"enlistment_roster_table_{st.session_state.get('table_reset_counter', 0)}",
+            key=f"{self.key_prefix}_table_{st.session_state.get('table_reset_counter', 0)}",
         )
 
         # 处理选中状态变化
@@ -459,7 +477,7 @@ class EnlistmentRosterPage:
             # 应用中文富文本编辑器样式
             ChineseQuillEditor.apply_chinese_styles()
 
-            with st.form("add_enlistment_roster_form"):
+            with st.form(f"{self.key_prefix}_add_form"):
                 # 基本信息
                 st.subheader("基本信息")
                 col1, col2 = st.columns(2)
@@ -626,7 +644,9 @@ class EnlistmentRosterPage:
                 # 备注（富文本编辑器）
                 st.subheader("备注")
                 remarks = ChineseQuillEditor.render_editor(
-                    key="add_enlistment_remarks", placeholder="请输入备注信息", value=""
+                    key=f"{self.key_prefix}_add_remarks",
+                    placeholder="请输入备注信息",
+                    value="",
                 )
 
                 # 提交按钮

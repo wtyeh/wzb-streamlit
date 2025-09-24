@@ -144,7 +144,7 @@ def show_edit_dialog(content_id: int):
 
 ```python
 def render_content_page():
-    st.header("内容管理")
+    st.subheader("内容管理")
     
     # 新建内容区域
     with st.expander("新建内容", expanded=False):

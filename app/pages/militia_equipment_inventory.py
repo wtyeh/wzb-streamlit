@@ -31,6 +31,8 @@ class MilitiaEquipmentInventoryPage:
 
     def __init__(self):
         self.inventory_service = militia_equipment_inventory_service
+        # 页面级组件 key 前缀
+        self.key_prefix = "militia_equipment_inventory"
         # 初始化session state
         if "selected_equipment_inventories" not in st.session_state:
             st.session_state.selected_equipment_inventories = []
@@ -61,7 +63,7 @@ class MilitiaEquipmentInventoryPage:
             # 先获取所有数据
             all_inventories = self.inventory_service.get_all_inventories()
 
-            st.header(f"📋 民兵装备器材登记簿")
+            st.subheader(f"民兵装备器材登记簿")
 
             # 数据表格
             if all_inventories:
@@ -78,7 +80,9 @@ class MilitiaEquipmentInventoryPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
         with col1:
-            if st.button("➕ 新增", type="primary"):
+            if st.button(
+                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_empty"
+            ):
                 self._show_add_inventory_dialog()
 
         with col2:
@@ -127,28 +131,42 @@ class MilitiaEquipmentInventoryPage:
             col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
             with col1:
-                if st.button("➕ 新增", type="primary"):
+                if st.button(
+                    "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+                ):
                     self._show_add_inventory_dialog()
 
             # 检查是否有选中项（在表格渲染之后）
             selected_count = len(st.session_state.selected_equipment_inventories)
 
             with col2:
-                if st.button("👁️ 查看", disabled=selected_count != 1):
+                if st.button(
+                    "👁️ 查看",
+                    disabled=selected_count != 1,
+                    key=f"{self.key_prefix}_view_btn_table",
+                ):
                     if selected_count == 1:
                         self._show_view_inventory_dialog(
                             st.session_state.selected_equipment_inventories[0]
                         )
 
             with col3:
-                if st.button("✏️ 编辑", disabled=selected_count != 1):
+                if st.button(
+                    "✏️ 编辑",
+                    disabled=selected_count != 1,
+                    key=f"{self.key_prefix}_edit_btn_table",
+                ):
                     if selected_count == 1:
                         self._show_edit_inventory_dialog(
                             st.session_state.selected_equipment_inventories[0]
                         )
 
             with col4:
-                if st.button("🗑️ 删除", disabled=selected_count == 0):
+                if st.button(
+                    "🗑️ 删除",
+                    disabled=selected_count == 0,
+                    key=f"{self.key_prefix}_delete_btn_table",
+                ):
                     if selected_count > 0:
                         if selected_count == 1:
                             self._show_single_delete_confirmation(

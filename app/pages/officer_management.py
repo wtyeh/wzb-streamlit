@@ -36,7 +36,7 @@ class OfficerManagementPage:
 
     def render(self):
         """渲染页面"""
-        st.header("👥 专武干部管理")
+        st.subheader("专武干部管理")
 
         try:
             # 加载数据
@@ -59,20 +59,37 @@ class OfficerManagementPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
         with col1:
-            if st.button("➕ 添加", type="primary"):
+            if st.button(
+                "➕ 添加", type="primary", key=f"{self.key_prefix}_add_btn_empty"
+            ):
                 self._show_add_dialog()
 
         with col2:
-            st.button("👁️ 查看", disabled=True, help="无数据可查看")
+            st.button(
+                "👁️ 查看",
+                disabled=True,
+                help="无数据可查看",
+                key=f"{self.key_prefix}_view_btn_empty",
+            )
 
         with col3:
-            st.button("✏️ 编辑", disabled=True, help="无数据可编辑")
+            st.button(
+                "✏️ 编辑",
+                disabled=True,
+                help="无数据可编辑",
+                key=f"{self.key_prefix}_edit_btn_empty",
+            )
 
         with col4:
-            st.button("🗑️ 删除", disabled=True, help="无数据可删除")
+            st.button(
+                "🗑️ 删除",
+                disabled=True,
+                help="无数据可删除",
+                key=f"{self.key_prefix}_delete_btn_empty",
+            )
 
         with col5:
-            if st.button("🔄 重置"):
+            if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_empty"):
                 st.session_state.reset_filters = True
                 st.session_state.selected_officers = []  # 清除所有选中的行
                 # 重置表格计数器，强制重新渲染data_editor
@@ -106,11 +123,9 @@ class OfficerManagementPage:
                     value=(
                         ""
                         if reset_filters
-                        else st.session_state.get(
-                            f"{self.key_prefix}_keyword_filter", ""
-                        )
+                        else st.session_state.get("keyword_filter", "")
                     ),
-                    key=f"{self.key_prefix}_keyword_filter",
+                    key="keyword_filter",
                 )
 
             with col2:
@@ -123,12 +138,10 @@ class OfficerManagementPage:
                         value=(
                             None
                             if reset_filters
-                            else st.session_state.get(
-                                f"{self.key_prefix}_birth_start_filter"
-                            )
+                            else st.session_state.get("birth_start_filter")
                         ),
                         help="选择出生日期起始范围",
-                        key=f"{self.key_prefix}_birth_start_filter",
+                        key="birth_start_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
                 with birth_col2:
@@ -137,12 +150,10 @@ class OfficerManagementPage:
                         value=(
                             None
                             if reset_filters
-                            else st.session_state.get(
-                                f"{self.key_prefix}_birth_end_filter"
-                            )
+                            else st.session_state.get("birth_end_filter")
                         ),
                         help="选择出生日期结束范围",
-                        key=f"{self.key_prefix}_birth_end_filter",
+                        key="birth_end_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
 
@@ -156,12 +167,10 @@ class OfficerManagementPage:
                         value=(
                             None
                             if reset_filters
-                            else st.session_state.get(
-                                f"{self.key_prefix}_work_start_filter"
-                            )
+                            else st.session_state.get("work_start_filter")
                         ),
                         help="选择任职日期起始范围",
-                        key=f"{self.key_prefix}_work_start_filter",
+                        key="work_start_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
                 with work_col2:
@@ -170,12 +179,10 @@ class OfficerManagementPage:
                         value=(
                             None
                             if reset_filters
-                            else st.session_state.get(
-                                f"{self.key_prefix}_work_end_filter"
-                            )
+                            else st.session_state.get("work_end_filter")
                         ),
                         help="选择任职日期结束范围",
-                        key=f"{self.key_prefix}_work_end_filter",
+                        key="work_end_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
 
@@ -270,9 +277,7 @@ class OfficerManagementPage:
             df = pd.DataFrame(df_data)
 
             # 为data_editor创建一个唯一的key，当需要重置时会改变
-            editor_key = (
-                f"officer_table_{st.session_state.get('table_reset_counter', 0)}"
-            )
+            editor_key = f"{self.key_prefix}_table_{st.session_state.get('table_reset_counter', 0)}"
 
             # 使用data_editor显示可编辑表格
             edited_df = st.data_editor(
@@ -450,7 +455,7 @@ class OfficerManagementPage:
                     value=st.session_state.add_officer_form_data.get(
                         "has_birth_date", False
                     ),
-                    key=f"{self.key_prefix}_has_birth_date_add",
+                    key="has_birth_date_add",
                 )
                 if has_birth_date:
                     birth_date = st.date_input(
@@ -491,7 +496,7 @@ class OfficerManagementPage:
                     value=st.session_state.add_officer_form_data.get(
                         "has_start_date", False
                     ),
-                    key=f"{self.key_prefix}_has_start_date_add",
+                    key="has_start_date_add",
                 )
                 if has_start_date:
                     start_date = st.date_input(

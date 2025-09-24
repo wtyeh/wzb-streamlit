@@ -153,6 +153,11 @@ def render_page_by_name(page_name: str):
         show_grassroots_armed_work_record_page()
         return
 
+    if page_name in ("重要事项登记",):
+        # 重要事项登记页面
+        show_important_matter_record()
+        return
+
     if page_name in ("民兵装备器材出入库登记本",):
         militia_equipment_register_page.render()
         return

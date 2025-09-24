@@ -28,14 +28,14 @@ class MilitiaManagementPage:
 
     def __init__(self):
         self.service = militia_service
-        self.key_prefix = "militia_mgmt"
+        self.key_prefix = "militia_management"
         # 初始化session state
         if "selected_militias" not in st.session_state:
             st.session_state.selected_militias = []
 
     def render(self):
         """渲染页面"""
-        st.header("🎖️ 基干民兵花名册")
+        st.subheader("基干民兵花名册")
 
         try:
             # 加载数据
@@ -58,37 +58,20 @@ class MilitiaManagementPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
         with col1:
-            if st.button(
-                "➕ 添加", type="primary", key=f"{self.key_prefix}_add_btn_empty"
-            ):
+            if st.button("➕ 添加", type="primary"):
                 self._show_add_dialog()
 
         with col2:
-            st.button(
-                "👁️ 查看",
-                disabled=True,
-                help="无数据可查看",
-                key=f"{self.key_prefix}_view_btn_empty_disabled",
-            )
+            st.button("👁️ 查看", disabled=True, help="无数据可查看")
 
         with col3:
-            st.button(
-                "✏️ 编辑",
-                disabled=True,
-                help="无数据可编辑",
-                key=f"{self.key_prefix}_edit_btn_empty_disabled",
-            )
+            st.button("✏️ 编辑", disabled=True, help="无数据可编辑")
 
         with col4:
-            st.button(
-                "🗑️ 删除",
-                disabled=True,
-                help="无数据可删除",
-                key=f"{self.key_prefix}_delete_btn_empty_disabled",
-            )
+            st.button("🗑️ 删除", disabled=True, help="无数据可删除")
 
         with col5:
-            if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_empty"):
+            if st.button("🔄 重置"):
                 st.session_state.reset_filters = True
                 st.session_state.selected_militias = []  # 清除所有选中的行
                 # 重置表格计数器，强制重新渲染data_editor
@@ -122,11 +105,9 @@ class MilitiaManagementPage:
                     value=(
                         ""
                         if reset_filters
-                        else st.session_state.get(
-                            f"{self.key_prefix}_keyword_filter", ""
-                        )
+                        else st.session_state.get("keyword_filter", "")
                     ),
-                    key=f"{self.key_prefix}_keyword_filter",
+                    key="keyword_filter",
                 )
 
             with col2:
@@ -150,11 +131,9 @@ class MilitiaManagementPage:
                     index=(
                         0
                         if reset_filters
-                        else st.session_state.get(
-                            f"{self.key_prefix}_position_filter_idx", 0
-                        )
+                        else st.session_state.get("position_filter_idx", 0)
                     ),
-                    key=f"{self.key_prefix}_position_filter_select",
+                    key="position_filter_select",
                 )
             with col3:
                 # 入伍时间区间筛选
@@ -165,12 +144,10 @@ class MilitiaManagementPage:
                         value=(
                             None
                             if reset_filters
-                            else st.session_state.get(
-                                f"{self.key_prefix}_enlist_start_filter"
-                            )
+                            else st.session_state.get("enlist_start_filter")
                         ),
                         help="选择入伍日期起始范围",
-                        key=f"{self.key_prefix}_enlist_start_filter",
+                        key="enlist_start_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
                 with enlist_col2:
@@ -179,12 +156,10 @@ class MilitiaManagementPage:
                         value=(
                             None
                             if reset_filters
-                            else st.session_state.get(
-                                f"{self.key_prefix}_enlist_end_filter"
-                            )
+                            else st.session_state.get("enlist_end_filter")
                         ),
                         help="选择入伍日期结束范围",
-                        key=f"{self.key_prefix}_enlist_end_filter",
+                        key="enlist_end_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
 
@@ -197,12 +172,10 @@ class MilitiaManagementPage:
                         value=(
                             None
                             if reset_filters
-                            else st.session_state.get(
-                                f"{self.key_prefix}_birth_start_filter"
-                            )
+                            else st.session_state.get("birth_start_filter")
                         ),
                         help="选择出生日期起始范围",
-                        key=f"{self.key_prefix}_birth_start_filter",
+                        key="birth_start_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
                 with birth_col2:
@@ -211,12 +184,10 @@ class MilitiaManagementPage:
                         value=(
                             None
                             if reset_filters
-                            else st.session_state.get(
-                                f"{self.key_prefix}_birth_end_filter"
-                            )
+                            else st.session_state.get("birth_end_filter")
                         ),
                         help="选择出生日期结束范围",
-                        key=f"{self.key_prefix}_birth_end_filter",
+                        key="birth_end_filter",
                         min_value=self.DATE_MIN_VALUE,
                     )
 
@@ -540,7 +511,7 @@ class MilitiaManagementPage:
         if "add_form_data" not in st.session_state:
             st.session_state.add_form_data = {}
 
-        with st.form(f"{self.key_prefix}_add_militia_form", clear_on_submit=False):
+        with st.form("add_militia_form", clear_on_submit=False):
             # 基本信息
             st.subheader("📋 基本信息")
             col1, col2, col3 = st.columns(3)
@@ -1020,7 +991,7 @@ class MilitiaManagementPage:
             if edit_form_key not in st.session_state:
                 st.session_state[edit_form_key] = {}
 
-            with st.form(f"{self.key_prefix}_edit_militia_form"):
+            with st.form("edit_militia_form"):
                 # 基本信息
                 st.subheader("📋 基本信息")
                 col1, col2, col3 = st.columns(3)

@@ -2,11 +2,11 @@
 战备物资库一览表页面 - 严格参考普通民兵花名册页面样式
 """
 
+import base64
 import csv
 import io
 import os
 from datetime import datetime
-import base64
 from typing import List
 
 import streamlit as st
@@ -31,6 +31,8 @@ class WarReadinessSupplyInventoryPage:
 
     def __init__(self):
         self.supply_service = war_readiness_supply_inventory_service
+        # 页面级 key 前缀
+        self.key_prefix = "war_readiness_supply_inventory"
         # 初始化session state
         if "selected_war_supplies" not in st.session_state:
             st.session_state.selected_war_supplies = []
@@ -51,13 +53,13 @@ class WarReadinessSupplyInventoryPage:
             st.session_state.report_generated = False
             st.session_state.current_report_data = []
             # 强制刷新表格控件选中状态
-            if 'table_reset_counter' not in st.session_state:
+            if "table_reset_counter" not in st.session_state:
                 st.session_state.table_reset_counter = 0
             st.session_state.table_reset_counter += 1
             st.session_state.wrsi_do_reset = False
             st.rerun()
 
-        st.header("🏥 物资器材一览表")
+        st.subheader("物资器材一览表")
 
         supplies = self.supply_service.get_all_supplies()
         filtered_supplies = self._apply_filters(supplies) if supplies else []
@@ -65,10 +67,17 @@ class WarReadinessSupplyInventoryPage:
         # 报表显示/隐藏切换逻辑
         if st.session_state.get("report_generated", False):
             # 只显示报表和返回按钮
-            if st.button("返回", use_container_width=True, type="primary", key="wrsi_back_btn"):
+            if st.button(
+                "返回",
+                use_container_width=True,
+                type="primary",
+                key=f"{self.key_prefix}_back_btn",
+            ):
                 self._hide_report()
                 st.rerun()
-            self._display_report(st.session_state.get("current_report_data", filtered_supplies))
+            self._display_report(
+                st.session_state.get("current_report_data", filtered_supplies)
+            )
         else:
             # 正常显示操作区、筛选区、数据列表、生成报表按钮
             self._render_filters()
@@ -91,48 +100,72 @@ class WarReadinessSupplyInventoryPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1])
 
         with col1:
-            if st.button("➕ 新增", use_container_width=True, type="primary"):
+            if st.button(
+                "➕ 新增",
+                use_container_width=True,
+                type="primary",
+                key=f"{self.key_prefix}_add_btn",
+            ):
                 self._show_add_dialog()
 
         with col2:
-            if st.button("✏️ 编辑", use_container_width=True):
+            if st.button(
+                "✏️ 编辑", use_container_width=True, key=f"{self.key_prefix}_edit_btn"
+            ):
                 if st.session_state.selected_war_supplies:
                     if len(st.session_state.selected_war_supplies) == 1:
-                        self._show_edit_dialog(st.session_state.selected_war_supplies[0])
+                        self._show_edit_dialog(
+                            st.session_state.selected_war_supplies[0]
+                        )
                     else:
                         st.warning("请只选择一条记录进行编辑")
                 else:
                     st.warning("请选择要编辑的记录")
 
         with col3:
-            if st.button("👁️ 查看", use_container_width=True):
+            if st.button(
+                "👁️ 查看", use_container_width=True, key=f"{self.key_prefix}_view_btn"
+            ):
                 if st.session_state.selected_war_supplies:
                     if len(st.session_state.selected_war_supplies) == 1:
-                        self._show_view_dialog(st.session_state.selected_war_supplies[0])
+                        self._show_view_dialog(
+                            st.session_state.selected_war_supplies[0]
+                        )
                     else:
                         st.warning("请只选择一条记录进行查看")
                 else:
                     st.warning("请选择要查看的记录")
 
         with col4:
-            if st.button("🗑️ 删除", use_container_width=True):
+            if st.button(
+                "🗑️ 删除", use_container_width=True, key=f"{self.key_prefix}_delete_btn"
+            ):
                 if st.session_state.selected_war_supplies:
                     self._show_delete_confirmation()
                 else:
                     st.warning("请选择要删除的记录")
 
         with col5:
-            if st.button("🔄 重置", use_container_width=True, key="wrsi_reset_btn"):
+            if st.button(
+                "🔄 重置", use_container_width=True, key=f"{self.key_prefix}_reset_btn"
+            ):
                 st.session_state.wrsi_do_reset = True
                 st.rerun()
 
         with col6:
             if not st.session_state.get("report_generated", False):
-                show_report = st.button("📋 生成报表", type="primary", use_container_width=True, key="wrsi_generate_report_btn")
+                show_report = st.button(
+                    "📋 生成报表",
+                    type="primary",
+                    use_container_width=True,
+                    key=f"{self.key_prefix}_generate_report_btn",
+                )
                 if show_report:
                     st.session_state.report_generated = True
                     supplies = self.supply_service.get_all_supplies()
-                    filtered_supplies = self._apply_filters(supplies) if supplies else []
+                    filtered_supplies = (
+                        self._apply_filters(supplies) if supplies else []
+                    )
                     st.session_state.current_report_data = filtered_supplies.copy()
                     st.rerun()
 
@@ -158,7 +191,7 @@ class WarReadinessSupplyInventoryPage:
                     "分类",
                     options=category_options,
                     index=category_index,
-                    key="supply_category_filter",
+                    key=f"{self.key_prefix}_category_filter",
                 )
 
             with col2:
@@ -166,7 +199,7 @@ class WarReadinessSupplyInventoryPage:
                 selected_supply_name = st.text_input(
                     "物资名称",
                     value=st.session_state.get("supply_name_filter", ""),
-                    key="supply_name_filter",
+                    key=f"{self.key_prefix}_name_filter",
                     placeholder="输入物资名称关键字",
                 )
 
@@ -187,31 +220,34 @@ class WarReadinessSupplyInventoryPage:
                     "单位",
                     options=unit_options,
                     index=unit_index,
-                    key="supply_unit_filter",
+                    key=f"{self.key_prefix}_unit_filter",
                 )
 
-    def _apply_filters(self, supplies: List[WarReadinessSupplyInventory]) -> List[WarReadinessSupplyInventory]:
+    def _apply_filters(
+        self, supplies: List[WarReadinessSupplyInventory]
+    ) -> List[WarReadinessSupplyInventory]:
         """应用筛选条件"""
         # 记录当前筛选条件，但不自动重置报表状态
         current_filters = {
             "category": st.session_state.get("supply_category_filter", "全部"),
             "name": st.session_state.get("supply_name_filter", ""),
-            "unit": st.session_state.get("supply_unit_filter", "全部")
+            "unit": st.session_state.get("supply_unit_filter", "全部"),
         }
-        
+
         # 只是记录筛选条件的变化，不自动重置报表
         if "last_filters" not in st.session_state:
             st.session_state.last_filters = current_filters
         elif st.session_state.last_filters != current_filters:
             st.session_state.last_filters = current_filters
-        
+
         filtered_supplies = supplies.copy()
 
         # 分类筛选
         selected_category = st.session_state.get("supply_category_filter", "全部")
         if selected_category and selected_category != "全部":
             filtered_supplies = [
-                supply for supply in filtered_supplies
+                supply
+                for supply in filtered_supplies
                 if supply.category and selected_category in supply.category
             ]
 
@@ -219,15 +255,18 @@ class WarReadinessSupplyInventoryPage:
         selected_supply_name = st.session_state.get("supply_name_filter", "")
         if selected_supply_name:
             filtered_supplies = [
-                supply for supply in filtered_supplies
-                if supply.supply_name and selected_supply_name.lower() in supply.supply_name.lower()
+                supply
+                for supply in filtered_supplies
+                if supply.supply_name
+                and selected_supply_name.lower() in supply.supply_name.lower()
             ]
 
         # 单位筛选
         selected_unit = st.session_state.get("supply_unit_filter", "全部")
         if selected_unit and selected_unit != "全部":
             filtered_supplies = [
-                supply for supply in filtered_supplies
+                supply
+                for supply in filtered_supplies
                 if supply.unit and selected_unit in supply.unit
             ]
 
@@ -247,23 +286,26 @@ class WarReadinessSupplyInventoryPage:
             if supply.remarks:
                 # 移除HTML标签并限制长度
                 import re
-                clean_remarks = re.sub(r'<[^>]+>', '', supply.remarks)
-                clean_remarks = clean_remarks.replace('\n', ' ').replace('\r', ' ')
+
+                clean_remarks = re.sub(r"<[^>]+>", "", supply.remarks)
+                clean_remarks = clean_remarks.replace("\n", " ").replace("\r", " ")
                 if len(clean_remarks) > 50:
                     remarks_display = clean_remarks[:50] + "..."
                 else:
                     remarks_display = clean_remarks
 
-            table_data.append({
-                "选择": False,
-                "序号": supply.serial_number or (idx + 1),
-                "分类": supply.category or "",
-                "物资": supply.supply_name or "",
-                "单位": supply.unit or "",
-                "数量": supply.quantity or 0,
-                "备注": remarks_display,
-                "ID": supply.id,  # 隐藏列，用于选择操作
-            })
+            table_data.append(
+                {
+                    "选择": False,
+                    "序号": supply.serial_number or (idx + 1),
+                    "分类": supply.category or "",
+                    "物资": supply.supply_name or "",
+                    "单位": supply.unit or "",
+                    "数量": supply.quantity or 0,
+                    "备注": remarks_display,
+                    "ID": supply.id,  # 隐藏列，用于选择操作
+                }
+            )
 
         df = pd.DataFrame(table_data)
 
@@ -273,9 +315,7 @@ class WarReadinessSupplyInventoryPage:
             use_container_width=True,
             hide_index=True,
             num_rows="fixed",
-            disabled=[
-                "序号", "分类", "物资", "单位", "数量", "备注", "ID"
-            ],
+            disabled=["序号", "分类", "物资", "单位", "数量", "备注", "ID"],
             column_config={
                 "选择": st.column_config.CheckboxColumn(
                     "选择",
@@ -290,7 +330,7 @@ class WarReadinessSupplyInventoryPage:
                 "备注": st.column_config.TextColumn("备注"),
                 "ID": None,  # 隐藏ID列
             },
-            key=f"war_supply_table_{st.session_state.get('table_reset_counter', 0)}",
+            key=f"{self.key_prefix}_table_{st.session_state.get('table_reset_counter', 0)}",
         )
 
         # 处理选中状态变化
@@ -312,7 +352,9 @@ class WarReadinessSupplyInventoryPage:
                 supply = next((s for s in supplies if s.id == supply_id), None)
                 if supply:
                     selected_names.append(f"{supply.supply_name}")
-            st.toast(f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names[:3])}{'...' if len(selected_names) > 3 else ''}")
+            st.toast(
+                f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names[:3])}{'...' if len(selected_names) > 3 else ''}"
+            )
 
     def _render_simple_table(self, supplies: List[WarReadinessSupplyInventory]):
         """简单表格渲染（无pandas）"""
@@ -336,7 +378,7 @@ class WarReadinessSupplyInventoryPage:
         """渲染统计信息"""
         with st.expander("📈 统计信息", expanded=False):
             stats = self.supply_service.get_summary_stats()
-            
+
             col1, col2, col3 = st.columns(3)
             with col1:
                 st.metric("物资种类总数", len(supplies))
@@ -344,7 +386,9 @@ class WarReadinessSupplyInventoryPage:
                 total_quantity = sum(supply.quantity for supply in supplies)
                 st.metric("数量总计", total_quantity)
             with col3:
-                categories = len(set(supply.category for supply in supplies if supply.category))
+                categories = len(
+                    set(supply.category for supply in supplies if supply.category)
+                )
                 st.metric("分类总数", categories)
 
     def _render_report_section(self, supplies: List[WarReadinessSupplyInventory]):
@@ -364,14 +408,14 @@ class WarReadinessSupplyInventoryPage:
         categories_data = self._group_supplies_by_category(supplies)
         html_table = self._generate_display_table_html(categories_data)
         st.html(html_table)
-    
+
     def _generate_display_table_html(self, categories_data: dict) -> str:
         """生成用于页面显示的横向表格HTML - 严格按照参考文档格式"""
         # 计算总列数
         total_columns = 1  # 第一列是行标题
         for category_supplies in categories_data.values():
             total_columns += len(category_supplies)
-        
+
         # 生成主标题行
         star_src = self._get_star_image_src()
         header_html = f"""
@@ -384,15 +428,17 @@ class WarReadinessSupplyInventoryPage:
             <th colspan="{total_columns}" class="header-main">战备物资器材库一览表</th>
         </tr>
         """
-        
+
         # 生成分类标题行
-        category_header_html = '<tr>\n<th rowspan="1" class="category-header first-column">分类</th>\n'
+        category_header_html = (
+            '<tr>\n<th rowspan="1" class="category-header first-column">分类</th>\n'
+        )
         for idx, (category, supplies) in enumerate(categories_data.items()):
             if supplies:
                 category_class = self._get_category_class(idx)
                 category_header_html += f'<th colspan="{len(supplies)}" class="category-header {category_class}">{category}</th>\n'
-        category_header_html += '</tr>\n'
-        
+        category_header_html += "</tr>\n"
+
         # 生成序号行
         serial_html = '<tr class="serial-numbers">\n<th class="category-header first-column">序号</th>\n'
         serial_number = 1
@@ -401,15 +447,15 @@ class WarReadinessSupplyInventoryPage:
             for _ in supplies:
                 serial_html += f'<th class="{category_class}">{serial_number}</th>\n'
                 serial_number += 1
-        serial_html += '</tr>\n'
-        
+        serial_html += "</tr>\n"
+
         # 生成物资名称行（竖排）
         supply_name_html = '<tr>\n<th class="first-column vertical-text">物资</th>\n'
         for idx, (category, supplies) in enumerate(categories_data.items()):
             category_class = self._get_category_class(idx)
             for supply in supplies:
                 supply_name_html += f'<td class="{category_class} vertical-text">{supply.supply_name or ""}</td>\n'
-        supply_name_html += '</tr>\n'
+        supply_name_html += "</tr>\n"
 
         # 生成单位行（竖排）
         unit_html = '<tr>\n<th class="first-column vertical-text">单位</th>\n'
@@ -417,16 +463,18 @@ class WarReadinessSupplyInventoryPage:
             category_class = self._get_category_class(idx)
             for supply in supplies:
                 unit_html += f'<td class="{category_class}">{supply.unit or ""}</td>\n'
-        unit_html += '</tr>\n'
+        unit_html += "</tr>\n"
 
         # 生成数量行（竖排）
         quantity_html = '<tr>\n<th class="first-column vertical-text">数量</th>\n'
         for idx, (category, supplies) in enumerate(categories_data.items()):
             category_class = self._get_category_class(idx)
             for supply in supplies:
-                quantity_html += f'<td class="{category_class}">{supply.quantity or 0}</td>\n'
-        quantity_html += '</tr>\n'
-        
+                quantity_html += (
+                    f'<td class="{category_class}">{supply.quantity or 0}</td>\n'
+                )
+        quantity_html += "</tr>\n"
+
         # 组装完整的表格HTML（包含样式）
         table_html = f"""
         <style>
@@ -528,7 +576,7 @@ class WarReadinessSupplyInventoryPage:
             {quantity_html}
         </table>
         """
-        
+
         return table_html
 
     def _generate_report(self, supplies: List[WarReadinessSupplyInventory]):
@@ -536,38 +584,42 @@ class WarReadinessSupplyInventoryPage:
         if not supplies:
             st.warning("没有数据可生成报表")
             return
-            
+
         # 生成报表显示内容和完整HTML文件
         display_content, full_html_content = self._create_html_report(supplies)
-        
+
         # 在页面下方显示报表
         st.markdown("## 📋 战备物资库一览表报表")
         # st.markdown(display_content, unsafe_allow_html=True)
         st.html(display_content, unsafe_allow_html=True)
-        
+
         # 提供下载按钮
         st.download_button(
             label="💾 下载HTML报表",
             data=full_html_content,
             file_name=f"战备物资库一览表_{datetime.now().strftime('%Y%m%d_%H%M%S')}.html",
-            mime="text/html"
+            mime="text/html",
         )
 
-    def _create_html_report(self, supplies: List[WarReadinessSupplyInventory]) -> tuple[str, str]:
+    def _create_html_report(
+        self, supplies: List[WarReadinessSupplyInventory]
+    ) -> tuple[str, str]:
         """创建HTML报表内容 - 严格参照物资器材一览表-static.htm格式
-        
+
         Returns:
             tuple: (display_content, full_html_content) - 页面显示内容和完整HTML文件内容
         """
         # 获取当前日期
         current_date = datetime.now().strftime("%Y年%m月%d日")
-        
+
         # 按分类分组物资数据
         categories_data = self._group_supplies_by_category(supplies)
-        
+
         # 生成表格内容
-        table_content = self._generate_horizontal_table_content(categories_data, current_date)
-        
+        table_content = self._generate_horizontal_table_content(
+            categories_data, current_date
+        )
+
         # 生成用于页面显示的内容（只包含样式和表格）
         display_content = f"""
         <style>
@@ -658,30 +710,38 @@ class WarReadinessSupplyInventoryPage:
             <p>制表人：___________&nbsp;&nbsp;&nbsp;&nbsp;审核人：___________&nbsp;&nbsp;&nbsp;&nbsp;日期：{current_date}</p>
         </div>
         """
-        
+
         # 生成完整的HTML文件内容
-        full_html_content = self._generate_horizontal_table_html(categories_data, current_date)
-        
+        full_html_content = self._generate_horizontal_table_html(
+            categories_data, current_date
+        )
+
         return display_content, full_html_content
-    
-    def _group_supplies_by_category(self, supplies: List[WarReadinessSupplyInventory]) -> dict:
+
+    def _group_supplies_by_category(
+        self, supplies: List[WarReadinessSupplyInventory]
+    ) -> dict:
         """按实际数据动态分组分类，按出现顺序排列；空分类归为“未分类”。"""
         categories_data: dict[str, list[WarReadinessSupplyInventory]] = {}
         for supply in supplies:
-            raw_cat = supply.category.strip() if getattr(supply, "category", None) else ""
+            raw_cat = (
+                supply.category.strip() if getattr(supply, "category", None) else ""
+            )
             category = raw_cat or "未分类"
             if category not in categories_data:
                 categories_data[category] = []
             categories_data[category].append(supply)
         return categories_data
-    
-    def _generate_horizontal_table_content(self, categories_data: dict, current_date: str) -> str:
+
+    def _generate_horizontal_table_content(
+        self, categories_data: dict, current_date: str
+    ) -> str:
         """生成横向表格的内容部分（不包含完整HTML结构）"""
         # 计算总列数
         total_columns = 1  # 第一列是行标题
         for category_supplies in categories_data.values():
             total_columns += len(category_supplies)
-        
+
         # 生成主标题行
         star_src = self._get_star_image_src()
         header_html = f"""
@@ -694,15 +754,17 @@ class WarReadinessSupplyInventoryPage:
             <th colspan="{total_columns}" class="header-main">战备物资器材库一览表</th>
         </tr>
         """
-        
+
         # 生成分类标题行
-        category_header_html = '<tr>\n<th rowspan="1" class="category-header first-column">分类</th>\n'
+        category_header_html = (
+            '<tr>\n<th rowspan="1" class="category-header first-column">分类</th>\n'
+        )
         for category, supplies in categories_data.items():
             if supplies:
                 category_class = self._get_category_class(category)
                 category_header_html += f'<th colspan="{len(supplies)}" class="category-header {category_class}">{category}</th>\n'
-        category_header_html += '</tr>\n'
-        
+        category_header_html += "</tr>\n"
+
         # 生成序号行
         serial_html = '<tr class="serial-numbers">\n<th class="category-header first-column">序号</th>\n'
         serial_number = 1
@@ -711,15 +773,15 @@ class WarReadinessSupplyInventoryPage:
             for _ in supplies:
                 serial_html += f'<th class="{category_class}">{serial_number}</th>\n'
                 serial_number += 1
-        serial_html += '</tr>\n'
-        
+        serial_html += "</tr>\n"
+
         # 生成物资名称行（竖排）
         supply_name_html = '<tr>\n<th class="first-column vertical-text">物资</th>\n'
         for category, supplies in categories_data.items():
             category_class = self._get_category_class(category)
             for supply in supplies:
                 supply_name_html += f'<td class="{category_class} vertical-text">{supply.supply_name or ""}</td>\n'
-        supply_name_html += '</tr>\n'
+        supply_name_html += "</tr>\n"
 
         # 生成单位行（竖排）
         unit_html = '<tr>\n<th class="first-column vertical-text">单位</th>\n'
@@ -727,7 +789,7 @@ class WarReadinessSupplyInventoryPage:
             category_class = self._get_category_class(category)
             for supply in supplies:
                 unit_html += f'<td class="{category_class} vertical-text">{supply.unit or ""}</td>\n'
-        unit_html += '</tr>\n'
+        unit_html += "</tr>\n"
 
         # 生成数量行（竖排）
         quantity_html = '<tr>\n<th class="first-column vertical-text">数量</th>\n'
@@ -735,16 +797,20 @@ class WarReadinessSupplyInventoryPage:
             category_class = self._get_category_class(category)
             for supply in supplies:
                 quantity_html += f'<td class="{category_class} vertical-text">{supply.quantity or 0}</td>\n'
-        quantity_html += '</tr>\n'
-        
+        quantity_html += "</tr>\n"
+
         # 返回组合的表格内容
         return f"{header_html}{category_header_html}{serial_html}{supply_name_html}{unit_html}{quantity_html}"
-    
-    def _generate_horizontal_table_html(self, categories_data: dict, current_date: str) -> str:
+
+    def _generate_horizontal_table_html(
+        self, categories_data: dict, current_date: str
+    ) -> str:
         """生成横向布局的完整HTML文档"""
         # 生成表格内容
-        table_content = self._generate_horizontal_table_content(categories_data, current_date)
-        
+        table_content = self._generate_horizontal_table_content(
+            categories_data, current_date
+        )
+
         # 组装完整的HTML文档
         html_content = f"""
         <!DOCTYPE html>
@@ -853,9 +919,9 @@ class WarReadinessSupplyInventoryPage:
         </body>
         </html>
         """
-        
+
         return html_content
-    
+
     def _get_category_class(self, idx: int = None) -> str:
         """根据分类序号循环分配预定样式"""
         style_list = [
@@ -880,22 +946,28 @@ class WarReadinessSupplyInventoryPage:
             return st.session_state[cache_key]
 
         # 默认透明占位图（1x1 PNG）
-        transparent_png_b64 = (
-            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMB/ahm2uUAAAAASUVORK5CYII="
-        )
+        transparent_png_b64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMB/ahm2uUAAAAASUVORK5CYII="
         default_data_uri = f"data:image/png;base64,{transparent_png_b64}"
 
         try:
             # 候选路径（不同运行方式下的兼容）
             candidates = []
             # 基于工作目录
-            candidates.append(os.path.join(os.getcwd(), "app", "images", "八一五角星.png"))
+            candidates.append(
+                os.path.join(os.getcwd(), "app", "images", "八一五角星.png")
+            )
             # 基于当前文件位置 app/pages -> app/images
             current_dir = os.path.dirname(os.path.abspath(__file__))
-            candidates.append(os.path.abspath(os.path.join(current_dir, "..", "images", "八一五角星.png")))
+            candidates.append(
+                os.path.abspath(
+                    os.path.join(current_dir, "..", "images", "八一五角星.png")
+                )
+            )
             # 再退一级到项目根，再拼接 app/images
             project_root = os.path.abspath(os.path.join(current_dir, "..", ".."))
-            candidates.append(os.path.join(project_root, "app", "images", "八一五角星.png"))
+            candidates.append(
+                os.path.join(project_root, "app", "images", "八一五角星.png")
+            )
 
             image_path = None
             for p in candidates:
@@ -922,22 +994,22 @@ class WarReadinessSupplyInventoryPage:
             # 获取筛选后的数据
             supplies = self.supply_service.get_all_supplies()
             filtered_supplies = self._apply_filters(supplies)
-            
+
             if not filtered_supplies:
                 st.warning("没有数据可导出")
                 return
-                
+
             csv_content = self.supply_service.export_to_csv(
                 category=st.session_state.get("supply_category_filter"),
                 supply_name=st.session_state.get("supply_name_filter"),
-                unit=st.session_state.get("supply_unit_filter")
+                unit=st.session_state.get("supply_unit_filter"),
             )
-            
+
             st.download_button(
                 label="💾 下载CSV文件",
-                data=csv_content.encode('utf-8-sig'),
+                data=csv_content.encode("utf-8-sig"),
                 file_name=f"战备物资库一览表_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
-                mime="text/csv"
+                mime="text/csv",
             )
             st.success("CSV文件准备完成，请点击下载按钮")
         except Exception as e:
@@ -966,7 +1038,9 @@ class WarReadinessSupplyInventoryPage:
             return
         self._render_supply_form(supply, readonly=True)
 
-    def _render_supply_form(self, supply: WarReadinessSupplyInventory = None, readonly: bool = False):
+    def _render_supply_form(
+        self, supply: WarReadinessSupplyInventory = None, readonly: bool = False
+    ):
         """严格参照 college_graduate_roster.py 实现弹窗布局和交互"""
         is_edit = supply is not None
         error_placeholders = {}
@@ -990,13 +1064,17 @@ class WarReadinessSupplyInventoryPage:
                     "分类",
                     options=category_options,
                     index=category_index,
-                    key="supply_category_choice"
+                    key="supply_category_choice",
                 )
                 if category_choice == "输入新分类":
                     category_input = st.text_input(
                         "请输入新分类",
-                        value=current_category if current_category not in categories else "",
-                        key="supply_new_category"
+                        value=(
+                            current_category
+                            if current_category not in categories
+                            else ""
+                        ),
+                        key="supply_new_category",
                     )
                 elif category_choice == "选择现有分类":
                     category_input = ""
@@ -1107,10 +1185,12 @@ class WarReadinessSupplyInventoryPage:
                             "remarks": remarks,
                         }
                         if is_edit:
-                            success = self.supply_service.update_supply(supply.id, supply_data)
+                            success = self.supply_service.update_supply(
+                                supply.id, supply_data
+                            )
                             if success:
                                 st.success("✅ 更新成功！")
-                                if 'table_reset_counter' not in st.session_state:
+                                if "table_reset_counter" not in st.session_state:
                                     st.session_state.table_reset_counter = 0
                                 st.session_state.table_reset_counter += 1
                                 st.session_state.selected_war_supplies = []
@@ -1121,7 +1201,7 @@ class WarReadinessSupplyInventoryPage:
                             new_supply = self.supply_service.create_supply(supply_data)
                             if new_supply:
                                 st.success("✅ 添加成功！")
-                                if 'table_reset_counter' not in st.session_state:
+                                if "table_reset_counter" not in st.session_state:
                                     st.session_state.table_reset_counter = 0
                                 st.session_state.table_reset_counter += 1
                                 st.session_state.selected_war_supplies = []
@@ -1156,12 +1236,14 @@ class WarReadinessSupplyInventoryPage:
             return
 
         st.warning("⚠️ 确认要删除以下记录吗？此操作不可撤销！")
-        
+
         for supply in supplies_to_delete:
-            st.write(f"• {supply.category} - {supply.supply_name} ({supply.quantity}{supply.unit})")
-        
+            st.write(
+                f"• {supply.category} - {supply.supply_name} ({supply.quantity}{supply.unit})"
+            )
+
         col1, col2 = st.columns(2)
-        
+
         with col1:
             if st.button("确认删除", type="primary", use_container_width=True):
                 try:
@@ -1169,20 +1251,20 @@ class WarReadinessSupplyInventoryPage:
                     for supply in supplies_to_delete:
                         if self.supply_service.delete_supply(supply.id):
                             deleted_count += 1
-                    
+
                     if deleted_count > 0:
                         st.success(f"成功删除 {deleted_count} 条记录")
                         st.session_state.selected_war_supplies = []
-                        if 'table_reset_counter' not in st.session_state:
+                        if "table_reset_counter" not in st.session_state:
                             st.session_state.table_reset_counter = 0
                         st.session_state.table_reset_counter += 1
                         st.rerun()
                     else:
                         st.error("删除失败")
-                        
+
                 except Exception as e:
                     st.error(f"删除失败：{str(e)}")
-        
+
         with col2:
             if st.button("取消", use_container_width=True):
                 st.rerun()
