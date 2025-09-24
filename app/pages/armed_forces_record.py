@@ -25,6 +25,7 @@ except ImportError:
 from ..models.armed_forces_record import ArmedForcesRecord
 from ..services.armed_forces_record_service import armed_forces_record_service
 from ..utils.chinese_quill_editor import ChineseQuillEditor
+from ..utils.key_helpers import mk
 
 
 class ArmedForcesRecordPage:
@@ -71,7 +72,7 @@ class ArmedForcesRecordPage:
                 if st.button(
                     "➕ 新增记录",
                     type="primary",
-                    key=f"{self.key_prefix}_add_btn_empty",
+                    key=mk(self.key_prefix, "add_btn_empty"),
                 ):
                     self._show_add_record_dialog()
                 return
@@ -104,7 +105,7 @@ class ArmedForcesRecordPage:
 
             with col1:
                 if st.button(
-                    "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
                 ):
                     self._show_add_record_dialog()
 
@@ -115,7 +116,7 @@ class ArmedForcesRecordPage:
                 if st.button(
                     "�️ 查看",
                     disabled=selected_count != 1,
-                    key=f"{self.key_prefix}_view_btn_table",
+                    key=mk(self.key_prefix, "view_btn_table"),
                 ):
                     if selected_count == 1:
                         self._show_view_record_dialog(
@@ -126,7 +127,7 @@ class ArmedForcesRecordPage:
                 if st.button(
                     "✏️ 编辑",
                     disabled=selected_count != 1,
-                    key=f"{self.key_prefix}_edit_btn_table",
+                    key=mk(self.key_prefix, "edit_btn_table"),
                 ):
                     if selected_count == 1:
                         self._show_edit_record_dialog(
@@ -137,7 +138,7 @@ class ArmedForcesRecordPage:
                 if st.button(
                     "🗑️ 删除",
                     disabled=selected_count == 0,
-                    key=f"{self.key_prefix}_delete_btn_table",
+                    key=mk(self.key_prefix, "delete_btn_table"),
                 ):
                     if selected_count > 0:
                         if selected_count == 1:
@@ -148,7 +149,7 @@ class ArmedForcesRecordPage:
                             self._show_delete_confirmation()
 
             with col5:
-                if st.button("🔄 重置", key=f"{self.key_prefix}_reset_btn_table"):
+                if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table")):
                     st.session_state.selected_armed_forces_records = []
                     st.session_state.table_reset_counter = (
                         st.session_state.get("table_reset_counter", 0) + 1
@@ -220,7 +221,9 @@ class ArmedForcesRecordPage:
                 filters["equipment_used"] = equipment_filter
 
             # 清空按钮
-            if st.button("清空筛选", key="clear_armed_forces_filters"):
+            if st.button(
+                "清空筛选", key=mk(self.key_prefix, "clear_armed_forces_filters")
+            ):
                 # 清除所有筛选相关的session state
                 filter_keys = [
                     "armed_forces_name_filter",
@@ -278,7 +281,7 @@ class ArmedForcesRecordPage:
                 hide_index=True,
                 on_select="rerun",
                 selection_mode="multi-row",
-                key=f"{self.key_prefix}_table_{reset_counter}",
+                key=mk(self.key_prefix, f"table_{reset_counter}"),
                 column_config={
                     "序号": st.column_config.NumberColumn("序号", width="small"),
                     "ID": None,  # 隐藏ID列
@@ -308,7 +311,7 @@ class ArmedForcesRecordPage:
             if st.button(
                 "📝 批量编辑",
                 use_container_width=True,
-                key=f"{self.key_prefix}_batch_edit_btn",
+                key=mk(self.key_prefix, "batch_edit_btn"),
             ):
                 st.info("批量编辑功能开发中...")
 
@@ -316,7 +319,7 @@ class ArmedForcesRecordPage:
             if st.button(
                 "🗑️ 批量删除",
                 use_container_width=True,
-                key=f"{self.key_prefix}_batch_delete_btn",
+                key=mk(self.key_prefix, "batch_delete_btn"),
             ):
                 self._batch_delete_records()
 
@@ -324,7 +327,7 @@ class ArmedForcesRecordPage:
             if st.button(
                 "📤 导出选中",
                 use_container_width=True,
-                key=f"{self.key_prefix}_batch_export_btn",
+                key=mk(self.key_prefix, "batch_export_btn"),
             ):
                 self._export_selected_records()
 
@@ -335,19 +338,21 @@ class ArmedForcesRecordPage:
 
                 with col1:
                     if st.button(
-                        f"📝 编辑", key=f"{self.key_prefix}_edit_selected_{record.id}"
+                        f"📝 编辑", key=mk(self.key_prefix, "edit_selected_{record.id}")
                     ):
                         self._show_edit_record_dialog_hyperlink(record.id)
 
                 with col2:
                     if st.button(
-                        f"📋 详情", key=f"{self.key_prefix}_detail_selected_{record.id}"
+                        f"📋 详情",
+                        key=mk(self.key_prefix, "detail_selected_{record.id}"),
                     ):
                         self._show_record_detail_dialog(record)
 
                 with col3:
                     if st.button(
-                        f"🗑️ 删除", key=f"{self.key_prefix}_delete_selected_{record.id}"
+                        f"🗑️ 删除",
+                        key=mk(self.key_prefix, "delete_selected_{record.id}"),
                     ):
                         self._delete_record(record.id)
 
@@ -514,7 +519,7 @@ class ArmedForcesRecordPage:
             col_submit1, col_submit2 = st.columns([1, 1])
             with col_submit1:
                 if st.button(
-                    "保存", type="primary", key=f"{self.key_prefix}_save_add_record"
+                    "保存", type="primary", key=mk(self.key_prefix, "save_add_record")
                 ):
                     # 清除之前的错误消息
                     name_error_placeholder.empty()
@@ -615,7 +620,7 @@ class ArmedForcesRecordPage:
                         st.toast(f"❌ 创建失败：{str(e)}", icon="❌")
 
             with col_submit2:
-                if st.button("取消", key=f"{self.key_prefix}_cancel_add_record"):
+                if st.button("取消", key=mk(self.key_prefix, "cancel_add_record")):
                     st.rerun()
 
         except Exception as e:
@@ -769,7 +774,7 @@ class ArmedForcesRecordPage:
                     "星期几",
                     value=day_of_week,
                     disabled=True,
-                    key=f"{self.key_prefix}_edit_day_of_week_{record_id}",
+                    key=mk(self.key_prefix, f"edit_day_of_week_{record_id}"),
                     help="根据选择的日期自动计算",
                 )
                 occurrence_time_input = st.time_input(
@@ -849,7 +854,7 @@ class ArmedForcesRecordPage:
             # 简要经过（使用富文本编辑器）
             st.subheader("简要经过")
             brief_process = ChineseQuillEditor.render_editor(
-                key=f"{self.key_prefix}_edit_record_brief_process",
+                key=mk(self.key_prefix, "edit_record_brief_process"),
                 placeholder="请输入简要经过...",
                 value=record.brief_process or "",
             )
@@ -918,7 +923,9 @@ class ArmedForcesRecordPage:
                         # 为每个附件添加删除复选框
                         is_marked_for_deletion = st.checkbox(
                             "🗑️ 删除",
-                            key=f"{self.key_prefix}_delete_attachment_{record_id}_{i}",
+                            key=mk(
+                                self.key_prefix, f"delete_attachment_{record_id}_{i}"
+                            ),
                             help=f"勾选后点击保存将删除 {filename}",
                         )
 
@@ -940,7 +947,7 @@ class ArmedForcesRecordPage:
                 "选择相关图片、文档等佐证资料",
                 accept_multiple_files=True,
                 type=["png", "jpg", "jpeg", "gif", "pdf", "doc", "docx", "txt"],
-                key=f"{self.key_prefix}_edit_attachments",
+                key=mk(self.key_prefix, "edit_attachments"),
                 help="支持上传图片、PDF、Word文档、文本文件等",
             )
 
@@ -951,13 +958,13 @@ class ArmedForcesRecordPage:
                     "💾 保存修改",
                     type="primary",
                     use_container_width=True,
-                    key=f"{self.key_prefix}_save_edit_record",
+                    key=mk(self.key_prefix, "save_edit_record"),
                 )
             with col_submit2:
                 cancel_edit = st.button(
                     "❌ 取消",
                     use_container_width=True,
-                    key=f"{self.key_prefix}_cancel_edit_record",
+                    key=mk(self.key_prefix, "cancel_edit_record"),
                 )
 
             if cancel_edit:
@@ -1104,7 +1111,12 @@ class ArmedForcesRecordPage:
 
         col1, col2 = st.columns(2)
         with col1:
-            if st.button("确认删除", type="primary", use_container_width=True):
+            if st.button(
+                "确认删除",
+                type="primary",
+                use_container_width=True,
+                key=mk(self.key_prefix, "confirm_delete_btn"),
+            ):
                 try:
                     if self.record_service.delete_record(record.id):
                         st.toast(f"✅ 已删除武装要事记录: {record.name}", icon="✅")
@@ -1120,7 +1132,11 @@ class ArmedForcesRecordPage:
                     st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
 
         with col2:
-            if st.button("取消", use_container_width=True):
+            if st.button(
+                "取消",
+                use_container_width=True,
+                key=mk(self.key_prefix, "cancel_delete_btn"),
+            ):
                 st.rerun()
 
     @st.dialog("批量删除确认", width="medium")
@@ -1139,7 +1155,12 @@ class ArmedForcesRecordPage:
 
         col1, col2 = st.columns(2)
         with col1:
-            if st.button("确认删除", type="primary", use_container_width=True):
+            if st.button(
+                "确认删除",
+                type="primary",
+                use_container_width=True,
+                key=mk(self.key_prefix, "confirm_delete_btn"),
+            ):
                 try:
                     success_count = 0
                     for record in selected_records:
@@ -1158,7 +1179,11 @@ class ArmedForcesRecordPage:
                     st.toast(f"❌ 批量删除失败：{str(e)}", icon="❌")
 
         with col2:
-            if st.button("取消", use_container_width=True):
+            if st.button(
+                "取消",
+                use_container_width=True,
+                key=mk(self.key_prefix, "cancel_delete_btn"),
+            ):
                 st.rerun()
 
     def _show_record_detail_dialog(self, record: ArmedForcesRecord):
@@ -1212,7 +1237,8 @@ class ArmedForcesRecordPage:
 
         # 确认对话框
         if st.button(
-            f"确认删除记录: {record.name}？", key=f"confirm_delete_{record_id}"
+            f"确认删除记录: {record.name}？",
+            key=mk(self.key_prefix, f"confirm_delete_{record_id}"),
         ):
             try:
                 if self.record_service.delete_record(record_id):
@@ -1235,7 +1261,10 @@ class ArmedForcesRecordPage:
         record_names = [record.name for record in selected_records]
 
         # 确认对话框
-        if st.button(f"确认批量删除 {len(selected_records)} 条记录？"):
+        if st.button(
+            f"确认批量删除 {len(selected_records)} 条记录？",
+            key=mk(self.key_prefix, "confirm_batch_delete_btn"),
+        ):
             try:
                 success_count = 0
                 for record in selected_records:

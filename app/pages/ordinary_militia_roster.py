@@ -20,6 +20,7 @@ except ImportError:
 
 from ..models.ordinary_militia_roster import OrdinaryMilitiaRoster
 from ..services.ordinary_militia_roster_service import ordinary_militia_roster_service
+from ..utils.key_helpers import mk
 
 
 class OrdinaryMilitiaRosterPage:
@@ -41,9 +42,9 @@ class OrdinaryMilitiaRosterPage:
             all_rosters = self.roster_service.get_all_rosters()
 
             # 根据筛选条件生成标题
-            county = st.session_state.get(f"{self.key_prefix}_county_filter", "")
-            town = st.session_state.get(f"{self.key_prefix}_town_filter", "")
-            village = st.session_state.get(f"{self.key_prefix}_village_filter", "")
+            county = st.session_state.get(mk(self.key_prefix, "county_filter"), "")
+            town = st.session_state.get(mk(self.key_prefix, "town_filter"), "")
+            village = st.session_state.get(mk(self.key_prefix, "village_filter"), "")
 
             title = self.roster_service.get_roster_title(county, town, village)
             st.subheader(f"{title}")
@@ -79,7 +80,7 @@ class OrdinaryMilitiaRosterPage:
                     "县（区）",
                     options=available_counties,
                     index=0 if reset_filters else None,
-                    key=f"{self.key_prefix}_county_filter",
+                    key=mk(self.key_prefix, "county_filter"),
                 )
 
             with col2:
@@ -95,7 +96,7 @@ class OrdinaryMilitiaRosterPage:
                     "镇（街道）",
                     options=available_towns,
                     index=0 if reset_filters else None,
-                    key=f"{self.key_prefix}_town_filter",
+                    key=mk(self.key_prefix, "town_filter"),
                 )
 
             with col3:
@@ -115,7 +116,7 @@ class OrdinaryMilitiaRosterPage:
                     "村（社区）",
                     options=available_villages,
                     index=0 if reset_filters else None,
-                    key=f"{self.key_prefix}_village_filter",
+                    key=mk(self.key_prefix, "village_filter"),
                 )
 
             with col4:
@@ -220,7 +221,7 @@ class OrdinaryMilitiaRosterPage:
 
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_empty"
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty")
             ):
                 self._show_add_roster_dialog()
 
@@ -234,7 +235,7 @@ class OrdinaryMilitiaRosterPage:
             st.button("🗑️ 删除", disabled=True, help="无数据可删除")
 
         with col5:
-            if st.button("🔄 重置", key=f"{self.key_prefix}_reset_btn_empty"):
+            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_empty")):
                 st.session_state.reset_filters = True
                 st.session_state.selected_ordinary_militia_rosters = []
                 st.session_state.table_reset_counter = (
@@ -266,7 +267,7 @@ class OrdinaryMilitiaRosterPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
             ):
                 self._show_add_roster_dialog()
 
@@ -277,7 +278,7 @@ class OrdinaryMilitiaRosterPage:
             if st.button(
                 "👁️ 查看",
                 disabled=selected_count != 1,
-                key=f"{self.key_prefix}_view_btn",
+                key=mk(self.key_prefix, "view_btn"),
             ):
                 if selected_count == 1:
                     self._show_view_roster_dialog(
@@ -288,7 +289,7 @@ class OrdinaryMilitiaRosterPage:
             if st.button(
                 "✏️ 编辑",
                 disabled=selected_count != 1,
-                key=f"{self.key_prefix}_edit_btn",
+                key=mk(self.key_prefix, "edit_btn"),
             ):
                 if selected_count == 1:
                     self._show_edit_roster_dialog(
@@ -299,13 +300,13 @@ class OrdinaryMilitiaRosterPage:
             if st.button(
                 "🗑️ 删除",
                 disabled=selected_count == 0,
-                key=f"{self.key_prefix}_delete_btn",
+                key=mk(self.key_prefix, "delete_btn"),
             ):
                 if selected_count > 0:
                     self._show_delete_confirmation()
 
         with col5:
-            if st.button("🔄 重置", key=f"{self.key_prefix}_reset_btn_table"):
+            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table")):
                 st.session_state.selected_ordinary_militia_rosters = []
                 st.session_state.table_reset_counter = (
                     st.session_state.get("table_reset_counter", 0) + 1
@@ -381,7 +382,10 @@ class OrdinaryMilitiaRosterPage:
                 ),
                 "ID": None,  # 隐藏ID列
             },
-            key=f"{self.key_prefix}_table_{st.session_state.get('table_reset_counter', 0)}",
+            key=mk(
+                self.key_prefix,
+                f"table_{st.session_state.get('table_reset_counter', 0)}",
+            ),
         )
 
         # 处理选中状态变化
@@ -434,17 +438,20 @@ class OrdinaryMilitiaRosterPage:
                 col_btn1, col_btn2, col_btn3 = st.columns(3)
                 with col_btn1:
                     if st.button(
-                        f"查看_{roster.id}", key=f"{self.key_prefix}_view_{roster.id}"
+                        f"查看_{roster.id}",
+                        key=mk(self.key_prefix, f"view_{roster.id}"),
                     ):
                         self._show_view_roster_dialog(roster.id)
                 with col_btn2:
                     if st.button(
-                        f"编辑_{roster.id}", key=f"{self.key_prefix}_edit_{roster.id}"
+                        f"编辑_{roster.id}",
+                        key=mk(self.key_prefix, f"edit_{roster.id}"),
                     ):
                         self._show_edit_roster_dialog(roster.id)
                 with col_btn3:
                     if st.button(
-                        f"删除_{roster.id}", key=f"{self.key_prefix}_delete_{roster.id}"
+                        f"删除_{roster.id}",
+                        key=mk(self.key_prefix, f"delete_{roster.id}"),
                     ):
                         self._show_single_delete_confirmation(roster.id)
 
@@ -452,7 +459,7 @@ class OrdinaryMilitiaRosterPage:
     def _show_add_roster_dialog(self):
         """显示新增花名册对话框"""
         try:
-            with st.form(f"{self.key_prefix}_add_form"):
+            with st.form(mk(self.key_prefix, "add_form")):
                 # 基本信息
                 st.subheader("基本信息")
                 col1, col2 = st.columns(2)
@@ -461,19 +468,19 @@ class OrdinaryMilitiaRosterPage:
                     name = st.text_input(
                         "姓名 *",
                         placeholder="请输入姓名",
-                        key=f"{self.key_prefix}_add_name",
+                        key=mk(self.key_prefix, "add_name"),
                     )
                     name_error_placeholder = st.empty()  # 错误占位符
 
                     position = st.text_input(
                         "职务",
                         placeholder="请输入职务",
-                        key=f"{self.key_prefix}_add_position",
+                        key=mk(self.key_prefix, "add_position"),
                     )
                     id_number = st.text_input(
                         "身份证号",
                         placeholder="请输入18位身份证号",
-                        key=f"{self.key_prefix}_add_id_number",
+                        key=mk(self.key_prefix, "add_id_number"),
                     )
                     id_number_error_placeholder = st.empty()  # 错误占位符
 
@@ -498,13 +505,13 @@ class OrdinaryMilitiaRosterPage:
 
                 with col2:
                     gender = st.selectbox(
-                        "性别", ["", "男", "女"], key=f"{self.key_prefix}_add_gender"
+                        "性别", ["", "男", "女"], key=mk(self.key_prefix, "add_gender")
                     )
                     birth_date = st.date_input(
                         "出生年月",
                         value=None,
                         help="请选择出生日期",
-                        key=f"{self.key_prefix}_add_birth_date",
+                        key=mk(self.key_prefix, "add_birth_date"),
                     )
                     ethnicity = st.selectbox(
                         "民族",

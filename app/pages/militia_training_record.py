@@ -12,6 +12,7 @@ import streamlit as st
 from ..models.militia_training_record import MilitiaTrainingRecord
 from ..services.militia_training_record_service import militia_training_record_service
 from ..utils.chinese_quill_editor import ChineseQuillEditor
+from ..utils.key_helpers import mk
 
 
 class MilitiaTrainingRecordPage:
@@ -55,7 +56,7 @@ class MilitiaTrainingRecordPage:
         col1, _, _, _, _, _ = st.columns([1, 1, 1, 1, 1, 1.5])
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_empty"
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty")
             ):
                 self._show_add_dialog()
         st.info("暂无数据，请点击新增按钮添加。")
@@ -83,28 +84,28 @@ class MilitiaTrainingRecordPage:
             with col1:
                 training_unit_val = st.text_input(
                     "参训分队",
-                    key=f"{self.key_prefix}_filter_training_unit",
+                    key=mk(self.key_prefix, "filter_training_unit"),
                     placeholder="输入分队名称",
                 )
             with col2:
                 organizer_val = st.text_input(
                     "组训者",
-                    key=f"{self.key_prefix}_filter_organizer",
+                    key=mk(self.key_prefix, "filter_organizer"),
                     placeholder="输入组训者姓名",
                 )
             with col3:
                 training_content_val = st.text_input(
                     "训练内容",
-                    key=f"{self.key_prefix}_filter_training_content",
+                    key=mk(self.key_prefix, "filter_training_content"),
                     placeholder="输入训练内容关键词",
                 )
 
             # 清空筛选：清除并重置 session_state，再强制刷新
-            if st.button("🗑️ 清空筛选", key=f"{self.key_prefix}_clear_filters"):
+            if st.button("🗑️ 清空筛选", key=mk(self.key_prefix, "clear_filters")):
                 filter_keys = [
-                    f"{self.key_prefix}_filter_training_unit",
-                    f"{self.key_prefix}_filter_organizer",
-                    f"{self.key_prefix}_filter_training_content",
+                    mk(self.key_prefix, "filter_training_unit"),
+                    mk(self.key_prefix, "filter_organizer"),
+                    mk(self.key_prefix, "filter_training_content"),
                 ]
                 for k in filter_keys:
                     if k in st.session_state:
@@ -158,7 +159,7 @@ class MilitiaTrainingRecordPage:
                 "选择": st.column_config.CheckboxColumn("选择", default=False),
                 "ID": None,
             },
-            key=f"{self.key_prefix}_table_{reset_counter}",
+            key=mk(self.key_prefix, f"table_{reset_counter}"),
         )
         st.session_state.selected_records = edited_df[edited_df["选择"]]["ID"].tolist()
 
@@ -168,7 +169,7 @@ class MilitiaTrainingRecordPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
             ):
                 self._show_add_dialog()
         with col2:
@@ -176,24 +177,24 @@ class MilitiaTrainingRecordPage:
                 "👁️ 查看",
                 disabled=selected_count != 1,
                 on_click=self._show_view_dialog,
-                key=f"{self.key_prefix}_view_btn",
+                key=mk(self.key_prefix, "view_btn"),
             )
         with col3:
             st.button(
                 "✏️ 编辑",
                 disabled=selected_count != 1,
                 on_click=self._show_edit_dialog,
-                key=f"{self.key_prefix}_edit_btn",
+                key=mk(self.key_prefix, "edit_btn"),
             )
         with col4:
             st.button(
                 "🗑️ 删除",
                 disabled=selected_count == 0,
                 on_click=self._show_delete_confirmation,
-                key=f"{self.key_prefix}_delete_btn",
+                key=mk(self.key_prefix, "delete_btn"),
             )
         with col5:
-            if st.button("🔄 重置", key=f"{self.key_prefix}_reset_btn_table"):
+            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table")):
                 st.session_state.selected_records = []
                 st.session_state.table_reset_counter = (
                     st.session_state.get("table_reset_counter", 0) + 1
@@ -237,7 +238,9 @@ class MilitiaTrainingRecordPage:
                 "日期 *",
                 value=record.training_date if record else date.today(),
                 disabled=read_only,
-                key=f"{self.key_prefix}_training_date_{record.id if record else 'new'}",
+                key=mk(
+                    self.key_prefix, f"training_date_{record.id if record else 'new'}"
+                ),
             )
             training_date_error = st.empty()
             training_time = st.time_input(
@@ -246,14 +249,18 @@ class MilitiaTrainingRecordPage:
                     record.training_time if record and record.training_time else None
                 ),
                 disabled=read_only,
-                key=f"{self.key_prefix}_training_time_{record.id if record else 'new'}",
+                key=mk(
+                    self.key_prefix, f"training_time_{record.id if record else 'new'}"
+                ),
             )
             training_time_error = st.empty()
             training_unit = st.text_input(
                 "参训分队 *",
                 value=record.training_unit if record else "",
                 disabled=read_only,
-                key=f"{self.key_prefix}_training_unit_{record.id if record else 'new'}",
+                key=mk(
+                    self.key_prefix, f"training_unit_{record.id if record else 'new'}"
+                ),
             )
             training_unit_error = st.empty()
             authorized_strength = st.number_input(
@@ -261,7 +268,10 @@ class MilitiaTrainingRecordPage:
                 min_value=0,
                 value=record.authorized_strength if record else 0,
                 disabled=read_only,
-                key=f"{self.key_prefix}_authorized_strength_{record.id if record else 'new'}",
+                key=mk(
+                    self.key_prefix,
+                    f"authorized_strength_{record.id if record else 'new'}",
+                ),
             )
             authorized_strength_error = st.empty()
             participants_count = st.number_input(
@@ -269,7 +279,10 @@ class MilitiaTrainingRecordPage:
                 min_value=0,
                 value=record.participants_count if record else 0,
                 disabled=read_only,
-                key=f"{self.key_prefix}_participants_count_{record.id if record else 'new'}",
+                key=mk(
+                    self.key_prefix,
+                    f"participants_count_{record.id if record else 'new'}",
+                ),
             )
             participants_count_error = st.empty()
         with c2:
@@ -286,26 +299,32 @@ class MilitiaTrainingRecordPage:
                 "训练内容 *",
                 value=record.training_content if record else "",
                 disabled=read_only,
-                key=f"{self.key_prefix}_training_content_{record.id if record else 'new'}",
+                key=mk(
+                    self.key_prefix,
+                    f"training_content_{record.id if record else 'new'}",
+                ),
             )
             training_content_error = st.empty()
             training_location = st.text_input(
                 "训练地点 *",
                 value=record.training_location if record else "",
                 disabled=read_only,
-                key=f"{self.key_prefix}_training_location_{record.id if record else 'new'}",
+                key=mk(
+                    self.key_prefix,
+                    f"training_location_{record.id if record else 'new'}",
+                ),
             )
             training_location_error = st.empty()
             organizer = st.text_input(
                 "组训者 *",
                 value=record.organizer if record else "",
                 disabled=read_only,
-                key=f"{self.key_prefix}_organizer_{record.id if record else 'new'}",
+                key=mk(self.key_prefix, f"organizer_{record.id if record else 'new'}"),
             )
             organizer_error = st.empty()
 
         remarks = ChineseQuillEditor.render_editor(
-            key=f"{self.key_prefix}_remarks_{record.id if record else 'new'}",
+            key=mk(self.key_prefix, f"remarks_{record.id if record else 'new'}"),
             placeholder="请输入备注...",
             value=record.remarks if record else "",
             read_only=read_only,
@@ -317,7 +336,7 @@ class MilitiaTrainingRecordPage:
                 if st.button(
                     "保存",
                     type="primary",
-                    key=f"{self.key_prefix}_save_{record.id if record else 'new'}",
+                    key=mk(self.key_prefix, f"save_{record.id if record else 'new'}"),
                 ):
                     # 清除之前的错误提示
                     for placeholder in [
@@ -421,12 +440,13 @@ class MilitiaTrainingRecordPage:
             with col_submit2:
                 if st.button(
                     "取消",
-                    key=f"{self.key_prefix}_cancel_{record.id if record else 'new'}",
+                    key=mk(self.key_prefix, f"cancel_{record.id if record else 'new'}"),
                 ):
                     st.rerun()
         else:
             if st.button(
-                "关闭", key=f"{self.key_prefix}_close_{record.id if record else 'new'}"
+                "关闭",
+                key=mk(self.key_prefix, f"close_{record.id if record else 'new'}"),
             ):
                 st.rerun()
 
@@ -441,7 +461,7 @@ class MilitiaTrainingRecordPage:
             if st.button(
                 "✅ 确认删除",
                 type="primary",
-                key=f"{self.key_prefix}_confirm_delete_multi",
+                key=mk(self.key_prefix, "confirm_delete_multi"),
             ):
                 try:
                     self.service.delete_multiple_records(
@@ -456,7 +476,7 @@ class MilitiaTrainingRecordPage:
             if st.button(
                 "❌ 取消",
                 type="secondary",
-                key=f"{self.key_prefix}_cancel_delete_multi",
+                key=mk(self.key_prefix, "cancel_delete_multi"),
             ):
                 st.rerun()
 

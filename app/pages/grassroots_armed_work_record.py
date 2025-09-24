@@ -21,6 +21,7 @@ from ..services.grassroots_armed_work_record_service import (
     grassroots_armed_work_record_service,
 )
 from ..utils.chinese_quill_editor import ChineseQuillEditor
+from ..utils.key_helpers import mk
 
 
 class GrassrootsArmedWorkRecordPage:
@@ -137,7 +138,7 @@ class GrassrootsArmedWorkRecordPage:
 
             with col1:
                 if st.button(
-                    "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
                 ):
                     self._show_add_record_dialog()
 
@@ -150,7 +151,7 @@ class GrassrootsArmedWorkRecordPage:
                 if st.button(
                     "👁️ 查看",
                     disabled=selected_count != 1,
-                    key=f"{self.key_prefix}_view_btn_table",
+                    key=mk(self.key_prefix, "view_btn_table"),
                 ):
                     if selected_count == 1:
                         record_id = (
@@ -164,7 +165,7 @@ class GrassrootsArmedWorkRecordPage:
                 if st.button(
                     "✏️ 编辑",
                     disabled=selected_count != 1,
-                    key=f"{self.key_prefix}_edit_btn_table",
+                    key=mk(self.key_prefix, "edit_btn_table"),
                 ):
                     if selected_count == 1:
                         record_id = (
@@ -178,7 +179,7 @@ class GrassrootsArmedWorkRecordPage:
                 if st.button(
                     "🗑️ 删除",
                     disabled=selected_count == 0,
-                    key=f"{self.key_prefix}_delete_btn_table",
+                    key=mk(self.key_prefix, "delete_btn_table"),
                 ):
                     if selected_count > 0:
                         self._show_delete_confirmation()
@@ -233,17 +234,17 @@ class GrassrootsArmedWorkRecordPage:
                 st.text_input(
                     "填报人",
                     placeholder="输入填报人姓名筛选",
-                    key=f"{self.key_prefix}_filter_reporter",
+                    key=mk(self.key_prefix, "filter_reporter"),
                 )
 
             with col5:
                 # 重置按钮
-                if st.button("🔄 重置筛选", key=f"{self.key_prefix}_reset_filters"):
+                if st.button("🔄 重置筛选", key=mk(self.key_prefix, "reset_filters")):
                     # 清除所有筛选条件
                     for key in [
-                        f"{self.key_prefix}_filter_year",
-                        f"{self.key_prefix}_filter_month",
-                        f"{self.key_prefix}_filter_week",
+                        mk(self.key_prefix, "filter_year"),
+                        mk(self.key_prefix, "filter_month"),
+                        mk(self.key_prefix, "filter_week"),
                         f"{self.key_prefix}_filter_reporter",
                     ]:
                         if key in st.session_state:
@@ -916,7 +917,12 @@ class GrassrootsArmedWorkRecordPage:
             col_submit1, col_submit2 = st.columns([1, 1])
 
             with col_submit1:
-                if st.button("✅ 创建记录", type="primary", use_container_width=True):
+                if st.button(
+                    "✅ 创建记录",
+                    type="primary",
+                    use_container_width=True,
+                    key=mk(self.key_prefix, "create_record_btn"),
+                ):
                     try:
                         # 验证必填字段
                         if not year or not month or not week:
@@ -1116,7 +1122,11 @@ class GrassrootsArmedWorkRecordPage:
                         st.error(f"❌ 创建失败：{str(e)}")
 
             with col_submit2:
-                if st.button("❌ 取消", use_container_width=True):
+                if st.button(
+                    "❌ 取消",
+                    use_container_width=True,
+                    key=mk(self.key_prefix, "cancel_create_record_btn"),
+                ):
                     st.rerun()
 
         except Exception as e:
@@ -2308,7 +2318,7 @@ class GrassrootsArmedWorkRecordPage:
                     "✅ 保存修改",
                     type="primary",
                     use_container_width=True,
-                    key=f"edit_save_{record_id}",
+                    key=mk(self.key_prefix, "edit_save", record_id),
                 ):
                     try:
                         # 验证必填字段
@@ -2517,7 +2527,9 @@ class GrassrootsArmedWorkRecordPage:
 
             with col_submit2:
                 if st.button(
-                    "❌ 取消", use_container_width=True, key=f"edit_cancel_{record_id}"
+                    "❌ 取消",
+                    use_container_width=True,
+                    key=mk(self.key_prefix, "edit_cancel", record_id),
                 ):
                     st.rerun()
 
@@ -2540,7 +2552,11 @@ class GrassrootsArmedWorkRecordPage:
 
         col1, col2 = st.columns(2)
         with col1:
-            if st.button("✅ 确认删除", type="primary"):
+            if st.button(
+                "✅ 确认删除",
+                type="primary",
+                key=mk(self.key_prefix, "delete_confirm_btn"),
+            ):
                 try:
                     success_count = 0
                     for record in selected_records:
@@ -2561,7 +2577,7 @@ class GrassrootsArmedWorkRecordPage:
                     st.error(f"❌ 删除失败：{str(e)}")
 
         with col2:
-            if st.button("❌ 取消"):
+            if st.button("❌ 取消", key=mk(self.key_prefix, "delete_cancel_btn")):
                 st.rerun()
 
 

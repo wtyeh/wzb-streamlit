@@ -22,6 +22,7 @@ except ImportError:
 from ..models.armed_meeting_record import ArmedMeetingRecord
 from ..services.armed_meeting_record_service import armed_meeting_record_service
 from ..utils.chinese_quill_editor import ChineseQuillEditor
+from ..utils.key_helpers import mk
 
 
 class ArmedMeetingRecordPage:
@@ -68,7 +69,7 @@ class ArmedMeetingRecordPage:
                 if st.button(
                     "➕ 新增记录",
                     type="primary",
-                    key=f"{self.key_prefix}_add_btn_empty",
+                    key=mk(self.key_prefix, "add_btn_empty"),
                 ):
                     self._show_add_record_dialog()
                 return
@@ -101,7 +102,7 @@ class ArmedMeetingRecordPage:
 
             with col1:
                 if st.button(
-                    "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
                 ):
                     self._show_add_record_dialog()
 
@@ -112,7 +113,7 @@ class ArmedMeetingRecordPage:
                 if st.button(
                     "👁️ 查看",
                     disabled=selected_count != 1,
-                    key=f"{self.key_prefix}_view_btn_table",
+                    key=mk(self.key_prefix, "view_btn_table"),
                 ):
                     if selected_count == 1:
                         self._show_view_record_dialog(
@@ -123,7 +124,7 @@ class ArmedMeetingRecordPage:
                 if st.button(
                     "✏️ 编辑",
                     disabled=selected_count != 1,
-                    key=f"{self.key_prefix}_edit_btn_table",
+                    key=mk(self.key_prefix, "edit_btn_table"),
                 ):
                     if selected_count == 1:
                         self._show_edit_record_dialog(
@@ -134,7 +135,7 @@ class ArmedMeetingRecordPage:
                 if st.button(
                     "🗑️ 删除",
                     disabled=selected_count == 0,
-                    key=f"{self.key_prefix}_delete_btn_table",
+                    key=mk(self.key_prefix, "delete_btn_table"),
                 ):
                     if selected_count > 0:
                         if selected_count == 1:
@@ -145,7 +146,7 @@ class ArmedMeetingRecordPage:
                             self._show_delete_confirmation()
 
             with col5:
-                if st.button("🔄 重置", key=f"{self.key_prefix}_reset_btn_table"):
+                if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table")):
                     st.session_state.selected_meeting_records = []
                     st.session_state.table_reset_counter = (
                         st.session_state.get("table_reset_counter", 0) + 1
@@ -280,7 +281,7 @@ class ArmedMeetingRecordPage:
                 hide_index=True,
                 on_select="rerun",
                 selection_mode="multi-row",
-                key=f"{self.key_prefix}_table_{reset_counter}",
+                key=mk(self.key_prefix, "table_{reset_counter}"),
                 column_config={
                     "序号": st.column_config.NumberColumn("序号", width="small"),
                     "ID": None,  # 隐藏ID列
@@ -350,7 +351,7 @@ class ArmedMeetingRecordPage:
             col_submit1, col_submit2 = st.columns([1, 1])
             with col_submit1:
                 if st.button(
-                    "保存", type="primary", key=f"{self.key_prefix}_save_add_record"
+                    "保存", type="primary", key=mk(self.key_prefix, "save_add_record")
                 ):
                     # 清除之前的错误消息
                     name_error_placeholder.empty()
@@ -433,7 +434,7 @@ class ArmedMeetingRecordPage:
                         st.toast(f"❌ 创建失败：{str(e)}", icon="❌")
 
             with col_submit2:
-                if st.button("取消", key=f"{self.key_prefix}_cancel_add_record"):
+                if st.button("取消", key=mk(self.key_prefix, "cancel_add_record")):
                     st.rerun()
 
         except Exception as e:
@@ -539,7 +540,7 @@ class ArmedMeetingRecordPage:
                         if record.meeting_datetime
                         else date.today()
                     ),
-                    key=f"{self.key_prefix}_edit_meeting_date",
+                    key=mk(self.key_prefix, "edit_meeting_date"),
                 )
                 meeting_time = st.time_input(
                     "会议时间",
@@ -548,7 +549,7 @@ class ArmedMeetingRecordPage:
                         if record.meeting_datetime
                         else None
                     ),
-                    key=f"{self.key_prefix}_edit_meeting_time",
+                    key=mk(self.key_prefix, "edit_meeting_time"),
                 )
                 datetime_error_placeholder = st.empty()
 

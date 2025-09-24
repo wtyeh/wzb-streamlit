@@ -20,6 +20,7 @@ except ImportError:
 
 from ..models.militia_officer_roster import MilitiaOfficerRoster
 from ..services.militia_officer_roster_service import militia_officer_roster_service
+from ..utils.key_helpers import mk
 
 
 class MilitiaOfficerRosterPage:
@@ -61,7 +62,7 @@ class MilitiaOfficerRosterPage:
 
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_empty"
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty")
             ):
                 self._show_add_roster_dialog()
 
@@ -70,7 +71,7 @@ class MilitiaOfficerRosterPage:
                 "👁️ 查看",
                 disabled=True,
                 help="无数据可查看",
-                key=f"{self.key_prefix}_view_btn_empty",
+                key=mk(self.key_prefix, "view_btn_empty"),
             )
 
         with col3:
@@ -78,7 +79,7 @@ class MilitiaOfficerRosterPage:
                 "✏️ 编辑",
                 disabled=True,
                 help="无数据可编辑",
-                key=f"{self.key_prefix}_edit_btn_empty",
+                key=mk(self.key_prefix, "edit_btn_empty"),
             )
 
         with col4:
@@ -86,11 +87,11 @@ class MilitiaOfficerRosterPage:
                 "🗑️ 删除",
                 disabled=True,
                 help="无数据可删除",
-                key=f"{self.key_prefix}_delete_btn_empty",
+                key=mk(self.key_prefix, "delete_btn_empty"),
             )
 
         with col5:
-            if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_empty"):
+            if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_empty")):
                 st.session_state.reset_filters = True
                 st.session_state.selected_militia_officer_rosters = []
                 # 重置表格计数器，强制重新渲染data_editor
@@ -169,7 +170,10 @@ class MilitiaOfficerRosterPage:
             df = pd.DataFrame(df_data)
 
             # 为data_editor创建一个唯一的key，当需要重置时会改变
-            editor_key = f"{self.key_prefix}_table_{st.session_state.get('table_reset_counter', 0)}"
+            editor_key = mk(
+                self.key_prefix,
+                f"table_{st.session_state.get('table_reset_counter', 0)}",
+            )
 
             # 使用data_editor显示可编辑表格
             edited_df = st.data_editor(
@@ -305,7 +309,7 @@ class MilitiaOfficerRosterPage:
 
             with col1:
                 if st.button(
-                    "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
                 ):
                     self._show_add_roster_dialog()
 
@@ -318,7 +322,7 @@ class MilitiaOfficerRosterPage:
                     ]
                     if st.button(
                         "👁️ 查看",
-                        key=f"{self.key_prefix}_view_btn_table",
+                        key=mk(self.key_prefix, "view_btn_table"),
                         help="查看选中的民兵干部详情",
                     ):
                         self._show_view_dialog(view_roster_id)
@@ -327,7 +331,7 @@ class MilitiaOfficerRosterPage:
                     st.button(
                         "👁️ 查看",
                         disabled=True,
-                        key=f"{self.key_prefix}_view_btn_table_disabled",
+                        key=mk(self.key_prefix, "view_btn_table_disabled"),
                         help=help_text,
                     )
 
@@ -340,7 +344,7 @@ class MilitiaOfficerRosterPage:
                     ]
                     if st.button(
                         "✏️ 编辑",
-                        key=f"{self.key_prefix}_edit_btn_table",
+                        key=mk(self.key_prefix, "edit_btn_table"),
                         help="编辑选中的民兵干部信息",
                     ):
                         self._show_edit_dialog(edit_roster_id)
@@ -349,7 +353,7 @@ class MilitiaOfficerRosterPage:
                     st.button(
                         "✏️ 编辑",
                         disabled=True,
-                        key=f"{self.key_prefix}_edit_btn_table_disabled",
+                        key=mk(self.key_prefix, "edit_btn_table_disabled"),
                         help=help_text,
                     )
 
@@ -358,13 +362,13 @@ class MilitiaOfficerRosterPage:
                 if st.button(
                     "🗑️ 删除",
                     disabled=not has_selection,
-                    key=f"{self.key_prefix}_delete_btn_table",
+                    key=mk(self.key_prefix, "delete_btn_table"),
                 ):
                     if has_selection:
                         self._show_delete_dialog()
 
             with col5:
-                if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_table"):
+                if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_table")):
                     st.session_state.reset_filters = True
                     st.session_state.selected_militia_officer_rosters = []
                     # 重置表格计数器，强制重新渲染data_editor

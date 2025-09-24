@@ -23,6 +23,7 @@ from ..services.militia_political_education_record_service import (
     militia_political_education_record_service,
 )
 from ..utils.chinese_quill_editor import ChineseQuillEditor
+from ..utils.key_helpers import mk
 
 
 class MilitiaPoliticalEducationRecordPage:
@@ -150,16 +151,18 @@ class MilitiaPoliticalEducationRecordPage:
             if st.button(
                 "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_empty"
             ):
-                self._show_add_record_dialog()
-
-        with col2:
-            st.button("👁️ 查看", disabled=True, help="无数据可查看")
-
-        with col3:
-            st.button("✏️ 编辑", disabled=True, help="无数据可编辑")
-
-        with col4:
-            st.button("🗑️ 删除", disabled=True, help="无数据可删除")
+                lesson_name_keyword = st.session_state.get(
+                    mk(self.key_prefix, "lesson_name_filter")
+                )
+                instructor_keyword = st.session_state.get(
+                    mk(self.key_prefix, "instructor_filter")
+                )
+                lesson_date_start = st.session_state.get(
+                    mk(self.key_prefix, "lesson_date_start")
+                )
+                lesson_date_end = st.session_state.get(
+                    mk(self.key_prefix, "lesson_date_end")
+                )
 
         with col5:
             if st.button("🔄 重置", key=f"{self.key_prefix}_reset_btn_empty"):
@@ -185,110 +188,89 @@ class MilitiaPoliticalEducationRecordPage:
         if not records:
             st.info('暂无数据，点击"新增"开始录入信息')
             return
-
         if PANDAS_AVAILABLE:
             self._render_pandas_table(records)
         else:
             self._render_simple_table(records)
-
         st.markdown("---")
-
-        # 构建操作按钮区域 - 6列统一风格
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
             ):
                 self._show_add_record_dialog()
-
-        # 检查是否有选中项
         selected_count = len(
             st.session_state.selected_militia_political_education_records
         )
-
         with col2:
-            if st.button(
-                "👁️ 查看",
-                disabled=selected_count != 1,
-                key=f"{self.key_prefix}_view_btn",
+            if (
+                st.button(
+                    "👁️ 查看",
+                    disabled=selected_count != 1,
+                    key=mk(self.key_prefix, "view_btn"),
+                )
+                and selected_count == 1
             ):
-                if selected_count == 1:
-                    self._show_view_record_dialog(
-                        st.session_state.selected_militia_political_education_records[0]
-                    )
-
+                self._show_view_record_dialog(
+                    st.session_state.selected_militia_political_education_records[0]
+                )
         with col3:
-            if st.button(
-                "✏️ 编辑",
-                disabled=selected_count != 1,
-                key=f"{self.key_prefix}_edit_btn",
+            if (
+                st.button(
+                    "✏️ 编辑",
+                    disabled=selected_count != 1,
+                    key=mk(self.key_prefix, "edit_btn"),
+                )
+                and selected_count == 1
             ):
-                if selected_count == 1:
-                    self._show_edit_record_dialog(
-                        st.session_state.selected_militia_political_education_records[0]
-                    )
-
+                self._show_edit_record_dialog(
+                    st.session_state.selected_militia_political_education_records[0]
+                )
         with col4:
-            if st.button(
-                "🗑️ 删除",
-                disabled=selected_count == 0,
-                key=f"{self.key_prefix}_delete_btn",
+            if (
+                st.button(
+                    "🗑️ 删除",
+                    disabled=selected_count == 0,
+                    key=mk(self.key_prefix, "delete_btn"),
+                )
+                and selected_count > 0
             ):
-                if selected_count > 0:
-                    self._show_delete_confirmation()
-
+                self._show_delete_confirmation()
         with col5:
-            if st.button("🔄 重置", key=f"{self.key_prefix}_reset_btn_table"):
-                # 清空已选择的行
+            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table")):
                 st.session_state.selected_militia_political_education_records = []
-                # 设置重置筛选条件标志
                 st.session_state.reset_filters = True
-                # 设置刚刚重置的标志，避免弹出toast
                 st.session_state.just_reset = True
-                # 重置表格计数器，强制重新渲染data_editor
                 st.session_state.table_reset_counter = (
                     st.session_state.get("table_reset_counter", 0) + 1
                 )
                 st.rerun()
-
         with col6:
-            col6_1, col6_2 = st.columns([1, 1])
-            with col6_1:
+            c6a, c6b = st.columns(2)
+            with c6a:
                 st.metric("总数量", len(records))
-            with col6_2:
+            with c6b:
                 st.metric("已选中", selected_count)
 
     def _render_pandas_table(self, records: List[MilitiaPoliticalEducationRecord]):
-        """使用pandas渲染表格"""
-        # 构建表格数据
-        table_data = []
-        for idx, record in enumerate(records):
-            table_data.append(
-                {
-                    "选择": False,
-                    "序号": idx + 1,
-                    "授课名称": record.lesson_name or "",
-                    "授课人": record.instructor or "",
-                    "授课时间": (
-                        record.lesson_date.strftime("%Y-%m-%d")
-                        if record.lesson_date
-                        else ""
-                    ),
-                    "授课地点": record.lesson_location or "",
-                    "参加单位": record.participating_unit or "",
-                    "参加人数": record.participant_count or 0,
-                    "ID": record.id,  # 隐藏列，用于选择操作
-                }
-            )
-
+        table_data = [
+            {
+                "选择": False,
+                "序号": i + 1,
+                "授课名称": r.lesson_name or "",
+                "授课人": r.instructor or "",
+                "授课时间": r.lesson_date.strftime("%Y-%m-%d") if r.lesson_date else "",
+                "授课地点": r.lesson_location or "",
+                "参加单位": r.participating_unit or "",
+                "参加人数": r.participant_count or 0,
+                "ID": r.id,
+            }
+            for i, r in enumerate(records)
+        ]
         df = pd.DataFrame(table_data)
-
-        # 为data_editor创建一个唯一的key，当需要重置时会改变
-        editor_key = (
-            f"{self.key_prefix}_table_{st.session_state.get('table_reset_counter', 0)}"
+        editor_key = mk(
+            self.key_prefix, f"table_{st.session_state.get('table_reset_counter',0)}"
         )
-
-        # 使用data_editor显示可编辑表格
         edited_df = st.data_editor(
             df,
             key=editor_key,
@@ -307,9 +289,7 @@ class MilitiaPoliticalEducationRecordPage:
             ],
             column_config={
                 "选择": st.column_config.CheckboxColumn(
-                    "选择",
-                    help="选择要操作的记录",
-                    default=False,
+                    "选择", help="选择要操作的记录", default=False
                 ),
                 "序号": st.column_config.NumberColumn("序号", width="small"),
                 "授课名称": st.column_config.TextColumn("授课名称"),
@@ -318,39 +298,20 @@ class MilitiaPoliticalEducationRecordPage:
                 "授课地点": st.column_config.TextColumn("授课地点"),
                 "参加单位": st.column_config.TextColumn("参加单位"),
                 "参加人数": st.column_config.NumberColumn("参加人数", width="small"),
-                "ID": None,  # 隐藏ID列
+                "ID": None,
             },
         )
-
-        # 处理选中状态变化
         if edited_df is not None:
-            # 获取选中的记录ID
-            selected_ids = []
-            for idx, row in edited_df.iterrows():
-                if row["选择"]:
-                    selected_ids.append(row["ID"])
-
-            # 更新session state中的选中记录
-            st.session_state.selected_militia_political_education_records = selected_ids
-
-        # 显示选择状态（避免在重置时弹出toast）
-        if (
-            st.session_state.selected_militia_political_education_records
-            and not st.session_state.get("just_reset", False)
-        ):
-            selected_count = len(
-                st.session_state.selected_militia_political_education_records
-            )
-            selected_names = []
-            for (
-                record_id
-            ) in st.session_state.selected_militia_political_education_records:
-                record = next((r for r in records if r.id == record_id), None)
-                if record:
-                    selected_names.append(record.lesson_name)
-            st.toast(f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names)}")
-
-        # 清除重置标志
+            st.session_state.selected_militia_political_education_records = [
+                row["ID"] for _, row in edited_df.iterrows() if row.get("选择")
+            ]
+        if st.session_state.selected_militia_political_education_records:
+            names = []
+            for rid in st.session_state.selected_militia_political_education_records:
+                rec = next((r for r in records if r.id == rid), None)
+                if rec:
+                    names.append(rec.lesson_name)
+            st.toast(f"✅ 已选择 {len(names)} 条数据：{', '.join(names)}")
         if st.session_state.get("just_reset", False):
             st.session_state.just_reset = False
 

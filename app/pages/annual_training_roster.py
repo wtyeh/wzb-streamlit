@@ -18,6 +18,7 @@ import streamlit as st
 
 from ..models.annual_training_roster import AnnualTrainingRoster
 from ..services.annual_training_roster_service import annual_training_roster_service
+from ..utils.key_helpers import mk
 
 
 class AnnualTrainingRosterPage:
@@ -59,7 +60,7 @@ class AnnualTrainingRosterPage:
 
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_empty"
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty")
             ):
                 self._show_add_roster_dialog()
 
@@ -68,7 +69,7 @@ class AnnualTrainingRosterPage:
                 "👁️ 查看",
                 disabled=True,
                 help="无数据可查看",
-                key=f"{self.key_prefix}_view_btn_empty",
+                key=mk(self.key_prefix, "view_btn_empty"),
             )
 
         with col3:
@@ -76,7 +77,7 @@ class AnnualTrainingRosterPage:
                 "✏️ 编辑",
                 disabled=True,
                 help="无数据可编辑",
-                key=f"{self.key_prefix}_edit_btn_empty",
+                key=mk(self.key_prefix, "edit_btn_empty"),
             )
 
         with col4:
@@ -84,11 +85,11 @@ class AnnualTrainingRosterPage:
                 "🗑️ 删除",
                 disabled=True,
                 help="无数据可删除",
-                key=f"{self.key_prefix}_delete_btn_empty",
+                key=mk(self.key_prefix, "delete_btn_empty"),
             )
 
         with col5:
-            if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_empty"):
+            if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_empty")):
                 st.session_state.reset_filters = True
                 st.session_state.selected_annual_training_rosters = []
                 # 重置表格计数器，强制重新渲染data_editor
@@ -175,7 +176,10 @@ class AnnualTrainingRosterPage:
             df = pd.DataFrame(df_data)
 
             # 为data_editor创建一个唯一的key，当需要重置时会改变
-            editor_key = f"{self.key_prefix}_table_{st.session_state.get('table_reset_counter', 0)}"
+            editor_key = mk(
+                self.key_prefix,
+                f"table_{st.session_state.get('table_reset_counter', 0)}",
+            )
 
             # 使用data_editor显示可编辑表格
             edited_df = st.data_editor(

@@ -24,6 +24,7 @@ from ..services.war_readiness_supply_inventory_service import (
     war_readiness_supply_inventory_service,
 )
 from ..utils.chinese_quill_editor import ChineseQuillEditor
+from ..utils.key_helpers import mk
 
 
 class WarReadinessSupplyInventoryPage:
@@ -71,7 +72,7 @@ class WarReadinessSupplyInventoryPage:
                 "返回",
                 use_container_width=True,
                 type="primary",
-                key=f"{self.key_prefix}_back_btn",
+                key=mk(self.key_prefix, "back_btn"),
             ):
                 self._hide_report()
                 st.rerun()
@@ -104,13 +105,13 @@ class WarReadinessSupplyInventoryPage:
                 "➕ 新增",
                 use_container_width=True,
                 type="primary",
-                key=f"{self.key_prefix}_add_btn",
+                key=mk(self.key_prefix, "add_btn"),
             ):
                 self._show_add_dialog()
 
         with col2:
             if st.button(
-                "✏️ 编辑", use_container_width=True, key=f"{self.key_prefix}_edit_btn"
+                "✏️ 编辑", use_container_width=True, key=mk(self.key_prefix, "edit_btn")
             ):
                 if st.session_state.selected_war_supplies:
                     if len(st.session_state.selected_war_supplies) == 1:
@@ -124,7 +125,7 @@ class WarReadinessSupplyInventoryPage:
 
         with col3:
             if st.button(
-                "👁️ 查看", use_container_width=True, key=f"{self.key_prefix}_view_btn"
+                "👁️ 查看", use_container_width=True, key=mk(self.key_prefix, "view_btn")
             ):
                 if st.session_state.selected_war_supplies:
                     if len(st.session_state.selected_war_supplies) == 1:
@@ -138,7 +139,7 @@ class WarReadinessSupplyInventoryPage:
 
         with col4:
             if st.button(
-                "🗑️ 删除", use_container_width=True, key=f"{self.key_prefix}_delete_btn"
+                "🗑️ 删除", use_container_width=True, key=mk(self.key_prefix, "delete_btn")
             ):
                 if st.session_state.selected_war_supplies:
                     self._show_delete_confirmation()
@@ -147,7 +148,7 @@ class WarReadinessSupplyInventoryPage:
 
         with col5:
             if st.button(
-                "🔄 重置", use_container_width=True, key=f"{self.key_prefix}_reset_btn"
+                "🔄 重置", use_container_width=True, key=mk(self.key_prefix, "reset_btn")
             ):
                 st.session_state.wrsi_do_reset = True
                 st.rerun()
@@ -158,7 +159,7 @@ class WarReadinessSupplyInventoryPage:
                     "📋 生成报表",
                     type="primary",
                     use_container_width=True,
-                    key=f"{self.key_prefix}_generate_report_btn",
+                    key=mk(self.key_prefix, "generate_report_btn"),
                 )
                 if show_report:
                     st.session_state.report_generated = True
@@ -191,7 +192,7 @@ class WarReadinessSupplyInventoryPage:
                     "分类",
                     options=category_options,
                     index=category_index,
-                    key=f"{self.key_prefix}_category_filter",
+                    key=mk(self.key_prefix, "category_filter"),
                 )
 
             with col2:
@@ -199,7 +200,7 @@ class WarReadinessSupplyInventoryPage:
                 selected_supply_name = st.text_input(
                     "物资名称",
                     value=st.session_state.get("supply_name_filter", ""),
-                    key=f"{self.key_prefix}_name_filter",
+                    key=mk(self.key_prefix, "name_filter"),
                     placeholder="输入物资名称关键字",
                 )
 
@@ -220,7 +221,7 @@ class WarReadinessSupplyInventoryPage:
                     "单位",
                     options=unit_options,
                     index=unit_index,
-                    key=f"{self.key_prefix}_unit_filter",
+                    key=mk(self.key_prefix, "unit_filter"),
                 )
 
     def _apply_filters(
@@ -330,7 +331,8 @@ class WarReadinessSupplyInventoryPage:
                 "备注": st.column_config.TextColumn("备注"),
                 "ID": None,  # 隐藏ID列
             },
-            key=f"{self.key_prefix}_table_{st.session_state.get('table_reset_counter', 0)}",
+            # 动态表格 key 使用统一 helper
+            key=mk(self.key_prefix, f"table_{st.session_state.get('table_reset_counter', 0)}"),
         )
 
         # 处理选中状态变化
@@ -1064,7 +1066,7 @@ class WarReadinessSupplyInventoryPage:
                     "分类",
                     options=category_options,
                     index=category_index,
-                    key="supply_category_choice",
+                    key=mk(self.key_prefix, "category_choice"),
                 )
                 if category_choice == "输入新分类":
                     category_input = st.text_input(
@@ -1074,7 +1076,7 @@ class WarReadinessSupplyInventoryPage:
                             if current_category not in categories
                             else ""
                         ),
-                        key="supply_new_category",
+                        key=mk(self.key_prefix, "new_category"),
                     )
                 elif category_choice == "选择现有分类":
                     category_input = ""
@@ -1087,7 +1089,7 @@ class WarReadinessSupplyInventoryPage:
                 "物资名称",
                 value=supply.supply_name if is_edit else "",
                 disabled=readonly,
-                key="supply_name_input",
+                key=mk(self.key_prefix, "name_input"),
             )
             error_placeholders["supply_name"] = st.empty()
 
@@ -1108,13 +1110,13 @@ class WarReadinessSupplyInventoryPage:
                     "单位",
                     options=unit_options,
                     index=unit_index,
-                    key="supply_unit_choice",
+                    key=mk(self.key_prefix, "unit_choice"),
                 )
                 if unit_choice == "输入新单位":
                     unit_input = st.text_input(
                         "请输入新单位",
                         value=current_unit if current_unit not in units else "",
-                        key="supply_new_unit",
+                        key=mk(self.key_prefix, "new_unit"),
                     )
                 elif unit_choice == "选择现有单位":
                     unit_input = ""
@@ -1129,7 +1131,7 @@ class WarReadinessSupplyInventoryPage:
                 min_value=0,
                 step=1,
                 disabled=readonly,
-                key="supply_quantity_input",
+                key=mk(self.key_prefix, "quantity_input"),
             )
             error_placeholders["quantity"] = st.empty()
 
@@ -1144,7 +1146,7 @@ class WarReadinessSupplyInventoryPage:
             remarks = supply.remarks
         else:
             remarks = ChineseQuillEditor.render_editor(
-                key=f"supply_remarks_editor_{supply.id if is_edit else 'new'}",
+                key=mk(self.key_prefix, f"remarks_editor_{supply.id if is_edit else 'new'}"),
                 placeholder="请输入备注信息...",
                 value=supply.remarks if is_edit else "",
             )

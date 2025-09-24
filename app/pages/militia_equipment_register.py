@@ -24,6 +24,7 @@ from ..services.militia_equipment_register_service import (
     militia_equipment_register_service,
 )
 from ..utils.chinese_quill_editor import ChineseQuillEditor
+from ..utils.key_helpers import mk
 
 
 class MilitiaEquipmentRegisterPage:
@@ -81,7 +82,7 @@ class MilitiaEquipmentRegisterPage:
 
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_empty"
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty")
             ):
                 self._show_add_register_dialog()
 
@@ -130,7 +131,7 @@ class MilitiaEquipmentRegisterPage:
 
             with col1:
                 if st.button(
-                    "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
                 ):
                     self._show_add_register_dialog()
 
@@ -138,43 +139,49 @@ class MilitiaEquipmentRegisterPage:
             selected_count = len(st.session_state.selected_equipment_registers)
 
             with col2:
-                if st.button(
-                    "👁️ 查看",
-                    disabled=selected_count != 1,
-                    key=f"{self.key_prefix}_view_btn_table",
+                if (
+                    st.button(
+                        "👁️ 查看",
+                        disabled=selected_count != 1,
+                        key=mk(self.key_prefix, "view_btn_table"),
+                    )
+                    and selected_count == 1
                 ):
-                    if selected_count == 1:
-                        self._show_view_register_dialog(
-                            st.session_state.selected_equipment_registers[0]
-                        )
+                    self._show_view_register_dialog(
+                        st.session_state.selected_equipment_registers[0]
+                    )
 
             with col3:
-                if st.button(
-                    "✏️ 编辑",
-                    disabled=selected_count != 1,
-                    key=f"{self.key_prefix}_edit_btn_table",
+                if (
+                    st.button(
+                        "✏️ 编辑",
+                        disabled=selected_count != 1,
+                        key=mk(self.key_prefix, "edit_btn_table"),
+                    )
+                    and selected_count == 1
                 ):
-                    if selected_count == 1:
-                        self._show_edit_register_dialog(
-                            st.session_state.selected_equipment_registers[0]
-                        )
+                    self._show_edit_register_dialog(
+                        st.session_state.selected_equipment_registers[0]
+                    )
 
             with col4:
-                if st.button(
-                    "🗑️ 删除",
-                    disabled=selected_count == 0,
-                    key=f"{self.key_prefix}_delete_btn_table",
+                if (
+                    st.button(
+                        "🗑️ 删除",
+                        disabled=selected_count == 0,
+                        key=mk(self.key_prefix, "delete_btn_table"),
+                    )
+                    and selected_count > 0
                 ):
-                    if selected_count > 0:
-                        if selected_count == 1:
-                            self._show_single_delete_confirmation(
-                                st.session_state.selected_equipment_registers[0]
-                            )
-                        else:
-                            self._show_delete_confirmation()
+                    if selected_count == 1:
+                        self._show_single_delete_confirmation(
+                            st.session_state.selected_equipment_registers[0]
+                        )
+                    else:
+                        self._show_delete_confirmation()
 
             with col5:
-                if st.button("� 重置"):
+                if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table")):
                     st.session_state.selected_equipment_registers = []
                     st.session_state.table_reset_counter = (
                         st.session_state.get("table_reset_counter", 0) + 1

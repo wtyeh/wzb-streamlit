@@ -22,6 +22,7 @@ except ImportError:
 from ..models.militia_important_matter import MilitiaImportantMatter
 from ..services.militia_important_matter_service import militia_important_matter_service
 from ..utils.chinese_quill_editor import ChineseQuillEditor
+from ..utils.key_helpers import mk
 
 
 class MilitiaImportantMatterPage:
@@ -62,20 +63,37 @@ class MilitiaImportantMatterPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
         with col1:
-            if st.button("➕ 新增", type="primary"):
+            if st.button(
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty")
+            ):
                 self._show_add_matter_dialog()
 
         with col2:
-            st.button("👁️ 查看", disabled=True, help="无数据可查看")
+            st.button(
+                "👁️ 查看",
+                disabled=True,
+                help="无数据可查看",
+                key=mk(self.key_prefix, "view_btn_empty"),
+            )
 
         with col3:
-            st.button("✏️ 编辑", disabled=True, help="无数据可编辑")
+            st.button(
+                "✏️ 编辑",
+                disabled=True,
+                help="无数据可编辑",
+                key=mk(self.key_prefix, "edit_btn_empty"),
+            )
 
         with col4:
-            st.button("🗑️ 删除", disabled=True, help="无数据可删除")
+            st.button(
+                "🗑️ 删除",
+                disabled=True,
+                help="无数据可删除",
+                key=mk(self.key_prefix, "delete_btn_empty"),
+            )
 
         with col5:
-            if st.button("🔄 重置"):
+            if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_empty")):
                 st.session_state.reset_filters = True
                 st.session_state.selected_militia_important_matters = []
                 # 重置表格计数器，强制重新渲染data_editor
@@ -152,7 +170,10 @@ class MilitiaImportantMatterPage:
             df = pd.DataFrame(df_data)
 
             # 为data_editor创建一个唯一的key，当需要重置时会改变
-            editor_key = f"{self.key_prefix}_table_{st.session_state.get('table_reset_counter', 0)}"
+            editor_key = mk(
+                self.key_prefix,
+                f"table_{st.session_state.get('table_reset_counter', 0)}",
+            )
 
             # 使用data_editor显示可编辑表格
             edited_df = st.data_editor(
@@ -280,7 +301,7 @@ class MilitiaImportantMatterPage:
 
             with col1:
                 if st.button(
-                    "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
                 ):
                     self._show_add_matter_dialog()
 
@@ -293,7 +314,7 @@ class MilitiaImportantMatterPage:
                     )
                     if st.button(
                         "👁️ 查看",
-                        key=f"{self.key_prefix}_view_btn_table",
+                        key=mk(self.key_prefix, "view_btn_table"),
                         help="查看选中的要事登记详情",
                     ):
                         self._show_view_dialog(view_matter_id)
@@ -302,7 +323,7 @@ class MilitiaImportantMatterPage:
                     st.button(
                         "👁️ 查看",
                         disabled=True,
-                        key=f"{self.key_prefix}_view_btn_table_disabled",
+                        key=mk(self.key_prefix, "view_btn_table_disabled"),
                         help=help_text,
                     )
 
@@ -315,7 +336,7 @@ class MilitiaImportantMatterPage:
                     )
                     if st.button(
                         "✏️ 编辑",
-                        key=f"{self.key_prefix}_edit_btn_table",
+                        key=mk(self.key_prefix, "edit_btn_table"),
                         help="编辑选中的要事登记信息",
                     ):
                         self._show_edit_dialog(edit_matter_id)
@@ -324,7 +345,7 @@ class MilitiaImportantMatterPage:
                     st.button(
                         "✏️ 编辑",
                         disabled=True,
-                        key=f"{self.key_prefix}_edit_btn_table_disabled",
+                        key=mk(self.key_prefix, "edit_btn_table_disabled"),
                         help=help_text,
                     )
 
@@ -335,13 +356,13 @@ class MilitiaImportantMatterPage:
                 if st.button(
                     "🗑️ 删除",
                     disabled=not has_selection,
-                    key=f"{self.key_prefix}_delete_btn_table",
+                    key=mk(self.key_prefix, "delete_btn_table"),
                 ):
                     if has_selection:
                         self._show_delete_dialog()
 
             with col5:
-                if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_table"):
+                if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_table")):
                     st.session_state.reset_filters = True
                     st.session_state.selected_militia_important_matters = []
                     st.session_state.just_reset = True

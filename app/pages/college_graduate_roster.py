@@ -21,6 +21,7 @@ except ImportError:
 from ..models.college_graduate_roster import CollegeGraduateRoster
 from ..services.college_graduate_roster_service import college_graduate_roster_service
 from ..utils.chinese_quill_editor import ChineseQuillEditor
+from ..utils.key_helpers import mk
 
 
 class CollegeGraduateRosterPage:
@@ -219,7 +220,10 @@ class CollegeGraduateRosterPage:
             df = pd.DataFrame(df_data)
 
             # 为data_editor创建一个唯一的key，当需要重置时会改变
-            editor_key = f"{self.key_prefix}_table_{st.session_state.get('table_reset_counter', 0)}"
+            editor_key = mk(
+                self.key_prefix,
+                f"table_{st.session_state.get('table_reset_counter', 0)}",
+            )
 
             # 使用data_editor显示可编辑表格
             edited_df = st.data_editor(
@@ -348,7 +352,7 @@ class CollegeGraduateRosterPage:
 
             with col1:
                 if st.button(
-                    "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
                 ):
                     self._show_add_roster_dialog()
 
@@ -361,7 +365,7 @@ class CollegeGraduateRosterPage:
                     ]
                     if st.button(
                         "👁️ 查看",
-                        key=f"{self.key_prefix}_view_btn_table",
+                        key=mk(self.key_prefix, "view_btn_table"),
                         help="查看选中的记录详情",
                     ):
                         self._show_view_dialog(view_roster_id)
@@ -370,7 +374,7 @@ class CollegeGraduateRosterPage:
                     st.button(
                         "👁️ 查看",
                         disabled=True,
-                        key=f"{self.key_prefix}_view_btn_table_disabled",
+                        key=mk(self.key_prefix, "view_btn_table_disabled"),
                         help=help_text,
                     )
 
@@ -383,7 +387,7 @@ class CollegeGraduateRosterPage:
                     ]
                     if st.button(
                         "✏️ 编辑",
-                        key=f"{self.key_prefix}_edit_btn_table",
+                        key=mk(self.key_prefix, "edit_btn_table"),
                         help="编辑选中的记录信息",
                     ):
                         self._show_edit_dialog(edit_roster_id)
@@ -392,7 +396,7 @@ class CollegeGraduateRosterPage:
                     st.button(
                         "✏️ 编辑",
                         disabled=True,
-                        key=f"{self.key_prefix}_edit_btn_table_disabled",
+                        key=mk(self.key_prefix, "edit_btn_table_disabled"),
                         help=help_text,
                     )
 
@@ -401,13 +405,13 @@ class CollegeGraduateRosterPage:
                 if st.button(
                     "🗑️ 删除",
                     disabled=not has_selection,
-                    key=f"{self.key_prefix}_delete_btn_table",
+                    key=mk(self.key_prefix, "delete_btn_table"),
                 ):
                     if has_selection:
                         self._show_delete_dialog()
 
             with col5:
-                if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_table"):
+                if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_table")):
                     st.session_state.reset_filters = True
                     st.session_state.selected_college_graduate_rosters = []
                     # 重置表格计数器，强制重新渲染data_editor
