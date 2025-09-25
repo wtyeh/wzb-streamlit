@@ -87,9 +87,9 @@ class MilitiaValidationSchema(BaseModel):
     service_years: Optional[int] = Field(None, ge=0, le=50, description="服役年限")
 
     # 状态信息
-    is_veteran: bool = Field(False, description="是否退伍军人")
-    has_military_training: bool = Field(False, description="是否参加军事训练")
-    is_professional_match: bool = Field(False, description="是否专业对口")
+    is_veteran: Optional[bool] = Field(False, description="是否退伍军人")
+    has_military_training: Optional[bool] = Field(False, description="是否参加军事训练")
+    is_professional_match: Optional[bool] = Field(False, description="是否专业对口")
 
     # 详细信息
     specialty: Optional[str] = Field(None, max_length=500, description="专业特长")

@@ -36,6 +36,8 @@ class MilitiaManagementPage:
 
     def render(self):
         """渲染页面"""
+        st.subheader("基干民兵花名册")
+
         try:
             # 加载数据
             militias = self.service.get_all_militias()
@@ -555,16 +557,15 @@ class MilitiaManagementPage:
         with st.form("add_militia_form", clear_on_submit=False):
             # 基本信息
             st.subheader("📋 基本信息")
-            col1, col2, col3 = st.columns(3)
+            col1, col2 = st.columns(2)
 
             with col1:
-                # 姓名字段
                 name = st.text_input(
                     "姓名*",
                     value=st.session_state.add_form_data.get("name", ""),
                     placeholder="请输入姓名",
                 )
-                name_error_placeholder = st.empty()  # 错误占位符
+                name_error_placeholder = st.empty()
 
                 birth_date = st.date_input(
                     "出生年月",
@@ -582,6 +583,12 @@ class MilitiaManagementPage:
                     gender_options,
                     index=gender_index,
                 )
+                contact = st.text_input(
+                    "联系方式",
+                    value=st.session_state.add_form_data.get("contact", ""),
+                    placeholder="请输入联系方式",
+                )
+                contact_error_placeholder = st.empty()
 
             with col2:
                 political_options = [
@@ -637,23 +644,12 @@ class MilitiaManagementPage:
                     education_options,
                     index=education_index,
                 )
-                # 身份证号字段
                 id_number = st.text_input(
                     "身份证号",
                     value=st.session_state.add_form_data.get("id_number", ""),
                     placeholder="请输入身份证号",
                 )
-                id_number_error_placeholder = st.empty()  # 错误占位符
-
-            with col3:
-                # 联系方式字段
-                contact = st.text_input(
-                    "联系方式",
-                    value=st.session_state.add_form_data.get("contact", ""),
-                    placeholder="请输入联系方式",
-                )
-                contact_error_placeholder = st.empty()  # 错误占位符
-
+                id_number_error_placeholder = st.empty()
                 address = st.text_area(
                     "家庭住址",
                     value=st.session_state.add_form_data.get("address", ""),
@@ -663,7 +659,7 @@ class MilitiaManagementPage:
 
             # 军事信息
             st.subheader("🎖️ 军事信息")
-            col4, col5, col6 = st.columns(3)
+            col4, col5 = st.columns(2)
 
             with col4:
                 position_options = [
@@ -695,6 +691,48 @@ class MilitiaManagementPage:
                     value=st.session_state.add_form_data.get("unit", ""),
                     placeholder="请输入所在单位",
                 )
+                # 是否退伍军人
+                veteran_options = ["", "是", "否"]
+                veteran_index = 0
+                if st.session_state.add_form_data.get("is_veteran") is not None:
+                    veteran_index = veteran_options.index(
+                        "是"
+                        if st.session_state.add_form_data.get("is_veteran")
+                        else "否"
+                    )
+                is_veteran_str = st.selectbox(
+                    "是否退伍军人",
+                    veteran_options,
+                    index=veteran_index,
+                )
+                is_veteran = (
+                    True
+                    if is_veteran_str == "是"
+                    else False if is_veteran_str == "否" else None
+                )
+
+                # 是否参加军事训练
+                military_training_options = ["", "是", "否"]
+                military_training_index = 0
+                if (
+                    st.session_state.add_form_data.get("has_military_training")
+                    is not None
+                ):
+                    military_training_index = military_training_options.index(
+                        "是"
+                        if st.session_state.add_form_data.get("has_military_training")
+                        else "否"
+                    )
+                has_military_training_str = st.selectbox(
+                    "是否参加军事训练",
+                    military_training_options,
+                    index=military_training_index,
+                )
+                has_military_training = (
+                    True
+                    if has_military_training_str == "是"
+                    else False if has_military_training_str == "否" else None
+                )
 
             with col5:
                 enlist_date = st.date_input(
@@ -702,7 +740,6 @@ class MilitiaManagementPage:
                     value=st.session_state.add_form_data.get("enlist_date", None),
                     min_value=self.DATE_MIN_VALUE,
                 )
-                # 服役年限字段
                 service_years = st.number_input(
                     "服役年限",
                     value=st.session_state.add_form_data.get("service_years", 0),
@@ -710,24 +747,27 @@ class MilitiaManagementPage:
                     max_value=50,
                     step=1,
                 )
-                service_years_error_placeholder = st.empty()  # 错误占位符
-
-            with col6:
-                is_veteran = st.checkbox(
-                    "是否退伍军人",
-                    value=st.session_state.add_form_data.get("is_veteran", False),
-                )
-                has_military_training = st.checkbox(
-                    "是否参加军事训练",
-                    value=st.session_state.add_form_data.get(
-                        "has_military_training", False
-                    ),
-                )
-                is_professional_match = st.checkbox(
+                service_years_error_placeholder = st.empty()
+                professional_match_options = ["", "是", "否"]
+                professional_match_index = 0
+                if (
+                    st.session_state.add_form_data.get("is_professional_match")
+                    is not None
+                ):
+                    professional_match_index = professional_match_options.index(
+                        "是"
+                        if st.session_state.add_form_data.get("is_professional_match")
+                        else "否"
+                    )
+                is_professional_match_str = st.selectbox(
                     "是否专业对口",
-                    value=st.session_state.add_form_data.get(
-                        "is_professional_match", False
-                    ),
+                    professional_match_options,
+                    index=professional_match_index,
+                )
+                is_professional_match = (
+                    True
+                    if is_professional_match_str == "是"
+                    else False if is_professional_match_str == "否" else None
                 )
 
             # 详细信息
@@ -758,7 +798,6 @@ class MilitiaManagementPage:
                     "✅ 保存", type="primary", use_container_width=True
                 ):
                     try:
-                        # 准备数据进行验证
                         militia_data = {
                             "name": name,
                             "birth_date": birth_date,
@@ -787,19 +826,18 @@ class MilitiaManagementPage:
                             ),
                         }
 
-                        # 验证数据
                         validation_errors = self.service.validate_militia_data(
                             militia_data
                         )
 
-                        # 清除之前的错误信息
+                        # 清空所有错误占位符
                         name_error_placeholder.empty()
                         id_number_error_placeholder.empty()
                         contact_error_placeholder.empty()
                         service_years_error_placeholder.empty()
 
+                        # 按字段显示错误（仅有错误时显示）
                         if validation_errors:
-                            # 显示字段级错误信息
                             if "name" in validation_errors:
                                 name_error_placeholder.error(
                                     f"❌ {validation_errors['name']}"
@@ -817,13 +855,14 @@ class MilitiaManagementPage:
                                     f"❌ {validation_errors['service_years']}"
                                 )
 
-                            # 使用toast显示总体提示
-                            error_count = len(validation_errors)
+                            error_count = sum(
+                                1 for v in validation_errors.values() if v
+                            )
                             st.toast(
-                                f"发现 {error_count} 个验证错误，请检查表单", icon="⚠️"
+                                f"发现 {error_count} 个验证错误，请检查表单",
+                                icon="⚠️",
                             )
 
-                            # 保存当前表单数据到session state
                             st.session_state.add_form_data = {
                                 "name": name,
                                 "birth_date": birth_date,
@@ -843,13 +882,9 @@ class MilitiaManagementPage:
                                 "specialty": specialty,
                                 "training_record": training_record,
                             }
-                            # 不要return，确保按钮能够渲染
                             validation_passed = False
                         else:
-                            # 验证通过，处理照片上传和保存数据
                             validation_passed = True
-
-                            # 处理照片上传
                             if uploaded_file:
                                 photo_path = self.service.save_uploaded_photo(
                                     uploaded_file
@@ -857,18 +892,13 @@ class MilitiaManagementPage:
                                 militia_data["photo"] = photo_path
                                 st.image(photo_path, caption="照片预览", width=200)
                                 st.success("照片上传成功")
-
-                            # 验证通过，保存数据
                             new_militia = self.service.create_militia(militia_data)
                             st.success(f"✅ 基干民兵 {new_militia.name} 新增成功！")
                             st.toast(
                                 f"🎉 {new_militia.name} 已成功新增到系统", icon="✅"
                             )
-
-                            # 清除表单数据
                             st.session_state.add_form_data = {}
                             st.rerun()
-
                     except Exception as e:
                         validation_passed = False
                         st.error(f"❌ 新增失败: {str(e)}")
@@ -891,10 +921,9 @@ class MilitiaManagementPage:
 
             st.subheader(f"查看基干民兵信息 - {militia.name}")
 
-            # 基本信息
+            # 基本信息（两列）
             st.markdown("### 📋 基本信息")
-            col1, col2, col3 = st.columns(3)
-
+            col1, col2 = st.columns(2)
             with col1:
                 st.text_input("姓名", value=militia.name, disabled=True)
                 birth_str = (
@@ -904,7 +933,7 @@ class MilitiaManagementPage:
                 )
                 st.text_input("出生年月", value=birth_str, disabled=True)
                 st.text_input("性别", value=militia.gender or "", disabled=True)
-
+                st.text_input("联系方式", value=militia.contact or "", disabled=True)
             with col2:
                 st.text_input(
                     "政治面貌", value=militia.political_status or "", disabled=True
@@ -913,27 +942,29 @@ class MilitiaManagementPage:
                     "文化程度", value=militia.education_level or "", disabled=True
                 )
                 st.text_input("身份证号", value=militia.id_number or "", disabled=True)
-
-            with col3:
-                st.text_input("联系方式", value=militia.contact or "", disabled=True)
                 st.text_area(
-                    "家庭住址",
-                    value=militia.address or "",
-                    disabled=True,
-                    height=100,
+                    "家庭住址", value=militia.address or "", disabled=True, height=100
                 )
 
             st.markdown("---")
 
-            # 军事信息
+            # 军事信息（两列）
             st.markdown("### 🎖️ 军事信息")
-            col1, col2, col3 = st.columns(3)
-
-            with col1:
+            col4, col5 = st.columns(2)
+            with col4:
                 st.text_input("部职别", value=militia.position or "", disabled=True)
                 st.text_input("所在单位", value=militia.unit or "", disabled=True)
-
-            with col2:
+                st.selectbox(
+                    "是否退伍军人",
+                    ["", "是", "否"],
+                    index=(
+                        1
+                        if militia.is_veteran
+                        else 2 if militia.is_veteran is not None else 0
+                    ),
+                    disabled=True,
+                )
+            with col5:
                 enlist_str = (
                     militia.enlist_date.strftime("%Y年%m月%d日")
                     if militia.enlist_date
@@ -943,36 +974,36 @@ class MilitiaManagementPage:
                 st.text_input(
                     "服役年限", value=f"{militia.service_years or 0}年", disabled=True
                 )
-
-            with col3:
-                st.checkbox(
-                    "是否退伍军人", value=militia.is_veteran or False, disabled=True
-                )
-                st.checkbox(
+                st.selectbox(
                     "是否参加军事训练",
-                    value=militia.has_military_training or False,
+                    ["", "是", "否"],
+                    index=(
+                        1
+                        if militia.has_military_training
+                        else 2 if militia.has_military_training is not None else 0
+                    ),
                     disabled=True,
                 )
-                st.checkbox(
+                st.selectbox(
                     "是否专业对口",
-                    value=militia.is_professional_match or False,
+                    ["", "是", "否"],
+                    index=(
+                        1
+                        if militia.is_professional_match
+                        else 2 if militia.is_professional_match is not None else 0
+                    ),
                     disabled=True,
                 )
 
             st.markdown("---")
 
-            # 详细信息
+            # 详细信息（两列）
             st.markdown("### 📝 详细信息")
             col1, col2 = st.columns(2)
-
             with col1:
                 st.text_area(
-                    "专业特长",
-                    value=militia.specialty or "",
-                    disabled=True,
-                    height=120,
+                    "专业特长", value=militia.specialty or "", disabled=True, height=120
                 )
-
             with col2:
                 st.text_area(
                     "训练记录",
@@ -1025,17 +1056,15 @@ class MilitiaManagementPage:
                 st.session_state[edit_form_key] = {}
 
             with st.form("edit_militia_form"):
-                # 基本信息
+                # 基本信息（两列）
                 st.subheader("📋 基本信息")
-                col1, col2, col3 = st.columns(3)
-
+                col1, col2 = st.columns(2)
                 with col1:
                     name = st.text_input(
                         "姓名*",
                         value=st.session_state[edit_form_key].get("name", militia.name),
                     )
-                    name_error_placeholder = st.empty()  # 错误占位符
-
+                    name_error_placeholder = st.empty()
                     birth_date = st.date_input(
                         "出生年月",
                         value=militia.birth_date,
@@ -1048,7 +1077,13 @@ class MilitiaManagementPage:
                         else 0
                     )
                     gender = st.selectbox("性别", gender_options, index=gender_index)
-
+                    contact = st.text_input(
+                        "联系方式",
+                        value=st.session_state[edit_form_key].get(
+                            "contact", militia.contact or ""
+                        ),
+                    )
+                    contact_error_placeholder = st.empty()
                 with col2:
                     political_options = [
                         "",
@@ -1100,25 +1135,14 @@ class MilitiaManagementPage:
                             "id_number", militia.id_number or ""
                         ),
                     )
-                    id_number_error_placeholder = st.empty()  # 错误占位符
-
-                with col3:
-                    contact = st.text_input(
-                        "联系方式",
-                        value=st.session_state[edit_form_key].get(
-                            "contact", militia.contact or ""
-                        ),
-                    )
-                    contact_error_placeholder = st.empty()  # 错误占位符
-
+                    id_number_error_placeholder = st.empty()
                     address = st.text_area(
                         "家庭住址", value=militia.address or "", height=100
                     )
 
-                # 军事信息
+                # 军事信息（两列）
                 st.subheader("🎖️ 军事信息")
-                col4, col5, col6 = st.columns(3)
-
+                col4, col5 = st.columns(2)
                 with col4:
                     position_options = [
                         "",
@@ -1143,7 +1167,41 @@ class MilitiaManagementPage:
                         "部职别", position_options, index=position_index
                     )
                     unit = st.text_input("所在单位", value=militia.unit or "")
+                    # 是否退伍军人
+                    veteran_options = ["", "是", "否"]
+                    veteran_index = (
+                        1
+                        if militia.is_veteran
+                        else 2 if militia.is_veteran is not None else 0
+                    )
+                    is_veteran_str = st.selectbox(
+                        "是否退伍军人",
+                        veteran_options,
+                        index=veteran_index,
+                    )
+                    is_veteran = (
+                        True
+                        if is_veteran_str == "是"
+                        else False if is_veteran_str == "否" else None
+                    )
 
+                    # 是否专业对口
+                    professional_match_options = ["", "是", "否"]
+                    professional_match_index = (
+                        1
+                        if militia.is_professional_match
+                        else 2 if militia.is_professional_match is not None else 0
+                    )
+                    is_professional_match_str = st.selectbox(
+                        "是否专业对口",
+                        professional_match_options,
+                        index=professional_match_index,
+                    )
+                    is_professional_match = (
+                        True
+                        if is_professional_match_str == "是"
+                        else False if is_professional_match_str == "否" else None
+                    )
                 with col5:
                     enlist_date = st.date_input(
                         "入伍时间",
@@ -1159,21 +1217,28 @@ class MilitiaManagementPage:
                             "service_years", militia.service_years or 0
                         ),
                     )
-                    service_years_error_placeholder = st.empty()  # 错误占位符
+                    service_years_error_placeholder = st.empty()
+                    # 是否参加军事训练
+                    military_training_options = ["", "是", "否"]
+                    military_training_index = (
+                        1
+                        if militia.has_military_training
+                        else 2 if militia.has_military_training is not None else 0
+                    )
+                    has_military_training_str = st.selectbox(
+                        "是否参加军事训练",
+                        military_training_options,
+                        index=military_training_index,
+                    )
+                    has_military_training = (
+                        True
+                        if has_military_training_str == "是"
+                        else False if has_military_training_str == "否" else None
+                    )
 
-                with col6:
-                    is_veteran = st.checkbox(
-                        "是否退伍军人", value=militia.is_veteran or False
-                    )
-                    has_military_training = st.checkbox(
-                        "是否参加军事训练", value=militia.has_military_training or False
-                    )
-                    is_professional_match = st.checkbox(
-                        "是否专业对口", value=militia.is_professional_match or False
-                    )
-
-                # 详细信息
+                # 详细信息（两列）
                 st.subheader("📝 详细信息")
+                col1, col2 = st.columns(2)
                 specialty = st.text_area("专业特长", value=militia.specialty or "")
                 training_record = st.text_area(
                     "训练记录", value=militia.training_record or ""
@@ -1182,13 +1247,11 @@ class MilitiaManagementPage:
                 # 照片管理
                 st.subheader("照片管理")
                 col1, col2 = st.columns(2)
-
                 with col1:
                     if militia.photo and os.path.exists(militia.photo):
                         st.image(militia.photo, caption="当前照片", width=200)
                     else:
                         st.info("暂无照片")
-
                 with col2:
                     uploaded_file = st.file_uploader(
                         "更换照片",
@@ -1196,7 +1259,6 @@ class MilitiaManagementPage:
                         help="选择新照片替换当前照片，支持JPG、JPEG、PNG格式",
                     )
                     new_photo_path = militia.photo
-
                     if uploaded_file:
                         try:
                             new_photo_path = self.service.save_uploaded_photo(

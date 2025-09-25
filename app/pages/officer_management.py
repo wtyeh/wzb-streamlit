@@ -32,6 +32,7 @@ class OfficerManagementPage:
 
     def render(self):
         """渲染页面"""
+        st.subheader("专武干部管理")
 
         try:
             # 加载数据
