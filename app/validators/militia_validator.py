@@ -218,15 +218,25 @@ class MilitiaValidationSchema(BaseModel):
         if v is None:
             return v
 
-        v = v.strip()
-        if not v:
-            return None
+        # 如果是字符串，去掉首尾空白并尝试解析为整数
+        if isinstance(v, str):
+            s = v.strip()
+            if not s:
+                return None
+            if not s.isdigit():
+                raise ValueError("服役年限必须是数字")
+            v_int = int(s)
+        # 如果已经是整数，直接使用
+        elif isinstance(v, int):
+            v_int = v
+        else:
+            # 尝试通过 int() 转换（兼容 float 等可转类型）
+            try:
+                v_int = int(v)
+            except Exception:
+                raise ValueError("服役年限必须是数字")
 
-        if not v.isdigit():
-            raise ValueError("服役年限必须是数字")
-
-        v = int(v)
-        if v < 0 or v > 50:
+        if v_int < 0 or v_int > 50:
             raise ValueError("服役年限必须是0-50之间的整数")
 
         return v

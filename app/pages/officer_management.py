@@ -32,7 +32,6 @@ class OfficerManagementPage:
 
     def render(self):
         """渲染页面"""
-        st.subheader("专武干部管理")
 
         try:
             # 加载数据
@@ -454,9 +453,9 @@ class OfficerManagementPage:
             col6_1, col6_2 = st.columns([1, 1])
             with col6_1:
                 if total_count and total_count != len(officers):
-                    st.metric("筛选", len(officers), delta=f"共{total_count}人")
+                    st.metric("筛选", len(officers), delta=f"共{total_count}")
                 else:
-                    st.metric("总量", len(officers))
+                    st.metric("总共", len(officers))
             with col6_2:
                 st.metric("已选中", selected_count)
 

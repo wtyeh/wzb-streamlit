@@ -36,8 +36,6 @@ class MilitiaManagementPage:
 
     def render(self):
         """渲染页面"""
-        st.subheader("基干民兵花名册")
-
         try:
             # 加载数据
             militias = self.service.get_all_militias()
@@ -60,7 +58,10 @@ class MilitiaManagementPage:
 
         with col1:
             if st.button(
-                "➕ 添加", type="primary", key=mk(self.key_prefix, "add_btn_empty")
+                "➕ 新增",
+                type="primary",
+                key=mk(self.key_prefix, "add_btn_empty"),
+                width="stretch",
             ):
                 self._show_add_dialog()
 
@@ -70,6 +71,7 @@ class MilitiaManagementPage:
                 disabled=True,
                 help="无数据可查看",
                 key=mk(self.key_prefix, "view_btn_empty"),
+                width="stretch",
             )
 
         with col3:
@@ -78,6 +80,7 @@ class MilitiaManagementPage:
                 disabled=True,
                 help="无数据可编辑",
                 key=mk(self.key_prefix, "edit_btn_empty"),
+                width="stretch",
             )
 
         with col4:
@@ -86,10 +89,13 @@ class MilitiaManagementPage:
                 disabled=True,
                 help="无数据可删除",
                 key=mk(self.key_prefix, "delete_btn_empty"),
+                width="stretch",
             )
 
         with col5:
-            if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_empty")):
+            if st.button(
+                "🔄 重置", key=mk(self.key_prefix, "refresh_btn_empty"), width="stretch"
+            ):
                 st.session_state.reset_filters = True
                 st.session_state.selected_militias = []  # 清除所有选中的行
                 # 重置表格计数器，强制重新渲染data_editor
@@ -101,7 +107,7 @@ class MilitiaManagementPage:
         with col6:
             st.metric("总人数", 0)
 
-        st.info('暂无数据，点击"添加"开始录入信息')
+        st.info('暂无数据，点击"新增"开始录入信息')
 
     def _apply_filters(self, militias: List[Militia]) -> List[Militia]:
         """应用筛选条件"""
@@ -112,7 +118,7 @@ class MilitiaManagementPage:
 
         # 创建筛选条件区域
         with st.expander("筛选条件", expanded=False):
-            col1, col2, col3, col4, col5 = st.columns([1, 1, 2, 2, 1])
+            col1, col2, col3 = st.columns(3)
 
             with col1:
                 # 关键字筛选
@@ -127,91 +133,102 @@ class MilitiaManagementPage:
                     ),
                     key="keyword_filter",
                 )
-
-            with col2:
                 # 部职别筛选
+                position_options = [
+                    "全部",
+                    "连长",
+                    "副连长",
+                    "排长",
+                    "副排长",
+                    "班长",
+                    "副班长",
+                    "战士",
+                    "炊事员",
+                    "卫生员",
+                    "通讯员",
+                    "驾驶员",
+                ]
+                position_idx = 0
+                # 如果 reset_filters，则强制为 0，否则用 session_state
+                if not reset_filters:
+                    # 如果 session_state 有 position_filter_select，则用其索引
+                    if "position_filter_select" in st.session_state:
+                        try:
+                            position_idx = position_options.index(
+                                st.session_state["position_filter_select"]
+                            )
+                        except Exception:
+                            position_idx = 0
+                    elif "position_filter_idx" in st.session_state:
+                        position_idx = st.session_state["position_filter_idx"]
                 position_filter = st.selectbox(
                     "部职别筛选",
-                    [
-                        "全部",
-                        "连长",
-                        "副连长",
-                        "排长",
-                        "副排长",
-                        "班长",
-                        "副班长",
-                        "战士",
-                        "炊事员",
-                        "卫生员",
-                        "通讯员",
-                        "驾驶员",
-                    ],
-                    index=(
-                        0
-                        if reset_filters
-                        else st.session_state.get("position_filter_idx", 0)
-                    ),
+                    position_options,
+                    index=position_idx,
                     key="position_filter_select",
                 )
+            with col2:
+                enlist_start = st.date_input(
+                    "入伍 - 开始日期",
+                    value=(
+                        None
+                        if reset_filters
+                        else st.session_state.get("enlist_start_filter")
+                    ),
+                    help="选择入伍日期起始范围",
+                    key="enlist_start_filter",
+                    min_value=self.DATE_MIN_VALUE,
+                )
+                enlist_end = st.date_input(
+                    "结束日期",
+                    value=(
+                        None
+                        if reset_filters
+                        else st.session_state.get("enlist_end_filter")
+                    ),
+                    help="选择入伍日期结束范围",
+                    key="enlist_end_filter",
+                    min_value=self.DATE_MIN_VALUE,
+                )
+
             with col3:
-                # 入伍时间区间筛选
-                enlist_col1, enlist_col2 = st.columns(2)
-                with enlist_col1:
-                    enlist_start = st.date_input(
-                        "入伍 - 开始日期",
-                        value=(
-                            None
-                            if reset_filters
-                            else st.session_state.get("enlist_start_filter")
-                        ),
-                        help="选择入伍日期起始范围",
-                        key="enlist_start_filter",
-                        min_value=self.DATE_MIN_VALUE,
-                    )
-                with enlist_col2:
-                    enlist_end = st.date_input(
-                        "结束日期",
-                        value=(
-                            None
-                            if reset_filters
-                            else st.session_state.get("enlist_end_filter")
-                        ),
-                        help="选择入伍日期结束范围",
-                        key="enlist_end_filter",
-                        min_value=self.DATE_MIN_VALUE,
-                    )
-
-            with col4:
-                # 出生年月和入伍结束日期
-                birth_col1, birth_col2 = st.columns(2)
-                with birth_col1:
-                    birth_start = st.date_input(
-                        "出生 - 开始日期",
-                        value=(
-                            None
-                            if reset_filters
-                            else st.session_state.get("birth_start_filter")
-                        ),
-                        help="选择出生日期起始范围",
-                        key="birth_start_filter",
-                        min_value=self.DATE_MIN_VALUE,
-                    )
-                with birth_col2:
-                    birth_end = st.date_input(
-                        "结束日期",
-                        value=(
-                            None
-                            if reset_filters
-                            else st.session_state.get("birth_end_filter")
-                        ),
-                        help="选择出生日期结束范围",
-                        key="birth_end_filter",
-                        min_value=self.DATE_MIN_VALUE,
-                    )
-
-            # 清除筛选按钮
-            with col5:
-                st.markdown("")
+                birth_start = st.date_input(
+                    "出生 - 开始日期",
+                    value=(
+                        None
+                        if reset_filters
+                        else st.session_state.get("birth_start_filter")
+                    ),
+                    help="选择出生日期起始范围",
+                    key="birth_start_filter",
+                    min_value=self.DATE_MIN_VALUE,
+                )
+                birth_end = st.date_input(
+                    "结束日期",
+                    value=(
+                        None
+                        if reset_filters
+                        else st.session_state.get("birth_end_filter")
+                    ),
+                    help="选择出生日期结束范围",
+                    key="birth_end_filter",
+                    min_value=self.DATE_MIN_VALUE,
+                )
+            if st.button("🗑️ 清空筛选", key=mk(self.key_prefix, "clear_filters")):
+                # 清空所有筛选条件并刷新页面
+                for k in [
+                    "keyword_filter",
+                    "position_filter_select",
+                    "position_filter_idx",
+                    "enlist_start_filter",
+                    "enlist_end_filter",
+                    "birth_start_filter",
+                    "birth_end_filter",
+                ]:
+                    if k in st.session_state:
+                        del st.session_state[k]
+                st.session_state.reset_filters = True
+                st.rerun()
 
         # 应用筛选逻辑
         filtered_militias = militias.copy()
@@ -266,19 +283,12 @@ class MilitiaManagementPage:
                 if militia.enlist_date and militia.enlist_date <= enlist_end
             ]
 
-        # 显示筛选结果统计
-        total_count = len(militias)
-        filtered_count = len(filtered_militias)
-
-        if filtered_count < total_count:
-            st.info(f"📊 筛选结果：显示 {filtered_count} 条记录（共 {total_count} 条）")
-
         return filtered_militias
 
     def _render_militias_table(self, militias: List[Militia], total_count: int = None):
         """渲染民兵数据表格"""
         if not militias:
-            st.info('暂无数据，点击"添加"开始录入信息')
+            st.info('暂无数据，点击"新增"开始录入信息')
             return
 
         # 准备DataFrame数据
@@ -293,7 +303,7 @@ class MilitiaManagementPage:
 
             df_data.append(
                 {
-                    "选择": False,  # 添加选择列
+                    "选择": False,  # 新增选择列
                     "序号": idx + 1,
                     "姓名": militia.name,
                     "部职别": militia.position or "",
@@ -431,7 +441,7 @@ class MilitiaManagementPage:
         # 更新session state
         st.session_state.selected_militias = selected_militia_ids
 
-        # 在表格下方添加分隔线
+        # 在表格下方新增分隔线
         if militias:
             st.markdown("---")
 
@@ -443,14 +453,16 @@ class MilitiaManagementPage:
                 militia = next((m for m in militias if m.id == militia_id), None)
                 if militia:
                     selected_names.append(militia.name)
-            st.toast(f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names)}")
 
         # 统一的操作按钮行
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
         with col1:
             if st.button(
-                "➕ 添加", type="primary", key=mk(self.key_prefix, "add_btn_table")
+                "➕ 新增",
+                type="primary",
+                key=mk(self.key_prefix, "add_btn_table"),
+                width="stretch",
             ):
                 self._show_add_dialog()
 
@@ -463,6 +475,7 @@ class MilitiaManagementPage:
                     "👁️ 查看",
                     key=mk(self.key_prefix, "view_btn_table"),
                     help="查看选中的民兵详情",
+                    width="stretch",
                 ):
                     self._show_view_dialog(view_militia_id)
             else:
@@ -472,6 +485,7 @@ class MilitiaManagementPage:
                     disabled=True,
                     key=mk(self.key_prefix, "view_btn_table_disabled"),
                     help=help_text,
+                    width="stretch",
                 )
 
         with col3:
@@ -483,6 +497,7 @@ class MilitiaManagementPage:
                     "✏️ 编辑",
                     key=mk(self.key_prefix, "edit_btn_table"),
                     help="编辑选中的民兵信息",
+                    width="stretch",
                 ):
                     self._show_edit_dialog(edit_militia_id)
             else:
@@ -492,6 +507,7 @@ class MilitiaManagementPage:
                     disabled=True,
                     key=mk(self.key_prefix, "edit_btn_table_disabled"),
                     help=help_text,
+                    width="stretch",
                 )
 
         with col4:
@@ -500,12 +516,15 @@ class MilitiaManagementPage:
                 "🗑️ 删除",
                 disabled=not has_selection,
                 key=mk(self.key_prefix, "delete_btn_table"),
+                width="stretch",
             ):
                 if has_selection:
                     self._show_delete_dialog()
 
         with col5:
-            if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_table")):
+            if st.button(
+                "🔄 重置", key=mk(self.key_prefix, "refresh_btn_table"), width="stretch"
+            ):
                 st.session_state.reset_filters = True
                 st.session_state.selected_militias = []  # 清除所有选中的行
                 # 重置表格计数器，强制重新渲染data_editor
@@ -515,14 +534,18 @@ class MilitiaManagementPage:
                 st.rerun()
 
         with col6:
-            if total_count and total_count != len(militias):
-                st.metric("显示人数", len(militias), delta=f"共{total_count}人")
-            else:
-                st.metric("总人数", len(militias))
+            col6_1, col6_2 = st.columns([1, 1])
+            with col6_1:
+                if total_count and total_count != len(militias):
+                    st.metric("筛选", len(militias), delta=f"共{total_count}")
+                else:
+                    st.metric("总共", len(militias))
+            with col6_2:
+                st.metric("已选中", len(st.session_state.selected_militias))
 
-    @st.dialog("添加基干民兵", width="large")
+    @st.dialog("新增基干民兵", width="large")
     def _show_add_dialog(self):
-        """显示添加对话框"""
+        """显示新增对话框"""
         st.subheader("新增基干民兵信息")
 
         # 初始化session state for form data
@@ -729,8 +752,8 @@ class MilitiaManagementPage:
             )
 
             # 提交按钮
-            col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
-            with col2:
+            col1, col2 = st.columns(2)
+            with col1:
                 if st.form_submit_button(
                     "✅ 保存", type="primary", use_container_width=True
                 ):
@@ -837,9 +860,9 @@ class MilitiaManagementPage:
 
                             # 验证通过，保存数据
                             new_militia = self.service.create_militia(militia_data)
-                            st.success(f"✅ 基干民兵 {new_militia.name} 添加成功！")
+                            st.success(f"✅ 基干民兵 {new_militia.name} 新增成功！")
                             st.toast(
-                                f"🎉 {new_militia.name} 已成功添加到系统", icon="✅"
+                                f"🎉 {new_militia.name} 已成功新增到系统", icon="✅"
                             )
 
                             # 清除表单数据
@@ -848,10 +871,10 @@ class MilitiaManagementPage:
 
                     except Exception as e:
                         validation_passed = False
-                        st.error(f"❌ 添加失败: {str(e)}")
-                        st.toast(f"添加失败: {str(e)}", icon="❌")
+                        st.error(f"❌ 新增失败: {str(e)}")
+                        st.toast(f"新增失败: {str(e)}", icon="❌")
 
-            with col4:
+            with col2:
                 if st.form_submit_button("❌ 取消", use_container_width=True):
                     # 清除表单数据
                     st.session_state.add_form_data = {}
@@ -973,16 +996,8 @@ class MilitiaManagementPage:
 
             # 操作按钮
             st.markdown("---")
-            col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
-
-            with col2:
-                if st.button("✏️ 编辑", use_container_width=True, type="primary"):
-                    st.rerun()
-                    self._show_edit_dialog(militia_id)
-
-            with col4:
-                if st.button("❌ 取消", use_container_width=True):
-                    st.rerun()
+            if st.button("❌ 取消", use_container_width=True):
+                st.rerun()
 
         except Exception as e:
             st.error(f"加载民兵信息时发生错误: {str(e)}")
@@ -1197,9 +1212,9 @@ class MilitiaManagementPage:
                 st.markdown("### 操作")
 
                 # 操作按钮
-                col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
+                col1, col2 = st.columns(2)
 
-                with col2:
+                with col1:
                     if st.form_submit_button(
                         "✅ 保存", type="primary", use_container_width=True
                     ):
@@ -1212,7 +1227,11 @@ class MilitiaManagementPage:
                                 "name": name,
                                 "photo": new_photo_path,
                                 "birth_date": birth_date,
-                                "id_number": id_number if id_number.strip() else None,
+                                "id_number": (
+                                    id_number
+                                    if isinstance(id_number, str) and id_number.strip()
+                                    else None
+                                ),
                                 "gender": gender if gender else None,
                                 "political_status": (
                                     political_status if political_status else None
@@ -1224,16 +1243,38 @@ class MilitiaManagementPage:
                                 "has_military_training": has_military_training,
                                 "is_professional_match": is_professional_match,
                                 "position": position if position else None,
-                                "unit": unit if unit.strip() else None,
-                                "contact": contact if contact.strip() else None,
-                                "address": address if address.strip() else None,
+                                "unit": (
+                                    unit
+                                    if isinstance(unit, str) and unit.strip()
+                                    else None
+                                ),
+                                "contact": (
+                                    contact
+                                    if isinstance(contact, str) and contact.strip()
+                                    else None
+                                ),
+                                "address": (
+                                    address
+                                    if isinstance(address, str) and address.strip()
+                                    else None
+                                ),
                                 "enlist_date": enlist_date,
                                 "service_years": (
-                                    service_years if service_years > 0 else None
+                                    service_years
+                                    if isinstance(service_years, int)
+                                    and service_years > 0
+                                    else None
                                 ),
-                                "specialty": specialty if specialty.strip() else None,
+                                "specialty": (
+                                    specialty
+                                    if isinstance(specialty, str) and specialty.strip()
+                                    else None
+                                ),
                                 "training_record": (
-                                    training_record if training_record.strip() else None
+                                    training_record
+                                    if isinstance(training_record, str)
+                                    and training_record.strip()
+                                    else None
                                 ),
                             }
 
@@ -1308,7 +1349,7 @@ class MilitiaManagementPage:
                             validation_passed = False
                             st.error(f"❌ 更新失败: {str(e)}")
 
-                with col4:
+                with col2:
                     if st.form_submit_button("❌ 取消", use_container_width=True):
                         # 清除表单数据和对话框打开标记
                         st.session_state[edit_form_key] = {}
@@ -1329,20 +1370,10 @@ class MilitiaManagementPage:
             st.warning("请先选择要删除的记录")
             return
 
-        st.subheader(f"确认删除 {len(selected_ids)} 条记录？")
-        st.warning("⚠️ 此操作不可恢复！")
+        st.warning(f"确定要删除选中的 {len(selected_ids)} 条记录吗？此操作不可恢复！")
+        st.markdown("")
 
         try:
-            # 显示将要删除的记录
-            militias_to_delete = []
-            for militia_id in selected_ids:
-                militia = self.service.get_militia_by_id(militia_id)
-                if militia:
-                    militias_to_delete.append(militia)
-
-            for militia in militias_to_delete:
-                st.write(f"• {militia.name} ({militia.position or '未设置职务'})")
-
             col1, col2 = st.columns(2)
 
             with col1:

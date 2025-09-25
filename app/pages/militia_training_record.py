@@ -37,7 +37,6 @@ class MilitiaTrainingRecordPage:
 
     def render(self):
         """渲染页面"""
-        st.subheader("民兵军事训练统计表")
         try:
             if "selected_records" not in st.session_state:
                 st.session_state.selected_records = []
@@ -74,7 +73,7 @@ class MilitiaTrainingRecordPage:
         self._render_pandas_table(filtered_records, reset_counter)
 
         st.markdown("---")
-        self._render_action_buttons(filtered_records)
+        self._render_action_buttons(filtered_records, total_count=len(records))
 
     def _render_filters(self):
         """渲染筛选器"""
@@ -163,7 +162,9 @@ class MilitiaTrainingRecordPage:
         )
         st.session_state.selected_records = edited_df[edited_df["选择"]]["ID"].tolist()
 
-    def _render_action_buttons(self, records: List[MilitiaTrainingRecord]):
+    def _render_action_buttons(
+        self, records: List[MilitiaTrainingRecord], total_count: int
+    ):
         """渲染操作按钮"""
         selected_count = len(st.session_state.selected_records)
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
@@ -211,9 +212,9 @@ class MilitiaTrainingRecordPage:
         with col6:
             col6_1, col6_2 = st.columns([1, 1])
             with col6_1:
-                st.metric("总数量", len(records))
+                st.metric("筛选后", len(records), delta=f"总共{total_count}")
             with col6_2:
-                st.metric("已选", selected_count)
+                st.metric("已选中", selected_count)
 
     @st.dialog("新增记录", width="large")
     def _show_add_dialog(self):
