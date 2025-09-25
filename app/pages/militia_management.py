@@ -179,23 +179,26 @@ class MilitiaManagementPage:
                     key="political_status_filter",
                 )
 
-                # 性别筛选
-                gender_options = ["全部", "男", "女"]
+                # 文化程度筛选（动态获取，允许新选项）
+                all_education_levels = self.service.get_available_education_levels()
+                all_education_levels.sort()
                 if reset_filters:
-                    st.session_state["gender_filter"] = "全部"
-                selected_gender = st.selectbox(
-                    "性别",
-                    gender_options,
+                    st.session_state["education_level_filter"] = "全部"
+                selected_education_level = st.selectbox(
+                    "文化程度",
+                    ["全部"] + all_education_levels,
+                    help="选择文化程度",
                     index=(
-                        gender_options.index(
-                            st.session_state.get("gender_filter", "全部")
+                        (["全部"] + all_education_levels).index(
+                            st.session_state.get("education_level_filter", "全部")
                         )
-                        if st.session_state.get("gender_filter", "全部")
-                        in gender_options
+                        if st.session_state.get("education_level_filter", "全部")
+                        in (["全部"] + all_education_levels)
                         else 0
                     ),
                     placeholder="全部",
-                    key="gender_filter",
+                    accept_new_options=True,
+                    key="education_level_filter",
                 )
             with col3:
                 enlist_start = st.date_input(
@@ -291,12 +294,12 @@ class MilitiaManagementPage:
                 if militia.political_status == selected_political_status
             ]
 
-        # 性别筛选
-        if selected_gender and selected_gender != "全部":
+        # 文化程度筛选
+        if selected_education_level and selected_education_level != "全部":
             filtered_militias = [
                 militia
                 for militia in filtered_militias
-                if militia.gender == selected_gender
+                if militia.education_level == selected_education_level
             ]
 
         # 出生日期区间筛选
@@ -650,29 +653,15 @@ class MilitiaManagementPage:
                 else:
                     political_status = None
 
-                education_options = [
-                    "",
-                    "小学",
-                    "初中",
-                    "高中",
-                    "中专",
-                    "大专",
-                    "本科",
-                    "硕士",
-                    "博士",
-                ]
-                education_index = 0
-                if (
-                    st.session_state.add_form_data.get("education_level")
-                    in education_options
-                ):
-                    education_index = education_options.index(
-                        st.session_state.add_form_data.get("education_level")
-                    )
+                # 动态获取所有已有文化程度，并允许用户输入新选项
+                all_education_levels = self.service.get_available_education_levels()
                 education_level = st.selectbox(
                     "文化程度",
-                    education_options,
-                    index=education_index,
+                    all_education_levels,
+                    index=None,
+                    placeholder="请选择或输入...",
+                    accept_new_options=True,
+                    key="add_education_level_select",
                 )
                 id_number = st.text_input(
                     "身份证号",
@@ -1123,24 +1112,27 @@ class MilitiaManagementPage:
                     else:
                         political_status = None
 
-                    education_options = [
-                        "",
-                        "小学",
-                        "初中",
-                        "高中",
-                        "中专",
-                        "大专",
-                        "本科",
-                        "硕士",
-                        "博士",
-                    ]
-                    education_index = (
-                        education_options.index(militia.education_level)
-                        if militia.education_level in education_options
-                        else 0
+                    # 动态获取所有已有文化程度，并允许用户输入新选项
+                    all_education_levels = self.service.get_available_education_levels()
+                    current_education = st.session_state[edit_form_key].get(
+                        "education_level", militia.education_level or ""
                     )
+                    if (
+                        current_education
+                        and current_education not in all_education_levels
+                    ):
+                        all_education_levels.append(current_education)
                     education_level = st.selectbox(
-                        "文化程度", education_options, index=education_index
+                        "文化程度",
+                        all_education_levels,
+                        index=(
+                            all_education_levels.index(current_education)
+                            if current_education in all_education_levels
+                            else None
+                        ),
+                        placeholder="请选择或输入...",
+                        accept_new_options=True,
+                        key=f"edit_education_level_select_{militia_id}",
                     )
 
                     id_number = st.text_input(
@@ -1271,11 +1263,13 @@ class MilitiaManagementPage:
                 new_photo_path = militia.photo
                 if uploaded_file:
                     try:
-                        new_photo_path = self.service.save_uploaded_photo(
-                            uploaded_file, militia.id
-                        )
-                        st.image(new_photo_path, caption="新照片预览", width=200)
-                        st.success("新照片已准备保存")
+                        col1, col2, col3 = st.columns([1, 2, 1])
+                        with col2:
+                            new_photo_path = self.service.save_uploaded_photo(
+                                uploaded_file, militia.id
+                            )
+                            st.image(new_photo_path, caption="新照片预览", width=300)
+                            st.success("新照片已准备保存")
                     except Exception as e:
                         st.error(f"照片上传失败: {str(e)}")
 

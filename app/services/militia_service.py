@@ -22,6 +22,10 @@ from ..validators.militia_validator import (
 
 
 class MilitiaService:
+    def get_available_education_levels(self) -> List[str]:
+        """获取所有已有的文化程度（去重）"""
+        return self.repository.get_all_education_levels()
+
     """基干民兵服务类"""
 
     def __init__(self, repository: MilitiaRepositoryInterface = None):

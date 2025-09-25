@@ -61,6 +61,23 @@ class MilitiaRepositoryInterface(ABC):
 
 
 class SQLAlchemyMilitiaRepository(MilitiaRepositoryInterface):
+    def get_all_education_levels(self) -> List[str]:
+        """获取所有已有的文化程度（去重且非空）"""
+        try:
+            with get_db_context() as session:
+                levels = (
+                    session.query(Militia.education_level)
+                    .distinct()
+                    .filter(Militia.education_level.isnot(None))
+                    .filter(Militia.education_level != "")
+                    .all()
+                )
+                result = [l[0] for l in levels if l[0]]
+                return result
+        except SQLAlchemyError as e:
+            print(f"获取文化程度列表失败: {e}")
+            return ["全部"]
+
     """SQLAlchemy实现的基干民兵仓储"""
 
     def get_all(self) -> List[Militia]:
