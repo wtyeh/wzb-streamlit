@@ -1392,7 +1392,7 @@ class ArmedForcesRecordPage:
 
         # 使用toast显示总体提示
         error_count = len(validation_errors)
-        st.toast(f"⚠️ 发现 {error_count} 个验证错误，请检查表单", icon="⚠️")
+        st.toast(f"发现 {error_count} 个验证错误，请检查表单", icon="⚠️")
 
     def _render_download_button(
         self, record_id: int, attachment: dict, key_suffix: str

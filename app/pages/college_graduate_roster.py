@@ -887,7 +887,7 @@ class CollegeGraduateRosterPage:
                     except Exception as e:
                         st.error(f"新增时发生错误: {str(e)}")
                 else:
-                    st.toast(f"⚠️ 发现 {len(errors)} 个验证错误，请检查表单", icon="⚠️")
+                    st.toast(f"发现 {len(errors)} 个验证错误，请检查表单", icon="⚠️")
 
     @st.dialog("查看适龄大学毕业生兵员潜力摸排花名册", width="large")
     def _show_view_dialog(self, roster_id: int):
@@ -1330,9 +1330,7 @@ class CollegeGraduateRosterPage:
                         except Exception as e:
                             st.error(f"更新时发生错误: {str(e)}")
                     else:
-                        st.toast(
-                            f"⚠️ 发现 {len(errors)} 个验证错误，请检查表单", icon="⚠️"
-                        )
+                        st.toast(f"发现 {len(errors)} 个验证错误，请检查表单", icon="⚠️")
 
         except Exception as e:
             st.error(f"加载编辑页面时发生错误: {str(e)}")
