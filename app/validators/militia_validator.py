@@ -17,52 +17,6 @@ class GenderEnum(str, Enum):
     FEMALE = "女"
 
 
-class PoliticalStatusEnum(str, Enum):
-    """政治面貌枚举"""
-
-    CCP_MEMBER = "中共党员"
-    CCP_PROBATIONARY = "中共预备党员"
-    CYL_MEMBER = "共青团员"
-    CDL_MEMBER = "民革党员"
-    CDNCA_MEMBER = "民盟盟员"
-    CDCA_MEMBER = "民建会员"
-    CAPD_MEMBER = "民进会员"
-    PEASANTS_WORKERS = "农工党党员"
-    ZFGD_MEMBER = "致公党党员"
-    JSAN_MEMBER = "九三学社社员"
-    STLC_MEMBER = "台盟盟员"
-    MASSES = "群众"
-
-
-class EducationLevelEnum(str, Enum):
-    """文化程度枚举"""
-
-    PRIMARY = "小学"
-    JUNIOR_HIGH = "初中"
-    SENIOR_HIGH = "高中"
-    TECHNICAL_SECONDARY = "中专"
-    COLLEGE = "大专"
-    BACHELOR = "本科"
-    MASTER = "硕士"
-    DOCTORATE = "博士"
-
-
-class PositionEnum(str, Enum):
-    """部职别枚举"""
-
-    COMPANY_COMMANDER = "连长"
-    DEPUTY_COMPANY_COMMANDER = "副连长"
-    PLATOON_LEADER = "排长"
-    DEPUTY_PLATOON_LEADER = "副排长"
-    SQUAD_LEADER = "班长"
-    DEPUTY_SQUAD_LEADER = "副班长"
-    SOLDIER = "战士"
-    COOK = "炊事员"
-    MEDIC = "卫生员"
-    SIGNALER = "通讯员"
-    DRIVER = "驾驶员"
-
-
 class MilitiaValidationSchema(BaseModel):
     """基干民兵数据验证模式"""
 
@@ -71,17 +25,15 @@ class MilitiaValidationSchema(BaseModel):
     birth_date: Optional[date] = Field(None, description="出生年月")
     id_number: Optional[str] = Field(None, description="身份证号")
     gender: Optional[GenderEnum] = Field(None, description="性别")
-    political_status: Optional[PoliticalStatusEnum] = Field(
-        None, description="政治面貌"
-    )
-    education_level: Optional[EducationLevelEnum] = Field(None, description="文化程度")
+    political_status: Optional[str] = Field(None, description="政治面貌")
+    education_level: Optional[str] = Field(None, description="文化程度")
 
     # 联系信息
     contact: Optional[str] = Field(None, max_length=20, description="联系方式")
     address: Optional[str] = Field(None, max_length=200, description="家庭住址")
 
     # 军事信息
-    position: Optional[PositionEnum] = Field(None, description="部职别")
+    position: Optional[str] = Field(None, description="部职别")
     unit: Optional[str] = Field(None, max_length=100, description="所在单位")
     enlist_date: Optional[date] = Field(None, description="入伍时间")
     service_years: Optional[int] = Field(None, ge=0, le=50, description="服役年限")
@@ -328,18 +280,6 @@ def translate_pydantic_errors(errors: list) -> Dict[str, str]:
             # 枚举类型错误
             if "gender" in field_name.lower():
                 translated_msg = f'{chinese_field_name}只能选择"男"或"女"'
-            elif "political_status" in field_name.lower():
-                translated_msg = (
-                    f"{chinese_field_name}选择的值无效，请选择有效的政治面貌"
-                )
-            elif "education_level" in field_name.lower():
-                translated_msg = (
-                    f"{chinese_field_name}选择的值无效，请选择有效的教育程度"
-                )
-            elif "position" in field_name.lower():
-                translated_msg = f"{chinese_field_name}选择的值无效，请选择有效的职务"
-            else:
-                translated_msg = f"{chinese_field_name}的值无效，请选择有效选项"
         elif "string_too_short" in error_type:
             limit = error.get("ctx", {}).get("limit_value", 1)
             if field_name == "name":

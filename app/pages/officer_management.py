@@ -514,7 +514,7 @@ class OfficerManagementPage:
             "职务",
             all_positions,
             index=None,
-            placeholder="请选择职务...",
+            placeholder="请选择或输入...",
             accept_new_options=True,
         )
 
@@ -762,7 +762,7 @@ class OfficerManagementPage:
                         if current_position in all_positions
                         else None
                     ),
-                    placeholder="请选择职务...",
+                    placeholder="请选择或输入...",
                     accept_new_options=True,
                 )
 

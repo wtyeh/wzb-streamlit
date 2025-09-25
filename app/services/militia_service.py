@@ -37,6 +37,14 @@ class MilitiaService:
             raise ValueError("基干民兵ID必须大于0")
         return self.repository.get_by_id(militia_id)
 
+    def get_available_political_statuses(self) -> List[str]:
+        """获取所有已有的政治面貌（去重）"""
+        return self.repository.get_all_political_statuses()
+
+    def get_available_positions(self) -> List[str]:
+        """获取所有已有的部职别（去重）"""
+        return self.repository.get_all_positions()
+
     def create_militia(self, militia_data: Dict[str, Any]) -> Militia:
         """创建基干民兵"""
         # 验证必填字段

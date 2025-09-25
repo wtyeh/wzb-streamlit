@@ -120,7 +120,7 @@ class MilitiaManagementPage:
 
         # 创建筛选条件区域
         with st.expander("筛选条件", expanded=False):
-            col1, col2, col3 = st.columns(3)
+            col1, col2, col3, col4 = st.columns(4)
 
             with col1:
                 # 关键字筛选
@@ -135,41 +135,69 @@ class MilitiaManagementPage:
                     ),
                     key="keyword_filter",
                 )
-                # 部职别筛选
-                position_options = [
-                    "全部",
-                    "连长",
-                    "副连长",
-                    "排长",
-                    "副排长",
-                    "班长",
-                    "副班长",
-                    "战士",
-                    "炊事员",
-                    "卫生员",
-                    "通讯员",
-                    "驾驶员",
-                ]
-                position_idx = 0
-                # 如果 reset_filters，则强制为 0，否则用 session_state
-                if not reset_filters:
-                    # 如果 session_state 有 position_filter_select，则用其索引
-                    if "position_filter_select" in st.session_state:
-                        try:
-                            position_idx = position_options.index(
-                                st.session_state["position_filter_select"]
-                            )
-                        except Exception:
-                            position_idx = 0
-                    elif "position_filter_idx" in st.session_state:
-                        position_idx = st.session_state["position_filter_idx"]
-                position_filter = st.selectbox(
-                    "部职别筛选",
-                    position_options,
-                    index=position_idx,
-                    key="position_filter_select",
+                # 部职别筛选（动态获取，允许新选项）
+                all_positions = self.service.get_available_positions()
+                all_positions.sort()
+                if reset_filters:
+                    st.session_state["position_filter"] = "全部"
+                selected_position = st.selectbox(
+                    "部职别",
+                    ["全部"] + all_positions,
+                    help="选择部职别",
+                    index=(
+                        (["全部"] + all_positions).index(
+                            st.session_state.get("position_filter", "全部")
+                        )
+                        if st.session_state.get("position_filter", "全部")
+                        in (["全部"] + all_positions)
+                        else 0
+                    ),
+                    placeholder="全部",
+                    accept_new_options=True,
+                    key="position_filter",
                 )
             with col2:
+                # 政治面貌筛选（动态获取，允许新选项）
+                all_political_statuses = self.service.get_available_political_statuses()
+                all_political_statuses.sort()
+                if reset_filters:
+                    st.session_state["political_status_filter"] = "全部"
+                selected_political_status = st.selectbox(
+                    "政治面貌",
+                    ["全部"] + all_political_statuses,
+                    help="选择政治面貌",
+                    index=(
+                        (["全部"] + all_political_statuses).index(
+                            st.session_state.get("political_status_filter", "全部")
+                        )
+                        if st.session_state.get("political_status_filter", "全部")
+                        in (["全部"] + all_political_statuses)
+                        else 0
+                    ),
+                    placeholder="全部",
+                    accept_new_options=True,
+                    key="political_status_filter",
+                )
+
+                # 性别筛选
+                gender_options = ["全部", "男", "女"]
+                if reset_filters:
+                    st.session_state["gender_filter"] = "全部"
+                selected_gender = st.selectbox(
+                    "性别",
+                    gender_options,
+                    index=(
+                        gender_options.index(
+                            st.session_state.get("gender_filter", "全部")
+                        )
+                        if st.session_state.get("gender_filter", "全部")
+                        in gender_options
+                        else 0
+                    ),
+                    placeholder="全部",
+                    key="gender_filter",
+                )
+            with col3:
                 enlist_start = st.date_input(
                     "入伍 - 开始日期",
                     value=(
@@ -193,7 +221,7 @@ class MilitiaManagementPage:
                     min_value=self.DATE_MIN_VALUE,
                 )
 
-            with col3:
+            with col4:
                 birth_start = st.date_input(
                     "出生 - 开始日期",
                     value=(
@@ -248,11 +276,27 @@ class MilitiaManagementPage:
             ]
 
         # 部职别筛选
-        if position_filter and position_filter != "全部":
+        if selected_position and selected_position != "全部":
             filtered_militias = [
                 militia
                 for militia in filtered_militias
-                if militia.position == position_filter
+                if militia.position == selected_position
+            ]
+
+        # 政治面貌筛选
+        if selected_political_status and selected_political_status != "全部":
+            filtered_militias = [
+                militia
+                for militia in filtered_militias
+                if militia.political_status == selected_political_status
+            ]
+
+        # 性别筛选
+        if selected_gender and selected_gender != "全部":
+            filtered_militias = [
+                militia
+                for militia in filtered_militias
+                if militia.gender == selected_gender
             ]
 
         # 出生日期区间筛选
@@ -545,10 +589,9 @@ class MilitiaManagementPage:
             with col6_2:
                 st.metric("已选中", len(st.session_state.selected_militias))
 
-    @st.dialog("新增基干民兵", width="large")
+    @st.dialog("新增记录", width="large")
     def _show_add_dialog(self):
         """显示新增对话框"""
-        st.subheader("新增基干民兵信息")
 
         # 初始化session state for form data
         if "add_form_data" not in st.session_state:
@@ -591,34 +634,21 @@ class MilitiaManagementPage:
                 contact_error_placeholder = st.empty()
 
             with col2:
-                political_options = [
-                    "",
-                    "中共党员",
-                    "中共预备党员",
-                    "共青团员",
-                    "民革党员",
-                    "民盟盟员",
-                    "民建会员",
-                    "民进会员",
-                    "农工党党员",
-                    "致公党党员",
-                    "九三学社社员",
-                    "台盟盟员",
-                    "群众",
-                ]
-                political_index = 0
-                if (
-                    st.session_state.add_form_data.get("political_status")
-                    in political_options
-                ):
-                    political_index = political_options.index(
-                        st.session_state.add_form_data.get("political_status")
-                    )
-                political_status = st.selectbox(
+                # 动态获取所有已有政治面貌，并允许用户输入新选项
+                all_political_statuses = self.service.get_available_political_statuses()
+                selected_political_status = st.selectbox(
                     "政治面貌",
-                    political_options,
-                    index=political_index,
+                    all_political_statuses,
+                    index=None,
+                    placeholder="请选择或输入...",
+                    accept_new_options=True,
+                    key="add_political_status_select",
                 )
+                # 如果用户输入了新选项，则用新值
+                if selected_political_status:
+                    political_status = selected_political_status
+                else:
+                    political_status = None
 
                 education_options = [
                     "",
@@ -662,29 +692,15 @@ class MilitiaManagementPage:
             col4, col5 = st.columns(2)
 
             with col4:
-                position_options = [
-                    "",
-                    "连长",
-                    "副连长",
-                    "排长",
-                    "副排长",
-                    "班长",
-                    "副班长",
-                    "战士",
-                    "炊事员",
-                    "卫生员",
-                    "通讯员",
-                    "驾驶员",
-                ]
-                position_index = 0
-                if st.session_state.add_form_data.get("position") in position_options:
-                    position_index = position_options.index(
-                        st.session_state.add_form_data.get("position")
-                    )
+                # 动态获取所有已有部职别，并允许用户输入新选项
+                all_positions = self.service.get_available_positions()
                 position = st.selectbox(
                     "部职别",
-                    position_options,
-                    index=position_index,
+                    all_positions,
+                    index=None,
+                    placeholder="请选择或输入...",
+                    accept_new_options=True,
+                    key="add_position_select",
                 )
                 unit = st.text_input(
                     "所在单位",
@@ -910,7 +926,7 @@ class MilitiaManagementPage:
                     st.session_state.add_form_data = {}
                     st.rerun()
 
-    @st.dialog("查看基干民兵详情", width="large")
+    @st.dialog("查看记录", width="large")
     def _show_view_dialog(self, militia_id: int):
         """显示查看对话框"""
         try:
@@ -918,8 +934,6 @@ class MilitiaManagementPage:
             if not militia:
                 st.error("未找到该民兵信息")
                 return
-
-            st.subheader(f"查看基干民兵信息 - {militia.name}")
 
             # 基本信息（两列）
             st.markdown("### 📋 基本信息")
@@ -964,16 +978,6 @@ class MilitiaManagementPage:
                     ),
                     disabled=True,
                 )
-            with col5:
-                enlist_str = (
-                    militia.enlist_date.strftime("%Y年%m月%d日")
-                    if militia.enlist_date
-                    else ""
-                )
-                st.text_input("入伍时间", value=enlist_str, disabled=True)
-                st.text_input(
-                    "服役年限", value=f"{militia.service_years or 0}年", disabled=True
-                )
                 st.selectbox(
                     "是否参加军事训练",
                     ["", "是", "否"],
@@ -983,6 +987,16 @@ class MilitiaManagementPage:
                         else 2 if militia.has_military_training is not None else 0
                     ),
                     disabled=True,
+                )
+            with col5:
+                enlist_str = (
+                    militia.enlist_date.strftime("%Y年%m月%d日")
+                    if militia.enlist_date
+                    else ""
+                )
+                st.text_input("入伍时间", value=enlist_str, disabled=True)
+                st.text_input(
+                    "服役年限", value=f"{militia.service_years or 0}年", disabled=True
                 )
                 st.selectbox(
                     "是否专业对口",
@@ -999,18 +1013,15 @@ class MilitiaManagementPage:
 
             # 详细信息（两列）
             st.markdown("### 📝 详细信息")
-            col1, col2 = st.columns(2)
-            with col1:
-                st.text_area(
-                    "专业特长", value=militia.specialty or "", disabled=True, height=120
-                )
-            with col2:
-                st.text_area(
-                    "训练记录",
-                    value=militia.training_record or "",
-                    disabled=True,
-                    height=120,
-                )
+            st.text_area(
+                "专业特长", value=militia.specialty or "", disabled=True, height=120
+            )
+            st.text_area(
+                "训练记录",
+                value=militia.training_record or "",
+                disabled=True,
+                height=120,
+            )
 
             # 照片显示
             if militia.photo:
@@ -1033,7 +1044,7 @@ class MilitiaManagementPage:
         except Exception as e:
             st.error(f"加载民兵信息时发生错误: {str(e)}")
 
-    @st.dialog("编辑基干民兵信息", width="large")
+    @st.dialog("编辑记录", width="large")
     def _show_edit_dialog(self, militia_id: int):
         """显示编辑对话框"""
         try:
@@ -1085,29 +1096,32 @@ class MilitiaManagementPage:
                     )
                     contact_error_placeholder = st.empty()
                 with col2:
-                    political_options = [
-                        "",
-                        "中共党员",
-                        "中共预备党员",
-                        "共青团员",
-                        "民革党员",
-                        "民盟盟员",
-                        "民建会员",
-                        "民进会员",
-                        "农工党党员",
-                        "致公党党员",
-                        "九三学社社员",
-                        "台盟盟员",
-                        "群众",
-                    ]
-                    political_index = (
-                        political_options.index(militia.political_status)
-                        if militia.political_status in political_options
-                        else 0
+                    # 动态获取所有已有政治面貌，并允许用户输入新选项
+                    all_political_statuses = (
+                        self.service.get_available_political_statuses()
                     )
-                    political_status = st.selectbox(
-                        "政治面貌", political_options, index=political_index
+                    current_status = st.session_state[edit_form_key].get(
+                        "political_status", militia.political_status or ""
                     )
+                    if current_status and current_status not in all_political_statuses:
+                        all_political_statuses.append(current_status)
+                    selected_political_status = st.selectbox(
+                        "政治面貌",
+                        all_political_statuses,
+                        index=(
+                            all_political_statuses.index(current_status)
+                            if current_status in all_political_statuses
+                            else None
+                        ),
+                        placeholder="请选择或输入...",
+                        accept_new_options=True,
+                        key=f"edit_political_status_select_{militia_id}",
+                    )
+                    # 如果用户输入了新选项，则用新值
+                    if selected_political_status:
+                        political_status = selected_political_status
+                    else:
+                        political_status = None
 
                     education_options = [
                         "",
@@ -1144,27 +1158,24 @@ class MilitiaManagementPage:
                 st.subheader("🎖️ 军事信息")
                 col4, col5 = st.columns(2)
                 with col4:
-                    position_options = [
-                        "",
-                        "连长",
-                        "副连长",
-                        "排长",
-                        "副排长",
-                        "班长",
-                        "副班长",
-                        "战士",
-                        "炊事员",
-                        "卫生员",
-                        "通讯员",
-                        "驾驶员",
-                    ]
-                    position_index = (
-                        position_options.index(militia.position)
-                        if militia.position in position_options
-                        else 0
+                    # 动态获取所有已有部职别，并允许用户输入新选项
+                    all_positions = self.service.get_available_positions()
+                    current_position = st.session_state[edit_form_key].get(
+                        "position", militia.position or ""
                     )
+                    if current_position and current_position not in all_positions:
+                        all_positions.append(current_position)
                     position = st.selectbox(
-                        "部职别", position_options, index=position_index
+                        "部职别",
+                        all_positions,
+                        index=(
+                            all_positions.index(current_position)
+                            if current_position in all_positions
+                            else None
+                        ),
+                        placeholder="请选择或输入...",
+                        accept_new_options=True,
+                        key=f"edit_position_select_{militia_id}",
                     )
                     unit = st.text_input("所在单位", value=militia.unit or "")
                     # 是否退伍军人
@@ -1246,32 +1257,27 @@ class MilitiaManagementPage:
 
                 # 照片管理
                 st.subheader("照片管理")
-                col1, col2 = st.columns(2)
-                with col1:
+                col1, col2, col3 = st.columns([1, 2, 1])
+                with col2:
                     if militia.photo and os.path.exists(militia.photo):
-                        st.image(militia.photo, caption="当前照片", width=200)
+                        st.image(militia.photo, caption="当前照片", width=300)
                     else:
                         st.info("暂无照片")
-                with col2:
-                    uploaded_file = st.file_uploader(
-                        "更换照片",
-                        type=["jpg", "jpeg", "png"],
-                        help="选择新照片替换当前照片，支持JPG、JPEG、PNG格式",
-                    )
-                    new_photo_path = militia.photo
-                    if uploaded_file:
-                        try:
-                            new_photo_path = self.service.save_uploaded_photo(
-                                uploaded_file, militia.id
-                            )
-                            st.image(new_photo_path, caption="新照片预览", width=200)
-                            st.success("新照片已准备保存")
-                        except Exception as e:
-                            st.error(f"照片上传失败: {str(e)}")
-
-                # 确保按钮区域始终可见
-                st.markdown("---")
-                st.markdown("### 操作")
+                uploaded_file = st.file_uploader(
+                    "更换照片",
+                    type=["jpg", "jpeg", "png"],
+                    help="选择新照片替换当前照片，支持JPG、JPEG、PNG格式",
+                )
+                new_photo_path = militia.photo
+                if uploaded_file:
+                    try:
+                        new_photo_path = self.service.save_uploaded_photo(
+                            uploaded_file, militia.id
+                        )
+                        st.image(new_photo_path, caption="新照片预览", width=200)
+                        st.success("新照片已准备保存")
+                    except Exception as e:
+                        st.error(f"照片上传失败: {str(e)}")
 
                 # 操作按钮
                 col1, col2 = st.columns(2)
@@ -1373,7 +1379,7 @@ class MilitiaManagementPage:
                                 # 使用toast显示总体提示
                                 error_count = len(validation_errors)
                                 st.toast(
-                                    f"发现 {error_count} 个验证错误，请检查表单",
+                                    f"发现 {error_count} 个验证错误，请检查表单：{validation_errors}",
                                     icon="⚠️",
                                 )
 

@@ -24,6 +24,11 @@ class MilitiaRepositoryInterface(ABC):
         """根据ID获取基干民兵"""
         pass
 
+        @abstractmethod
+        def get_all_political_statuses(self) -> List[str]:
+            """获取所有已存在的政治面貌（去重）"""
+            pass
+
     @abstractmethod
     def create(self, militia: Militia) -> Militia:
         """创建基干民兵"""
@@ -101,6 +106,40 @@ class SQLAlchemyMilitiaRepository(MilitiaRepositoryInterface):
                 return result_militias
         except SQLAlchemyError as e:
             raise RuntimeError(f"获取基干民兵列表失败: {str(e)}")
+
+    def get_all_political_statuses(self) -> List[str]:
+        """获取所有已存在的政治面貌（去重且非空）"""
+        try:
+            with get_db_context() as session:
+                statuses = (
+                    session.query(Militia.political_status)
+                    .distinct()
+                    .filter(Militia.political_status.isnot(None))
+                    .filter(Militia.political_status != "")
+                    .all()
+                )
+                result = [s[0] for s in statuses if s[0]]
+                return result
+        except SQLAlchemyError as e:
+            print(f"获取政治面貌列表失败: {e}")
+            return ["全部"]
+
+    def get_all_positions(self) -> List[str]:
+        """获取所有已有的部职别（去重且非空）"""
+        try:
+            with get_db_context() as session:
+                positions = (
+                    session.query(Militia.position)
+                    .distinct()
+                    .filter(Militia.position.isnot(None))
+                    .filter(Militia.position != "")
+                    .all()
+                )
+                result = [p[0] for p in positions if p[0]]
+                return result
+        except SQLAlchemyError as e:
+            print(f"获取部职别列表失败: {e}")
+            return ["全部"]
 
     def get_by_id(self, militia_id: int) -> Optional[Militia]:
         """根据ID获取基干民兵"""
