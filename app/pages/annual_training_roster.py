@@ -1137,7 +1137,7 @@ class AnnualTrainingRosterPage:
                     self._show_edit_dialog(roster_id)
 
             with col4:
-                if st.button("❌ 关闭", use_container_width=True):
+                if st.button("❌ 取消", use_container_width=True):
                     st.rerun()
 
         except Exception as e:
@@ -1439,7 +1439,7 @@ class AnnualTrainingRosterPage:
                 col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
                 with col2:
                     submitted = st.form_submit_button(
-                        "✅ 确认保存", type="primary", use_container_width=True
+                        "✅ 确认保存", type="primary", width="stretch"
                     )
 
                 with col4:

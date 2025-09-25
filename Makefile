@@ -30,4 +30,4 @@ clean:
 	@for /r . %%f in (*.pyc) do @del "%%f"
 
 run:
-    $(STREAMLIT) run main.py
+    $(STREAMLIT) run app.py

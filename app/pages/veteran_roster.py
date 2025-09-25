@@ -755,7 +755,7 @@ class VeteranRosterPage:
                     )
                 with col_submit2:
                     cancel_clicked = st.form_submit_button(
-                        "取消", use_container_width=True
+                        "❌ 取消", use_container_width=True
                     )
 
                 # 处理表单提交
@@ -983,7 +983,7 @@ class VeteranRosterPage:
                 st.text("无备注")
 
             if st.button(
-                "❌ 关闭",
+                "❌ 取消",
                 use_container_width=True,
                 key=mk(self.key_prefix, "view_close"),
             ):
@@ -1447,7 +1447,7 @@ class VeteranRosterPage:
                         st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
 
             with col2:
-                if st.button("取消", key=mk(self.key_prefix, "cancel_delete_multi")):
+                if st.button("❌ 取消", key=mk(self.key_prefix, "cancel_delete_multi")):
                     st.rerun()
 
         except Exception as e:
@@ -1486,7 +1486,8 @@ class VeteranRosterPage:
 
             with col2:
                 if st.button(
-                    "取消", key=mk(self.key_prefix, f"cancel_delete_single_{roster_id}")
+                    "❌ 取消",
+                    key=mk(self.key_prefix, f"cancel_delete_single_{roster_id}"),
                 ):
                     st.rerun()
 

@@ -545,7 +545,7 @@ class OfficerManagementPage:
 
         col_submit1, col_submit2 = st.columns([1, 1])
         with col_submit1:
-            if st.button("💾 保存", type="primary", width="stretch"):
+            if st.button("✅ 保存", type="primary", width="stretch"):
                 # 清除之前的错误信息
                 name_error_placeholder.empty()
                 contact_error_placeholder.empty()
@@ -701,7 +701,7 @@ class OfficerManagementPage:
 
             # 操作按钮
             st.markdown("---")
-            if st.button("❌ 关闭", width="stretch"):
+            if st.button("❌ 取消", width="stretch"):
                 st.rerun()
 
         except Exception as e:
@@ -832,7 +832,7 @@ class OfficerManagementPage:
 
                 with col1:
                     if st.form_submit_button(
-                        "💾 保存", type="primary", width="stretch"
+                        "✅ 保存", type="primary", width="stretch"
                     ):
                         # 更新会话状态
                         st.session_state[edit_form_key]["name"] = name

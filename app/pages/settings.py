@@ -55,7 +55,7 @@ class SettingsPage:
                 help="请输入备份文件保存路径",
             )
 
-            if st.button("💾 创建备份", use_container_width=True):
+            if st.button("✅ 创建备份", use_container_width=True):
                 self._create_backup(backup_path)
 
             if st.button("📂 打开备份目录", use_container_width=True):
@@ -183,7 +183,7 @@ class SettingsPage:
         col1, col2, col3 = st.columns(3)
 
         with col1:
-            if st.button("💾 保存设置", use_container_width=True):
+            if st.button("✅ 保存设置", use_container_width=True):
                 self._save_settings(
                     theme, language, max_file_size, auto_save, auto_backup
                 )
@@ -305,7 +305,7 @@ class SettingsPage:
 
                 # 提供下载
                 st.download_button(
-                    label="💾 下载CSV文件",
+                    label="✅ 下载CSV文件",
                     data=csv_content.encode("utf-8-sig"),
                     file_name=f"武装部人员数据_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
                     mime="text/csv",

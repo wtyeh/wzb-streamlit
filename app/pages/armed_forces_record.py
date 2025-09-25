@@ -620,7 +620,7 @@ class ArmedForcesRecordPage:
                         st.toast(f"❌ 创建失败：{str(e)}", icon="❌")
 
             with col_submit2:
-                if st.button("取消", key=mk(self.key_prefix, "cancel_add_record")):
+                if st.button("❌ 取消", key=mk(self.key_prefix, "cancel_add_record")):
                     st.rerun()
 
         except Exception as e:
@@ -955,7 +955,7 @@ class ArmedForcesRecordPage:
             col_submit1, col_submit2 = st.columns([1, 1])
             with col_submit1:
                 submit_edit = st.button(
-                    "💾 保存修改",
+                    "✅ 保存修改",
                     type="primary",
                     use_container_width=True,
                     key=mk(self.key_prefix, "save_edit_record"),
@@ -1133,7 +1133,7 @@ class ArmedForcesRecordPage:
 
         with col2:
             if st.button(
-                "取消",
+                "❌ 取消",
                 use_container_width=True,
                 key=mk(self.key_prefix, "cancel_delete_btn"),
             ):
@@ -1180,7 +1180,7 @@ class ArmedForcesRecordPage:
 
         with col2:
             if st.button(
-                "取消",
+                "❌ 取消",
                 use_container_width=True,
                 key=mk(self.key_prefix, "cancel_delete_btn"),
             ):

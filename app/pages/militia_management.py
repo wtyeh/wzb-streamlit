@@ -732,7 +732,7 @@ class MilitiaManagementPage:
             col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
             with col2:
                 if st.form_submit_button(
-                    "💾 保存", type="primary", use_container_width=True
+                    "✅ 保存", type="primary", use_container_width=True
                 ):
                     try:
                         # 准备数据进行验证
@@ -981,7 +981,7 @@ class MilitiaManagementPage:
                     self._show_edit_dialog(militia_id)
 
             with col4:
-                if st.button("❌ 关闭", use_container_width=True):
+                if st.button("❌ 取消", use_container_width=True):
                     st.rerun()
 
         except Exception as e:
@@ -1201,7 +1201,7 @@ class MilitiaManagementPage:
 
                 with col2:
                     if st.form_submit_button(
-                        "💾 保存", type="primary", use_container_width=True
+                        "✅ 保存", type="primary", use_container_width=True
                     ):
                         try:
                             # 清除之前的错误

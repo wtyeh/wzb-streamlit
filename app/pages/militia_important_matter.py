@@ -1344,7 +1344,7 @@ class MilitiaImportantMatterPage:
             )
 
         # 关闭按钮
-        if st.button("❌ 关闭", use_container_width=True):
+        if st.button("❌ 取消", use_container_width=True):
             st.rerun()
 
     @st.dialog("编辑民兵要事登记", width="large")

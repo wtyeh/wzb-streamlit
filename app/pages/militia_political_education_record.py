@@ -500,7 +500,7 @@ class MilitiaPoliticalEducationRecordPage:
 
             with col_submit2:
                 if st.button(
-                    "取消",
+                    "❌ 取消",
                     use_container_width=True,
                     key=f"{self.key_prefix}_add_cancel",
                 ):
@@ -724,7 +724,7 @@ class MilitiaPoliticalEducationRecordPage:
 
             with col_submit2:
                 if st.button(
-                    "取消",
+                    "❌ 取消",
                     use_container_width=True,
                     key=f"{self.key_prefix}_cancel_edit_{record_id}",
                 ):
@@ -761,7 +761,7 @@ class MilitiaPoliticalEducationRecordPage:
                     st.toast(f"删除失败: {str(e)}", icon="❌")
 
         with col2:
-            if st.button("取消", key=f"{self.key_prefix}_cancel_delete_multi"):
+            if st.button("❌ 取消", key=f"{self.key_prefix}_cancel_delete_multi"):
                 st.rerun()
 
     @st.dialog("确认删除")
@@ -796,7 +796,7 @@ class MilitiaPoliticalEducationRecordPage:
 
         with col2:
             if st.button(
-                "取消", key=f"{self.key_prefix}_cancel_delete_single_{record_id}"
+                "❌ 取消", key=f"{self.key_prefix}_cancel_delete_single_{record_id}"
             ):
                 st.rerun()
 

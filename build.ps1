@@ -99,7 +99,7 @@ ssh root@47.109.71.12
 cd /workspace/wzb-streamlit
 
 # 使用nohup（不挂断运行）
-nohup streamlit run app.py --server.port 8501 > streamlit.log 2>&1 &
+nohup streamlit run app.py --server.address=0.0.0.0  --server.port 8501 > /log/streamlit/app.log 2>&1 &
 ps aux | grep streamlit
 lsof -t -i:8501
 kill -9 1234
@@ -131,7 +131,7 @@ sudo nano /etc/systemd/system/streamlit_app.service
 
 # # 激活虚拟环境并运行应用
 # # ExecStart=/bin/bash -c 'source /path/to/your/venv/bin/activate && streamlit run app.py --server.port=8501'
-# ExecStart=streamlit run main.py --server.address=0.0.0.0 --server.port=8501
+# ExecStart=streamlit run app.py --server.address=0.0.0.0 --server.port=8501
 # # 日志配置
 # StandardOutput=file:/log/streamlit/app.log
 # StandardError=file:/log/streamlit/error.log

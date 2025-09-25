@@ -658,7 +658,7 @@ class EnlistmentRosterPage:
                     )
                 with col_submit2:
                     cancel_clicked = st.form_submit_button(
-                        "取消", use_container_width=True
+                        "❌ 取消", use_container_width=True
                     )
 
                 # 处理表单提交
@@ -855,7 +855,7 @@ class EnlistmentRosterPage:
             else:
                 st.text("无备注")
 
-            if st.button("❌ 关闭", use_container_width=True):
+            if st.button("❌ 取消", use_container_width=True):
                 st.rerun()
 
         except Exception as e:
@@ -1255,7 +1255,7 @@ class EnlistmentRosterPage:
                     st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
 
         with col2:
-            if st.button("取消"):
+            if st.button("❌ 取消"):
                 st.rerun()
 
     @st.dialog("确认删除")
@@ -1285,7 +1285,7 @@ class EnlistmentRosterPage:
                     st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
 
         with col2:
-            if st.button("取消"):
+            if st.button("❌ 取消"):
                 st.rerun()
 
 

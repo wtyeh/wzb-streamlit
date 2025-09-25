@@ -945,7 +945,7 @@ class MilitiaOfficerRosterPage:
                     self._show_edit_dialog(roster_id)
 
             with col4:
-                if st.button("❌ 关闭", use_container_width=True):
+                if st.button("❌ 取消", use_container_width=True):
                     st.rerun()
 
         except Exception as e:

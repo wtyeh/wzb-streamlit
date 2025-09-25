@@ -511,7 +511,7 @@ class ImportantMatterRecordPage:
                         st.toast(f"❌ 创建失败：{str(e)}", icon="❌")
 
             with col_submit2:
-                if st.button("取消", key=mk(self.key_prefix, "cancel_add")):
+                if st.button("❌ 取消", key=mk(self.key_prefix, "cancel_add")):
                     st.rerun()
 
         except Exception as e:
@@ -674,7 +674,7 @@ class ImportantMatterRecordPage:
             col_submit1, col_submit2 = st.columns([1, 1])
             with col_submit1:
                 if st.button(
-                    "💾 保存修改", type="primary", key=mk(self.key_prefix, "save_edit")
+                    "✅ 保存修改", type="primary", key=mk(self.key_prefix, "save_edit")
                 ):
                     # 清除之前的错误消息
                     year_error_placeholder.empty()
@@ -777,7 +777,7 @@ class ImportantMatterRecordPage:
                     st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
 
         with col2:
-            if st.button("取消", use_container_width=True):
+            if st.button("❌ 取消", use_container_width=True):
                 st.rerun()
 
     @st.dialog("批量删除确认", width="medium")
@@ -815,7 +815,7 @@ class ImportantMatterRecordPage:
                     st.toast(f"❌ 批量删除失败：{str(e)}", icon="❌")
 
         with col2:
-            if st.button("取消", use_container_width=True):
+            if st.button("❌ 取消", use_container_width=True):
                 st.rerun()
 
     def _display_validation_errors(self, validation_errors, error_placeholders):

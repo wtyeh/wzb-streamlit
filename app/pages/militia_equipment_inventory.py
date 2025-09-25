@@ -557,7 +557,7 @@ class MilitiaEquipmentInventoryPage:
                             st.toast(f"❌ 创建失败：{str(e)}", icon="❌")
 
                 with col_submit2:
-                    if st.form_submit_button("取消"):
+                    if st.form_submit_button("❌ 取消"):
                         st.rerun()
 
         except Exception as e:
@@ -793,7 +793,7 @@ class MilitiaEquipmentInventoryPage:
                             st.toast(f"❌ 更新失败：{str(e)}", icon="❌")
 
                 with col_submit2:
-                    if st.form_submit_button("取消"):
+                    if st.form_submit_button("❌ 取消"):
                         st.rerun()
 
         except Exception as e:
@@ -829,7 +829,7 @@ class MilitiaEquipmentInventoryPage:
                         st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
 
             with col2:
-                if st.button("取消"):
+                if st.button("❌ 取消"):
                     st.rerun()
 
         except Exception as e:
@@ -868,7 +868,7 @@ class MilitiaEquipmentInventoryPage:
                         st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
 
             with col2:
-                if st.button("取消"):
+                if st.button("❌ 取消"):
                     st.rerun()
 
         except Exception as e:

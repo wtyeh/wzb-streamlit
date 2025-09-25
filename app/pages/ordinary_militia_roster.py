@@ -831,7 +831,7 @@ class OrdinaryMilitiaRosterPage:
 
                 with col_submit2:
                     if st.form_submit_button(
-                        "取消", key=f"{self.key_prefix}_add_cancel"
+                        "❌ 取消", key=f"{self.key_prefix}_add_cancel"
                     ):
                         st.rerun()
 
@@ -1402,7 +1402,7 @@ class OrdinaryMilitiaRosterPage:
 
                 with col_submit2:
                     if st.form_submit_button(
-                        "取消", key=f"{self.key_prefix}_edit_cancel"
+                        "❌ 取消", key=f"{self.key_prefix}_edit_cancel"
                     ):
                         st.rerun()
 
@@ -1433,7 +1433,7 @@ class OrdinaryMilitiaRosterPage:
                     st.toast(f"删除失败: {str(e)}", icon="❌")
 
         with col2:
-            if st.button("取消", key=f"{self.key_prefix}_cancel_delete"):
+            if st.button("❌ 取消", key=f"{self.key_prefix}_cancel_delete"):
                 st.rerun()
 
     @st.dialog("确认删除")
@@ -1467,7 +1467,7 @@ class OrdinaryMilitiaRosterPage:
                     st.toast(f"删除失败: {str(e)}", icon="❌")
 
         with col2:
-            if st.button("取消", key=f"{self.key_prefix}_cancel_delete_single"):
+            if st.button("❌ 取消", key=f"{self.key_prefix}_cancel_delete_single"):
                 st.rerun()
 
 

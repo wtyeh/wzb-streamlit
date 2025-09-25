@@ -139,7 +139,9 @@ class WarReadinessSupplyInventoryPage:
 
         with col4:
             if st.button(
-                "🗑️ 删除", use_container_width=True, key=mk(self.key_prefix, "delete_btn")
+                "🗑️ 删除",
+                use_container_width=True,
+                key=mk(self.key_prefix, "delete_btn"),
             ):
                 if st.session_state.selected_war_supplies:
                     self._show_delete_confirmation()
@@ -148,7 +150,9 @@ class WarReadinessSupplyInventoryPage:
 
         with col5:
             if st.button(
-                "🔄 重置", use_container_width=True, key=mk(self.key_prefix, "reset_btn")
+                "🔄 重置",
+                use_container_width=True,
+                key=mk(self.key_prefix, "reset_btn"),
             ):
                 st.session_state.wrsi_do_reset = True
                 st.rerun()
@@ -332,7 +336,10 @@ class WarReadinessSupplyInventoryPage:
                 "ID": None,  # 隐藏ID列
             },
             # 动态表格 key 使用统一 helper
-            key=mk(self.key_prefix, f"table_{st.session_state.get('table_reset_counter', 0)}"),
+            key=mk(
+                self.key_prefix,
+                f"table_{st.session_state.get('table_reset_counter', 0)}",
+            ),
         )
 
         # 处理选中状态变化
@@ -597,7 +604,7 @@ class WarReadinessSupplyInventoryPage:
 
         # 提供下载按钮
         st.download_button(
-            label="💾 下载HTML报表",
+            label="✅ 下载HTML报表",
             data=full_html_content,
             file_name=f"战备物资库一览表_{datetime.now().strftime('%Y%m%d_%H%M%S')}.html",
             mime="text/html",
@@ -1008,7 +1015,7 @@ class WarReadinessSupplyInventoryPage:
             )
 
             st.download_button(
-                label="💾 下载CSV文件",
+                label="✅ 下载CSV文件",
                 data=csv_content.encode("utf-8-sig"),
                 file_name=f"战备物资库一览表_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
                 mime="text/csv",
@@ -1146,7 +1153,9 @@ class WarReadinessSupplyInventoryPage:
             remarks = supply.remarks
         else:
             remarks = ChineseQuillEditor.render_editor(
-                key=mk(self.key_prefix, f"remarks_editor_{supply.id if is_edit else 'new'}"),
+                key=mk(
+                    self.key_prefix, f"remarks_editor_{supply.id if is_edit else 'new'}"
+                ),
                 placeholder="请输入备注信息...",
                 value=supply.remarks if is_edit else "",
             )
@@ -1268,7 +1277,7 @@ class WarReadinessSupplyInventoryPage:
                     st.error(f"删除失败：{str(e)}")
 
         with col2:
-            if st.button("取消", use_container_width=True):
+            if st.button("❌ 取消", use_container_width=True):
                 st.rerun()
 
 

@@ -78,7 +78,7 @@ class MilitiaTrainingRecordPage:
 
     def _render_filters(self):
         """渲染筛选器"""
-        with st.expander("🔍 筛选条件", expanded=False):
+        with st.expander("筛选条件", expanded=False):
             # 使用带 key 的输入框，便于“清空筛选”重置状态
             col1, col2, col3 = st.columns(3)
             with col1:
@@ -439,7 +439,7 @@ class MilitiaTrainingRecordPage:
 
             with col_submit2:
                 if st.button(
-                    "取消",
+                    "❌ 取消",
                     key=mk(self.key_prefix, f"cancel_{record.id if record else 'new'}"),
                 ):
                     st.rerun()
