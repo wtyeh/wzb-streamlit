@@ -56,7 +56,7 @@ class OfficerManagementPage:
 
         with col1:
             if st.button(
-                "➕ 添加",
+                "➕ 新增",
                 type="primary",
                 key=mk(self.key_prefix, "add_btn_empty"),
                 width="stretch",
@@ -105,7 +105,7 @@ class OfficerManagementPage:
         with col6:
             st.metric("总人数", 0)
 
-        st.info('暂无数据，点击"添加"开始录入信息')
+        st.info('暂无数据，点击"新增"开始录入信息')
 
     def _apply_filters(self, officers: List[Officer]) -> List[Officer]:
         """应用筛选条件"""
@@ -284,7 +284,7 @@ class OfficerManagementPage:
     def _render_officers_table(self, officers: List[Officer], total_count: int = None):
         """渲染干部数据表格"""
         if not officers:
-            st.info('暂无数据，点击"添加"开始录入信息')
+            st.info('暂无数据，点击"新增"开始录入信息')
             return
 
         # 准备DataFrame数据
@@ -299,7 +299,7 @@ class OfficerManagementPage:
 
             df_data.append(
                 {
-                    "选择": False,  # 添加选择列
+                    "选择": False,  # 新增选择列
                     "序号": idx + 1,
                     "姓名": officer.name,
                     "职务": officer.position or "",
@@ -364,7 +364,7 @@ class OfficerManagementPage:
             # 更新session state
             st.session_state.selected_officers = selected_officer_ids
 
-        # 在表格下方添加每行的查看按钮
+        # 在表格下方新增每行的查看按钮
         if officers:
             st.markdown("---")
 
@@ -376,7 +376,7 @@ class OfficerManagementPage:
 
         with col1:
             if st.button(
-                "➕ 添加",
+                "➕ 新增",
                 type="primary",
                 key=mk(self.key_prefix, "add_btn_table"),
                 width="stretch",
@@ -460,11 +460,9 @@ class OfficerManagementPage:
             with col6_2:
                 st.metric("已选中", selected_count)
 
-    @st.dialog("添加专武干部", width="large")
+    @st.dialog("新增记录", width="large")
     def _show_add_dialog(self):
-        """显示添加对话框"""
-        st.subheader("新增专武干部信息")
-
+        """显示新增对话框"""
         # 初始化session state for form data
         if "add_officer_form_data" not in st.session_state:
             st.session_state.add_officer_form_data = {}
@@ -606,20 +604,20 @@ class OfficerManagementPage:
                         st.success("照片上传成功")
 
                     new_officer = self.service.create_officer(officer_data)
-                    st.success(f"✅ 专武干部 {new_officer.name} 添加成功！")
-                    st.toast(f"🎉 {new_officer.name} 已成功添加到系统", icon="✅")
+                    st.success(f"✅ 专武干部 {new_officer.name} 新增成功！")
+                    st.toast(f"🎉 {new_officer.name} 已成功新增到系统", icon="✅")
                     st.session_state.add_officer_form_data = {}
                     st.rerun()
                 except Exception as e:
-                    st.error(f"❌ 添加失败: {str(e)}")
-                    st.toast(f"添加失败: {str(e)}", icon="❌")
+                    st.error(f"❌ 新增失败: {str(e)}")
+                    st.toast(f"新增失败: {str(e)}", icon="❌")
 
         with col_submit2:
             if st.button("❌ 取消", width="stretch"):
                 st.session_state.add_officer_form_data = {}
                 st.rerun()
 
-    @st.dialog("查看专武干部详情", width="large")
+    @st.dialog("查看记录", width="large")
     def _show_view_dialog(self, officer_id: int):
         """显示查看对话框"""
         try:
@@ -627,8 +625,6 @@ class OfficerManagementPage:
             if not officer:
                 st.error("未找到该干部信息")
                 return
-
-            st.subheader(f"查看专武干部信息 - {officer.name}")
 
             col1, col2 = st.columns(2)
 
@@ -707,7 +703,7 @@ class OfficerManagementPage:
         except Exception as e:
             st.error(f"加载干部信息时发生错误: {str(e)}")
 
-    @st.dialog("编辑专武干部", width="large")
+    @st.dialog("编辑记录", width="large")
     def _show_edit_dialog(self, officer_id: int):
         """显示编辑对话框"""
         try:
@@ -927,8 +923,7 @@ class OfficerManagementPage:
             st.warning("请先选择要删除的记录")
             return
 
-        st.subheader(f"确认删除 {len(selected_ids)} 条记录？")
-        st.warning("⚠️ 此操作不可恢复！")
+        st.warning(f"确定要删除选中的 {len(selected_ids)} 条记录吗？此操作不可恢复！")
 
         try:
             # 显示将要删除的记录
@@ -938,13 +933,12 @@ class OfficerManagementPage:
                 if officer:
                     officers_to_delete.append(officer)
 
-            for officer in officers_to_delete:
-                st.write(f"• {officer.name} ({officer.position or '未设置职务'})")
+            st.markdown("")
 
             col1, col2 = st.columns(2)
 
             with col1:
-                if st.button("🗑️ 确认删除", type="primary", width="stretch"):
+                if st.button("✅ 确认", type="primary", width="stretch"):
                     try:
                         deleted_count = self.service.delete_officers_batch(selected_ids)
                         if deleted_count > 0:
@@ -965,7 +959,4 @@ class OfficerManagementPage:
                     st.rerun()
 
         except Exception as e:
-            st.error(f"加载删除确认页面时发生错误: {str(e)}")
-            st.error(f"加载删除确认页面时发生错误: {str(e)}")
-            st.error(f"加载删除确认页面时发生错误: {str(e)}")
             st.error(f"加载删除确认页面时发生错误: {str(e)}")
