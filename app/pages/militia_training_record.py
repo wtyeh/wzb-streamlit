@@ -408,7 +408,7 @@ class MilitiaTrainingRecordPage:
                             if field in error_placeholders:
                                 error_placeholders[field].error(f"❌ {msg}")
                         st.toast(
-                            f"⚠️ 发现 {len(validation_errors)} 个验证错误，请检查表单",
+                            f"发现 {len(validation_errors)} 个验证错误，请检查表单",
                             icon="⚠️",
                         )
                         return

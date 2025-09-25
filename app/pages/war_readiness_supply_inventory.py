@@ -1222,7 +1222,7 @@ class WarReadinessSupplyInventoryPage:
                     except Exception as e:
                         st.error(f"操作失败：{str(e)}")
                 else:
-                    st.toast(f"⚠️ 发现 {len(errors)} 个验证错误，请检查表单", icon="⚠️")
+                    st.toast(f"发现 {len(errors)} 个验证错误，请检查表单", icon="⚠️")
         else:
             with col_btn2:
                 if st.button("关闭", use_container_width=True):

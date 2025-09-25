@@ -721,7 +721,7 @@ class MilitiaOutingRegisterPage:
                 else:
                     # 使用toast显示总体提示
                     error_count = len(errors)
-                    st.toast(f"⚠️ 发现 {error_count} 个验证错误，请检查表单", icon="⚠️")
+                    st.toast(f"发现 {error_count} 个验证错误，请检查表单", icon="⚠️")
 
     @st.dialog("查看民兵外出登记详情", width="large")
     def _show_view_dialog(self, register_id: int):
@@ -1054,9 +1054,7 @@ class MilitiaOutingRegisterPage:
                     else:
                         # 使用toast显示总体提示
                         error_count = len(errors)
-                        st.toast(
-                            f"⚠️ 发现 {error_count} 个验证错误，请检查表单", icon="⚠️"
-                        )
+                        st.toast(f"发现 {error_count} 个验证错误，请检查表单", icon="⚠️")
 
         except Exception as e:
             st.error(f"加载编辑页面时发生错误: {str(e)}")

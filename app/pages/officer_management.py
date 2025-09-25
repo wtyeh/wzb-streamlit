@@ -585,7 +585,7 @@ class OfficerManagementPage:
                             st.error(f"❌ {error_msg}")
 
                     error_count = len(validation_errors)
-                    st.toast(f"⚠️ 发现 {error_count} 个验证错误，请检查表单", icon="⚠️")
+                    st.toast(f"发现 {error_count} 个验证错误，请检查表单", icon="⚠️")
                     st.session_state.add_officer_form_data = {
                         "name": name,
                         "birth_date": birth_date,

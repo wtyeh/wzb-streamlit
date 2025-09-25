@@ -540,7 +540,7 @@ class MilitiaEquipmentRegisterPage:
                             # 使用toast显示总体提示
                             error_count = len(validation_errors)
                             st.toast(
-                                f"⚠️ 发现 {error_count} 个验证错误，请检查表单", icon="⚠️"
+                                f"发现 {error_count} 个验证错误，请检查表单", icon="⚠️"
                             )
                             return
 
@@ -565,7 +565,7 @@ class MilitiaEquipmentRegisterPage:
                                 for error in errors:
                                     st.error(f"❌ {error}")
                                 st.toast(
-                                    f"⚠️ 发现 {len(errors)} 个验证错误，请检查表单",
+                                    f"发现 {len(errors)} 个验证错误，请检查表单",
                                     icon="⚠️",
                                 )
                                 return
@@ -803,7 +803,7 @@ class MilitiaEquipmentRegisterPage:
                             # 使用toast显示总体提示
                             error_count = len(validation_errors)
                             st.toast(
-                                f"⚠️ 发现 {error_count} 个验证错误，请检查表单", icon="⚠️"
+                                f"发现 {error_count} 个验证错误，请检查表单", icon="⚠️"
                             )
                             return
 
@@ -828,7 +828,7 @@ class MilitiaEquipmentRegisterPage:
                                 for error in errors:
                                     st.error(f"❌ {error}")
                                 st.toast(
-                                    f"⚠️ 发现 {len(errors)} 个验证错误，请检查表单",
+                                    f"发现 {len(errors)} 个验证错误，请检查表单",
                                     icon="⚠️",
                                 )
                                 return
