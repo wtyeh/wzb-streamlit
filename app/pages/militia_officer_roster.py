@@ -44,7 +44,9 @@ class MilitiaOfficerRosterPage:
             # 加载数据
             year = st.session_state.get("militia_officer_roster_year_filter")
             unit = st.session_state.get("militia_officer_roster_unit_filter")
-            rosters = self.roster_service.get_rosters_by_filters(year, unit)
+            # 年度为“全部”时，传 None 以获取所有
+            query_year = None if (year is None or year == "全部") else year
+            rosters = self.roster_service.get_rosters_by_filters(query_year, unit)
 
             # 数据表格
             if rosters:
@@ -122,12 +124,21 @@ class MilitiaOfficerRosterPage:
                 )
 
             with col2:
-                # 年度筛选
+                # 年度筛选，增加“全部”选项
                 available_years = self.roster_service.get_available_years()
+                years_with_all = (
+                    ["全部"] + available_years
+                    if available_years
+                    and (
+                        not isinstance(available_years[0], str)
+                        or available_years[0] != "全部"
+                    )
+                    else available_years
+                )
                 selected_year = st.selectbox(
                     "年度",
-                    options=available_years,
-                    index=0 if available_years else None,
+                    options=years_with_all,
+                    index=0,
                     key="militia_officer_roster_year_filter",
                 )
 
@@ -291,14 +302,14 @@ class MilitiaOfficerRosterPage:
         if rosters:
             st.markdown("---")
 
-        # 显示选择状态
-        if st.session_state.selected_militia_officer_rosters:
-            selected_count = len(st.session_state.selected_militia_officer_rosters)
-            selected_names = []
-            for roster_id in st.session_state.selected_militia_officer_rosters:
-                roster = next((r for r in rosters if r.id == roster_id), None)
-                if roster:
-                    selected_names.append(roster.name)
+        # 统计选中数量
+        selected_count = len(st.session_state.selected_militia_officer_rosters)
+        selected_names = []
+        for roster_id in st.session_state.selected_militia_officer_rosters:
+            roster = next((r for r in rosters if r.id == roster_id), None)
+            if roster:
+                selected_names.append(roster.name)
+        if selected_count > 0:
             st.toast(f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names)}")
 
         # 统一的操作按钮行
@@ -315,7 +326,7 @@ class MilitiaOfficerRosterPage:
 
         with col2:
             # 查看按钮
-            can_view = len(st.session_state.selected_militia_officer_rosters) == 1
+            can_view = selected_count == 1
             if can_view:
                 view_roster_id = st.session_state.selected_militia_officer_rosters[0]
                 if st.button(
@@ -337,7 +348,7 @@ class MilitiaOfficerRosterPage:
 
         with col3:
             # 编辑按钮
-            can_edit = len(st.session_state.selected_militia_officer_rosters) == 1
+            can_edit = selected_count == 1
             if can_edit:
                 edit_roster_id = st.session_state.selected_militia_officer_rosters[0]
                 if st.button(
@@ -358,7 +369,7 @@ class MilitiaOfficerRosterPage:
                 )
 
         with col4:
-            has_selection = bool(st.session_state.selected_militia_officer_rosters)
+            has_selection = selected_count > 0
             if st.button(
                 "🗑️ 删除",
                 disabled=not has_selection,
@@ -381,7 +392,17 @@ class MilitiaOfficerRosterPage:
                 st.rerun()
 
         with col6:
-            st.metric("总数量", len(rosters))
+            col6_1, col6_2 = st.columns([1, 1])
+            with col6_1:
+                # 获取所有数据总数
+                all_rosters = self.roster_service.get_all_rosters()
+                total_count = len(all_rosters)
+                if total_count != len(rosters):
+                    st.metric("筛选", len(rosters), delta=total_count)
+                else:
+                    st.metric("总共", len(rosters))
+            with col6_2:
+                st.metric("已选中", selected_count)
 
     @st.dialog("批量删除确认")
     def _show_delete_dialog(self):
