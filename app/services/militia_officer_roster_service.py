@@ -159,22 +159,26 @@ class MilitiaOfficerRosterService:
         return export_data
 
     def save_photo(self, photo_file, roster_id: int) -> str:
-        """保存照片文件，返回 uploads/militia_officer_roster/xxx.jpg 形式的相对路径"""
-        upload_dir = "uploads/militia_officer_roster"
+        """保存照片文件，返回 uploads/militia_officer_roster/xxx.jpg 形式的相对路径，文件操作用绝对路径"""
+        # 项目根目录
+        project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+        upload_dir = os.path.join(project_root, "uploads", "militia_officer_roster")
         os.makedirs(upload_dir, exist_ok=True)
         file_extension = os.path.splitext(photo_file.name)[1]
         filename = f"roster_{roster_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{file_extension}"
-        file_path = os.path.join(upload_dir, filename)
-        with open(file_path, "wb") as f:
+        abs_file_path = os.path.join(upload_dir, filename)
+        with open(abs_file_path, "wb") as f:
             f.write(photo_file.getbuffer())
-        rel_path = os.path.join(upload_dir, filename).replace("\\", "/")
+        # 返回相对路径（相对于项目根目录）
+        rel_path = os.path.relpath(abs_file_path, project_root).replace("\\", "/")
         return rel_path
 
     def save_uploaded_photo(self, uploaded_file, identifier: str = None) -> str:
-        """保存上传的照片文件，返回 uploads/militia_officer_roster/xxx.jpg 形式的相对路径"""
+        """保存上传的照片文件，返回 uploads/militia_officer_roster/xxx.jpg 形式的相对路径，文件操作用绝对路径"""
         if not uploaded_file:
             raise ValueError("未提供文件")
-        upload_dir = "uploads/militia_officer_roster"
+        project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+        upload_dir = os.path.join(project_root, "uploads", "militia_officer_roster")
         os.makedirs(upload_dir, exist_ok=True)
         file_extension = uploaded_file.name.split(".")[-1].lower()
         if file_extension not in ["jpg", "jpeg", "png"]:
@@ -183,10 +187,10 @@ class MilitiaOfficerRosterService:
             filename = f"{identifier}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.{file_extension}"
         else:
             filename = f"militia_officer_{datetime.now().strftime('%Y%m%d_%H%M%S')}.{file_extension}"
-        file_path = os.path.join(upload_dir, filename)
-        with open(file_path, "wb") as f:
+        abs_file_path = os.path.join(upload_dir, filename)
+        with open(abs_file_path, "wb") as f:
             f.write(uploaded_file.getbuffer())
-        rel_path = os.path.join(upload_dir, filename).replace("\\", "/")
+        rel_path = os.path.relpath(abs_file_path, project_root).replace("\\", "/")
         return rel_path
 
 
