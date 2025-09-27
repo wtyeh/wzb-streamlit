@@ -193,13 +193,16 @@ class MilitiaEquipmentInventoryPage:
             with col6:
                 col6_1, col6_2 = st.columns([1, 1])
                 with col6_1:
-                    st.metric("总数量", len(filtered_inventories))
+                    filtered_count = len(filtered_inventories)
+                    total_count = (
+                        len(inventories) if inventories is not None else filtered_count
+                    )
+                    if total_count != filtered_count:
+                        st.metric("筛选", filtered_count, delta=f"共{total_count}")
+                    else:
+                        st.metric("总共", filtered_count)
                 with col6_2:
                     st.metric("已选中", selected_count)
-
-            # 统计功能单独放在下方
-            if st.button("📊 查看统计", use_container_width=True):
-                self._show_statistics()
 
         except Exception as e:
             st.error(f"表格渲染错误: {str(e)}")
@@ -231,7 +234,6 @@ class MilitiaEquipmentInventoryPage:
                     filters["distribution_unit"] = distribution_unit_filter
 
             # 时间范围筛选
-            st.subheader("配发时间范围筛选")
             col4, col5 = st.columns(2)
 
             with col4:
@@ -873,114 +875,6 @@ class MilitiaEquipmentInventoryPage:
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
-
-    @st.dialog("数据统计", width="large")
-    def _show_statistics(self):
-        """显示统计信息对话框"""
-        try:
-            # 获取统计数据
-            stats = self.inventory_service.get_statistics()
-
-            if not stats:
-                st.warning("暂无统计数据")
-                return
-
-            st.subheader("📊 民兵装备器材登记统计")
-
-            # 基础统计
-            col1, col2, col3 = st.columns(3)
-
-            with col1:
-                st.metric(
-                    "总记录数",
-                    stats.get("total_records", 0),
-                    help="系统中所有装备器材记录总数",
-                )
-
-            with col2:
-                st.metric(
-                    "总数量",
-                    stats.get("total_quantity", 0),
-                    help="所有装备器材的总数量",
-                )
-
-            with col3:
-                avg_quantity = 0
-                if stats.get("total_records", 0) > 0:
-                    avg_quantity = round(
-                        stats.get("total_quantity", 0) / stats.get("total_records", 0),
-                        1,
-                    )
-                st.metric("平均数量", f"{avg_quantity}", help="每条记录的平均数量")
-
-            st.markdown("---")
-
-            # 按配发单位统计
-            if "unit_stats" in stats and stats["unit_stats"]:
-                st.subheader("🏢 配发单位统计")
-
-                unit_data = []
-                for unit in stats["unit_stats"]:
-                    unit_data.append(
-                        {
-                            "配发单位": unit.get("unit", "未知"),
-                            "记录数": unit.get("count", 0),
-                            "总数量": unit.get("total_quantity", 0),
-                        }
-                    )
-
-                if unit_data:
-                    import pandas as pd
-
-                    df = pd.DataFrame(unit_data)
-                    st.dataframe(df, use_container_width=True)
-
-            # 按器材类型统计
-            if "equipment_stats" in stats and stats["equipment_stats"]:
-                st.subheader("🎯 器材类型统计")
-
-                equipment_data = []
-                for equipment in stats["equipment_stats"]:
-                    equipment_data.append(
-                        {
-                            "器材名称": equipment.get("name", "未知"),
-                            "记录数": equipment.get("count", 0),
-                            "总数量": equipment.get("total_quantity", 0),
-                        }
-                    )
-
-                if equipment_data:
-                    import pandas as pd
-
-                    df = pd.DataFrame(equipment_data)
-                    st.dataframe(df, use_container_width=True)
-
-            # 时间统计
-            if "monthly_stats" in stats and stats["monthly_stats"]:
-                st.subheader("📅 月度配发统计")
-
-                monthly_data = []
-                for month in stats["monthly_stats"]:
-                    monthly_data.append(
-                        {
-                            "月份": month.get("month", "未知"),
-                            "配发次数": month.get("distribution_count", 0),
-                            "配发数量": month.get("distribution_quantity", 0),
-                        }
-                    )
-
-                if monthly_data:
-                    import pandas as pd
-
-                    df = pd.DataFrame(monthly_data)
-                    st.dataframe(df, use_container_width=True)
-
-            # 关闭按钮
-            if st.button("关闭", type="secondary"):
-                st.rerun()
-
-        except Exception as e:
-            st.error(f"获取统计数据时发生错误: {str(e)}")
 
 
 # 创建页面实例
