@@ -39,28 +39,32 @@ class EnlistmentRosterService:
         return self.repository.update(roster_id, processed_data)
 
     def delete_roster(self, roster_id: int) -> bool:
-        """删除应征入伍人员记录"""
-        # 删除关联文件
+        """删除应征入伍人员记录，删除照片文件（用绝对路径），photo 字段只用相对路径"""
         roster = self.get_roster_by_id(roster_id)
-        if roster and roster.photo and os.path.exists(roster.photo):
+        if roster and getattr(roster, "photo", None):
+            project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+            abs_photo_path = os.path.join(project_root, roster.photo)
             try:
-                os.remove(roster.photo)
+                if os.path.exists(abs_photo_path):
+                    os.remove(abs_photo_path)
             except Exception:
                 pass  # 文件删除失败不影响数据库删除
-
         return self.repository.delete(roster_id)
 
     def delete_rosters(self, roster_ids: List[int]) -> int:
-        """批量删除应征入伍人员记录"""
-        # 删除关联文件
+        """批量删除应征入伍人员记录，同时删除对应照片文件（用绝对路径）"""
+        if not roster_ids:
+            return 0
+        project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
         for roster_id in roster_ids:
             roster = self.get_roster_by_id(roster_id)
-            if roster and roster.photo and os.path.exists(roster.photo):
+            if roster and getattr(roster, "photo", None):
+                abs_photo_path = os.path.join(project_root, roster.photo)
                 try:
-                    os.remove(roster.photo)
+                    if os.path.exists(abs_photo_path):
+                        os.remove(abs_photo_path)
                 except Exception:
                     pass
-
         return self.repository.delete_many(roster_ids)
 
     def get_counties(self) -> List[str]:
@@ -113,25 +117,20 @@ class EnlistmentRosterService:
         return self.repository.check_duplicate_id_number(id_number, exclude_id)
 
     def save_photo(self, uploaded_file, roster_name: str) -> str:
-        """保存上传的照片"""
+        """保存上传的照片文件，返回 uploads/enlistment_roster/xxx.jpg 形式的相对路径，文件操作用绝对路径"""
         if not uploaded_file:
             return None
-
-        # 创建上传目录
-        upload_dir = "uploads/enlistment_roster"
+        project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+        upload_dir = os.path.join(project_root, "uploads", "enlistment_roster")
         os.makedirs(upload_dir, exist_ok=True)
-
-        # 生成文件名
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         file_extension = uploaded_file.name.split(".")[-1].lower()
         filename = f"{roster_name}_{timestamp}.{file_extension}"
-        filepath = os.path.join(upload_dir, filename)
-
-        # 保存文件
-        with open(filepath, "wb") as f:
+        abs_file_path = os.path.join(upload_dir, filename)
+        with open(abs_file_path, "wb") as f:
             f.write(uploaded_file.getbuffer())
-
-        return filepath
+        rel_path = os.path.relpath(abs_file_path, project_root).replace("\\", "/")
+        return rel_path
 
     def get_roster_title(
         self, county: str = "", town: str = "", village: str = ""
