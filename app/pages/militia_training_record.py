@@ -151,7 +151,7 @@ class MilitiaTrainingRecordPage:
         df = pd.DataFrame(table_data)
         edited_df = st.data_editor(
             df,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             num_rows="fixed",
             disabled=df.columns.drop("选择"),

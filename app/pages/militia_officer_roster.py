@@ -203,7 +203,7 @@ class MilitiaOfficerRosterPage:
                     "联系电话",
                 ]
             ],  # 不显示ID列
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             height=400,
             key=editor_key,
@@ -419,7 +419,7 @@ class MilitiaOfficerRosterPage:
             col1, col2 = st.columns(2)
 
             with col1:
-                if st.button("✅ 确认", type="primary", use_container_width=True):
+                if st.button("✅ 确认", type="primary", width="stretch"):
                     try:
                         success_count = 0
                         for roster_id in selected_ids:
@@ -437,7 +437,7 @@ class MilitiaOfficerRosterPage:
                         st.error(f"删除时发生错误: {str(e)}")
 
             with col2:
-                if st.button("❌ 取消", use_container_width=True):
+                if st.button("❌ 取消", width="stretch"):
                     st.rerun()
 
         except Exception as e:
@@ -716,11 +716,11 @@ class MilitiaOfficerRosterPage:
             col1, col2 = st.columns(2)
             with col1:
                 submitted = st.form_submit_button(
-                    "✅ 保存", type="primary", use_container_width=True
+                    "✅ 保存", type="primary", width="stretch"
                 )
 
             with col2:
-                cancelled = st.form_submit_button("❌ 取消", use_container_width=True)
+                cancelled = st.form_submit_button("❌ 取消", width="stretch")
 
             if cancelled:
                 # 清除表单数据
@@ -879,7 +879,7 @@ class MilitiaOfficerRosterPage:
 
             # 操作按钮
             st.markdown("---")
-            if st.button("❌ 取消", use_container_width=True, width="stretch"):
+            if st.button("❌ 取消", width="stretch"):
                 st.rerun()
 
         except Exception as e:
@@ -1167,12 +1167,12 @@ class MilitiaOfficerRosterPage:
                 col1, col2 = st.columns(2)
                 with col1:
                     submitted = st.form_submit_button(
-                        "✅ 保存", type="primary", use_container_width=True
+                        "✅ 保存", type="primary", width="stretch"
                     )
 
                 with col2:
                     cancelled = st.form_submit_button(
-                        "❌ 取消", use_container_width=True
+                        "❌ 取消", width="stretch"
                     )
 
                 if cancelled:

@@ -70,7 +70,7 @@ class WarReadinessSupplyInventoryPage:
             # 只显示报表和返回按钮
             if st.button(
                 "返回",
-                use_container_width=True,
+                width="stretch",
                 type="primary",
                 key=mk(self.key_prefix, "back_btn"),
             ):
@@ -103,7 +103,7 @@ class WarReadinessSupplyInventoryPage:
         with col1:
             if st.button(
                 "➕ 新增",
-                use_container_width=True,
+                width="stretch",
                 type="primary",
                 key=mk(self.key_prefix, "add_btn"),
             ):
@@ -111,7 +111,7 @@ class WarReadinessSupplyInventoryPage:
 
         with col2:
             if st.button(
-                "✏️ 编辑", use_container_width=True, key=mk(self.key_prefix, "edit_btn")
+                "✏️ 编辑", width="stretch", key=mk(self.key_prefix, "edit_btn")
             ):
                 if st.session_state.selected_war_supplies:
                     if len(st.session_state.selected_war_supplies) == 1:
@@ -125,7 +125,7 @@ class WarReadinessSupplyInventoryPage:
 
         with col3:
             if st.button(
-                "👁️ 查看", use_container_width=True, key=mk(self.key_prefix, "view_btn")
+                "👁️ 查看", width="stretch", key=mk(self.key_prefix, "view_btn")
             ):
                 if st.session_state.selected_war_supplies:
                     if len(st.session_state.selected_war_supplies) == 1:
@@ -140,7 +140,7 @@ class WarReadinessSupplyInventoryPage:
         with col4:
             if st.button(
                 "🗑️ 删除",
-                use_container_width=True,
+                width="stretch",
                 key=mk(self.key_prefix, "delete_btn"),
             ):
                 if st.session_state.selected_war_supplies:
@@ -151,7 +151,7 @@ class WarReadinessSupplyInventoryPage:
         with col5:
             if st.button(
                 "🔄 重置",
-                use_container_width=True,
+                width="stretch",
                 key=mk(self.key_prefix, "reset_btn"),
             ):
                 st.session_state.wrsi_do_reset = True
@@ -162,7 +162,7 @@ class WarReadinessSupplyInventoryPage:
                 show_report = st.button(
                     "📋 生成报表",
                     type="primary",
-                    use_container_width=True,
+                    width="stretch",
                     key=mk(self.key_prefix, "generate_report_btn"),
                 )
                 if show_report:
@@ -317,7 +317,7 @@ class WarReadinessSupplyInventoryPage:
         # 使用data_editor显示可编辑表格
         edited_df = st.data_editor(
             df,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             num_rows="fixed",
             disabled=["序号", "分类", "物资", "单位", "数量", "备注", "ID"],
@@ -1167,10 +1167,10 @@ class WarReadinessSupplyInventoryPage:
                 submit_button = st.button(
                     "✅ 确认更新" if is_edit else "✅ 确认新增",
                     type="primary",
-                    use_container_width=True,
+                    width="stretch",
                 )
             with col_btn3:
-                cancel_button = st.button("❌ 取消", use_container_width=True)
+                cancel_button = st.button("❌ 取消", width="stretch")
 
             if cancel_button:
                 st.rerun()
@@ -1225,7 +1225,7 @@ class WarReadinessSupplyInventoryPage:
                     st.toast(f"发现 {len(errors)} 个验证错误，请检查表单", icon="⚠️")
         else:
             with col_btn2:
-                if st.button("关闭", use_container_width=True):
+                if st.button("关闭", width="stretch"):
                     st.rerun()
 
     @st.dialog("确认删除", width="medium")
@@ -1256,7 +1256,7 @@ class WarReadinessSupplyInventoryPage:
         col1, col2 = st.columns(2)
 
         with col1:
-            if st.button("确认删除", type="primary", use_container_width=True):
+            if st.button("确认删除", type="primary", width="stretch"):
                 try:
                     deleted_count = 0
                     for supply in supplies_to_delete:
@@ -1277,7 +1277,7 @@ class WarReadinessSupplyInventoryPage:
                     st.error(f"删除失败：{str(e)}")
 
         with col2:
-            if st.button("❌ 取消", use_container_width=True):
+            if st.button("❌ 取消", width="stretch"):
                 st.rerun()
 
 

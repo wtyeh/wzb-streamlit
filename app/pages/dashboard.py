@@ -178,19 +178,19 @@ class DashboardPage:
         col1, col2, col3, col4 = st.columns(4)
 
         with col1:
-            if st.button("➕ 添加专武干部", use_container_width=True):
+            if st.button("➕ 添加专武干部", width="stretch"):
                 st.info("请使用侧边栏导航到专武干部管理页面")
 
         with col2:
-            if st.button("➕ 添加基干民兵", use_container_width=True):
+            if st.button("➕ 添加基干民兵", width="stretch"):
                 st.info("请使用侧边栏导航到基干民兵管理页面")
 
         with col3:
-            if st.button("📊 查看统计", use_container_width=True):
+            if st.button("📊 查看统计", width="stretch"):
                 st.info("请使用侧边栏导航到数据统计页面")
 
         with col4:
-            if st.button("📤 导出数据", use_container_width=True):
+            if st.button("📤 导出数据", width="stretch"):
                 st.info("请使用侧边栏导航到系统设置页面")
 
         # 最近更新

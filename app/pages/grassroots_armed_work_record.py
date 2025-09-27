@@ -321,7 +321,7 @@ class GrassrootsArmedWorkRecordPage:
         # 使用dataframe显示表格，启用选择功能
         event = st.dataframe(
             df,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             on_select="rerun",
             selection_mode="multi-row",
@@ -920,7 +920,7 @@ class GrassrootsArmedWorkRecordPage:
                 if st.button(
                     "✅ 创建记录",
                     type="primary",
-                    use_container_width=True,
+                    width="stretch",
                     key=mk(self.key_prefix, "create_record_btn"),
                 ):
                     try:
@@ -1124,7 +1124,7 @@ class GrassrootsArmedWorkRecordPage:
             with col_submit2:
                 if st.button(
                     "❌ 取消",
-                    use_container_width=True,
+                    width="stretch",
                     key=mk(self.key_prefix, "cancel_create_record_btn"),
                 ):
                     st.rerun()
@@ -2317,7 +2317,7 @@ class GrassrootsArmedWorkRecordPage:
                 if st.button(
                     "✅ 保存修改",
                     type="primary",
-                    use_container_width=True,
+                    width="stretch",
                     key=mk(self.key_prefix, "edit_save", record_id),
                 ):
                     try:
@@ -2528,7 +2528,7 @@ class GrassrootsArmedWorkRecordPage:
             with col_submit2:
                 if st.button(
                     "❌ 取消",
-                    use_container_width=True,
+                    width="stretch",
                     key=mk(self.key_prefix, "edit_cancel", record_id),
                 ):
                     st.rerun()

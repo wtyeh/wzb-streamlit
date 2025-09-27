@@ -373,7 +373,7 @@ class EnlistmentRosterPage:
         # 使用data_editor显示可编辑表格
         edited_df = st.data_editor(
             df,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             num_rows="fixed",
             disabled=[
@@ -656,11 +656,11 @@ class EnlistmentRosterPage:
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
                     submit_clicked = st.form_submit_button(
-                        "保存", type="primary", use_container_width=True
+                        "保存", type="primary", width="stretch"
                     )
                 with col_submit2:
                     cancel_clicked = st.form_submit_button(
-                        "❌ 取消", use_container_width=True
+                        "❌ 取消", width="stretch"
                     )
 
                 # 处理表单提交
@@ -857,7 +857,7 @@ class EnlistmentRosterPage:
             else:
                 st.text("无备注")
 
-            if st.button("❌ 取消", use_container_width=True):
+            if st.button("❌ 取消", width="stretch"):
                 st.rerun()
 
         except Exception as e:
@@ -1148,11 +1148,11 @@ class EnlistmentRosterPage:
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
                     submit_clicked = st.form_submit_button(
-                        "✅ 保存", type="primary", use_container_width=True
+                        "✅ 保存", type="primary", width="stretch"
                     )
                 with col_submit2:
                     cancel_clicked = st.form_submit_button(
-                        "❌ 取消", use_container_width=True
+                        "❌ 取消", width="stretch"
                     )
 
                 # 处理表单提交

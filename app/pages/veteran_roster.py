@@ -382,7 +382,7 @@ class VeteranRosterPage:
         # 使用data_editor显示可编辑表格
         edited_df = st.data_editor(
             df,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             num_rows="fixed",
             disabled=[
@@ -751,11 +751,11 @@ class VeteranRosterPage:
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
                     submit_clicked = st.form_submit_button(
-                        "保存", type="primary", use_container_width=True
+                        "保存", type="primary", width="stretch"
                     )
                 with col_submit2:
                     cancel_clicked = st.form_submit_button(
-                        "❌ 取消", use_container_width=True
+                        "❌ 取消", width="stretch"
                     )
 
                 # 处理表单提交
@@ -984,7 +984,7 @@ class VeteranRosterPage:
 
             if st.button(
                 "❌ 取消",
-                use_container_width=True,
+                width="stretch",
                 key=mk(self.key_prefix, "view_close"),
             ):
                 st.rerun()
@@ -1328,11 +1328,11 @@ class VeteranRosterPage:
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
                     submit_clicked = st.form_submit_button(
-                        "✅ 保存", type="primary", use_container_width=True
+                        "✅ 保存", type="primary", width="stretch"
                     )
                 with col_submit2:
                     cancel_clicked = st.form_submit_button(
-                        "❌ 取消", use_container_width=True
+                        "❌ 取消", width="stretch"
                     )
 
                 # 处理表单提交

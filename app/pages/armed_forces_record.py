@@ -277,7 +277,7 @@ class ArmedForcesRecordPage:
             # 使用dataframe显示表格，支持选择
             event = st.dataframe(
                 df,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
                 on_select="rerun",
                 selection_mode="multi-row",
@@ -310,7 +310,7 @@ class ArmedForcesRecordPage:
         with col1:
             if st.button(
                 "📝 批量编辑",
-                use_container_width=True,
+                width="stretch",
                 key=mk(self.key_prefix, "batch_edit_btn"),
             ):
                 st.info("批量编辑功能开发中...")
@@ -318,7 +318,7 @@ class ArmedForcesRecordPage:
         with col2:
             if st.button(
                 "🗑️ 批量删除",
-                use_container_width=True,
+                width="stretch",
                 key=mk(self.key_prefix, "batch_delete_btn"),
             ):
                 self._batch_delete_records()
@@ -326,7 +326,7 @@ class ArmedForcesRecordPage:
         with col3:
             if st.button(
                 "📤 导出选中",
-                use_container_width=True,
+                width="stretch",
                 key=mk(self.key_prefix, "batch_export_btn"),
             ):
                 self._export_selected_records()
@@ -957,13 +957,13 @@ class ArmedForcesRecordPage:
                 submit_edit = st.button(
                     "✅ 保存修改",
                     type="primary",
-                    use_container_width=True,
+                    width="stretch",
                     key=mk(self.key_prefix, "save_edit_record"),
                 )
             with col_submit2:
                 cancel_edit = st.button(
                     "❌ 取消",
-                    use_container_width=True,
+                    width="stretch",
                     key=mk(self.key_prefix, "cancel_edit_record"),
                 )
 
@@ -1114,7 +1114,7 @@ class ArmedForcesRecordPage:
             if st.button(
                 "确认删除",
                 type="primary",
-                use_container_width=True,
+                width="stretch",
                 key=mk(self.key_prefix, "confirm_delete_btn"),
             ):
                 try:
@@ -1134,7 +1134,7 @@ class ArmedForcesRecordPage:
         with col2:
             if st.button(
                 "❌ 取消",
-                use_container_width=True,
+                width="stretch",
                 key=mk(self.key_prefix, "cancel_delete_btn"),
             ):
                 st.rerun()
@@ -1158,7 +1158,7 @@ class ArmedForcesRecordPage:
             if st.button(
                 "确认删除",
                 type="primary",
-                use_container_width=True,
+                width="stretch",
                 key=mk(self.key_prefix, "confirm_delete_btn"),
             ):
                 try:
@@ -1181,7 +1181,7 @@ class ArmedForcesRecordPage:
         with col2:
             if st.button(
                 "❌ 取消",
-                use_container_width=True,
+                width="stretch",
                 key=mk(self.key_prefix, "cancel_delete_btn"),
             ):
                 st.rerun()

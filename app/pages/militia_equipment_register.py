@@ -329,7 +329,7 @@ class MilitiaEquipmentRegisterPage:
             # 使用data_editor显示可编辑表格
             edited_df = st.data_editor(
                 df,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
                 num_rows="fixed",
                 disabled=[

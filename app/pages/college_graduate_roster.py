@@ -235,7 +235,7 @@ class CollegeGraduateRosterPage:
                         "参军意愿情况调查",
                     ]
                 ],
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
                 height=400,
                 key=editor_key,
@@ -472,7 +472,7 @@ class CollegeGraduateRosterPage:
             col1, col2 = st.columns(2)
 
             with col1:
-                if st.button("✅ 确认删除", type="primary", use_container_width=True):
+                if st.button("✅ 确认删除", type="primary", width="stretch"):
                     try:
                         success_count = 0
                         for roster_id in selected_ids:
@@ -490,7 +490,7 @@ class CollegeGraduateRosterPage:
                         st.error(f"删除时发生错误: {str(e)}")
 
             with col2:
-                if st.button("❌ 取消", use_container_width=True):
+                if st.button("❌ 取消", width="stretch"):
                     st.rerun()
 
         except Exception as e:
@@ -767,11 +767,11 @@ class CollegeGraduateRosterPage:
             col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
             with col2:
                 submitted = st.form_submit_button(
-                    "✅ 确认新增", type="primary", use_container_width=True
+                    "✅ 确认新增", type="primary", width="stretch"
                 )
 
             with col4:
-                cancelled = st.form_submit_button("❌ 取消", use_container_width=True)
+                cancelled = st.form_submit_button("❌ 取消", width="stretch")
 
             if cancelled:
                 # 清除表单数据
@@ -906,7 +906,7 @@ class CollegeGraduateRosterPage:
                 st.info("暂无参军意愿情况调查内容")
 
             # 关闭按钮
-            if st.button("关闭", use_container_width=True):
+            if st.button("关闭", width="stretch"):
                 st.rerun()
 
         except Exception as e:
@@ -1190,12 +1190,12 @@ class CollegeGraduateRosterPage:
                 col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
                 with col2:
                     submitted = st.form_submit_button(
-                        "✅ 确认更新", type="primary", use_container_width=True
+                        "✅ 确认更新", type="primary", width="stretch"
                     )
 
                 with col4:
                     cancelled = st.form_submit_button(
-                        "❌ 取消", use_container_width=True
+                        "❌ 取消", width="stretch"
                     )
 
                 if cancelled:

@@ -277,7 +277,7 @@ class ArmedMeetingRecordPage:
             # 使用dataframe显示表格，支持选择
             event = st.dataframe(
                 df,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
                 on_select="rerun",
                 selection_mode="multi-row",
@@ -691,7 +691,7 @@ class ArmedMeetingRecordPage:
 
         col1, col2 = st.columns(2)
         with col1:
-            if st.button("确认删除", type="primary", use_container_width=True):
+            if st.button("确认删除", type="primary", width="stretch"):
                 try:
                     if self.record_service.delete_record(record.id):
                         st.toast(
@@ -709,7 +709,7 @@ class ArmedMeetingRecordPage:
                     st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
 
         with col2:
-            if st.button("❌ 取消", use_container_width=True):
+            if st.button("❌ 取消", width="stretch"):
                 st.rerun()
 
     @st.dialog("批量删除确认", width="medium")
@@ -728,7 +728,7 @@ class ArmedMeetingRecordPage:
 
         col1, col2 = st.columns(2)
         with col1:
-            if st.button("确认删除", type="primary", use_container_width=True):
+            if st.button("确认删除", type="primary", width="stretch"):
                 try:
                     success_count = 0
                     for record in selected_records:
@@ -747,7 +747,7 @@ class ArmedMeetingRecordPage:
                     st.toast(f"❌ 批量删除失败：{str(e)}", icon="❌")
 
         with col2:
-            if st.button("❌ 取消", use_container_width=True):
+            if st.button("❌ 取消", width="stretch"):
                 st.rerun()
 
     def _display_validation_errors(self, validation_errors, error_placeholders):

@@ -332,7 +332,7 @@ class OfficerManagementPage:
                 ]
             ],
             key=editor_key,
-            use_container_width=True,
+            width="stretch",
             column_config={
                 "选择": st.column_config.CheckboxColumn(
                     "选择", help="选择要编辑或删除的记录", default=False

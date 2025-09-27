@@ -279,7 +279,7 @@ class MilitiaPoliticalEducationRecordPage:
         edited_df = st.data_editor(
             df,
             key=editor_key,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             num_rows="fixed",
             disabled=[
@@ -427,7 +427,7 @@ class MilitiaPoliticalEducationRecordPage:
                 if st.button(
                     "保存",
                     type="primary",
-                    use_container_width=True,
+                    width="stretch",
                     key=f"{self.key_prefix}_add_save",
                 ):
                     # 清除之前的错误信息
@@ -504,7 +504,7 @@ class MilitiaPoliticalEducationRecordPage:
             with col_submit2:
                 if st.button(
                     "❌ 取消",
-                    use_container_width=True,
+                    width="stretch",
                     key=f"{self.key_prefix}_add_cancel",
                 ):
                     st.rerun()
@@ -649,7 +649,7 @@ class MilitiaPoliticalEducationRecordPage:
                 if st.button(
                     "保存",
                     type="primary",
-                    use_container_width=True,
+                    width="stretch",
                     key=f"{self.key_prefix}_save_edit_{record_id}",
                 ):
                     # 清除之前的错误信息
@@ -726,7 +726,7 @@ class MilitiaPoliticalEducationRecordPage:
             with col_submit2:
                 if st.button(
                     "❌ 取消",
-                    use_container_width=True,
+                    width="stretch",
                     key=f"{self.key_prefix}_cancel_edit_{record_id}",
                 ):
                     st.rerun()

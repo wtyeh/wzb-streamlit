@@ -243,7 +243,7 @@ class MilitiaOutingRegisterPage:
                         "归队时间",
                     ]
                 ],
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
                 height=400,
                 key=editor_key,
@@ -471,7 +471,7 @@ class MilitiaOutingRegisterPage:
             col1, col2 = st.columns(2)
 
             with col1:
-                if st.button("✅ 确认删除", type="primary", use_container_width=True):
+                if st.button("✅ 确认删除", type="primary", width="stretch"):
                     try:
                         success_count = 0
                         for register_id in selected_ids:
@@ -492,7 +492,7 @@ class MilitiaOutingRegisterPage:
                         st.toast(f"删除失败: {str(e)}", icon="❌")
 
             with col2:
-                if st.button("❌ 取消", use_container_width=True):
+                if st.button("❌ 取消", width="stretch"):
                     st.rerun()
 
         except Exception as e:
@@ -615,11 +615,11 @@ class MilitiaOutingRegisterPage:
             col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
             with col2:
                 submitted = st.form_submit_button(
-                    "✅ 确认新增", type="primary", use_container_width=True
+                    "✅ 确认新增", type="primary", width="stretch"
                 )
 
             with col4:
-                cancelled = st.form_submit_button("❌ 取消", use_container_width=True)
+                cancelled = st.form_submit_button("❌ 取消", width="stretch")
 
             if cancelled:
                 # 清除表单数据
@@ -792,12 +792,12 @@ class MilitiaOutingRegisterPage:
             col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
 
             with col2:
-                if st.button("✏️ 编辑", use_container_width=True):
+                if st.button("✏️ 编辑", width="stretch"):
                     st.session_state.selected_militia_outing_registers = [register.id]
                     self._show_edit_dialog(register.id)
 
             with col4:
-                if st.button("❌ 取消", use_container_width=True):
+                if st.button("❌ 取消", width="stretch"):
                     st.rerun()
 
         except Exception as e:
@@ -941,12 +941,12 @@ class MilitiaOutingRegisterPage:
                 col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
                 with col2:
                     submitted = st.form_submit_button(
-                        "✅ 确认修改", type="primary", use_container_width=True
+                        "✅ 确认修改", type="primary", width="stretch"
                     )
 
                 with col4:
                     cancelled = st.form_submit_button(
-                        "❌ 取消", use_container_width=True
+                        "❌ 取消", width="stretch"
                     )
 
                 if cancelled:

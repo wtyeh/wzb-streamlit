@@ -198,7 +198,7 @@ class MilitiaEquipmentInventoryPage:
                     st.metric("已选中", selected_count)
 
             # 统计功能单独放在下方
-            if st.button("📊 查看统计", use_container_width=True):
+            if st.button("📊 查看统计", width="stretch"):
                 self._show_statistics()
 
         except Exception as e:
@@ -317,7 +317,7 @@ class MilitiaEquipmentInventoryPage:
             # 使用data_editor显示可编辑表格
             edited_df = st.data_editor(
                 df,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
                 num_rows="fixed",
                 disabled=[
@@ -933,7 +933,7 @@ class MilitiaEquipmentInventoryPage:
                     import pandas as pd
 
                     df = pd.DataFrame(unit_data)
-                    st.dataframe(df, use_container_width=True)
+                    st.dataframe(df, width="stretch")
 
             # 按器材类型统计
             if "equipment_stats" in stats and stats["equipment_stats"]:
@@ -953,7 +953,7 @@ class MilitiaEquipmentInventoryPage:
                     import pandas as pd
 
                     df = pd.DataFrame(equipment_data)
-                    st.dataframe(df, use_container_width=True)
+                    st.dataframe(df, width="stretch")
 
             # 时间统计
             if "monthly_stats" in stats and stats["monthly_stats"]:
@@ -973,7 +973,7 @@ class MilitiaEquipmentInventoryPage:
                     import pandas as pd
 
                     df = pd.DataFrame(monthly_data)
-                    st.dataframe(df, use_container_width=True)
+                    st.dataframe(df, width="stretch")
 
             # 关闭按钮
             if st.button("关闭", type="secondary"):

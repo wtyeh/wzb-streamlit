@@ -186,7 +186,7 @@ class MilitiaImportantMatterPage:
                         "到位率（参训率）",
                     ]
                 ],
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
                 height=400,
                 key=editor_key,
@@ -412,7 +412,7 @@ class MilitiaImportantMatterPage:
             col1, col2 = st.columns(2)
 
             with col1:
-                if st.button("✅ 确认删除", type="primary", use_container_width=True):
+                if st.button("✅ 确认删除", type="primary", width="stretch"):
                     try:
                         success_count = 0
                         for matter_id in selected_ids:
@@ -430,7 +430,7 @@ class MilitiaImportantMatterPage:
                         st.error(f"删除时发生错误: {str(e)}")
 
             with col2:
-                if st.button("❌ 取消", use_container_width=True):
+                if st.button("❌ 取消", width="stretch"):
                     st.rerun()
 
         except Exception as e:
@@ -951,7 +951,7 @@ class MilitiaImportantMatterPage:
             if st.button(
                 "✅ 保存",
                 type="primary",
-                use_container_width=True,
+                width="stretch",
                 key="add_submit_btn",
             ):
                 # 清除之前的错误信息
@@ -1082,7 +1082,7 @@ class MilitiaImportantMatterPage:
                     st.error(f"❌ 创建失败: {str(e)}")
 
         with col2:
-            if st.button("❌ 取消", use_container_width=True, key="add_cancel_btn"):
+            if st.button("❌ 取消", width="stretch", key="add_cancel_btn"):
                 # 清空所有相关的session state
                 keys_to_clear = [
                     k for k in st.session_state.keys() if k.startswith("add_")
@@ -1289,7 +1289,7 @@ class MilitiaImportantMatterPage:
             )
 
         # 关闭按钮
-        if st.button("❌ 取消", use_container_width=True):
+        if st.button("❌ 取消", width="stretch"):
             st.rerun()
 
     @st.dialog("编辑民兵要事登记", width="large")
@@ -1953,7 +1953,7 @@ class MilitiaImportantMatterPage:
             if st.button(
                 "✅ 保存修改",
                 type="primary",
-                use_container_width=True,
+                width="stretch",
                 key=f"edit_submit_btn_{matter_id}",
             ):
                 # 清除之前的错误信息
@@ -2090,7 +2090,7 @@ class MilitiaImportantMatterPage:
 
         with col2:
             if st.button(
-                "❌ 取消", use_container_width=True, key=f"edit_cancel_btn_{matter_id}"
+                "❌ 取消", width="stretch", key=f"edit_cancel_btn_{matter_id}"
             ):
                 # 清空所有相关的session state
                 keys_to_clear = [
