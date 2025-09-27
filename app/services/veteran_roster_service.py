@@ -39,11 +39,32 @@ class VeteranRosterService:
         return self.repository.update(roster_id, roster_data)
 
     def delete_roster(self, roster_id: int) -> bool:
-        """删除退伍军人记录"""
+        """删除退伍军人记录，删除照片文件（用绝对路径），photo 字段只用相对路径"""
+        roster = self.get_roster_by_id(roster_id)
+        if roster and getattr(roster, "photo", None):
+            project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+            abs_photo_path = os.path.join(project_root, roster.photo)
+            try:
+                if os.path.exists(abs_photo_path):
+                    os.remove(abs_photo_path)
+            except Exception:
+                pass
         return self.repository.delete(roster_id)
 
     def delete_rosters(self, roster_ids: List[int]) -> int:
-        """批量删除退伍军人记录"""
+        """批量删除退伍军人记录，同时删除对应照片文件（用绝对路径）"""
+        if not roster_ids:
+            return 0
+        project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+        for roster_id in roster_ids:
+            roster = self.get_roster_by_id(roster_id)
+            if roster and getattr(roster, "photo", None):
+                abs_photo_path = os.path.join(project_root, roster.photo)
+                try:
+                    if os.path.exists(abs_photo_path):
+                        os.remove(abs_photo_path)
+                except Exception:
+                    pass
         return self.repository.delete_multiple(roster_ids)
 
     def get_counties(self) -> List[str]:
@@ -114,25 +135,18 @@ class VeteranRosterService:
             return "退伍军人花名册"
 
     def save_photo(self, uploaded_file, name: str) -> str:
-        """保存上传的照片"""
+        """保存上传的照片文件，返回 uploads/veteran_roster/xxx.jpg 形式的相对路径，文件操作用绝对路径"""
         try:
-            # 创建上传目录
-            upload_dir = "uploads/veteran_roster"
-            if not os.path.exists(upload_dir):
-                os.makedirs(upload_dir, exist_ok=True)
-
-            # 生成文件名
-            file_extension = uploaded_file.name.split(".")[-1]
-            filename = (
-                f"{name}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.{file_extension}"
-            )
-            file_path = os.path.join(upload_dir, filename)
-
-            # 保存文件
-            with open(file_path, "wb") as f:
+            project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+            upload_dir = os.path.join(project_root, "uploads", "veteran_roster")
+            os.makedirs(upload_dir, exist_ok=True)
+            file_extension = uploaded_file.name.split(".")[-1].lower()
+            filename = f"{name}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.{file_extension}"
+            abs_file_path = os.path.join(upload_dir, filename)
+            with open(abs_file_path, "wb") as f:
                 f.write(uploaded_file.getbuffer())
-
-            return file_path
+            rel_path = os.path.relpath(abs_file_path, project_root).replace("\\", "/")
+            return rel_path
         except Exception as e:
             raise Exception(f"照片保存失败: {str(e)}")
 
