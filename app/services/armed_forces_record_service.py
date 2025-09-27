@@ -76,7 +76,9 @@ class ArmedForcesRecordService:
         """删除武装要事记录，同时删除所有相关附件文件夹（record_xxx）"""
         # 删除附件目录
         project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-        record_dir = os.path.join(project_root, "uploads", "armed_forces_record", f"record_{record_id}")
+        record_dir = os.path.join(
+            project_root, "uploads", "armed_forces_record", f"record_{record_id}"
+        )
         if os.path.exists(record_dir):
             try:
                 shutil.rmtree(record_dir)
