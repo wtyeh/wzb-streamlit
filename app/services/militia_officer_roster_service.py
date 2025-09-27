@@ -13,6 +13,16 @@ from ..repositories.militia_officer_roster_repository import (
 
 
 class MilitiaOfficerRosterService:
+
+    def get_available_political_statuses(self) -> List[str]:
+        """获取所有已存在的政治面貌（去重，排序，带'全部'）"""
+        rosters = self.get_all_rosters()
+        statuses = set()
+        for r in rosters:
+            if r.political_status and r.political_status.strip():
+                statuses.add(r.political_status.strip())
+        result = sorted(statuses)
+        return ["全部"] + result
     """民兵干部花名册服务类"""
 
     def __init__(self):
@@ -80,12 +90,14 @@ class MilitiaOfficerRosterService:
         return self.repository.delete(roster_id)
 
     def get_rosters_by_filters(
-        self, year: Optional[int] = None, unit: Optional[str] = None
+        self, year: Optional[int] = None, unit: Optional[str] = None, political_status: Optional[str] = None
     ) -> List[MilitiaOfficerRoster]:
         """根据筛选条件获取花名册记录"""
         if unit == "全部":
             unit = None
-        return self.repository.get_by_filters(year, unit)
+        if political_status == "全部":
+            political_status = None
+        return self.repository.get_by_filters(year, unit, political_status)
 
     def get_available_years(self) -> List[int]:
         """获取可用年度列表"""

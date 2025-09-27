@@ -44,9 +44,11 @@ class MilitiaOfficerRosterPage:
             # 加载数据
             year = st.session_state.get("militia_officer_roster_year_filter")
             unit = st.session_state.get("militia_officer_roster_unit_filter")
-            # 年度为“全部”时，传 None 以获取所有
+            political_status = st.session_state.get("militia_officer_roster_political_status_filter")
+            # 年度和政治面貌为“全部”时，传 None 以获取所有
             query_year = None if (year is None or year == "全部") else year
-            rosters = self.roster_service.get_rosters_by_filters(query_year, unit)
+            query_political_status = None if (political_status is None or political_status == "全部") else political_status
+            rosters = self.roster_service.get_rosters_by_filters(query_year, unit, query_political_status)
 
             # 数据表格
             if rosters:
@@ -109,10 +111,9 @@ class MilitiaOfficerRosterPage:
 
     def _render_filters(self):
         """渲染筛选器"""
-        # 检查是否需要重置筛选条件
         reset_filters = st.session_state.get("reset_filters", False)
         with st.expander("筛选条件", expanded=False):
-            col1, col2 = st.columns(2)
+            col1, col2, col3 = st.columns([2, 2, 2])
 
             with col1:
                 # 单位筛选
@@ -120,10 +121,9 @@ class MilitiaOfficerRosterPage:
                 if reset_filters:
                     unit_index = 0 if available_units else None
                 else:
-                    # 尝试从session_state获取当前值
                     current_unit = st.session_state.get("militia_officer_roster_unit_filter")
                     unit_index = available_units.index(current_unit) if current_unit in available_units else 0
-                selected_unit = st.selectbox(
+                st.selectbox(
                     "单位",
                     options=available_units,
                     index=unit_index,
@@ -131,40 +131,49 @@ class MilitiaOfficerRosterPage:
                 )
 
             with col2:
-                # 年度筛选，增加“全部”选项
+                # 年度筛选
                 available_years = self.roster_service.get_available_years()
-                years_with_all = (
-                    ["全部"] + available_years
-                    if available_years
-                    and (
-                        not isinstance(available_years[0], str)
-                        or available_years[0] != "全部"
-                    )
-                    else available_years
-                )
+                years_with_all = ["全部"] + available_years if available_years else ["全部"]
                 if reset_filters:
-                    year_index = 0 if years_with_all else None
+                    year_index = 0
                 else:
                     current_year = st.session_state.get("militia_officer_roster_year_filter")
                     year_index = years_with_all.index(current_year) if current_year in years_with_all else 0
-                selected_year = st.selectbox(
+                st.selectbox(
                     "年度",
                     options=years_with_all,
                     index=year_index,
                     key="militia_officer_roster_year_filter",
                 )
-        
+
+            with col3:
+                # 政治面貌筛选
+                all_statuses = self.roster_service.get_available_political_statuses()
+                if reset_filters:
+                    status_index = 0
+                else:
+                    current_status = st.session_state.get("militia_officer_roster_political_status_filter", "全部")
+                    status_index = all_statuses.index(current_status) if current_status in all_statuses else 0
+                st.selectbox(
+                    "政治面貌",
+                    options=all_statuses,
+                    index=status_index,
+                    key="militia_officer_roster_political_status_filter",
+                    placeholder="全部",
+                    accept_new_options=True,
+                )
+
             if st.button("🗑️ 清空筛选", key=mk(self.key_prefix, "clear_filters")):
                 filter_keys = [
                     "militia_officer_roster_unit_filter",
                     "militia_officer_roster_year_filter",
+                    "militia_officer_roster_political_status_filter",
                 ]
                 for k in filter_keys:
                     if k in st.session_state:
                         del st.session_state[k]
                 st.session_state.reset_filters = True
                 st.rerun()
-        # 用完后重置 reset_filters 标志
         if reset_filters:
             st.session_state.reset_filters = False
 
@@ -525,37 +534,17 @@ class MilitiaOfficerRosterPage:
                 position_error_placeholder = st.empty()
 
             with col2:
-                political_options = [
-                    "",
-                    "中共党员",
-                    "中共预备党员",
-                    "共青团员",
-                    "民革党员",
-                    "民盟盟员",
-                    "民建会员",
-                    "民进会员",
-                    "农工党党员",
-                    "致公党党员",
-                    "九三学社社员",
-                    "台盟盟员",
-                    "群众",
-                ]
-                political_index = 0
-                if (
-                    st.session_state.add_militia_officer_roster_form_data.get(
-                        "political_status"
-                    )
-                    in political_options
-                ):
-                    political_index = political_options.index(
-                        st.session_state.add_militia_officer_roster_form_data.get(
-                            "political_status"
-                        )
-                    )
+                # 政治面貌（动态获取，支持新选项）
+                all_statuses = self.roster_service.get_available_political_statuses()[1:]  # 不含“全部”
+                current_status = st.session_state.add_militia_officer_roster_form_data.get("political_status", "")
+                status_index = all_statuses.index(current_status) if current_status in all_statuses else None
                 political_status = st.selectbox(
                     "政治面貌",
-                    political_options,
-                    index=political_index,
+                    all_statuses,
+                    index=status_index,
+                    key="add_militia_officer_roster_political_status",
+                    placeholder="请选择或输入...",
+                    accept_new_options=True,
                 )
 
                 education_options = [
@@ -994,33 +983,17 @@ class MilitiaOfficerRosterPage:
                     position_error_placeholder = st.empty()
 
                 with col2:
-                    political_options = [
-                        "",
-                        "中共党员",
-                        "中共预备党员",
-                        "共青团员",
-                        "民革党员",
-                        "民盟盟员",
-                        "民建会员",
-                        "民进会员",
-                        "农工党党员",
-                        "致公党党员",
-                        "九三学社社员",
-                        "台盟盟员",
-                        "群众",
-                    ]
-                    political_index = 0
-                    if (
-                        st.session_state[edit_form_key].get("political_status")
-                        in political_options
-                    ):
-                        political_index = political_options.index(
-                            st.session_state[edit_form_key].get("political_status")
-                        )
+                    # 政治面貌（动态获取，支持新选项）
+                    all_statuses = self.roster_service.get_available_political_statuses()[1:]  # 不含“全部”
+                    current_status = st.session_state[edit_form_key].get("political_status", "")
+                    status_index = all_statuses.index(current_status) if current_status in all_statuses else None
                     political_status = st.selectbox(
                         "政治面貌",
-                        political_options,
-                        index=political_index,
+                        all_statuses,
+                        index=status_index,
+                        key=f"edit_militia_officer_roster_political_status_{roster_id}",
+                        placeholder="请选择或输入...",
+                        accept_new_options=True,
                     )
 
                     education_options = [
