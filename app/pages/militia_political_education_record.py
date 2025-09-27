@@ -193,15 +193,17 @@ class MilitiaPoliticalEducationRecordPage:
         else:
             self._render_simple_table(records)
         st.markdown("---")
+        # officer_management风格：总数delta为所有记录数，已选中
+        total_count = len(self.record_service.get_all_records())
+        selected_count = len(
+            st.session_state.selected_militia_political_education_records
+        )
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
         with col1:
             if st.button(
                 "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
             ):
                 self._show_add_record_dialog()
-        selected_count = len(
-            st.session_state.selected_militia_political_education_records
-        )
         with col2:
             if (
                 st.button(
@@ -248,7 +250,10 @@ class MilitiaPoliticalEducationRecordPage:
         with col6:
             c6a, c6b = st.columns(2)
             with c6a:
-                st.metric("总数量", len(records))
+                if total_count != len(records):
+                    st.metric("筛选", len(records), delta=total_count)
+                else:
+                    st.metric("总共", len(records))
             with c6b:
                 st.metric("已选中", selected_count)
 
