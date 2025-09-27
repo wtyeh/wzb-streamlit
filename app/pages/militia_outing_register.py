@@ -187,7 +187,9 @@ class MilitiaOutingRegisterPage:
 
         if PANDAS_AVAILABLE:
             # 获取总数（不受筛选影响）
-            total_count = len(self.register_service.get_all_registers())
+            # 获取总数（不受筛选影响）
+            all_registers = self.register_service.get_all_registers()
+            total_count = len(all_registers)
             # ...existing code to build df_data, DataFrame, data_editor, selection, etc...
             df_data = []
             for idx, register in enumerate(registers):
@@ -364,6 +366,7 @@ class MilitiaOutingRegisterPage:
             with col6:
                 col6_1, col6_2 = st.columns([1, 1])
                 with col6_1:
+                    # delta始终显示总记录数
                     if total_count != len(registers):
                         st.metric("筛选", len(registers), delta=f"共{total_count}")
                     else:
