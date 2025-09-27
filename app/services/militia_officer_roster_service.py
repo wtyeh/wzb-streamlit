@@ -65,16 +65,18 @@ class MilitiaOfficerRosterService:
         return self.repository.update(roster_id, update_data)
 
     def delete_roster(self, roster_id: int) -> bool:
-        """删除花名册记录"""
-        # 删除关联的照片文件
+        """删除花名册记录，照片删除用绝对路径，photo 字段只用相对路径"""
         roster = self.get_roster_by_id(roster_id)
         if roster and roster.photo:
+            abs_photo_path = os.path.join(
+                os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+                roster.photo,
+            )
             try:
-                if os.path.exists(roster.photo):
-                    os.remove(roster.photo)
+                if os.path.exists(abs_photo_path):
+                    os.remove(abs_photo_path)
             except Exception:
                 pass  # 忽略文件删除错误
-
         return self.repository.delete(roster_id)
 
     def get_rosters_by_filters(
@@ -157,48 +159,35 @@ class MilitiaOfficerRosterService:
         return export_data
 
     def save_photo(self, photo_file, roster_id: int) -> str:
-        """保存照片文件"""
-        # 创建上传目录
+        """保存照片文件，返回 uploads/militia_officer_roster/xxx.jpg 形式的相对路径"""
         upload_dir = "uploads/militia_officer_roster"
         os.makedirs(upload_dir, exist_ok=True)
-
-        # 生成文件名
         file_extension = os.path.splitext(photo_file.name)[1]
         filename = f"roster_{roster_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{file_extension}"
         file_path = os.path.join(upload_dir, filename)
-
-        # 保存文件
         with open(file_path, "wb") as f:
             f.write(photo_file.getbuffer())
-
-        return file_path
+        rel_path = os.path.join(upload_dir, filename).replace("\\", "/")
+        return rel_path
 
     def save_uploaded_photo(self, uploaded_file, identifier: str = None) -> str:
-        """保存上传的照片文件"""
+        """保存上传的照片文件，返回 uploads/militia_officer_roster/xxx.jpg 形式的相对路径"""
         if not uploaded_file:
             raise ValueError("未提供文件")
-
-        # 创建上传目录
         upload_dir = "uploads/militia_officer_roster"
         os.makedirs(upload_dir, exist_ok=True)
-
-        # 生成文件名
         file_extension = uploaded_file.name.split(".")[-1].lower()
         if file_extension not in ["jpg", "jpeg", "png"]:
             raise ValueError("只支持 JPG、JPEG、PNG 格式的图片")
-
         if identifier:
             filename = f"{identifier}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.{file_extension}"
         else:
             filename = f"militia_officer_{datetime.now().strftime('%Y%m%d_%H%M%S')}.{file_extension}"
-
         file_path = os.path.join(upload_dir, filename)
-
-        # 保存文件
         with open(file_path, "wb") as f:
             f.write(uploaded_file.getbuffer())
-
-        return file_path
+        rel_path = os.path.join(upload_dir, filename).replace("\\", "/")
+        return rel_path
 
 
 # 创建全局实例
