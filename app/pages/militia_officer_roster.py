@@ -109,17 +109,24 @@ class MilitiaOfficerRosterPage:
 
     def _render_filters(self):
         """渲染筛选器"""
-
+        # 检查是否需要重置筛选条件
+        reset_filters = st.session_state.get("reset_filters", False)
         with st.expander("筛选条件", expanded=False):
-            col1, col2, col3 = st.columns([2, 2, 1])
+            col1, col2 = st.columns(2)
 
             with col1:
                 # 单位筛选
                 available_units = self.roster_service.get_available_units()
+                if reset_filters:
+                    unit_index = 0 if available_units else None
+                else:
+                    # 尝试从session_state获取当前值
+                    current_unit = st.session_state.get("militia_officer_roster_unit_filter")
+                    unit_index = available_units.index(current_unit) if current_unit in available_units else 0
                 selected_unit = st.selectbox(
                     "单位",
                     options=available_units,
-                    index=0 if available_units else None,
+                    index=unit_index,
                     key="militia_officer_roster_unit_filter",
                 )
 
@@ -135,15 +142,31 @@ class MilitiaOfficerRosterPage:
                     )
                     else available_years
                 )
+                if reset_filters:
+                    year_index = 0 if years_with_all else None
+                else:
+                    current_year = st.session_state.get("militia_officer_roster_year_filter")
+                    year_index = years_with_all.index(current_year) if current_year in years_with_all else 0
                 selected_year = st.selectbox(
                     "年度",
                     options=years_with_all,
-                    index=0,
+                    index=year_index,
                     key="militia_officer_roster_year_filter",
                 )
-
-            with col3:
-                st.write("")  # 占位
+        
+            if st.button("🗑️ 清空筛选", key=mk(self.key_prefix, "clear_filters")):
+                filter_keys = [
+                    "militia_officer_roster_unit_filter",
+                    "militia_officer_roster_year_filter",
+                ]
+                for k in filter_keys:
+                    if k in st.session_state:
+                        del st.session_state[k]
+                st.session_state.reset_filters = True
+                st.rerun()
+        # 用完后重置 reset_filters 标志
+        if reset_filters:
+            st.session_state.reset_filters = False
 
     def _render_rosters_table(self, rosters: List[MilitiaOfficerRoster]):
         """渲染民兵干部花名册数据表格"""
@@ -443,7 +466,7 @@ class MilitiaOfficerRosterPage:
         except Exception as e:
             st.error(f"加载删除确认页面时发生错误: {str(e)}")
 
-    @st.dialog("新增民兵干部花名册", width="large")
+    @st.dialog("新增记录", width="large")
     def _show_add_roster_dialog(self):
         """显示新增花名册对话框（严格参考基干民兵花名册）"""
         # 初始化表单数据
@@ -451,8 +474,6 @@ class MilitiaOfficerRosterPage:
             st.session_state.add_militia_officer_roster_form_data = {}
 
         with st.form("add_militia_officer_roster_form", clear_on_submit=False):
-            st.subheader("新增记录")
-
             # 基本信息
             st.subheader("📋 基本信息")
             col1, col2 = st.columns(2)
@@ -783,7 +804,7 @@ class MilitiaOfficerRosterPage:
                 else:
                     st.error("请填写必填字段")
 
-    @st.dialog("查看民兵干部花名册详情", width="large")
+    @st.dialog("查看记录", width="large")
     def _show_view_dialog(self, roster_id: int):
         """显示查看对话框"""
         try:
@@ -791,8 +812,6 @@ class MilitiaOfficerRosterPage:
             if not roster:
                 st.error("记录不存在")
                 return
-
-            st.subheader(f"查看民兵干部花名册 - {roster.name}")
 
             # 基本信息 - 参照编辑对话框的布局
             st.markdown("### 📋 基本信息")
@@ -885,7 +904,7 @@ class MilitiaOfficerRosterPage:
         except Exception as e:
             st.error(f"加载民兵干部花名册信息时发生错误: {str(e)}")
 
-    @st.dialog("编辑民兵干部花名册", width="large")
+    @st.dialog("编辑记录", width="large")
     def _show_edit_dialog(self, roster_id: int):
         """显示编辑对话框"""
         try:
@@ -936,8 +955,6 @@ class MilitiaOfficerRosterPage:
                 }
 
             with st.form(f"edit_militia_officer_roster_form_{roster_id}"):
-                st.subheader(f"编辑民兵干部花名册 - {roster.name}")
-
                 # 基本信息
                 st.subheader("📋 基本信息")
                 col1, col2 = st.columns(2)
