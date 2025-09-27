@@ -140,126 +140,45 @@ class MilitiaOfficerRosterPage:
             st.info('暂无数据，点击"新增"开始录入信息')
             return
 
-        if PANDAS_AVAILABLE:
-            # 准备DataFrame数据
-            df_data = []
-            for idx, roster in enumerate(rosters):
-                birth_str = (
-                    roster.birth_date.strftime("%Y-%m-%d") if roster.birth_date else ""
-                )
-
-                df_data.append(
-                    {
-                        "选择": False,  # 添加选择列
-                        "序号": idx + 1,  # 使用实际行号，而不是数据库中的serial_number
-                        "姓名": roster.name or "",
-                        "担任民兵干部职别": roster.position or "",
-                        "性别": roster.gender or "",
-                        "出生年月": birth_str,
-                        "民族": roster.ethnicity or "",
-                        "政治面貌": roster.political_status or "",
-                        "文化程度": roster.education_level or "",
-                        "工作单位及职别": f"{roster.work_unit or ''} {roster.work_position or ''}".strip(),
-                        "家庭住址": roster.address or "",
-                        "联系电话": roster.contact_phone or "",
-                        "ID": roster.id,  # 隐藏列，用于操作
-                    }
-                )
-
-            # 创建DataFrame
-            df = pd.DataFrame(df_data)
-
-            # 为data_editor创建一个唯一的key，当需要重置时会改变
-            editor_key = mk(
-                self.key_prefix,
-                f"table_{st.session_state.get('table_reset_counter', 0)}",
+        # 准备DataFrame数据
+        df_data = []
+        for idx, roster in enumerate(rosters):
+            birth_str = (
+                roster.birth_date.strftime("%Y-%m-%d") if roster.birth_date else ""
             )
 
-            # 使用data_editor显示可编辑表格
-            edited_df = st.data_editor(
-                df[
-                    [
-                        "选择",
-                        "序号",
-                        "姓名",
-                        "担任民兵干部职别",
-                        "性别",
-                        "出生年月",
-                        "民族",
-                        "政治面貌",
-                        "文化程度",
-                        "工作单位及职别",
-                        "家庭住址",
-                        "联系电话",
-                    ]
-                ],  # 不显示ID列
-                use_container_width=True,
-                hide_index=True,
-                height=400,
-                key=editor_key,
-                column_config={
-                    "选择": st.column_config.CheckboxColumn(
-                        "选择",
-                        help="选择此行进行操作",
-                        default=False,
-                    ),
-                    "序号": st.column_config.NumberColumn(
-                        "序号",
-                        help="序号",
-                        disabled=True,
-                    ),
-                    "姓名": st.column_config.TextColumn(
-                        "姓名",
-                        help="民兵干部姓名",
-                        disabled=True,
-                    ),
-                    "担任民兵干部职别": st.column_config.TextColumn(
-                        "担任民兵干部职别",
-                        help="担任民兵干部职别",
-                        disabled=True,
-                    ),
-                    "性别": st.column_config.TextColumn(
-                        "性别",
-                        help="性别",
-                        disabled=True,
-                    ),
-                    "出生年月": st.column_config.TextColumn(
-                        "出生年月",
-                        help="出生年月",
-                        disabled=True,
-                    ),
-                    "民族": st.column_config.TextColumn(
-                        "民族",
-                        help="民族",
-                        disabled=True,
-                    ),
-                    "政治面貌": st.column_config.TextColumn(
-                        "政治面貌",
-                        help="政治面貌",
-                        disabled=True,
-                    ),
-                    "文化程度": st.column_config.TextColumn(
-                        "文化程度",
-                        help="文化程度",
-                        disabled=True,
-                    ),
-                    "工作单位及职别": st.column_config.TextColumn(
-                        "工作单位及职别",
-                        help="工作单位及职别",
-                        disabled=True,
-                    ),
-                    "家庭住址": st.column_config.TextColumn(
-                        "家庭住址",
-                        help="家庭住址",
-                        disabled=True,
-                    ),
-                    "联系电话": st.column_config.TextColumn(
-                        "联系电话",
-                        help="联系电话",
-                        disabled=True,
-                    ),
-                },
-                disabled=[
+            df_data.append(
+                {
+                    "选择": False,  # 添加选择列
+                    "序号": idx + 1,  # 使用实际行号，而不是数据库中的serial_number
+                    "姓名": roster.name or "",
+                    "担任民兵干部职别": roster.position or "",
+                    "性别": roster.gender or "",
+                    "出生年月": birth_str,
+                    "民族": roster.ethnicity or "",
+                    "政治面貌": roster.political_status or "",
+                    "文化程度": roster.education_level or "",
+                    "工作单位及职别": f"{roster.work_unit or ''} {roster.work_position or ''}".strip(),
+                    "家庭住址": roster.address or "",
+                    "联系电话": roster.contact_phone or "",
+                    "ID": roster.id,  # 隐藏列，用于操作
+                }
+            )
+
+        # 创建DataFrame
+        df = pd.DataFrame(df_data)
+
+        # 为data_editor创建一个唯一的key，当需要重置时会改变
+        editor_key = mk(
+            self.key_prefix,
+            f"table_{st.session_state.get('table_reset_counter', 0)}",
+        )
+
+        # 使用data_editor显示可编辑表格
+        edited_df = st.data_editor(
+            df[
+                [
+                    "选择",
                     "序号",
                     "姓名",
                     "担任民兵干部职别",
@@ -271,181 +190,198 @@ class MilitiaOfficerRosterPage:
                     "工作单位及职别",
                     "家庭住址",
                     "联系电话",
-                ],
-            )
+                ]
+            ],  # 不显示ID列
+            use_container_width=True,
+            hide_index=True,
+            height=400,
+            key=editor_key,
+            column_config={
+                "选择": st.column_config.CheckboxColumn(
+                    "选择",
+                    help="选择此行进行操作",
+                    default=False,
+                ),
+                "序号": st.column_config.NumberColumn(
+                    "序号",
+                    help="序号",
+                    disabled=True,
+                ),
+                "姓名": st.column_config.TextColumn(
+                    "姓名",
+                    help="民兵干部姓名",
+                    disabled=True,
+                ),
+                "担任民兵干部职别": st.column_config.TextColumn(
+                    "担任民兵干部职别",
+                    help="担任民兵干部职别",
+                    disabled=True,
+                ),
+                "性别": st.column_config.TextColumn(
+                    "性别",
+                    help="性别",
+                    disabled=True,
+                ),
+                "出生年月": st.column_config.TextColumn(
+                    "出生年月",
+                    help="出生年月",
+                    disabled=True,
+                ),
+                "民族": st.column_config.TextColumn(
+                    "民族",
+                    help="民族",
+                    disabled=True,
+                ),
+                "政治面貌": st.column_config.TextColumn(
+                    "政治面貌",
+                    help="政治面貌",
+                    disabled=True,
+                ),
+                "文化程度": st.column_config.TextColumn(
+                    "文化程度",
+                    help="文化程度",
+                    disabled=True,
+                ),
+                "工作单位及职别": st.column_config.TextColumn(
+                    "工作单位及职别",
+                    help="工作单位及职别",
+                    disabled=True,
+                ),
+                "家庭住址": st.column_config.TextColumn(
+                    "家庭住址",
+                    help="家庭住址",
+                    disabled=True,
+                ),
+                "联系电话": st.column_config.TextColumn(
+                    "联系电话",
+                    help="联系电话",
+                    disabled=True,
+                ),
+            },
+            disabled=[
+                "序号",
+                "姓名",
+                "担任民兵干部职别",
+                "性别",
+                "出生年月",
+                "民族",
+                "政治面貌",
+                "文化程度",
+                "工作单位及职别",
+                "家庭住址",
+                "联系电话",
+            ],
+        )
 
-            # 获取选中的行
-            selected_rows = edited_df[edited_df["选择"] == True]
-            selected_roster_ids = []
+        # 获取选中的行
+        selected_rows = edited_df[edited_df["选择"] == True]
+        selected_roster_ids = []
 
-            if not selected_rows.empty:
-                # 直接根据选中行的索引找到对应的roster ID
-                for idx in selected_rows.index:
-                    if idx < len(rosters):
-                        roster_id = rosters[idx].id
-                        selected_roster_ids.append(roster_id)
+        if not selected_rows.empty:
+            # 直接根据选中行的索引找到对应的roster ID
+            for idx in selected_rows.index:
+                if idx < len(rosters):
+                    roster_id = rosters[idx].id
+                    selected_roster_ids.append(roster_id)
 
-            # 更新session state
-            st.session_state.selected_militia_officer_rosters = selected_roster_ids
+        # 更新session state
+        st.session_state.selected_militia_officer_rosters = selected_roster_ids
 
-            # 在表格下方添加分隔线
-            if rosters:
-                st.markdown("---")
+        # 在表格下方添加分隔线
+        if rosters:
+            st.markdown("---")
 
-            # 显示选择状态
-            if st.session_state.selected_militia_officer_rosters:
-                selected_count = len(st.session_state.selected_militia_officer_rosters)
-                selected_names = []
-                for roster_id in st.session_state.selected_militia_officer_rosters:
-                    roster = next((r for r in rosters if r.id == roster_id), None)
-                    if roster:
-                        selected_names.append(roster.name)
-                st.toast(
-                    f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names)}"
-                )
+        # 显示选择状态
+        if st.session_state.selected_militia_officer_rosters:
+            selected_count = len(st.session_state.selected_militia_officer_rosters)
+            selected_names = []
+            for roster_id in st.session_state.selected_militia_officer_rosters:
+                roster = next((r for r in rosters if r.id == roster_id), None)
+                if roster:
+                    selected_names.append(roster.name)
+            st.toast(f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names)}")
 
-            # 统一的操作按钮行
-            col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
+        # 统一的操作按钮行
+        col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
-            with col1:
+        with col1:
+            if st.button(
+                "➕ 新增",
+                type="primary",
+                key=mk(self.key_prefix, "add_btn_table"),
+                width="stretch",
+            ):
+                self._show_add_roster_dialog()
+
+        with col2:
+            # 查看按钮
+            can_view = len(st.session_state.selected_militia_officer_rosters) == 1
+            if can_view:
+                view_roster_id = st.session_state.selected_militia_officer_rosters[0]
                 if st.button(
-                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
+                    "👁️ 查看",
+                    key=mk(self.key_prefix, "view_btn_table"),
+                    help="查看选中的民兵干部详情",
+                    width="stretch",
                 ):
-                    self._show_add_roster_dialog()
+                    self._show_view_dialog(view_roster_id)
+            else:
+                help_text = "请选择一条记录进行查看"
+                st.button(
+                    "👁️ 查看",
+                    disabled=True,
+                    key=mk(self.key_prefix, "view_btn_table_disabled"),
+                    help=help_text,
+                    width="stretch",
+                )
 
-            with col2:
-                # 查看按钮
-                can_view = len(st.session_state.selected_militia_officer_rosters) == 1
-                if can_view:
-                    view_roster_id = st.session_state.selected_militia_officer_rosters[
-                        0
-                    ]
-                    if st.button(
-                        "👁️ 查看",
-                        key=mk(self.key_prefix, "view_btn_table"),
-                        help="查看选中的民兵干部详情",
-                    ):
-                        self._show_view_dialog(view_roster_id)
-                else:
-                    help_text = "请选择一条记录进行查看"
-                    st.button(
-                        "👁️ 查看",
-                        disabled=True,
-                        key=mk(self.key_prefix, "view_btn_table_disabled"),
-                        help=help_text,
-                    )
-
-            with col3:
-                # 编辑按钮
-                can_edit = len(st.session_state.selected_militia_officer_rosters) == 1
-                if can_edit:
-                    edit_roster_id = st.session_state.selected_militia_officer_rosters[
-                        0
-                    ]
-                    if st.button(
-                        "✏️ 编辑",
-                        key=mk(self.key_prefix, "edit_btn_table"),
-                        help="编辑选中的民兵干部信息",
-                    ):
-                        self._show_edit_dialog(edit_roster_id)
-                else:
-                    help_text = "请选择一条记录进行编辑"
-                    st.button(
-                        "✏️ 编辑",
-                        disabled=True,
-                        key=mk(self.key_prefix, "edit_btn_table_disabled"),
-                        help=help_text,
-                    )
-
-            with col4:
-                has_selection = bool(st.session_state.selected_militia_officer_rosters)
+        with col3:
+            # 编辑按钮
+            can_edit = len(st.session_state.selected_militia_officer_rosters) == 1
+            if can_edit:
+                edit_roster_id = st.session_state.selected_militia_officer_rosters[0]
                 if st.button(
-                    "🗑️ 删除",
-                    disabled=not has_selection,
-                    key=mk(self.key_prefix, "delete_btn_table"),
+                    "✏️ 编辑",
+                    key=mk(self.key_prefix, "edit_btn_table"),
+                    help="编辑选中的民兵干部信息",
+                    width="stretch",
                 ):
-                    if has_selection:
-                        self._show_delete_dialog()
-
-            with col5:
-                if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_table")):
-                    st.session_state.reset_filters = True
-                    st.session_state.selected_militia_officer_rosters = []
-                    # 重置表格计数器，强制重新渲染data_editor
-                    st.session_state.table_reset_counter = (
-                        st.session_state.get("table_reset_counter", 0) + 1
-                    )
-                    st.rerun()
-
-            with col6:
-                st.metric("总数量", len(rosters))
-        else:
-            self._render_simple_table(rosters)
-
-    def _render_simple_table(self, rosters: List[MilitiaOfficerRoster]):
-        """简单表格显示（不支持pandas时的备选方案）"""
-        st.warning("💡 安装pandas可获得更好的编辑体验")
-
-        # 表头
-        cols = st.columns([1, 2, 3, 1, 2, 1, 2, 2, 3, 3, 2])
-        headers = [
-            "序号",
-            "姓名",
-            "担任民兵干部职别",
-            "性别",
-            "出生年月",
-            "民族",
-            "政治面貌",
-            "文化程度",
-            "工作单位及职别",
-            "家庭住址",
-            "联系电话",
-        ]
-
-        for i, header in enumerate(headers):
-            cols[i].write(f"**{header}**")
-
-        st.divider()
-
-        # 显示表格数据
-        for i, roster in enumerate(rosters, 1):
-            with st.container():
-                cols = st.columns([1, 2, 3, 1, 2, 1, 2, 2, 3, 3, 2])
-
-                cols[0].write(f"**{roster.serial_number or i}**")
-                cols[1].write(roster.name or "")
-                cols[2].write(roster.position or "")
-                cols[3].write(roster.gender or "")
-                cols[4].write(
-                    roster.birth_date.strftime("%Y-%m-%d") if roster.birth_date else ""
+                    self._show_edit_dialog(edit_roster_id)
+            else:
+                help_text = "请选择一条记录进行编辑"
+                st.button(
+                    "✏️ 编辑",
+                    disabled=True,
+                    key=mk(self.key_prefix, "edit_btn_table_disabled"),
+                    help=help_text,
+                    width="stretch",
                 )
-                cols[5].write(roster.ethnicity or "")
-                cols[6].write(roster.political_status or "")
-                cols[7].write(roster.education_level or "")
-                cols[8].write(
-                    f"{roster.work_unit or ''} {roster.work_position or ''}".strip()
+
+        with col4:
+            has_selection = bool(st.session_state.selected_militia_officer_rosters)
+            if st.button(
+                "🗑️ 删除",
+                disabled=not has_selection,
+                key=mk(self.key_prefix, "delete_btn_table"),
+                width="stretch",
+            ):
+                if has_selection:
+                    self._show_delete_dialog()
+
+        with col5:
+            if st.button(
+                "🔄 重置", key=mk(self.key_prefix, "refresh_btn_table"), width="stretch"
+            ):
+                st.session_state.reset_filters = True
+                st.session_state.selected_militia_officer_rosters = []
+                # 重置表格计数器，强制重新渲染data_editor
+                st.session_state.table_reset_counter = (
+                    st.session_state.get("table_reset_counter", 0) + 1
                 )
-                cols[9].write(roster.address or "")
-                cols[10].write(roster.contact_phone or "")
+                st.rerun()
 
-                # 添加操作按钮
-                with st.expander(f"操作 - {roster.name}"):
-                    col1, col2, col3 = st.columns(3)
-                    with col1:
-                        if st.button("👁️ 查看", key=f"view_{roster.id}"):
-                            self._show_view_dialog(roster.id)
-                    with col2:
-                        if st.button("✏️ 编辑", key=f"edit_{roster.id}"):
-                            self._show_edit_dialog(roster.id)
-                    with col3:
-                        if st.button("🗑️ 删除", key=f"delete_{roster.id}"):
-                            # 临时存储要删除的记录
-                            st.session_state.selected_militia_officer_rosters = [
-                                roster.id
-                            ]
-                            self._show_delete_dialog()
-
-        st.divider()
+        with col6:
+            st.metric("总数量", len(rosters))
 
     @st.dialog("批量删除确认")
     def _show_delete_dialog(self):
@@ -456,24 +392,13 @@ class MilitiaOfficerRosterPage:
             st.warning("请先选择要删除的记录")
             return
 
-        st.subheader(f"确认删除 {len(selected_ids)} 条记录？")
-        st.warning("⚠️ 此操作不可恢复！")
+        st.warning(f"确定要删除选中的 {len(selected_ids)} 条记录吗？此操作不可恢复！")
 
         try:
-            # 显示将要删除的记录
-            rosters_to_delete = []
-            for roster_id in selected_ids:
-                roster = self.roster_service.get_roster_by_id(roster_id)
-                if roster:
-                    rosters_to_delete.append(roster)
-
-            for roster in rosters_to_delete:
-                st.write(f"• {roster.name} - {roster.position}")
-
             col1, col2 = st.columns(2)
 
             with col1:
-                if st.button("✅ 确认删除", type="primary", use_container_width=True):
+                if st.button("✅ 确认", type="primary", use_container_width=True):
                     try:
                         success_count = 0
                         for roster_id in selected_ids:
@@ -505,11 +430,11 @@ class MilitiaOfficerRosterPage:
             st.session_state.add_militia_officer_roster_form_data = {}
 
         with st.form("add_militia_officer_roster_form", clear_on_submit=False):
-            st.subheader("新增民兵干部花名册")
+            st.subheader("新增记录")
 
             # 基本信息
             st.subheader("📋 基本信息")
-            col1, col2, col3 = st.columns(3)
+            col1, col2 = st.columns(2)
 
             with col1:
                 # 姓名字段
@@ -546,6 +471,16 @@ class MilitiaOfficerRosterPage:
                     gender_options,
                     index=gender_index,
                 )
+
+                # 担任民兵干部职别
+                position = st.text_input(
+                    "担任民兵干部职别*",
+                    value=st.session_state.add_militia_officer_roster_form_data.get(
+                        "position", ""
+                    ),
+                    placeholder="如：民兵连长、民兵排长等",
+                )
+                position_error_placeholder = st.empty()
 
             with col2:
                 political_options = [
@@ -609,8 +544,6 @@ class MilitiaOfficerRosterPage:
                     education_options,
                     index=education_index,
                 )
-
-            with col3:
                 # 民族选择
                 ethnicity_options = [
                     "",
@@ -689,16 +622,6 @@ class MilitiaOfficerRosterPage:
                     index=ethnicity_index,
                 )
 
-                # 担任民兵干部职别
-                position = st.text_input(
-                    "担任民兵干部职别*",
-                    value=st.session_state.add_militia_officer_roster_form_data.get(
-                        "position", ""
-                    ),
-                    placeholder="如：民兵连长、民兵排长等",
-                )
-                position_error_placeholder = st.empty()
-
             # 详细信息
             st.markdown("---")
             st.subheader("📝 详细信息")
@@ -769,13 +692,13 @@ class MilitiaOfficerRosterPage:
             )
 
             # 提交按钮
-            col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
-            with col2:
+            col1, col2 = st.columns(2)
+            with col1:
                 submitted = st.form_submit_button(
-                    "✅ 确认新增", type="primary", use_container_width=True
+                    "✅ 保存", type="primary", use_container_width=True
                 )
 
-            with col4:
+            with col2:
                 cancelled = st.form_submit_button("❌ 取消", use_container_width=True)
 
             if cancelled:
@@ -852,11 +775,10 @@ class MilitiaOfficerRosterPage:
 
             # 基本信息 - 参照编辑对话框的布局
             st.markdown("### 📋 基本信息")
-            col1, col2, col3 = st.columns(3)
+            col1, col2 = st.columns(2)
 
             with col1:
                 st.text_input("姓名", value=roster.name or "", disabled=True)
-                st.text_input("性别", value=roster.gender or "", disabled=True)
                 st.text_input(
                     "出生年月",
                     value=(
@@ -866,22 +788,19 @@ class MilitiaOfficerRosterPage:
                     ),
                     disabled=True,
                 )
-
-            with col2:
+                st.text_input("性别", value=roster.gender or "", disabled=True)
                 st.text_input(
                     "担任民兵干部职别", value=roster.position or "", disabled=True
                 )
+
+            with col2:
                 st.text_input(
                     "政治面貌", value=roster.political_status or "", disabled=True
                 )
                 st.text_input(
                     "文化程度", value=roster.education_level or "", disabled=True
                 )
-
-            with col3:
                 st.text_input("民族", value=roster.ethnicity or "", disabled=True)
-                st.text_input("所属单位", value=roster.unit_filter or "", disabled=True)
-                st.number_input("年度", value=roster.year or 0, disabled=True)
 
             st.markdown("---")
 
@@ -891,15 +810,17 @@ class MilitiaOfficerRosterPage:
 
             with col1:
                 st.text_input("工作单位", value=roster.work_unit or "", disabled=True)
-                st.text_input("家庭住址", value=roster.address or "", disabled=True)
-
-            with col2:
                 st.text_input(
                     "工作职别", value=roster.work_position or "", disabled=True
                 )
+                st.text_input("所属单位", value=roster.unit_filter or "", disabled=True)
+
+            with col2:
+                st.text_input("家庭住址", value=roster.address or "", disabled=True)
                 st.text_input(
                     "联系电话", value=roster.contact_phone or "", disabled=True
                 )
+                st.number_input("年度", value=roster.year or 0, disabled=True)
 
             # 照片显示
             if roster.photo and os.path.exists(roster.photo):
@@ -937,16 +858,8 @@ class MilitiaOfficerRosterPage:
 
             # 操作按钮
             st.markdown("---")
-            col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
-
-            with col2:
-                if st.button("✏️ 编辑", use_container_width=True):
-                    st.rerun()
-                    self._show_edit_dialog(roster_id)
-
-            with col4:
-                if st.button("❌ 取消", use_container_width=True):
-                    st.rerun()
+            if st.button("❌ 取消", use_container_width=True, width="stretch"):
+                st.rerun()
 
         except Exception as e:
             st.error(f"加载民兵干部花名册信息时发生错误: {str(e)}")
@@ -1006,7 +919,7 @@ class MilitiaOfficerRosterPage:
 
                 # 基本信息
                 st.subheader("📋 基本信息")
-                col1, col2, col3 = st.columns(3)
+                col1, col2 = st.columns(2)
 
                 with col1:
                     # 姓名字段
@@ -1034,6 +947,13 @@ class MilitiaOfficerRosterPage:
                         gender_options,
                         index=gender_index,
                     )
+                    # 担任民兵干部职别
+                    position = st.text_input(
+                        "担任民兵干部职别*",
+                        value=st.session_state[edit_form_key].get("position", ""),
+                        placeholder="如：民兵连长、民兵排长等",
+                    )
+                    position_error_placeholder = st.empty()
 
                 with col2:
                     political_options = [
@@ -1089,8 +1009,6 @@ class MilitiaOfficerRosterPage:
                         education_options,
                         index=education_index,
                     )
-
-                with col3:
                     # 民族选择
                     ethnicity_options = [
                         "",
@@ -1165,14 +1083,6 @@ class MilitiaOfficerRosterPage:
                         index=ethnicity_index,
                     )
 
-                    # 担任民兵干部职别
-                    position = st.text_input(
-                        "担任民兵干部职别*",
-                        value=st.session_state[edit_form_key].get("position", ""),
-                        placeholder="如：民兵连长、民兵排长等",
-                    )
-                    position_error_placeholder = st.empty()
-
                 # 详细信息
                 st.markdown("---")
                 st.subheader("📝 详细信息")
@@ -1190,6 +1100,11 @@ class MilitiaOfficerRosterPage:
                         value=st.session_state[edit_form_key].get("work_position", ""),
                         placeholder="请输入在工作单位的职务",
                     )
+                    unit = st.text_input(
+                        "所属单位",
+                        value=st.session_state[edit_form_key].get("unit_filter", ""),
+                        placeholder="请输入所属单位",
+                    )
 
                 with col2:
                     address = st.text_input(
@@ -1203,17 +1118,6 @@ class MilitiaOfficerRosterPage:
                         value=st.session_state[edit_form_key].get("contact_phone", ""),
                         placeholder="请输入联系电话",
                     )
-
-                # 其他信息
-                col1, col2 = st.columns(2)
-                with col1:
-                    unit = st.text_input(
-                        "所属单位",
-                        value=st.session_state[edit_form_key].get("unit_filter", ""),
-                        placeholder="请输入所属单位",
-                    )
-
-                with col2:
                     year = st.number_input(
                         "年度",
                         min_value=2000,
@@ -1230,7 +1134,7 @@ class MilitiaOfficerRosterPage:
                 if roster.photo and os.path.exists(roster.photo):
                     col1, col2, col3 = st.columns([1, 2, 1])
                     with col2:
-                        st.image(roster.photo, caption="当前照片", width=200)
+                        st.image(roster.photo, caption="当前照片", width=300)
 
                 uploaded_file = st.file_uploader(
                     "选择新照片（留空则不更换）",
@@ -1239,13 +1143,13 @@ class MilitiaOfficerRosterPage:
                 )
 
                 # 提交按钮
-                col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
-                with col2:
+                col1, col2 = st.columns(2)
+                with col1:
                     submitted = st.form_submit_button(
-                        "✅ 确认修改", type="primary", use_container_width=True
+                        "✅ 保存", type="primary", use_container_width=True
                     )
 
-                with col4:
+                with col2:
                     cancelled = st.form_submit_button(
                         "❌ 取消", use_container_width=True
                     )

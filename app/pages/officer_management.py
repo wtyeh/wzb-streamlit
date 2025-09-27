@@ -938,15 +938,6 @@ class OfficerManagementPage:
         st.warning(f"确定要删除选中的 {len(selected_ids)} 条记录吗？此操作不可恢复！")
 
         try:
-            # 显示将要删除的记录
-            officers_to_delete = []
-            for officer_id in selected_ids:
-                officer = self.service.get_officer_by_id(officer_id)
-                if officer:
-                    officers_to_delete.append(officer)
-
-            st.markdown("")
-
             col1, col2 = st.columns(2)
 
             with col1:
