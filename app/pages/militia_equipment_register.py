@@ -191,7 +191,9 @@ class MilitiaEquipmentRegisterPage:
             with col6:
                 col6_1, col6_2 = st.columns([1, 1])
                 with col6_1:
-                    st.metric("总数量", len(filtered_registers))
+                    st.metric(
+                        "筛选", len(filtered_registers), delta=f"共{len(registers)}"
+                    )
                 with col6_2:
                     st.metric("已选中", selected_count)
 
@@ -222,7 +224,6 @@ class MilitiaEquipmentRegisterPage:
                     filters["handler"] = handler_filter
 
             # 时间范围筛选
-            st.subheader("时间范围筛选")
             col4, col5 = st.columns(2)
 
             with col4:
