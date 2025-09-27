@@ -703,9 +703,7 @@ class OrdinaryMilitiaRosterPage:
                 # 提交按钮
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
-                    if st.form_submit_button(
-                        "保存", type="primary", key=f"{self.key_prefix}_add_save"
-                    ):
+                    if st.form_submit_button("保存", type="primary"):
                         # 清除之前的错误信息
                         name_error_placeholder.empty()
                         id_number_error_placeholder.empty()
@@ -830,9 +828,7 @@ class OrdinaryMilitiaRosterPage:
                             st.toast(f"添加失败: {str(e)}", icon="❌")
 
                 with col_submit2:
-                    if st.form_submit_button(
-                        "❌ 取消", key=f"{self.key_prefix}_add_cancel"
-                    ):
+                    if st.form_submit_button("❌ 取消"):
                         st.rerun()
 
         except Exception as e:
@@ -1276,9 +1272,7 @@ class OrdinaryMilitiaRosterPage:
                 # 提交按钮
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
-                    if st.form_submit_button(
-                        "保存", type="primary", key=f"{self.key_prefix}_edit_save"
-                    ):
+                    if st.form_submit_button("保存", type="primary"):
                         # 清除之前的错误信息
                         name_error_placeholder.empty()
                         id_number_error_placeholder.empty()
@@ -1401,9 +1395,7 @@ class OrdinaryMilitiaRosterPage:
                             st.toast(f"修改失败: {str(e)}", icon="❌")
 
                 with col_submit2:
-                    if st.form_submit_button(
-                        "❌ 取消", key=f"{self.key_prefix}_edit_cancel"
-                    ):
+                    if st.form_submit_button("❌ 取消"):
                         st.rerun()
 
         except Exception as e:
