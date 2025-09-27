@@ -186,7 +186,9 @@ class MilitiaOutingRegisterPage:
             return
 
         if PANDAS_AVAILABLE:
-            # 准备DataFrame数据
+            # 获取总数（不受筛选影响）
+            total_count = len(self.register_service.get_all_registers())
+            # ...existing code to build df_data, DataFrame, data_editor, selection, etc...
             df_data = []
             for idx, register in enumerate(registers):
                 outing_date_str = (
@@ -204,11 +206,10 @@ class MilitiaOutingRegisterPage:
                     if register.actual_return_date
                     else ""
                 )
-
                 df_data.append(
                     {
-                        "选择": False,  # 添加选择列
-                        "序号": idx + 1,  # 使用实际行号
+                        "选择": False,
+                        "序号": idx + 1,
                         "姓名": register.name or "",
                         "部职别": register.position or "",
                         "外出事由": register.outing_reason or "",
@@ -217,20 +218,14 @@ class MilitiaOutingRegisterPage:
                         "拟外出时间": planned_return_str,
                         "联系电话": register.contact_phone or "",
                         "归队时间": actual_return_str,
-                        "ID": register.id,  # 隐藏列，用于操作
+                        "ID": register.id,
                     }
                 )
-
-            # 创建DataFrame
             df = pd.DataFrame(df_data)
-
-            # 为data_editor创建一个唯一的key，当需要重置时会改变
             editor_key = mk(
                 self.key_prefix,
                 f"table_{st.session_state.get('table_reset_counter', 0)}",
             )
-
-            # 使用data_editor显示可编辑表格
             edited_df = st.data_editor(
                 df[
                     [
@@ -245,61 +240,41 @@ class MilitiaOutingRegisterPage:
                         "联系电话",
                         "归队时间",
                     ]
-                ],  # 不显示ID列
+                ],
                 use_container_width=True,
                 hide_index=True,
                 height=400,
                 key=editor_key,
                 column_config={
                     "选择": st.column_config.CheckboxColumn(
-                        "选择",
-                        help="选择此行进行操作",
-                        default=False,
+                        "选择", help="选择此行进行操作", default=False
                     ),
                     "序号": st.column_config.NumberColumn(
-                        "序号",
-                        help="序号",
-                        disabled=True,
+                        "序号", help="序号", disabled=True
                     ),
                     "姓名": st.column_config.TextColumn(
-                        "姓名",
-                        help="民兵姓名",
-                        disabled=True,
+                        "姓名", help="民兵姓名", disabled=True
                     ),
                     "部职别": st.column_config.TextColumn(
-                        "部职别",
-                        help="部职别",
-                        disabled=True,
+                        "部职别", help="部职别", disabled=True
                     ),
                     "外出事由": st.column_config.TextColumn(
-                        "外出事由",
-                        help="外出事由",
-                        disabled=True,
+                        "外出事由", help="外出事由", disabled=True
                     ),
                     "外出地点": st.column_config.TextColumn(
-                        "外出地点",
-                        help="外出地点",
-                        disabled=True,
+                        "外出地点", help="外出地点", disabled=True
                     ),
                     "外出时间": st.column_config.TextColumn(
-                        "外出时间",
-                        help="外出时间",
-                        disabled=True,
+                        "外出时间", help="外出时间", disabled=True
                     ),
                     "拟外出时间": st.column_config.TextColumn(
-                        "拟外出时间",
-                        help="拟外出时间",
-                        disabled=True,
+                        "拟外出时间", help="拟外出时间", disabled=True
                     ),
                     "联系电话": st.column_config.TextColumn(
-                        "联系电话",
-                        help="联系电话",
-                        disabled=True,
+                        "联系电话", help="联系电话", disabled=True
                     ),
                     "归队时间": st.column_config.TextColumn(
-                        "归队时间",
-                        help="归队时间",
-                        disabled=True,
+                        "归队时间", help="归队时间", disabled=True
                     ),
                 },
                 disabled=[
@@ -314,49 +289,25 @@ class MilitiaOutingRegisterPage:
                     "归队时间",
                 ],
             )
-
-            # 获取选中的行
             selected_rows = edited_df[edited_df["选择"] == True]
             selected_register_ids = []
-
             if not selected_rows.empty:
-                # 直接根据选中行的索引找到对应的register ID
                 for idx in selected_rows.index:
                     if idx < len(registers):
                         register_id = registers[idx].id
                         selected_register_ids.append(register_id)
-
-            # 更新session state
             st.session_state.selected_militia_outing_registers = selected_register_ids
-
-            # 在表格下方添加分隔线
             if registers:
                 st.markdown("---")
-
-            # 显示选择状态
-            if st.session_state.selected_militia_outing_registers:
-                selected_count = len(st.session_state.selected_militia_outing_registers)
-                selected_names = []
-                for register_id in st.session_state.selected_militia_outing_registers:
-                    register = next((r for r in registers if r.id == register_id), None)
-                    if register:
-                        selected_names.append(register.name)
-                st.toast(
-                    f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names)}"
-                )
-
-            # 统一的操作按钮行
+            selected_count = len(st.session_state.selected_militia_outing_registers)
             col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
-
             with col1:
                 if st.button(
                     "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
                 ):
                     self._show_add_register_dialog()
-
             with col2:
-                # 查看按钮
-                can_view = len(st.session_state.selected_militia_outing_registers) == 1
+                can_view = selected_count == 1
                 if can_view:
                     view_register_id = (
                         st.session_state.selected_militia_outing_registers[0]
@@ -368,17 +319,14 @@ class MilitiaOutingRegisterPage:
                     ):
                         self._show_view_dialog(view_register_id)
                 else:
-                    help_text = "请选择一条记录进行查看"
                     st.button(
                         "👁️ 查看",
                         disabled=True,
                         key=mk(self.key_prefix, "view_btn_table_disabled"),
-                        help=help_text,
+                        help="请选择一条记录进行查看",
                     )
-
             with col3:
-                # 编辑按钮
-                can_edit = len(st.session_state.selected_militia_outing_registers) == 1
+                can_edit = selected_count == 1
                 if can_edit:
                     edit_register_id = (
                         st.session_state.selected_militia_outing_registers[0]
@@ -390,16 +338,14 @@ class MilitiaOutingRegisterPage:
                     ):
                         self._show_edit_dialog(edit_register_id)
                 else:
-                    help_text = "请选择一条记录进行编辑"
                     st.button(
                         "✏️ 编辑",
                         disabled=True,
                         key=mk(self.key_prefix, "edit_btn_table_disabled"),
-                        help=help_text,
+                        help="请选择一条记录进行编辑",
                     )
-
             with col4:
-                has_selection = bool(st.session_state.selected_militia_outing_registers)
+                has_selection = selected_count > 0
                 if st.button(
                     "🗑️ 删除",
                     disabled=not has_selection,
@@ -407,19 +353,23 @@ class MilitiaOutingRegisterPage:
                 ):
                     if has_selection:
                         self._show_delete_dialog()
-
             with col5:
                 if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_table")):
                     st.session_state.reset_filters = True
                     st.session_state.selected_militia_outing_registers = []
-                    # 重置表格计数器，强制重新渲染data_editor
                     st.session_state.table_reset_counter = (
                         st.session_state.get("table_reset_counter", 0) + 1
                     )
                     st.rerun()
-
             with col6:
-                st.metric("总数量", len(registers))
+                col6_1, col6_2 = st.columns([1, 1])
+                with col6_1:
+                    if total_count != len(registers):
+                        st.metric("筛选", len(registers), delta=f"共{total_count}")
+                    else:
+                        st.metric("总共", len(registers))
+                with col6_2:
+                    st.metric("已选中", selected_count)
         else:
             self._render_simple_table(registers)
 
