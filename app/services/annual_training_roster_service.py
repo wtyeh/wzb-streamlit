@@ -18,8 +18,9 @@ class AnnualTrainingRosterService:
 
     def __init__(self):
         self.repository = annual_training_roster_repository
-        # 确保照片目录存在
-        self.photo_dir = "annual_training_photos"
+        # 项目根目录
+        self.project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+        self.photo_dir = os.path.join(self.project_root, "annual_training_photos")
         os.makedirs(self.photo_dir, exist_ok=True)
 
     def get_all_rosters(self) -> List[AnnualTrainingRoster]:
@@ -85,15 +86,15 @@ class AnnualTrainingRosterService:
         return self.repository.update_roster(roster_id, processed_data)
 
     def delete_roster(self, roster_id: int) -> bool:
-        """删除年度参训民兵花名册"""
-        # 删除相关照片文件
+        """删除年度参训民兵花名册，删除照片文件（用绝对路径），photo 字段只用相对路径"""
         roster = self.get_roster_by_id(roster_id)
-        if roster and roster.photo and os.path.exists(roster.photo):
+        if roster and getattr(roster, "photo", None):
+            abs_photo_path = os.path.join(self.project_root, roster.photo)
             try:
-                os.remove(roster.photo)
+                if os.path.exists(abs_photo_path):
+                    os.remove(abs_photo_path)
             except Exception as e:
                 print(f"删除照片文件失败: {e}")
-
         return self.repository.delete_roster(roster_id)
 
     def get_rosters_by_filters(
@@ -111,31 +112,30 @@ class AnnualTrainingRosterService:
         return self.repository.get_available_units()
 
     def delete_multiple_rosters(self, roster_ids: List[int]) -> int:
-        """批量删除年度参训民兵花名册"""
-        # 删除相关照片文件
+        """批量删除年度参训民兵花名册，同时删除对应照片文件（用绝对路径）"""
         for roster_id in roster_ids:
             roster = self.get_roster_by_id(roster_id)
-            if roster and roster.photo and os.path.exists(roster.photo):
+            if roster and getattr(roster, "photo", None):
+                abs_photo_path = os.path.join(self.project_root, roster.photo)
                 try:
-                    os.remove(roster.photo)
+                    if os.path.exists(abs_photo_path):
+                        os.remove(abs_photo_path)
                 except Exception as e:
                     print(f"删除照片文件失败: {e}")
-
         return self.repository.batch_delete_rosters(roster_ids)
 
     def save_uploaded_photo(self, uploaded_file, roster_id: int) -> Optional[str]:
-        """保存上传的照片"""
+        """保存上传的照片文件，返回 annual_training_photos/xxx.jpg 形式的相对路径，文件操作用绝对路径"""
         try:
-            # 生成文件名
             file_extension = uploaded_file.name.split(".")[-1].lower()
             filename = f"annual_training_roster_{roster_id}.{file_extension}"
-            filepath = os.path.join(self.photo_dir, filename)
-
-            # 保存文件
-            with open(filepath, "wb") as f:
+            abs_file_path = os.path.join(self.photo_dir, filename)
+            with open(abs_file_path, "wb") as f:
                 f.write(uploaded_file.read())
-
-            return filepath
+            rel_path = os.path.relpath(abs_file_path, self.project_root).replace(
+                "\\", "/"
+            )
+            return rel_path
         except Exception as e:
             print(f"保存照片失败: {e}")
             return None
