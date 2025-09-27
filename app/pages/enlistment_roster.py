@@ -227,9 +227,6 @@ class EnlistmentRosterPage:
         total_count = len(rosters)
         filtered_count = len(filtered_rosters)
 
-        if filtered_count < total_count:
-            st.info(f"📊 筛选结果：显示 {filtered_count} 条记录（共 {total_count} 条）")
-
         return filtered_rosters
 
     def _render_empty_state(self):
@@ -334,7 +331,12 @@ class EnlistmentRosterPage:
         with col6:
             col6_1, col6_2 = st.columns([1, 1])
             with col6_1:
-                st.metric("总数量", len(rosters))
+                filtered_count = len(rosters)
+                # total_count 由 _render_rosters_table 传入
+                if total_count is not None and total_count != filtered_count:
+                    st.metric("筛选", filtered_count, delta=f"共{total_count}")
+                else:
+                    st.metric("总共", filtered_count)
             with col6_2:
                 st.metric("已选中", selected_count)
 
