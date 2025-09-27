@@ -120,12 +120,16 @@ class AnnualTrainingRosterPage:
                 )
 
             with col2:
-                # 年度筛选
+                # 年度筛选，确保“全部”为第一个选项，并默认选中
                 available_years = self.roster_service.get_available_years()
+                if available_years:
+                    # 移除所有“全部”，再插入到首位，防止重复
+                    available_years = [y for y in available_years if y != "全部"]
+                    available_years.insert(0, "全部")
                 selected_year = st.selectbox(
                     "训练年度",
                     options=available_years,
-                    index=0 if available_years else None,
+                    index=0,
                     key="annual_training_roster_year_filter",
                 )
 
@@ -138,25 +142,25 @@ class AnnualTrainingRosterPage:
             st.info('暂无数据，点击"新增"开始录入信息')
             return
 
+        # 获取总数（不受筛选影响）
+        total_count = len(self.roster_service.get_all_rosters())
+
         if PANDAS_AVAILABLE:
-            # 准备DataFrame数据
+            # ...existing code...
             df_data = []
             for idx, roster in enumerate(rosters):
                 birth_str = (
                     roster.birth_date.strftime("%Y-%m-%d") if roster.birth_date else ""
                 )
-
-                # 训练时间字符串
                 training_time_str = ""
                 if roster.training_start_date and roster.training_end_date:
                     training_time_str = f"{roster.training_start_date.strftime('%Y-%m-%d')} ~ {roster.training_end_date.strftime('%Y-%m-%d')}"
                 elif roster.training_start_date:
                     training_time_str = roster.training_start_date.strftime("%Y-%m-%d")
-
                 df_data.append(
                     {
-                        "选择": False,  # 添加选择列
-                        "序号": idx + 1,  # 使用实际行号
+                        "选择": False,
+                        "序号": idx + 1,
                         "姓名": roster.name or "",
                         "部职别": roster.position or "",
                         "身份证号": roster.id_number or "",
@@ -168,20 +172,14 @@ class AnnualTrainingRosterPage:
                         "组训地点": roster.training_location or "",
                         "工作单位": roster.work_unit or "",
                         "联系电话": roster.contact_phone or "",
-                        "ID": roster.id,  # 隐藏列，用于操作
+                        "ID": roster.id,
                     }
                 )
-
-            # 创建DataFrame
             df = pd.DataFrame(df_data)
-
-            # 为data_editor创建一个唯一的key，当需要重置时会改变
             editor_key = mk(
                 self.key_prefix,
                 f"table_{st.session_state.get('table_reset_counter', 0)}",
             )
-
-            # 使用data_editor显示可编辑表格
             edited_df = st.data_editor(
                 df[
                     [
@@ -199,7 +197,7 @@ class AnnualTrainingRosterPage:
                         "工作单位",
                         "联系电话",
                     ]
-                ],  # 不显示ID列
+                ],
                 use_container_width=True,
                 hide_index=True,
                 height=400,
@@ -286,49 +284,26 @@ class AnnualTrainingRosterPage:
                     "联系电话",
                 ],
             )
-
-            # 获取选中的行
             selected_rows = edited_df[edited_df["选择"] == True]
             selected_roster_ids = []
-
             if not selected_rows.empty:
-                # 直接根据选中行的索引找到对应的roster ID
                 for idx in selected_rows.index:
                     if idx < len(rosters):
                         roster_id = rosters[idx].id
                         selected_roster_ids.append(roster_id)
-
-            # 更新session state
             st.session_state.selected_annual_training_rosters = selected_roster_ids
-
-            # 在表格下方添加分隔线
             if rosters:
                 st.markdown("---")
-
-            # 显示选择状态
-            if st.session_state.selected_annual_training_rosters:
-                selected_count = len(st.session_state.selected_annual_training_rosters)
-                selected_names = []
-                for roster_id in st.session_state.selected_annual_training_rosters:
-                    roster = next((r for r in rosters if r.id == roster_id), None)
-                    if roster:
-                        selected_names.append(roster.name)
-                st.toast(
-                    f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names)}"
-                )
-
-            # 统一的操作按钮行
+            selected_count = len(st.session_state.selected_annual_training_rosters)
+            # 操作按钮区
             col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
-
             with col1:
                 if st.button(
                     "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
                 ):
                     self._show_add_roster_dialog()
-
             with col2:
-                # 查看按钮
-                can_view = len(st.session_state.selected_annual_training_rosters) == 1
+                can_view = selected_count == 1
                 if can_view:
                     view_roster_id = st.session_state.selected_annual_training_rosters[
                         0
@@ -340,17 +315,14 @@ class AnnualTrainingRosterPage:
                     ):
                         self._show_view_dialog(view_roster_id)
                 else:
-                    help_text = "请选择一条记录进行查看"
                     st.button(
                         "👁️ 查看",
                         disabled=True,
                         key=f"{self.key_prefix}_view_btn_table_disabled",
-                        help=help_text,
+                        help="请选择一条记录进行查看",
                     )
-
             with col3:
-                # 编辑按钮
-                can_edit = len(st.session_state.selected_annual_training_rosters) == 1
+                can_edit = selected_count == 1
                 if can_edit:
                     edit_roster_id = st.session_state.selected_annual_training_rosters[
                         0
@@ -362,16 +334,14 @@ class AnnualTrainingRosterPage:
                     ):
                         self._show_edit_dialog(edit_roster_id)
                 else:
-                    help_text = "请选择一条记录进行编辑"
                     st.button(
                         "✏️ 编辑",
                         disabled=True,
                         key=f"{self.key_prefix}_edit_btn_table_disabled",
-                        help=help_text,
+                        help="请选择一条记录进行编辑",
                     )
-
             with col4:
-                has_selection = bool(st.session_state.selected_annual_training_rosters)
+                has_selection = selected_count > 0
                 if st.button(
                     "🗑️ 删除",
                     disabled=not has_selection,
@@ -379,19 +349,23 @@ class AnnualTrainingRosterPage:
                 ):
                     if has_selection:
                         self._show_delete_dialog()
-
             with col5:
                 if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_table"):
                     st.session_state.reset_filters = True
                     st.session_state.selected_annual_training_rosters = []
-                    # 重置表格计数器，强制重新渲染data_editor
                     st.session_state.table_reset_counter = (
                         st.session_state.get("table_reset_counter", 0) + 1
                     )
                     st.rerun()
-
             with col6:
-                st.metric("总数量", len(rosters))
+                col6_1, col6_2 = st.columns([1, 1])
+                with col6_1:
+                    if total_count != len(rosters):
+                        st.metric("筛选", len(rosters), delta=f"共{total_count}")
+                    else:
+                        st.metric("总共", len(rosters))
+                with col6_2:
+                    st.metric("已选中", selected_count)
         else:
             self._render_simple_table(rosters)
 

@@ -209,9 +209,6 @@ class OrdinaryMilitiaRosterPage:
         total_count = len(rosters)
         filtered_count = len(filtered_rosters)
 
-        if filtered_count < total_count:
-            st.info(f"📊 筛选结果：显示 {filtered_count} 条记录（共 {total_count} 条）")
-
         return filtered_rosters
 
     def _render_empty_state(self):
@@ -263,50 +260,75 @@ class OrdinaryMilitiaRosterPage:
 
         st.markdown("---")
 
-        # 构建操作按钮区域 - 6列统一风格
+        # 统一的操作按钮行，严格参考 officer_management.py
+        selected_count = len(st.session_state.selected_ordinary_militia_rosters)
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
+
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
+                "➕ 新增",
+                type="primary",
+                key=mk(self.key_prefix, "add_btn_table"),
+                width="stretch",
             ):
                 self._show_add_roster_dialog()
 
-        # 检查是否有选中项
-        selected_count = len(st.session_state.selected_ordinary_militia_rosters)
-
         with col2:
-            if st.button(
-                "👁️ 查看",
-                disabled=selected_count != 1,
-                key=mk(self.key_prefix, "view_btn"),
-            ):
-                if selected_count == 1:
-                    self._show_view_roster_dialog(
-                        st.session_state.selected_ordinary_militia_rosters[0]
-                    )
+            can_view = selected_count == 1
+            if can_view:
+                view_id = st.session_state.selected_ordinary_militia_rosters[0]
+                if st.button(
+                    "👁️ 查看",
+                    key=mk(self.key_prefix, "view_btn_table"),
+                    help="查看选中的普通民兵详情",
+                    width="stretch",
+                ):
+                    self._show_view_roster_dialog(view_id)
+            else:
+                st.button(
+                    "👁️ 查看",
+                    disabled=True,
+                    key=mk(self.key_prefix, "view_btn_table_disabled"),
+                    help="请选择一个普通民兵进行查看",
+                    width="stretch",
+                )
 
         with col3:
-            if st.button(
-                "✏️ 编辑",
-                disabled=selected_count != 1,
-                key=mk(self.key_prefix, "edit_btn"),
-            ):
-                if selected_count == 1:
-                    self._show_edit_roster_dialog(
-                        st.session_state.selected_ordinary_militia_rosters[0]
-                    )
+            can_edit = selected_count == 1
+            if can_edit:
+                edit_id = st.session_state.selected_ordinary_militia_rosters[0]
+                if st.button(
+                    "✏️ 编辑",
+                    key=mk(self.key_prefix, "edit_btn_table"),
+                    help="编辑选中的普通民兵信息",
+                    width="stretch",
+                ):
+                    self._show_edit_roster_dialog(edit_id)
+            else:
+                st.button(
+                    "✏️ 编辑",
+                    disabled=True,
+                    key=mk(self.key_prefix, "edit_btn_table_disabled"),
+                    help="请选择一个普通民兵进行编辑",
+                    width="stretch",
+                )
 
         with col4:
+            has_selection = selected_count > 0
             if st.button(
                 "🗑️ 删除",
-                disabled=selected_count == 0,
-                key=mk(self.key_prefix, "delete_btn"),
+                disabled=not has_selection,
+                key=mk(self.key_prefix, "delete_btn_table"),
+                width="stretch",
             ):
-                if selected_count > 0:
+                if has_selection:
                     self._show_delete_confirmation()
 
         with col5:
-            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table")):
+            if st.button(
+                "🔄 重置", key=mk(self.key_prefix, "refresh_btn_table"), width="stretch"
+            ):
+                st.session_state.reset_filters = True
                 st.session_state.selected_ordinary_militia_rosters = []
                 st.session_state.table_reset_counter = (
                     st.session_state.get("table_reset_counter", 0) + 1
@@ -316,7 +338,11 @@ class OrdinaryMilitiaRosterPage:
         with col6:
             col6_1, col6_2 = st.columns([1, 1])
             with col6_1:
-                st.metric("总数量", len(rosters))
+                # 筛选数量和总数 delta
+                if total_count is not None and total_count != len(rosters):
+                    st.metric("筛选", len(rosters), delta=f"共{total_count}")
+                else:
+                    st.metric("总共", len(rosters))
             with col6_2:
                 st.metric("已选中", selected_count)
 
