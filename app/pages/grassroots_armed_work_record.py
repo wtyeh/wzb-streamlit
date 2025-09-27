@@ -193,6 +193,7 @@ class GrassrootsArmedWorkRecordPage:
 
     def _render_filters(self) -> dict:
         """渲染筛选器并返回筛选条件"""
+
         with st.expander("🔍 筛选条件", expanded=False):
             col1, col2, col3, col4, col5 = st.columns(5)
 
@@ -206,7 +207,7 @@ class GrassrootsArmedWorkRecordPage:
                     "年份",
                     options=year_options,
                     index=0,
-                    key=f"{self.key_prefix}_filter_year",
+                    key="filter_year_grassroots",
                 )
 
             with col2:
@@ -216,7 +217,7 @@ class GrassrootsArmedWorkRecordPage:
                     "月份",
                     options=month_options,
                     index=0,
-                    key=f"{self.key_prefix}_filter_month",
+                    key="filter_month_grassroots",
                 )
 
             with col3:
@@ -226,7 +227,7 @@ class GrassrootsArmedWorkRecordPage:
                     "第几周",
                     options=week_options,
                     index=0,
-                    key=f"{self.key_prefix}_filter_week",
+                    key="filter_week_grassroots",
                 )
 
             with col4:
@@ -234,21 +235,23 @@ class GrassrootsArmedWorkRecordPage:
                 st.text_input(
                     "填报人",
                     placeholder="输入填报人姓名筛选",
-                    key=mk(self.key_prefix, "filter_reporter"),
+                    key="filter_reporter_grassroots",
                 )
 
             with col5:
                 # 重置按钮
                 if st.button("🔄 重置筛选", key=mk(self.key_prefix, "reset_filters")):
-                    # 清除所有筛选条件
-                    for key in [
-                        mk(self.key_prefix, "filter_year"),
-                        mk(self.key_prefix, "filter_month"),
-                        mk(self.key_prefix, "filter_week"),
-                        f"{self.key_prefix}_filter_reporter",
-                    ]:
+                    # 删除所有筛选控件的 session state，避免在控件已实例化后赋值导致报错
+                    filter_keys = [
+                        "filter_year_grassroots",
+                        "filter_month_grassroots",
+                        "filter_week_grassroots",
+                        "filter_reporter_grassroots",
+                    ]
+                    for key in filter_keys:
                         if key in st.session_state:
                             del st.session_state[key]
+                    st.session_state.selected_grassroots_armed_work_records = []
                     st.rerun()
 
         return self._get_current_filters()
