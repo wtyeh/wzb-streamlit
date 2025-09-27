@@ -73,7 +73,15 @@ class ArmedForcesRecordService:
         return self.repository.update(record_id, record_data)
 
     def delete_record(self, record_id: int) -> bool:
-        """删除武装要事记录"""
+        """删除武装要事记录，同时删除所有相关附件文件夹（record_xxx）"""
+        # 删除附件目录
+        project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+        record_dir = os.path.join(project_root, "uploads", "armed_forces_record", f"record_{record_id}")
+        if os.path.exists(record_dir):
+            try:
+                shutil.rmtree(record_dir)
+            except Exception:
+                pass
         return self.repository.delete(record_id)
 
     def search_records(
@@ -186,43 +194,44 @@ class ArmedForcesRecordService:
         return sorted(list(equipment_set))
 
     def save_attachment_file(self, record_id: int, uploaded_file, filename: str) -> str:
-        """保存附件文件到磁盘并返回文件路径"""
-        # 创建记录专用目录
-        record_dir = self.upload_dir / f"record_{record_id}"
-        record_dir.mkdir(parents=True, exist_ok=True)
-
-        # 生成唯一文件名（避免重名）
+        """保存附件文件到磁盘并返回 uploads/armed_forces_record/record_xxx/xxx.ext 形式的相对路径，文件操作用绝对路径"""
+        project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+        record_dir = os.path.join(
+            project_root, "uploads", "armed_forces_record", f"record_{record_id}"
+        )
+        os.makedirs(record_dir, exist_ok=True)
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         file_extension = Path(filename).suffix
         base_name = Path(filename).stem
         unique_filename = f"{base_name}_{timestamp}{file_extension}"
-
-        file_path = record_dir / unique_filename
-
-        # 保存文件
-        with open(file_path, "wb") as f:
+        abs_file_path = os.path.join(record_dir, unique_filename)
+        with open(abs_file_path, "wb") as f:
             f.write(uploaded_file.getvalue())
-
-        return str(file_path)
+        rel_path = os.path.relpath(abs_file_path, project_root).replace("\\", "/")
+        return rel_path
 
     def get_attachment_file_path(self, record_id: int, filename: str) -> Optional[str]:
-        """获取附件文件的完整路径"""
-        record_dir = self.upload_dir / f"record_{record_id}"
-        if not record_dir.exists():
+        """获取附件文件的相对路径（uploads/armed_forces_record/record_xxx/xxx.ext）"""
+        project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+        record_dir = os.path.join(
+            "uploads", "armed_forces_record", f"record_{record_id}"
+        )
+        abs_record_dir = os.path.join(project_root, record_dir)
+        if not os.path.exists(abs_record_dir):
             return None
-
-        # 查找文件（支持带时间戳的文件名）
-        for file_path in record_dir.glob(f"*{filename}*"):
-            if file_path.is_file():
-                return str(file_path)
-
+        for file in os.listdir(abs_record_dir):
+            if filename in file:
+                rel_path = os.path.join(record_dir, file).replace("\\", "/")
+                return rel_path
         return None
 
     def delete_attachment_file(self, file_path: str) -> bool:
-        """删除附件文件"""
+        """删除附件文件，file_path 必须为 uploads/armed_forces_record/record_xxx/xxx.ext 形式的相对路径"""
+        project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+        abs_file_path = os.path.join(project_root, file_path)
         try:
-            if os.path.exists(file_path):
-                os.remove(file_path)
+            if os.path.exists(abs_file_path):
+                os.remove(abs_file_path)
                 return True
             return False
         except Exception:

@@ -141,7 +141,9 @@ class VeteranRosterService:
             upload_dir = os.path.join(project_root, "uploads", "veteran_roster")
             os.makedirs(upload_dir, exist_ok=True)
             file_extension = uploaded_file.name.split(".")[-1].lower()
-            filename = f"{name}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.{file_extension}"
+            filename = (
+                f"{name}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.{file_extension}"
+            )
             abs_file_path = os.path.join(upload_dir, filename)
             with open(abs_file_path, "wb") as f:
                 f.write(uploaded_file.getbuffer())
