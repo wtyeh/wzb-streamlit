@@ -136,13 +136,16 @@ class MilitiaImportantMatterPage:
                 st.write("")  # 占位
 
     def _render_matters_table(self, matters: List[MilitiaImportantMatter]):
-        """渲染民兵要事登记本数据表格"""
+        """渲染民兵要事登记本数据表格（严格参考 officer_management.py，表格下方显示筛选/总共/已选中）"""
         if not matters:
             st.info('暂无数据，点击"新增"开始录入信息')
             return
 
+        # 获取数据库总数（不受筛选影响）
+        total_count = self.matter_service.get_matters_count()
+
         if PANDAS_AVAILABLE:
-            # 准备DataFrame数据
+            # ...existing code...
             df_data = []
             for idx, matter in enumerate(matters):
                 record_date_str = (
@@ -150,11 +153,10 @@ class MilitiaImportantMatterPage:
                     if matter.record_date
                     else ""
                 )
-
                 df_data.append(
                     {
-                        "选择": False,  # 添加选择列
-                        "序号": idx + 1,  # 使用实际行号
+                        "选择": False,
+                        "序号": idx + 1,
                         "年月日": record_date_str,
                         "单位": matter.unit or "",
                         "事件": matter.event or "",
@@ -162,20 +164,14 @@ class MilitiaImportantMatterPage:
                         "应参加（参训）人数": matter.planned_total or 0,
                         "实际参加（参训）人数": matter.actual_total or 0,
                         "到位率（参训率）": matter.attendance_rate or "",
-                        "ID": matter.id,  # 隐藏列，用于操作
+                        "ID": matter.id,
                     }
                 )
-
-            # 创建DataFrame
             df = pd.DataFrame(df_data)
-
-            # 为data_editor创建一个唯一的key，当需要重置时会改变
             editor_key = mk(
                 self.key_prefix,
                 f"table_{st.session_state.get('table_reset_counter', 0)}",
             )
-
-            # 使用data_editor显示可编辑表格
             edited_df = st.data_editor(
                 df[
                     [
@@ -189,56 +185,38 @@ class MilitiaImportantMatterPage:
                         "实际参加（参训）人数",
                         "到位率（参训率）",
                     ]
-                ],  # 不显示ID列
+                ],
                 use_container_width=True,
                 hide_index=True,
                 height=400,
                 key=editor_key,
                 column_config={
                     "选择": st.column_config.CheckboxColumn(
-                        "选择",
-                        help="选择此行进行操作",
-                        default=False,
+                        "选择", help="选择此行进行操作", default=False
                     ),
                     "序号": st.column_config.NumberColumn(
-                        "序号",
-                        help="序号",
-                        disabled=True,
+                        "序号", help="序号", disabled=True
                     ),
                     "年月日": st.column_config.TextColumn(
-                        "年月日",
-                        help="记录日期",
-                        disabled=True,
+                        "年月日", help="记录日期", disabled=True
                     ),
                     "单位": st.column_config.TextColumn(
-                        "单位",
-                        help="单位名称",
-                        disabled=True,
+                        "单位", help="单位名称", disabled=True
                     ),
                     "事件": st.column_config.TextColumn(
-                        "事件",
-                        help="事件内容",
-                        disabled=True,
+                        "事件", help="事件内容", disabled=True
                     ),
                     "值班员（干部）": st.column_config.TextColumn(
-                        "值班员（干部）",
-                        help="值班员或干部",
-                        disabled=True,
+                        "值班员（干部）", help="值班员或干部", disabled=True
                     ),
                     "应参加（参训）人数": st.column_config.NumberColumn(
-                        "应参加（参训）人数",
-                        help="应参加人数",
-                        disabled=True,
+                        "应参加（参训）人数", help="应参加人数", disabled=True
                     ),
                     "实际参加（参训）人数": st.column_config.NumberColumn(
-                        "实际参加（参训）人数",
-                        help="实际参加人数",
-                        disabled=True,
+                        "实际参加（参训）人数", help="实际参加人数", disabled=True
                     ),
                     "到位率（参训率）": st.column_config.TextColumn(
-                        "到位率（参训率）",
-                        help="到位率或参训率",
-                        disabled=True,
+                        "到位率（参训率）", help="到位率或参训率", disabled=True
                     ),
                 },
                 disabled=[
@@ -252,61 +230,24 @@ class MilitiaImportantMatterPage:
                     "到位率（参训率）",
                 ],
             )
-
-            # 获取选中的行
             selected_rows = edited_df[edited_df["选择"] == True]
             selected_matter_ids = []
-
             if not selected_rows.empty:
-                # 直接根据选中行的索引找到对应的matter ID
                 for idx in selected_rows.index:
                     if idx < len(matters):
                         matter_id = matters[idx].id
                         selected_matter_ids.append(matter_id)
-
-            # 更新session state
             st.session_state.selected_militia_important_matters = selected_matter_ids
-
-            # 在表格下方添加分隔线
             if matters:
                 st.markdown("---")
-
-            # 显示选择状态
-            if (
-                st.session_state.selected_militia_important_matters
-                and not st.session_state.get("just_reset", False)
-            ):
-                selected_count = len(
-                    st.session_state.selected_militia_important_matters
-                )
-                selected_events = []
-                for matter_id in st.session_state.selected_militia_important_matters:
-                    matter = next((m for m in matters if m.id == matter_id), None)
-                    if matter:
-                        selected_events.append(
-                            matter.event[:20] + "..."
-                            if len(matter.event) > 20
-                            else matter.event
-                        )
-                st.toast(
-                    f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_events)}"
-                )
-
-            # 清除just_reset标志
-            if st.session_state.get("just_reset", False):
-                st.session_state.just_reset = False
-
             # 统一的操作按钮行
             col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
-
             with col1:
                 if st.button(
                     "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
                 ):
                     self._show_add_matter_dialog()
-
             with col2:
-                # 查看按钮
                 can_view = len(st.session_state.selected_militia_important_matters) == 1
                 if can_view:
                     view_matter_id = (
@@ -326,9 +267,7 @@ class MilitiaImportantMatterPage:
                         key=mk(self.key_prefix, "view_btn_table_disabled"),
                         help=help_text,
                     )
-
             with col3:
-                # 编辑按钮
                 can_edit = len(st.session_state.selected_militia_important_matters) == 1
                 if can_edit:
                     edit_matter_id = (
@@ -348,7 +287,6 @@ class MilitiaImportantMatterPage:
                         key=mk(self.key_prefix, "edit_btn_table_disabled"),
                         help=help_text,
                     )
-
             with col4:
                 has_selection = bool(
                     st.session_state.selected_militia_important_matters
@@ -360,20 +298,27 @@ class MilitiaImportantMatterPage:
                 ):
                     if has_selection:
                         self._show_delete_dialog()
-
             with col5:
                 if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_table")):
                     st.session_state.reset_filters = True
                     st.session_state.selected_militia_important_matters = []
                     st.session_state.just_reset = True
-                    # 重置表格计数器，强制重新渲染data_editor
                     st.session_state.table_reset_counter = (
                         st.session_state.get("table_reset_counter", 0) + 1
                     )
                     st.rerun()
-
             with col6:
-                st.metric("总数量", len(matters))
+                col6_1, col6_2 = st.columns([1, 1])
+                with col6_1:
+                    if total_count and total_count != len(matters):
+                        st.metric("筛选", len(matters), delta=f"共{total_count}")
+                    else:
+                        st.metric("总共", len(matters))
+                with col6_2:
+                    st.metric(
+                        "已选中",
+                        len(st.session_state.selected_militia_important_matters),
+                    )
         else:
             self._render_simple_table(matters)
 
