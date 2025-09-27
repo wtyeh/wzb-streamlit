@@ -45,10 +45,12 @@ class MilitiaOfficerRosterPage:
             year = st.session_state.get("militia_officer_roster_year_filter")
             unit = st.session_state.get("militia_officer_roster_unit_filter")
             political_status = st.session_state.get("militia_officer_roster_political_status_filter")
-            # 年度和政治面貌为“全部”时，传 None 以获取所有
+            education_level = st.session_state.get("militia_officer_roster_education_level_filter")
+            # 年度、政治面貌、文化程度为“全部”时，传 None 以获取所有
             query_year = None if (year is None or year == "全部") else year
             query_political_status = None if (political_status is None or political_status == "全部") else political_status
-            rosters = self.roster_service.get_rosters_by_filters(query_year, unit, query_political_status)
+            query_education_level = None if (education_level is None or education_level == "全部") else education_level
+            rosters = self.roster_service.get_rosters_by_filters(query_year, unit, query_political_status, query_education_level)
 
             # 数据表格
             if rosters:
@@ -113,7 +115,7 @@ class MilitiaOfficerRosterPage:
         """渲染筛选器"""
         reset_filters = st.session_state.get("reset_filters", False)
         with st.expander("筛选条件", expanded=False):
-            col1, col2, col3 = st.columns([2, 2, 2])
+            col1, col2, col3, col4 = st.columns([2, 2, 2, 2])
 
             with col1:
                 # 单位筛选
@@ -163,11 +165,29 @@ class MilitiaOfficerRosterPage:
                     accept_new_options=True,
                 )
 
+            with col4:
+                # 文化程度筛选
+                all_levels = self.roster_service.get_available_education_levels()
+                if reset_filters:
+                    level_index = 0
+                else:
+                    current_level = st.session_state.get("militia_officer_roster_education_level_filter", "全部")
+                    level_index = all_levels.index(current_level) if current_level in all_levels else 0
+                st.selectbox(
+                    "文化程度",
+                    options=all_levels,
+                    index=level_index,
+                    key="militia_officer_roster_education_level_filter",
+                    placeholder="全部",
+                    accept_new_options=True,
+                )
+
             if st.button("🗑️ 清空筛选", key=mk(self.key_prefix, "clear_filters")):
                 filter_keys = [
                     "militia_officer_roster_unit_filter",
                     "militia_officer_roster_year_filter",
                     "militia_officer_roster_political_status_filter",
+                    "militia_officer_roster_education_level_filter",
                 ]
                 for k in filter_keys:
                     if k in st.session_state:
@@ -547,33 +567,17 @@ class MilitiaOfficerRosterPage:
                     accept_new_options=True,
                 )
 
-                education_options = [
-                    "",
-                    "小学",
-                    "初中",
-                    "高中",
-                    "中专",
-                    "大专",
-                    "本科",
-                    "硕士",
-                    "博士",
-                ]
-                education_index = 0
-                if (
-                    st.session_state.add_militia_officer_roster_form_data.get(
-                        "education_level"
-                    )
-                    in education_options
-                ):
-                    education_index = education_options.index(
-                        st.session_state.add_militia_officer_roster_form_data.get(
-                            "education_level"
-                        )
-                    )
+                # 文化程度（动态获取，支持新选项）
+                all_levels = self.roster_service.get_available_education_levels()[1:]  # 不含“全部”
+                current_level = st.session_state.add_militia_officer_roster_form_data.get("education_level", "")
+                level_index = all_levels.index(current_level) if current_level in all_levels else None
                 education_level = st.selectbox(
                     "文化程度",
-                    education_options,
-                    index=education_index,
+                    all_levels,
+                    index=level_index,
+                    key="add_militia_officer_roster_education_level",
+                    placeholder="请选择或输入...",
+                    accept_new_options=True,
                 )
                 # 民族选择
                 ethnicity_options = [
@@ -996,29 +1000,17 @@ class MilitiaOfficerRosterPage:
                         accept_new_options=True,
                     )
 
-                    education_options = [
-                        "",
-                        "小学",
-                        "初中",
-                        "高中",
-                        "中专",
-                        "大专",
-                        "本科",
-                        "硕士",
-                        "博士",
-                    ]
-                    education_index = 0
-                    if (
-                        st.session_state[edit_form_key].get("education_level")
-                        in education_options
-                    ):
-                        education_index = education_options.index(
-                            st.session_state[edit_form_key].get("education_level")
-                        )
+                    # 文化程度（动态获取，支持新选项）
+                    all_levels = self.roster_service.get_available_education_levels()[1:]  # 不含“全部”
+                    current_level = st.session_state[edit_form_key].get("education_level", "")
+                    level_index = all_levels.index(current_level) if current_level in all_levels else None
                     education_level = st.selectbox(
                         "文化程度",
-                        education_options,
-                        index=education_index,
+                        all_levels,
+                        index=level_index,
+                        key=f"edit_militia_officer_roster_education_level_{roster_id}",
+                        placeholder="请选择或输入...",
+                        accept_new_options=True,
                     )
                     # 民族选择
                     ethnicity_options = [

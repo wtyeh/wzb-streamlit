@@ -66,7 +66,7 @@ class MilitiaOfficerRosterRepository:
         return False
 
     def get_by_filters(
-        self, year: Optional[int] = None, unit: Optional[str] = None, political_status: Optional[str] = None
+        self, year: Optional[int] = None, unit: Optional[str] = None, political_status: Optional[str] = None, education_level: Optional[str] = None
     ) -> List[MilitiaOfficerRoster]:
         """根据筛选条件获取花名册记录"""
         query = self.db.query(MilitiaOfficerRoster)
@@ -79,6 +79,9 @@ class MilitiaOfficerRosterRepository:
 
         if political_status:
             query = query.filter(MilitiaOfficerRoster.political_status == political_status)
+
+        if education_level:
+            query = query.filter(MilitiaOfficerRoster.education_level == education_level)
 
         return query.order_by(asc(MilitiaOfficerRoster.serial_number)).all()
 
