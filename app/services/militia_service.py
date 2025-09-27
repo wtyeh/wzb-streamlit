@@ -50,15 +50,23 @@ class MilitiaService:
         return self.repository.get_all_positions()
 
     def create_militia(self, militia_data: Dict[str, Any]) -> Militia:
-        """创建基干民兵"""
-        # 验证必填字段
+        """创建基干民兵，photo 字段始终为相对路径"""
         if not militia_data.get("name") or not militia_data["name"].strip():
             raise ValueError("姓名是必填字段")
 
-        # 创建Militia对象
+        # 只保留 photo 字段的相对路径
+        photo = militia_data.get("photo")
+        if photo:
+            # 只保留 uploads/ 开头的部分
+            idx = photo.find("uploads/")
+            if idx >= 0:
+                photo = photo[idx:].replace("\\", "/")
+            else:
+                photo = None
+
         militia = Militia(
             name=militia_data["name"].strip(),
-            photo=militia_data.get("photo"),
+            photo=photo,
             birth_date=militia_data.get("birth_date"),
             id_number=militia_data.get("id_number"),
             gender=militia_data.get("gender"),
@@ -76,23 +84,28 @@ class MilitiaService:
             specialty=militia_data.get("specialty"),
             training_record=militia_data.get("training_record"),
         )
-
         return self.repository.create(militia)
 
     def update_militia(self, militia_id: int, militia_data: Dict[str, Any]) -> Militia:
-        """更新基干民兵"""
-        # 验证基干民兵是否存在
+        """更新基干民兵，photo 字段始终为相对路径"""
         existing_militia = self.repository.get_by_id(militia_id)
         if not existing_militia:
             raise ValueError(f"基干民兵 ID {militia_id} 不存在")
 
-        # 验证必填字段
         if not militia_data.get("name") or not militia_data["name"].strip():
             raise ValueError("姓名是必填字段")
 
-        # 更新字段
+        # 只保留 photo 字段的相对路径
+        photo = militia_data.get("photo")
+        if photo:
+            idx = photo.find("uploads/")
+            if idx >= 0:
+                photo = photo[idx:].replace("\\", "/")
+            else:
+                photo = None
+
         existing_militia.name = militia_data["name"].strip()
-        existing_militia.photo = militia_data.get("photo")
+        existing_militia.photo = photo
         existing_militia.birth_date = militia_data.get("birth_date")
         existing_militia.id_number = militia_data.get("id_number")
         existing_militia.gender = militia_data.get("gender")
@@ -113,7 +126,6 @@ class MilitiaService:
         existing_militia.service_years = militia_data.get("service_years")
         existing_militia.specialty = militia_data.get("specialty")
         existing_militia.training_record = militia_data.get("training_record")
-
         return self.repository.update(existing_militia)
 
     def delete_militia(self, militia_id: int) -> bool:
@@ -126,12 +138,17 @@ class MilitiaService:
         if not militia:
             raise ValueError(f"基干民兵 ID {militia_id} 不存在")
 
-        # 删除照片文件
-        if militia.photo and os.path.exists(militia.photo):
-            try:
-                os.remove(militia.photo)
-            except OSError:
-                pass  # 忽略文件删除错误
+        # 删除照片文件（拼接绝对路径）
+        if militia.photo:
+            abs_photo_path = os.path.join(
+                os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+                militia.photo,
+            )
+            if os.path.exists(abs_photo_path):
+                try:
+                    os.remove(abs_photo_path)
+                except OSError:
+                    pass  # 忽略文件删除错误
 
         return self.repository.delete(militia_id)
 
@@ -147,13 +164,18 @@ class MilitiaService:
             if militia:
                 militias_to_delete.append(militia)
 
-        # 删除照片文件
+        # 删除照片文件（拼接绝对路径）
         for militia in militias_to_delete:
-            if militia.photo and os.path.exists(militia.photo):
-                try:
-                    os.remove(militia.photo)
-                except OSError:
-                    pass  # 忽略文件删除错误
+            if militia.photo:
+                abs_photo_path = os.path.join(
+                    os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+                    militia.photo,
+                )
+                if os.path.exists(abs_photo_path):
+                    try:
+                        os.remove(abs_photo_path)
+                    except OSError:
+                        pass  # 忽略文件删除错误
 
         return self.repository.delete_batch(militia_ids)
 
@@ -236,7 +258,7 @@ class MilitiaService:
     def save_uploaded_photo(
         self, uploaded_file, militia_id: Optional[int] = None
     ) -> str:
-        """保存上传的照片文件"""
+        """保存上传的照片文件，返回 uploads/militias/xxx.jpg 形式的相对路径"""
         if not uploaded_file:
             raise ValueError("未提供文件")
 
@@ -261,7 +283,9 @@ class MilitiaService:
         with open(file_path, "wb") as f:
             f.write(uploaded_file.getbuffer())
 
-        return str(file_path)
+        # 返回 uploads/militias/xxx.jpg 形式的相对路径
+        rel_path = f"uploads/militias/{filename}"
+        return rel_path
 
     def validate_militia_data(self, militia_data: Dict[str, Any]) -> Dict[str, str]:
         """验证基干民兵数据 - 使用 Pydantic

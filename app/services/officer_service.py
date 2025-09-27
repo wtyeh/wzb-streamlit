@@ -101,12 +101,17 @@ class OfficerService:
         if not existing_officer:
             raise ValueError(f"专武干部 ID {officer_id} 不存在")
 
-        # 删除关联的照片文件
-        if existing_officer.photo and os.path.exists(existing_officer.photo):
-            try:
-                os.remove(existing_officer.photo)
-            except OSError:
-                pass  # 忽略文件删除错误
+        # 删除关联的照片文件（拼接绝对路径）
+        if existing_officer.photo:
+            abs_photo_path = os.path.join(
+                os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+                existing_officer.photo,
+            )
+            if os.path.exists(abs_photo_path):
+                try:
+                    os.remove(abs_photo_path)
+                except OSError:
+                    pass  # 忽略文件删除错误
 
         return self.repository.delete(officer_id)
 
@@ -127,13 +132,18 @@ class OfficerService:
             if officer:
                 officers_to_delete.append(officer)
 
-        # 删除关联的照片文件
+        # 删除关联的照片文件（拼接绝对路径）
         for officer in officers_to_delete:
-            if officer.photo and os.path.exists(officer.photo):
-                try:
-                    os.remove(officer.photo)
-                except OSError:
-                    pass  # 忽略文件删除错误
+            if officer.photo:
+                abs_photo_path = os.path.join(
+                    os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+                    officer.photo,
+                )
+                if os.path.exists(abs_photo_path):
+                    try:
+                        os.remove(abs_photo_path)
+                    except OSError:
+                        pass  # 忽略文件删除错误
 
         return self.repository.delete_batch(officer_ids)
 
@@ -222,7 +232,9 @@ class OfficerService:
         with open(file_path, "wb") as f:
             f.write(uploaded_file.getbuffer())
 
-        return str(file_path)
+        # 返回相对路径（相对于项目根目录）
+        rel_path = os.path.relpath(file_path, Path(__file__).parent.parent.parent)
+        return rel_path.replace("\\", "/")
 
     def validate_officer_data(self, officer_data: Dict[str, Any]) -> List[str]:
         """验证专武干部数据 - 使用Pydantic验证器"""

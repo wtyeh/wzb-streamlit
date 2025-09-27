@@ -801,8 +801,20 @@ class OfficerManagementPage:
                 st.subheader("照片管理")
                 col1, col2, col3 = st.columns([1, 2, 1])
                 with col2:
-                    if officer.photo and os.path.exists(officer.photo):
-                        st.image(officer.photo, caption="当前照片", width=300)
+                    abs_photo_path = (
+                        os.path.join(
+                            os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+                            officer.photo,
+                        )
+                        if officer.photo
+                        else None
+                    )
+                    if (
+                        officer.photo
+                        and abs_photo_path
+                        and os.path.exists(abs_photo_path)
+                    ):
+                        st.image(abs_photo_path, caption="当前照片", width=300)
                     else:
                         st.info("暂无照片")
 
