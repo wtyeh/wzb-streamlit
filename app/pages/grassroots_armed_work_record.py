@@ -133,60 +133,98 @@ class GrassrootsArmedWorkRecordPage:
             else:
                 st.info("暂无记录")
 
-            # 操作按钮
-            col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 2, 1])
+            # 统一的操作按钮行，严格参考 officer_management.py
+            col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
             with col1:
                 if st.button(
-                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
+                    "➕ 新增",
+                    type="primary",
+                    key=mk(self.key_prefix, "add_btn_table"),
                 ):
                     self._show_add_record_dialog()
 
-            # 获取选中记录数量
             selected_count = len(
                 st.session_state.selected_grassroots_armed_work_records
             )
 
             with col2:
-                if st.button(
-                    "👁️ 查看",
-                    disabled=selected_count != 1,
-                    key=mk(self.key_prefix, "view_btn_table"),
-                ):
-                    if selected_count == 1:
-                        record_id = (
-                            st.session_state.selected_grassroots_armed_work_records[
-                                0
-                            ].id
-                        )
+                can_view = selected_count == 1
+                if can_view:
+                    record_id = st.session_state.selected_grassroots_armed_work_records[
+                        0
+                    ].id
+                    if st.button(
+                        "👁️ 查看",
+                        key=mk(self.key_prefix, "view_btn_table"),
+                        help="查看选中的记录",
+                    ):
                         self._show_view_record_dialog(record_id)
+                else:
+                    st.button(
+                        "👁️ 查看",
+                        disabled=True,
+                        key=mk(self.key_prefix, "view_btn_table_disabled"),
+                        help="请选择一条记录进行查看",
+                    )
 
             with col3:
-                if st.button(
-                    "✏️ 编辑",
-                    disabled=selected_count != 1,
-                    key=mk(self.key_prefix, "edit_btn_table"),
-                ):
-                    if selected_count == 1:
-                        record_id = (
-                            st.session_state.selected_grassroots_armed_work_records[
-                                0
-                            ].id
-                        )
+                can_edit = selected_count == 1
+                if can_edit:
+                    record_id = st.session_state.selected_grassroots_armed_work_records[
+                        0
+                    ].id
+                    if st.button(
+                        "✏️ 编辑",
+                        key=mk(self.key_prefix, "edit_btn_table"),
+                        help="编辑选中的记录",
+                    ):
                         self._show_edit_record_dialog(record_id)
+                else:
+                    st.button(
+                        "✏️ 编辑",
+                        disabled=True,
+                        key=mk(self.key_prefix, "edit_btn_table_disabled"),
+                        help="请选择一条记录进行编辑",
+                    )
 
             with col4:
+                has_selection = selected_count > 0
                 if st.button(
                     "🗑️ 删除",
-                    disabled=selected_count == 0,
+                    disabled=not has_selection,
                     key=mk(self.key_prefix, "delete_btn_table"),
                 ):
-                    if selected_count > 0:
+                    if has_selection:
                         self._show_delete_confirmation()
 
+            with col5:
+                if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_table")):
+                    # 清除所有筛选条件
+                    filter_keys = [
+                        "filter_year_grassroots",
+                        "filter_month_grassroots",
+                        "filter_week_grassroots",
+                        "filter_reporter_grassroots",
+                    ]
+                    for key in filter_keys:
+                        if key in st.session_state:
+                            del st.session_state[key]
+                    st.session_state.selected_grassroots_armed_work_records = []
+                    st.rerun()
+
             with col6:
-                # 显示总数量
-                st.metric("总数量", total_count)
+                col6_1, col6_2 = st.columns([1, 1])
+                with col6_1:
+                    filtered_count = total_count
+                    all_count = self.record_service.get_all_records()
+                    all_count_num = len(all_count)
+                    if all_count_num != filtered_count:
+                        st.metric("筛选", filtered_count, delta=f"共{all_count_num}")
+                    else:
+                        st.metric("总共", filtered_count)
+                with col6_2:
+                    st.metric("已选中", selected_count)
 
         except Exception as e:
             st.error(f"加载记录列表失败：{str(e)}")
