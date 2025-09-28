@@ -52,23 +52,21 @@ class OrdinaryMilitiaRosterPage:
 
     def _apply_filters(self, rosters):
         with st.expander("筛选条件", expanded=False):
-            # 多列筛选区
             col1, col2, col3 = st.columns(3)
-
-            # 读取reset_filters标志
-            reset_filters = st.session_state.get(f"{self.key_prefix}_reset_filters", False)
 
             with col1:
                 available_counties = [""] + self.roster_service.get_counties()
+                county_key = mk(self.key_prefix, "county_filter")
+                county_value = st.session_state.get(county_key, "")
                 selected_county = st.selectbox(
                     "县（区）",
                     options=available_counties,
-                    index=0 if reset_filters else None,
-                    key=mk(self.key_prefix, "county_filter"),
+                    index=available_counties.index(county_value) if county_value in available_counties else 0,
+                    key=county_key,
                 )
                 fill_date_start = st.date_input(
                     "填报时间 - 开始日期",
-                    value=None if reset_filters else st.session_state.get(f"{self.key_prefix}_fill_date_start"),
+                    value=st.session_state.get(f"{self.key_prefix}_fill_date_start"),
                     help="选择填报时间起始日期",
                     key=f"{self.key_prefix}_fill_date_start",
                 )
@@ -78,15 +76,17 @@ class OrdinaryMilitiaRosterPage:
                     available_towns = [""] + self.roster_service.get_towns(selected_county)
                 else:
                     available_towns = [""] + self.roster_service.get_towns()
+                town_key = mk(self.key_prefix, "town_filter")
+                town_value = st.session_state.get(town_key, "")
                 selected_town = st.selectbox(
                     "镇（街道）",
                     options=available_towns,
-                    index=0 if reset_filters else None,
-                    key=mk(self.key_prefix, "town_filter"),
+                    index=available_towns.index(town_value) if town_value in available_towns else 0,
+                    key=town_key,
                 )
                 fill_date_end = st.date_input(
                     "结束日期",
-                    value=None if reset_filters else st.session_state.get(f"{self.key_prefix}_fill_date_end"),
+                    value=st.session_state.get(f"{self.key_prefix}_fill_date_end"),
                     help="选择填报时间结束日期",
                     key=f"{self.key_prefix}_fill_date_end",
                 )
@@ -98,36 +98,34 @@ class OrdinaryMilitiaRosterPage:
                     available_villages = [""] + self.roster_service.get_villages(selected_county)
                 else:
                     available_villages = [""] + self.roster_service.get_villages()
+                village_key = mk(self.key_prefix, "village_filter")
+                village_value = st.session_state.get(village_key, "")
                 selected_village = st.selectbox(
                     "村（社区）",
                     options=available_villages,
-                    index=0 if reset_filters else None,
-                    key=mk(self.key_prefix, "village_filter"),
+                    index=available_villages.index(village_value) if village_value in available_villages else 0,
+                    key=village_key,
                 )
 
             if st.button(
-                    "🔄 清空筛选",
-                    help="清空所有筛选条件",
-                    key=f"{self.key_prefix}_clear_filters",
-                ):
-                    # pop所有filter相关key，避免与控件冲突
-                    filter_keys = [
-                        mk(self.key_prefix, "county_filter"),
-                        mk(self.key_prefix, "town_filter"),
-                        mk(self.key_prefix, "village_filter"),
-                        f"{self.key_prefix}_fill_date_start",
-                        f"{self.key_prefix}_fill_date_end",
-                        "selected_ordinary_militia_rosters",
-                        "table_reset_counter",
-                        f"{self.key_prefix}_reset_filters",
-                    ]
-                    for k in filter_keys:
-                        if k in st.session_state:
-                            st.session_state.pop(k)
-                    st.session_state[f"{self.key_prefix}_reset_filters"] = True
-                    st.rerun()
-            
-        # 应用筛选逻辑
+                "🔄 清空筛选",
+                help="清空所有筛选条件",
+                key=f"{self.key_prefix}_clear_filters",
+            ):
+                filter_keys = [
+                    mk(self.key_prefix, "county_filter"),
+                    mk(self.key_prefix, "town_filter"),
+                    mk(self.key_prefix, "village_filter"),
+                    f"{self.key_prefix}_fill_date_start",
+                    f"{self.key_prefix}_fill_date_end",
+                    "selected_ordinary_militia_rosters",
+                    "table_reset_counter",
+                ]
+                for k in filter_keys:
+                    if k in st.session_state:
+                        st.session_state.pop(k)
+                st.rerun()
+
         filtered_rosters = rosters.copy()
         if selected_county and selected_county.strip():
             filtered_rosters = [r for r in filtered_rosters if r.county == selected_county.strip()]
