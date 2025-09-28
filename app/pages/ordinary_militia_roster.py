@@ -51,8 +51,9 @@ class OrdinaryMilitiaRosterPage:
             st.error(f"加载数据时发生错误: {str(e)}")
 
     def _apply_filters(self, rosters):
+
         with st.expander("筛选条件", expanded=False):
-            col1, col2, col3 = st.columns(3)
+            col1, col2, col3, col4 = st.columns(4)
 
             with col1:
                 available_counties = [""] + self.roster_service.get_counties()
@@ -107,6 +108,22 @@ class OrdinaryMilitiaRosterPage:
                     key=village_key,
                 )
 
+            with col4:
+                # 政治面貌筛选，严格参照 officer_management.py 职务筛选
+                all_statuses = ["全部"] + sorted(self.roster_service.get_available_political_statuses())
+                if f"{self.key_prefix}_political_status_filter" not in st.session_state:
+                    st.session_state[f"{self.key_prefix}_political_status_filter"] = "全部"
+                selected_status = st.selectbox(
+                    "政治面貌",
+                    all_statuses,
+                    index=all_statuses.index(st.session_state.get(f"{self.key_prefix}_political_status_filter", "全部"))
+                        if st.session_state.get(f"{self.key_prefix}_political_status_filter", "全部") in all_statuses else 0,
+                    key=f"{self.key_prefix}_political_status_filter",
+                    help="选择政治面貌",
+                    placeholder="全部",
+                    accept_new_options=True,
+                )
+
             if st.button(
                 "🔄 清空筛选",
                 help="清空所有筛选条件",
@@ -118,6 +135,7 @@ class OrdinaryMilitiaRosterPage:
                     mk(self.key_prefix, "village_filter"),
                     f"{self.key_prefix}_fill_date_start",
                     f"{self.key_prefix}_fill_date_end",
+                    f"{self.key_prefix}_political_status_filter",
                     "selected_ordinary_militia_rosters",
                     "table_reset_counter",
                 ]
@@ -137,6 +155,9 @@ class OrdinaryMilitiaRosterPage:
             filtered_rosters = [r for r in filtered_rosters if r.fill_date and r.fill_date >= fill_date_start]
         if fill_date_end:
             filtered_rosters = [r for r in filtered_rosters if r.fill_date and r.fill_date <= fill_date_end]
+        # 政治面貌筛选
+        if selected_status and selected_status != "全部":
+            filtered_rosters = [r for r in filtered_rosters if r.political_status == selected_status]
         return filtered_rosters
 
     def _render_empty_state(self):
@@ -389,23 +410,14 @@ class OrdinaryMilitiaRosterPage:
                     )
                     id_number_error_placeholder = st.empty()  # 错误占位符
 
+                    all_statuses = [""] + sorted(self.roster_service.get_available_political_statuses())
                     political_status = st.selectbox(
                         "政治面貌",
-                        [
-                            "",
-                            "中共党员",
-                            "中共预备党员",
-                            "共青团员",
-                            "民革党员",
-                            "民盟盟员",
-                            "民建会员",
-                            "民进会员",
-                            "农工党党员",
-                            "致公党党员",
-                            "九三学社社员",
-                            "台盟盟员",
-                            "群众",
-                        ],
+                        all_statuses,
+                        index=0,
+                        placeholder="请选择或输入...",
+                        accept_new_options=True,
+                        key=mk(self.key_prefix, "add_political_status"),
                     )
 
                 with col2:
@@ -816,61 +828,15 @@ class OrdinaryMilitiaRosterPage:
                         placeholder="请输入18位身份证号",
                     )
                     id_number_error_placeholder = st.empty()  # 错误占位符
+                    all_statuses = [""] + sorted(self.roster_service.get_available_political_statuses())
+                    current_status = roster.political_status or ""
                     political_status = st.selectbox(
                         "政治面貌",
-                        [
-                            "",
-                            "中共党员",
-                            "中共预备党员",
-                            "共青团员",
-                            "民革党员",
-                            "民盟盟员",
-                            "民建会员",
-                            "民进会员",
-                            "农工党党员",
-                            "致公党党员",
-                            "九三学社社员",
-                            "台盟盟员",
-                            "群众",
-                        ],
-                        index=(
-                            0
-                            if not roster.political_status
-                            else (
-                                [
-                                    "",
-                                    "中共党员",
-                                    "中共预备党员",
-                                    "共青团员",
-                                    "民革党员",
-                                    "民盟盟员",
-                                    "民建会员",
-                                    "民进会员",
-                                    "农工党党员",
-                                    "致公党党员",
-                                    "九三学社社员",
-                                    "台盟盟员",
-                                    "群众",
-                                ].index(roster.political_status)
-                                if roster.political_status
-                                in [
-                                    "",
-                                    "中共党员",
-                                    "中共预备党员",
-                                    "共青团员",
-                                    "民革党员",
-                                    "民盟盟员",
-                                    "民建会员",
-                                    "民进会员",
-                                    "农工党党员",
-                                    "致公党党员",
-                                    "九三学社社员",
-                                    "台盟盟员",
-                                    "群众",
-                                ]
-                                else 0
-                            )
-                        ),
+                        all_statuses,
+                        index=(all_statuses.index(current_status) if current_status in all_statuses else 0),
+                        placeholder="请选择或输入...",
+                        accept_new_options=True,
+                        key=mk(self.key_prefix, "edit_political_status"),
                     )
 
                 with col2:

@@ -13,6 +13,9 @@ from ..repositories.ordinary_militia_roster_repository import (
 
 
 class OrdinaryMilitiaRosterService:
+    def get_available_political_statuses(self) -> List[str]:
+        """获取所有可用的政治面貌（去重且非空）"""
+        return self.repository.get_available_political_statuses()
     """普通民兵花名册服务类"""
 
     def __init__(self):
