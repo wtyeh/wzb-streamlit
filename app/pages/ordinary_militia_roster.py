@@ -696,7 +696,7 @@ class OrdinaryMilitiaRosterPage:
 
     @st.dialog("查看普通民兵信息", width="large")
     def _show_view_roster_dialog(self, roster_id: int):
-        """显示查看花名册对话框"""
+        """显示查看花名册对话框，布局严格参照新增弹窗"""
         try:
             roster = self.roster_service.get_roster_by_id(roster_id)
             if not roster:
@@ -706,15 +706,11 @@ class OrdinaryMilitiaRosterPage:
             # 基本信息
             st.subheader("基本信息")
             col1, col2 = st.columns(2)
-
             with col1:
                 st.text_input("姓名", value=roster.name or "", disabled=True)
                 st.text_input("职务", value=roster.position or "", disabled=True)
                 st.text_input("身份证号", value=roster.id_number or "", disabled=True)
-                st.text_input(
-                    "政治面貌", value=roster.political_status or "", disabled=True
-                )
-
+                st.text_input("政治面貌", value=roster.political_status or "", disabled=True)
             with col2:
                 st.text_input("性别", value=roster.gender or "", disabled=True)
                 if roster.birth_date:
@@ -722,30 +718,21 @@ class OrdinaryMilitiaRosterPage:
                 else:
                     st.text_input("出生年月", value="", disabled=True)
                 st.text_input("民族", value=roster.ethnicity or "", disabled=True)
-                st.text_input(
-                    "文化程度", value=roster.education_level or "", disabled=True
-                )
+                st.text_input("文化程度", value=roster.education_level or "", disabled=True)
 
             # 工作信息
             st.subheader("工作信息")
             col3, col4 = st.columns(2)
-
             with col3:
                 st.text_input("工作单位", value=roster.work_unit or "", disabled=True)
-                st.text_input(
-                    "工作职务", value=roster.work_position or "", disabled=True
-                )
-
+                st.text_input("工作职务", value=roster.work_position or "", disabled=True)
             with col4:
-                st.text_input(
-                    "联系电话", value=roster.contact_phone or "", disabled=True
-                )
+                st.text_input("联系电话", value=roster.contact_phone or "", disabled=True)
                 st.text_area("家庭住址", value=roster.address or "", disabled=True)
 
-            # 特殊身份信息
+            # 特殊身份
             st.subheader("特殊身份")
             col5, col6 = st.columns(2)
-
             with col5:
                 st.selectbox(
                     "是否为退役军人",
@@ -754,7 +741,6 @@ class OrdinaryMilitiaRosterPage:
                     disabled=True,
                     key=f"{self.key_prefix}_view_is_veteran_{roster.id}"
                 )
-
             with col6:
                 st.selectbox(
                     "是否为'两委'成员",
@@ -767,13 +753,11 @@ class OrdinaryMilitiaRosterPage:
             # 管理信息
             st.subheader("管理信息")
             col7, col8 = st.columns(2)
-
             with col7:
-                st.text_input("县（区）", value=roster.county or "", disabled=True)
-                st.text_input("镇（街道）", value=roster.town or "", disabled=True)
-
+                st.text_input("县（区） *", value=roster.county or "", disabled=True)
+                st.text_input("镇（街道） *", value=roster.town or "", disabled=True)
             with col8:
-                st.text_input("村（社区）", value=roster.village or "", disabled=True)
+                st.text_input("村（社区） *", value=roster.village or "", disabled=True)
                 if roster.fill_date:
                     st.date_input("填报时间", value=roster.fill_date, disabled=True)
                 else:
@@ -782,26 +766,22 @@ class OrdinaryMilitiaRosterPage:
             # 其他信息
             st.subheader("其他信息")
             col9, col10 = st.columns(2)
-
             with col9:
                 st.text_input("电子邮箱", value=roster.email or "", disabled=True)
-                st.text_input(
-                    "紧急联系人", value=roster.emergency_contact or "", disabled=True
-                )
-
+                st.text_input("紧急联系人", value=roster.emergency_contact or "", disabled=True)
             with col10:
-                st.text_input(
-                    "紧急联系电话", value=roster.emergency_phone or "", disabled=True
-                )
-                # 显示照片
+                st.text_input("紧急联系电话", value=roster.emergency_phone or "", disabled=True)
+
+            photo_col1, photo_col2, photo_col3 = st.columns([1, 2, 1])
+            with photo_col2:
                 if roster.photo and os.path.exists(roster.photo):
-                    st.image(roster.photo, caption="照片", width=200)
+                    st.image(roster.photo, caption="照片", width=300)
                 else:
                     st.text("无照片")
 
             st.text_area("备注", value=roster.remarks or "", disabled=True)
 
-            if st.button("关闭", key=f"{self.key_prefix}_view_close"):
+            if st.button("❌ 取消", key=f"{self.key_prefix}_view_close", width="stretch"):
                 st.rerun()
 
         except Exception as e:
@@ -1073,14 +1053,14 @@ class OrdinaryMilitiaRosterPage:
                         value=roster.emergency_phone or "",
                         placeholder="请输入紧急联系电话",
                     )
-                    uploaded_file = st.file_uploader(
-                        "上传照片", type=["jpg", "jpeg", "png"]
-                    )
-
+                photo_col1, photo_col2, photo_col3 = st.columns([1, 2, 1])
+                with photo_col2:
                     # 显示当前照片
                     if roster.photo and os.path.exists(roster.photo):
-                        st.image(roster.photo, caption="当前照片", width=150)
-
+                        st.image(roster.photo, caption="当前照片", width=300)
+                uploaded_file = st.file_uploader(
+                    "上传照片", type=["jpg", "jpeg", "png"]
+                )
                 remarks = st.text_area(
                     "备注", value=roster.remarks or "", placeholder="请输入备注信息"
                 )
@@ -1088,7 +1068,7 @@ class OrdinaryMilitiaRosterPage:
                 # 提交按钮
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
-                    if st.form_submit_button("保存", type="primary"):
+                    if st.form_submit_button("保存", type="primary", key=mk(self.key_prefix, "edit_form_submit"), width="stretch"):
                         # 清除之前的错误信息
                         name_error_placeholder.empty()
                         id_number_error_placeholder.empty()
@@ -1201,7 +1181,7 @@ class OrdinaryMilitiaRosterPage:
                             st.toast(f"修改失败: {str(e)}", icon="❌")
 
                 with col_submit2:
-                    if st.form_submit_button("❌ 取消"):
+                    if st.form_submit_button("❌ 取消", key=mk(self.key_prefix, "edit_form_cancel"), width="stretch"):
                         st.rerun()
 
         except Exception as e:
