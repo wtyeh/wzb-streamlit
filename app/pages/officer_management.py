@@ -815,8 +815,6 @@ class OfficerManagementPage:
                         and os.path.exists(abs_photo_path)
                     ):
                         st.image(abs_photo_path, caption="当前照片", width=300)
-                    else:
-                        st.info("暂无照片")
 
                 uploaded_file = st.file_uploader(
                     "更换照片",
