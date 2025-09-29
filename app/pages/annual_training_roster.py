@@ -30,6 +30,10 @@ class AnnualTrainingRosterPage:
         # 初始化session state
         if "selected_annual_training_rosters" not in st.session_state:
             st.session_state.selected_annual_training_rosters = []
+    # NOTE: removed on_change callbacks inside forms because Streamlit
+    # only allows callbacks on st.form_submit_button. Training days
+    # are computed directly from the date_input return values inside
+    # the form render code.
 
     def render(self):
         """渲染页面"""
@@ -342,7 +346,7 @@ class AnnualTrainingRosterPage:
             col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
             with col1:
                 if st.button(
-                    "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table"
+                    "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table", width="stretch"
                 ):
                     self._show_add_roster_dialog()
             with col2:
@@ -355,6 +359,7 @@ class AnnualTrainingRosterPage:
                         "👁️ 查看",
                         key=f"{self.key_prefix}_view_btn_table",
                         help="查看选中的参训民兵详情",
+                        width="stretch"
                     ):
                         self._show_view_dialog(view_roster_id)
                 else:
@@ -363,6 +368,7 @@ class AnnualTrainingRosterPage:
                         disabled=True,
                         key=f"{self.key_prefix}_view_btn_table_disabled",
                         help="请选择一条记录进行查看",
+                        width="stretch"
                     )
             with col3:
                 can_edit = selected_count == 1
@@ -374,6 +380,7 @@ class AnnualTrainingRosterPage:
                         "✏️ 编辑",
                         key=f"{self.key_prefix}_edit_btn_table",
                         help="编辑选中的参训民兵信息",
+                        width="stretch"
                     ):
                         self._show_edit_dialog(edit_roster_id)
                 else:
@@ -382,6 +389,7 @@ class AnnualTrainingRosterPage:
                         disabled=True,
                         key=f"{self.key_prefix}_edit_btn_table_disabled",
                         help="请选择一条记录进行编辑",
+                        width="stretch"
                     )
             with col4:
                 has_selection = selected_count > 0
@@ -389,11 +397,12 @@ class AnnualTrainingRosterPage:
                     "🗑️ 删除",
                     disabled=not has_selection,
                     key=f"{self.key_prefix}_delete_btn_table",
+                    width="stretch"
                 ):
                     if has_selection:
                         self._show_delete_dialog()
             with col5:
-                if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_table"):
+                if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_table", width="stretch"):
                     st.session_state.reset_filters = True
                     st.session_state.selected_annual_training_rosters = []
                     st.session_state.table_reset_counter = (
@@ -769,6 +778,13 @@ class AnnualTrainingRosterPage:
                 )
                 training_year_error_placeholder = st.empty()
 
+                training_start_date = st.date_input(
+                    "训练开始时间",
+                    value=st.session_state.add_annual_training_roster_form_data.get(
+                        "training_start_date", None
+                    ),
+                )
+
                 training_unit = st.text_input(
                     "参训单位*",
                     value=st.session_state.add_annual_training_roster_form_data.get(
@@ -777,12 +793,12 @@ class AnnualTrainingRosterPage:
                     placeholder="请输入参训单位",
                 )
                 training_unit_error_placeholder = st.empty()
-
-                training_start_date = st.date_input(
-                    "训练开始时间",
+                unit = st.text_input(
+                    "所属单位",
                     value=st.session_state.add_annual_training_roster_form_data.get(
-                        "training_start_date", None
+                        "unit_filter", ""
                     ),
+                    placeholder="请输入所属单位",
                 )
 
             with col2:
@@ -800,33 +816,39 @@ class AnnualTrainingRosterPage:
                         "training_end_date", None
                     ),
                 )
+                year = st.number_input(
+                    "年度",
+                    min_value=2000,
+                    max_value=2100,
+                    value=st.session_state.add_annual_training_roster_form_data.get(
+                        "year", datetime.now().year
+                    ),
+                    step=1,
+                )
 
-                # 自动计算训练天数
+                # 自动计算训练天数（即时计算，不依赖回调）
                 training_days = 0
                 if training_start_date and training_end_date:
-                    training_days = (training_end_date - training_start_date).days + 1
+                    if training_end_date < training_start_date:
+                        st.warning("训练结束时间早于开始时间，请检查输入。")
+                        training_days = 0
+                    else:
+                        training_days = (training_end_date - training_start_date).days + 1
+                elif training_start_date or training_end_date:
+                    training_days = 1
 
                 st.number_input(
                     "训练天数",
                     value=training_days,
                     disabled=True,
                     help="根据训练开始和结束时间自动计算",
+                    key=mk(self.key_prefix, "training_days_add"),
                 )
 
             # 训练详情
             col1, col2 = st.columns(2)
 
             with col1:
-                training_content = st.text_area(
-                    "训练内容",
-                    value=st.session_state.add_annual_training_roster_form_data.get(
-                        "training_content", ""
-                    ),
-                    placeholder="请输入训练内容",
-                    height=100,
-                )
-
-            with col2:
                 training_result_options = ["", "优秀", "良好", "合格", "不合格"]
                 training_result_index = 0
                 if (
@@ -845,34 +867,39 @@ class AnnualTrainingRosterPage:
                     training_result_options,
                     index=training_result_index,
                 )
+                # 将是否合格改为下拉选择，便于显示和重置
+                is_qualified_options = ["", "是", "否"]
+                is_qualified_index = 0
+                if (
+                    st.session_state.add_annual_training_roster_form_data.get(
+                        "is_qualified"
+                    )
+                    in [True, False]
+                ):
+                    is_qualified_index = 1 if st.session_state.add_annual_training_roster_form_data.get("is_qualified") else 2
 
-                is_qualified = st.checkbox(
+                is_qualified_sel = st.selectbox(
                     "是否合格",
-                    value=st.session_state.add_annual_training_roster_form_data.get(
-                        "is_qualified", False
-                    ),
+                    is_qualified_options,
+                    index=is_qualified_index,
                 )
+                # 将选择转换回布尔或 None
+                if is_qualified_sel == "是":
+                    is_qualified = True
+                elif is_qualified_sel == "否":
+                    is_qualified = False
+                else:
+                    is_qualified = None
 
-            # 其他信息
-            col1, col2 = st.columns(2)
-            with col1:
-                unit = st.text_input(
-                    "所属单位",
-                    value=st.session_state.add_annual_training_roster_form_data.get(
-                        "unit_filter", ""
-                    ),
-                    placeholder="请输入所属单位",
-                )
 
             with col2:
-                year = st.number_input(
-                    "年度",
-                    min_value=2000,
-                    max_value=2100,
+                training_content = st.text_area(
+                    "训练内容",
                     value=st.session_state.add_annual_training_roster_form_data.get(
-                        "year", datetime.now().year
+                        "training_content", ""
                     ),
-                    step=1,
+                    placeholder="请输入训练内容",
+                    height=100,
                 )
 
             # 照片上传
@@ -884,13 +911,13 @@ class AnnualTrainingRosterPage:
             )
 
             # 提交按钮
-            col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
-            with col2:
+            col1, col2 = st.columns(2)
+            with col1:
                 submitted = st.form_submit_button(
-                    "✅ 确认新增", type="primary", width="stretch"
+                    "✅ 保存", type="primary", width="stretch"
                 )
 
-            with col4:
+            with col2:
                 cancelled = st.form_submit_button("❌ 取消", width="stretch")
 
             if cancelled:
@@ -952,7 +979,8 @@ class AnnualTrainingRosterPage:
                             "training_result": (
                                 training_result if training_result else None
                             ),
-                            "is_qualified": is_qualified,
+                            # 数据库字段为 Boolean，确保写入布尔值（默认 False）
+                            "is_qualified": bool(is_qualified) if is_qualified is not None else False,
                             "militia_unit": (
                                 militia_unit.strip() if militia_unit else None
                             ),
@@ -1370,19 +1398,25 @@ class AnnualTrainingRosterPage:
                         "训练结束时间",
                         value=roster.training_end_date,
                     )
-
-                    # 自动计算训练天数
+                    # 即时计算训练天数，不使用回调
                     training_days = 0
                     if training_start_date and training_end_date:
-                        training_days = (
-                            training_end_date - training_start_date
-                        ).days + 1
+                        if training_end_date < training_start_date:
+                            st.warning("训练结束时间早于开始时间，请检查输入。")
+                            training_days = 0
+                        else:
+                            training_days = (
+                                training_end_date - training_start_date
+                            ).days + 1
+                    elif training_start_date or training_end_date:
+                        training_days = 1
 
                     st.number_input(
                         "训练天数",
                         value=training_days,
                         disabled=True,
                         help="根据训练开始和结束时间自动计算",
+                        key=mk(self.key_prefix, f"training_days_edit_{roster_id}"),
                     )
 
                 # 训练详情
@@ -1409,10 +1443,20 @@ class AnnualTrainingRosterPage:
                         index=training_result_index,
                     )
 
-                    is_qualified = st.checkbox(
+                    # 编辑对话中使用 selectbox 显示是否合格
+                    is_qualified_options = ["", "是", "否"]
+                    is_qualified_index = 1 if roster.is_qualified else 2 if roster.is_qualified is False else 0
+                    is_qualified_sel = st.selectbox(
                         "是否合格",
-                        value=roster.is_qualified or False,
+                        is_qualified_options,
+                        index=is_qualified_index,
                     )
+                    if is_qualified_sel == "是":
+                        is_qualified = True
+                    elif is_qualified_sel == "否":
+                        is_qualified = False
+                    else:
+                        is_qualified = None
 
                 # 其他信息
                 col1, col2 = st.columns(2)
@@ -1522,7 +1566,8 @@ class AnnualTrainingRosterPage:
                                 "training_result": (
                                     training_result if training_result else None
                                 ),
-                                "is_qualified": is_qualified,
+                                # 保证布尔类型写入数据库
+                                "is_qualified": bool(is_qualified) if is_qualified is not None else False,
                                 "militia_unit": (
                                     militia_unit.strip() if militia_unit else None
                                 ),
