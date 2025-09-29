@@ -258,16 +258,13 @@ class MilitiaPoliticalEducationRecordPage:
                 rec = next((r for r in records if r.id == rid), None)
                 if rec:
                     names.append(rec.lesson_name)
-            st.toast(f"✅ 已选择 {len(names)} 条数据：{', '.join(names)}")
         if st.session_state.get("just_reset", False):
             st.session_state.just_reset = False
 
-    @st.dialog("新增民兵政治教育记录", width="large")
+    @st.dialog("新增记录", width="large")
     def _show_add_record_dialog(self):
         """显示新增记录对话框"""
         try:
-            # 基本信息（不在表单中，避免与rich text editor冲突）
-            st.subheader("基本信息")
             col1, col2 = st.columns(2)
 
             with col1:
@@ -317,6 +314,12 @@ class MilitiaPoliticalEducationRecordPage:
                     key=f"{self.key_prefix}_add_participant_count",
                 )
 
+            # 主要内容编辑器
+            st.subheader("主要内容")
+            main_content = ChineseQuillEditor.render_editor(
+                key=f"{self.key_prefix}_add_main_content_quill", value=""
+            )
+
             # 备注
             remarks = st.text_area(
                 "备注",
@@ -324,22 +327,18 @@ class MilitiaPoliticalEducationRecordPage:
                 key=f"{self.key_prefix}_add_remarks",
             )
 
-            # 主要内容编辑器
-            st.subheader("主要内容")
-            main_content = ChineseQuillEditor.render_editor(
-                key=f"{self.key_prefix}_add_main_content_quill", value=""
-            )
-
             # 操作按钮区域（最后显示）
             st.markdown("---")  # 分隔线
             col_submit1, col_submit2 = st.columns([1, 1])
             with col_submit1:
-                if st.button(
-                    "保存",
+                save_clicked = st.button(
+                    "✅ 保存",
                     type="primary",
                     width="stretch",
                     key=f"{self.key_prefix}_add_save",
-                ):
+                )
+                save_valid = True
+                if save_clicked:
                     # 清除之前的错误信息
                     lesson_name_error_placeholder.empty()
                     instructor_error_placeholder.empty()
@@ -363,6 +362,7 @@ class MilitiaPoliticalEducationRecordPage:
                         validation_errors["participating_unit"] = "请输入参加单位"
 
                     if validation_errors:
+                        save_valid = False
                         # 显示字段级错误信息
                         for field_name, error_msg in validation_errors.items():
                             if field_name == "lesson_name":
@@ -383,8 +383,8 @@ class MilitiaPoliticalEducationRecordPage:
                         # 使用toast显示总体提示
                         error_count = len(validation_errors)
                         st.toast(f"发现 {error_count} 个验证错误，请检查表单", icon="⚠️")
-                        return
 
+                if save_clicked and save_valid:
                     try:
                         # 构建数据
                         record_data = {
@@ -422,7 +422,7 @@ class MilitiaPoliticalEducationRecordPage:
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("查看民兵政治教育记录", width="large")
+    @st.dialog("查看记录", width="large")
     def _show_view_record_dialog(self, record_id: int):
         """显示查看记录对话框"""
         try:
@@ -430,9 +430,6 @@ class MilitiaPoliticalEducationRecordPage:
             if not record:
                 st.error("记录不存在")
                 return
-
-            # 基本信息
-            st.subheader("基本信息")
             col1, col2 = st.columns(2)
 
             with col1:
@@ -471,7 +468,7 @@ class MilitiaPoliticalEducationRecordPage:
         except Exception as e:
             st.error(f"查看时发生错误: {str(e)}")
 
-    @st.dialog("编辑民兵政治教育记录", width="large")
+    @st.dialog("编辑记录", width="large")
     def _show_edit_record_dialog(self, record_id: int):
         """显示编辑记录对话框"""
         try:
@@ -534,15 +531,6 @@ class MilitiaPoliticalEducationRecordPage:
                     help="请输入参加人数",
                     key=f"{self.key_prefix}_edit_participant_count_{record_id}",
                 )
-
-            # 备注
-            remarks = st.text_area(
-                "备注",
-                value=record.remarks or "",
-                placeholder="请输入备注信息",
-                key=f"{self.key_prefix}_edit_remarks_{record_id}",
-            )
-
             # 主要内容编辑器
             st.subheader("主要内容")
             main_content = ChineseQuillEditor.render_editor(
@@ -551,17 +539,26 @@ class MilitiaPoliticalEducationRecordPage:
                 value=record.main_content or "",
                 apply_styles=True,
             )
+            # 备注
+            remarks = st.text_area(
+                "备注",
+                value=record.remarks or "",
+                placeholder="请输入备注信息",
+                key=f"{self.key_prefix}_edit_remarks_{record_id}",
+            )
 
             # 操作按钮区域（最后显示）
             st.markdown("---")  # 分隔线
             col_submit1, col_submit2 = st.columns([1, 1])
             with col_submit1:
-                if st.button(
-                    "保存",
+                save_clicked = st.button(
+                    "✅ 保存",
                     type="primary",
                     width="stretch",
                     key=f"{self.key_prefix}_save_edit_{record_id}",
-                ):
+                )
+                save_valid = True
+                if save_clicked:
                     # 清除之前的错误信息
                     lesson_name_error_placeholder.empty()
                     instructor_error_placeholder.empty()
@@ -585,6 +582,7 @@ class MilitiaPoliticalEducationRecordPage:
                         validation_errors["participating_unit"] = "请输入参加单位"
 
                     if validation_errors:
+                        save_valid = False
                         # 显示字段级错误信息
                         for field_name, error_msg in validation_errors.items():
                             if field_name == "lesson_name":
@@ -605,8 +603,8 @@ class MilitiaPoliticalEducationRecordPage:
                         # 使用toast显示总体提示
                         error_count = len(validation_errors)
                         st.toast(f"发现 {error_count} 个验证错误，请检查表单", icon="⚠️")
-                        return
 
+                if save_clicked and save_valid:
                     try:
                         # 构建更新数据
                         update_data = {
@@ -655,7 +653,7 @@ class MilitiaPoliticalEducationRecordPage:
         col1, col2 = st.columns([1, 1])
         with col1:
             if st.button(
-                "确认删除",
+                "✅ 确认",
                 type="primary",
                 key=f"{self.key_prefix}_confirm_delete_multi",
             ):
@@ -675,44 +673,6 @@ class MilitiaPoliticalEducationRecordPage:
             if st.button("❌ 取消", key=f"{self.key_prefix}_cancel_delete_multi"):
                 st.rerun()
 
-    @st.dialog("确认删除")
-    def _show_single_delete_confirmation(self, record_id: int):
-        """显示单条记录删除确认对话框"""
-        record = self.record_service.get_record_by_id(record_id)
-        if record:
-            st.warning(f"确定要删除 {record.lesson_name} 的记录吗？此操作不可撤销！")
-        else:
-            st.error("记录不存在")
-            return
 
-        col1, col2 = st.columns([1, 1])
-        with col1:
-            if st.button(
-                "确认删除",
-                type="primary",
-                key=f"{self.key_prefix}_confirm_delete_single_{record_id}",
-            ):
-                try:
-                    success = self.record_service.delete_record(record_id)
-                    if success:
-                        st.success(f"成功删除 {record.lesson_name} 的记录")
-                        st.toast(f"🗑️ {record.lesson_name} 删除成功", icon="✅")
-                        st.rerun()
-                    else:
-                        st.error("删除失败")
-                        st.toast("删除失败", icon="❌")
-                except Exception as e:
-                    st.error(f"删除时发生错误: {str(e)}")
-                    st.toast(f"删除失败: {str(e)}", icon="❌")
-
-        with col2:
-            if st.button(
-                "❌ 取消", key=f"{self.key_prefix}_cancel_delete_single_{record_id}"
-            ):
-                st.rerun()
-
-
-# 创建页面实例
-militia_political_education_record_page = MilitiaPoliticalEducationRecordPage()
 # 创建页面实例
 militia_political_education_record_page = MilitiaPoliticalEducationRecordPage()
