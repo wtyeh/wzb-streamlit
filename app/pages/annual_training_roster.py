@@ -6,13 +6,7 @@ import os
 from datetime import date, datetime
 from typing import List
 
-# 尝试导入pandas，如果失败则使用简单表格
-try:
-    import pandas as pd
-
-    PANDAS_AVAILABLE = True
-except ImportError:
-    PANDAS_AVAILABLE = False
+import pandas as pd
 
 import streamlit as st
 
@@ -192,131 +186,43 @@ class AnnualTrainingRosterPage:
         # 获取总数（不受筛选影响）
         total_count = len(self.roster_service.get_all_rosters())
 
-        if PANDAS_AVAILABLE:
-            # ...existing code...
-            df_data = []
-            for idx, roster in enumerate(rosters):
-                birth_str = (
-                    roster.birth_date.strftime("%Y-%m-%d") if roster.birth_date else ""
-                )
-                training_time_str = ""
-                if roster.training_start_date and roster.training_end_date:
-                    training_time_str = f"{roster.training_start_date.strftime('%Y-%m-%d')} ~ {roster.training_end_date.strftime('%Y-%m-%d')}"
-                elif roster.training_start_date:
-                    training_time_str = roster.training_start_date.strftime("%Y-%m-%d")
-                df_data.append(
-                    {
-                        "选择": False,
-                        "序号": idx + 1,
-                        "姓名": roster.name or "",
-                        "部职别": roster.position or "",
-                        "身份证号": roster.id_number or "",
-                        "性别": roster.gender or "",
-                        "政治面貌": roster.political_status or "",
-                        "文化程度": roster.education_level or "",
-                        "训练时间": training_time_str,
-                        "训练内容": roster.training_content or "",
-                        "组训地点": roster.training_location or "",
-                        "工作单位": roster.work_unit or "",
-                        "联系电话": roster.contact_phone or "",
-                        "ID": roster.id,
-                    }
-                )
-            df = pd.DataFrame(df_data)
-            editor_key = mk(
-                self.key_prefix,
-                f"table_{st.session_state.get('table_reset_counter', 0)}",
+        df_data = []
+        for idx, roster in enumerate(rosters):
+            birth_str = (
+                roster.birth_date.strftime("%Y-%m-%d") if roster.birth_date else ""
             )
-            edited_df = st.data_editor(
-                df[
-                    [
-                        "选择",
-                        "序号",
-                        "姓名",
-                        "部职别",
-                        "身份证号",
-                        "性别",
-                        "政治面貌",
-                        "文化程度",
-                        "训练时间",
-                        "训练内容",
-                        "组训地点",
-                        "工作单位",
-                        "联系电话",
-                    ]
-                ],
-                width="stretch",
-                hide_index=True,
-                height=400,
-                key=editor_key,
-                column_config={
-                    "选择": st.column_config.CheckboxColumn(
-                        "选择",
-                        help="选择此行进行操作",
-                        default=False,
-                    ),
-                    "序号": st.column_config.NumberColumn(
-                        "序号",
-                        help="序号",
-                        disabled=True,
-                    ),
-                    "姓名": st.column_config.TextColumn(
-                        "姓名",
-                        help="参训民兵姓名",
-                        disabled=True,
-                    ),
-                    "部职别": st.column_config.TextColumn(
-                        "部职别",
-                        help="部职别",
-                        disabled=True,
-                    ),
-                    "身份证号": st.column_config.TextColumn(
-                        "身份证号",
-                        help="身份证号",
-                        disabled=True,
-                    ),
-                    "性别": st.column_config.TextColumn(
-                        "性别",
-                        help="性别",
-                        disabled=True,
-                    ),
-                    "政治面貌": st.column_config.TextColumn(
-                        "政治面貌",
-                        help="政治面貌",
-                        disabled=True,
-                    ),
-                    "文化程度": st.column_config.TextColumn(
-                        "文化程度",
-                        help="文化程度",
-                        disabled=True,
-                    ),
-                    "训练时间": st.column_config.TextColumn(
-                        "训练时间",
-                        help="训练时间",
-                        disabled=True,
-                    ),
-                    "训练内容": st.column_config.TextColumn(
-                        "训练内容",
-                        help="训练内容",
-                        disabled=True,
-                    ),
-                    "组训地点": st.column_config.TextColumn(
-                        "组训地点",
-                        help="组训地点",
-                        disabled=True,
-                    ),
-                    "工作单位": st.column_config.TextColumn(
-                        "工作单位",
-                        help="工作单位",
-                        disabled=True,
-                    ),
-                    "联系电话": st.column_config.TextColumn(
-                        "联系电话",
-                        help="联系电话",
-                        disabled=True,
-                    ),
-                },
-                disabled=[
+            training_time_str = ""
+            if roster.training_start_date and roster.training_end_date:
+                training_time_str = f"{roster.training_start_date.strftime('%Y-%m-%d')} ~ {roster.training_end_date.strftime('%Y-%m-%d')}"
+            elif roster.training_start_date:
+                training_time_str = roster.training_start_date.strftime("%Y-%m-%d")
+            df_data.append(
+                {
+                    "选择": False,
+                    "序号": idx + 1,
+                    "姓名": roster.name or "",
+                    "部职别": roster.position or "",
+                    "身份证号": roster.id_number or "",
+                    "性别": roster.gender or "",
+                    "政治面貌": roster.political_status or "",
+                    "文化程度": roster.education_level or "",
+                    "训练时间": training_time_str,
+                    "训练内容": roster.training_content or "",
+                    "组训地点": roster.training_location or "",
+                    "工作单位": roster.work_unit or "",
+                    "联系电话": roster.contact_phone or "",
+                    "ID": roster.id,
+                }
+            )
+        df = pd.DataFrame(df_data)
+        editor_key = mk(
+            self.key_prefix,
+            f"table_{st.session_state.get('table_reset_counter', 0)}",
+        )
+        edited_df = st.data_editor(
+            df[
+                [
+                    "选择",
                     "序号",
                     "姓名",
                     "部职别",
@@ -329,168 +235,181 @@ class AnnualTrainingRosterPage:
                     "组训地点",
                     "工作单位",
                     "联系电话",
-                ],
-            )
-            selected_rows = edited_df[edited_df["选择"] == True]
-            selected_roster_ids = []
-            if not selected_rows.empty:
-                for idx in selected_rows.index:
-                    if idx < len(rosters):
-                        roster_id = rosters[idx].id
-                        selected_roster_ids.append(roster_id)
-            st.session_state.selected_annual_training_rosters = selected_roster_ids
-            if rosters:
-                st.markdown("---")
-            selected_count = len(st.session_state.selected_annual_training_rosters)
-            # 操作按钮区
-            col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
-            with col1:
+                ]
+            ],
+            width="stretch",
+            hide_index=True,
+            height=400,
+            key=editor_key,
+            column_config={
+                "选择": st.column_config.CheckboxColumn(
+                    "选择",
+                    help="选择此行进行操作",
+                    default=False,
+                ),
+                "序号": st.column_config.NumberColumn(
+                    "序号",
+                    help="序号",
+                    disabled=True,
+                ),
+                "姓名": st.column_config.TextColumn(
+                    "姓名",
+                    help="参训民兵姓名",
+                    disabled=True,
+                ),
+                "部职别": st.column_config.TextColumn(
+                    "部职别",
+                    help="部职别",
+                    disabled=True,
+                ),
+                "身份证号": st.column_config.TextColumn(
+                    "身份证号",
+                    help="身份证号",
+                    disabled=True,
+                ),
+                "性别": st.column_config.TextColumn(
+                    "性别",
+                    help="性别",
+                    disabled=True,
+                ),
+                "政治面貌": st.column_config.TextColumn(
+                    "政治面貌",
+                    help="政治面貌",
+                    disabled=True,
+                ),
+                "文化程度": st.column_config.TextColumn(
+                    "文化程度",
+                    help="文化程度",
+                    disabled=True,
+                ),
+                "训练时间": st.column_config.TextColumn(
+                    "训练时间",
+                    help="训练时间",
+                    disabled=True,
+                ),
+                "训练内容": st.column_config.TextColumn(
+                    "训练内容",
+                    help="训练内容",
+                    disabled=True,
+                ),
+                "组训地点": st.column_config.TextColumn(
+                    "组训地点",
+                    help="组训地点",
+                    disabled=True,
+                ),
+                "工作单位": st.column_config.TextColumn(
+                    "工作单位",
+                    help="工作单位",
+                    disabled=True,
+                ),
+                "联系电话": st.column_config.TextColumn(
+                    "联系电话",
+                    help="联系电话",
+                    disabled=True,
+                ),
+            },
+            disabled=[
+                "序号",
+                "姓名",
+                "部职别",
+                "身份证号",
+                "性别",
+                "政治面貌",
+                "文化程度",
+                "训练时间",
+                "训练内容",
+                "组训地点",
+                "工作单位",
+                "联系电话",
+            ],
+        )
+        selected_rows = edited_df[edited_df["选择"] == True]
+        selected_roster_ids = []
+        if not selected_rows.empty:
+            for idx in selected_rows.index:
+                if idx < len(rosters):
+                    roster_id = rosters[idx].id
+                    selected_roster_ids.append(roster_id)
+        st.session_state.selected_annual_training_rosters = selected_roster_ids
+        if rosters:
+            st.markdown("---")
+        selected_count = len(st.session_state.selected_annual_training_rosters)
+        # 操作按钮区
+        col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
+        with col1:
+            if st.button(
+                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table", width="stretch"
+            ):
+                self._show_add_roster_dialog()
+        with col2:
+            can_view = selected_count == 1
+            if can_view:
+                view_roster_id = st.session_state.selected_annual_training_rosters[
+                    0
+                ]
                 if st.button(
-                    "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table", width="stretch"
-                ):
-                    self._show_add_roster_dialog()
-            with col2:
-                can_view = selected_count == 1
-                if can_view:
-                    view_roster_id = st.session_state.selected_annual_training_rosters[
-                        0
-                    ]
-                    if st.button(
-                        "👁️ 查看",
-                        key=f"{self.key_prefix}_view_btn_table",
-                        help="查看选中的参训民兵详情",
-                        width="stretch"
-                    ):
-                        self._show_view_dialog(view_roster_id)
-                else:
-                    st.button(
-                        "👁️ 查看",
-                        disabled=True,
-                        key=f"{self.key_prefix}_view_btn_table_disabled",
-                        help="请选择一条记录进行查看",
-                        width="stretch"
-                    )
-            with col3:
-                can_edit = selected_count == 1
-                if can_edit:
-                    edit_roster_id = st.session_state.selected_annual_training_rosters[
-                        0
-                    ]
-                    if st.button(
-                        "✏️ 编辑",
-                        key=f"{self.key_prefix}_edit_btn_table",
-                        help="编辑选中的参训民兵信息",
-                        width="stretch"
-                    ):
-                        self._show_edit_dialog(edit_roster_id)
-                else:
-                    st.button(
-                        "✏️ 编辑",
-                        disabled=True,
-                        key=f"{self.key_prefix}_edit_btn_table_disabled",
-                        help="请选择一条记录进行编辑",
-                        width="stretch"
-                    )
-            with col4:
-                has_selection = selected_count > 0
-                if st.button(
-                    "🗑️ 删除",
-                    disabled=not has_selection,
-                    key=f"{self.key_prefix}_delete_btn_table",
+                    "👁️ 查看",
+                    key=f"{self.key_prefix}_view_btn_table",
+                    help="查看选中的参训民兵详情",
                     width="stretch"
                 ):
-                    if has_selection:
-                        self._show_delete_dialog()
-            with col5:
-                if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_table", width="stretch"):
-                    st.session_state.reset_filters = True
-                    st.session_state.selected_annual_training_rosters = []
-                    st.session_state.table_reset_counter = (
-                        st.session_state.get("table_reset_counter", 0) + 1
-                    )
-                    st.rerun()
-            with col6:
-                col6_1, col6_2 = st.columns([1, 1])
-                with col6_1:
-                    if total_count != len(rosters):
-                        st.metric("筛选", len(rosters), delta=f"共{total_count}")
-                    else:
-                        st.metric("总共", len(rosters))
-                with col6_2:
-                    st.metric("已选中", selected_count)
-        else:
-            self._render_simple_table(rosters)
-
-    def _render_simple_table(self, rosters: List[AnnualTrainingRoster]):
-        """简单表格显示（不支持pandas时的备选方案）"""
-        st.warning("💡 安装pandas可获得更好的编辑体验")
-
-        # 表头
-        cols = st.columns([1, 2, 2, 3, 1, 2, 2, 2, 2, 3, 3, 2])
-        headers = [
-            "序号",
-            "姓名",
-            "部职别",
-            "身份证号",
-            "性别",
-            "政治面貌",
-            "文化程度",
-            "训练时间",
-            "训练内容",
-            "组训地点",
-            "工作单位",
-            "联系电话",
-        ]
-
-        for i, header in enumerate(headers):
-            cols[i].write(f"**{header}**")
-
-        st.divider()
-
-        # 显示表格数据
-        for i, roster in enumerate(rosters, 1):
-            with st.container():
-                cols = st.columns([1, 2, 2, 3, 1, 2, 2, 2, 2, 3, 3, 2])
-
-                cols[0].write(f"**{roster.serial_number or i}**")
-                cols[1].write(roster.name or "")
-                cols[2].write(roster.position or "")
-                cols[3].write(roster.id_number or "")
-                cols[4].write(roster.gender or "")
-                cols[5].write(roster.political_status or "")
-                cols[6].write(roster.education_level or "")
-
-                # 训练时间
-                training_time_str = ""
-                if roster.training_start_date and roster.training_end_date:
-                    training_time_str = f"{roster.training_start_date.strftime('%Y-%m-%d')} ~ {roster.training_end_date.strftime('%Y-%m-%d')}"
-                elif roster.training_start_date:
-                    training_time_str = roster.training_start_date.strftime("%Y-%m-%d")
-                cols[7].write(training_time_str)
-
-                cols[8].write(roster.training_content or "")
-                cols[9].write(roster.training_location or "")
-                cols[10].write(roster.work_unit or "")
-                cols[11].write(roster.contact_phone or "")
-
-                # 添加操作按钮
-                with st.expander(f"操作 - {roster.name}"):
-                    col1, col2, col3 = st.columns(3)
-                    with col1:
-                        if st.button("👁️ 查看", key=f"view_{roster.id}"):
-                            self._show_view_dialog(roster.id)
-                    with col2:
-                        if st.button("✏️ 编辑", key=f"edit_{roster.id}"):
-                            self._show_edit_dialog(roster.id)
-                    with col3:
-                        if st.button("🗑️ 删除", key=f"delete_{roster.id}"):
-                            # 临时存储要删除的记录
-                            st.session_state.selected_annual_training_rosters = [
-                                roster.id
-                            ]
-                            self._show_delete_dialog()
-
-        st.divider()
+                    self._show_view_dialog(view_roster_id)
+            else:
+                st.button(
+                    "👁️ 查看",
+                    disabled=True,
+                    key=f"{self.key_prefix}_view_btn_table_disabled",
+                    help="请选择一条记录进行查看",
+                    width="stretch"
+                )
+        with col3:
+            can_edit = selected_count == 1
+            if can_edit:
+                edit_roster_id = st.session_state.selected_annual_training_rosters[
+                    0
+                ]
+                if st.button(
+                    "✏️ 编辑",
+                    key=f"{self.key_prefix}_edit_btn_table",
+                    help="编辑选中的参训民兵信息",
+                    width="stretch"
+                ):
+                    self._show_edit_dialog(edit_roster_id)
+            else:
+                st.button(
+                    "✏️ 编辑",
+                    disabled=True,
+                    key=f"{self.key_prefix}_edit_btn_table_disabled",
+                    help="请选择一条记录进行编辑",
+                    width="stretch"
+                )
+        with col4:
+            has_selection = selected_count > 0
+            if st.button(
+                "🗑️ 删除",
+                disabled=not has_selection,
+                key=f"{self.key_prefix}_delete_btn_table",
+                width="stretch"
+            ):
+                if has_selection:
+                    self._show_delete_dialog()
+        with col5:
+            if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_table", width="stretch"):
+                st.session_state.reset_filters = True
+                st.session_state.selected_annual_training_rosters = []
+                st.session_state.table_reset_counter = (
+                    st.session_state.get("table_reset_counter", 0) + 1
+                )
+                st.rerun()
+        with col6:
+            col6_1, col6_2 = st.columns([1, 1])
+            with col6_1:
+                if total_count != len(rosters):
+                    st.metric("筛选", len(rosters), delta=f"共{total_count}")
+                else:
+                    st.metric("总共", len(rosters))
+            with col6_2:
+                st.metric("已选中", selected_count)
 
     @st.dialog("批量删除确认")
     def _show_delete_dialog(self):
@@ -501,24 +420,13 @@ class AnnualTrainingRosterPage:
             st.warning("请先选择要删除的记录")
             return
 
-        st.subheader(f"确认删除 {len(selected_ids)} 条记录？")
-        st.warning("⚠️ 此操作不可恢复！")
+        st.warning(f"确认删除 {len(selected_ids)} 条记录？")
 
         try:
-            # 显示将要删除的记录
-            rosters_to_delete = []
-            for roster_id in selected_ids:
-                roster = self.roster_service.get_roster_by_id(roster_id)
-                if roster:
-                    rosters_to_delete.append(roster)
-
-            for roster in rosters_to_delete:
-                st.write(f"• {roster.name} - {roster.training_year}年度")
-
             col1, col2 = st.columns(2)
 
             with col1:
-                if st.button("✅ 确认删除", type="primary", width="stretch"):
+                if st.button("✅ 确认", type="primary", width="stretch"):
                     try:
                         success_count = 0
                         for roster_id in selected_ids:
@@ -542,7 +450,7 @@ class AnnualTrainingRosterPage:
         except Exception as e:
             st.error(f"加载删除确认页面时发生错误: {str(e)}")
 
-    @st.dialog("新增年度参训民兵花名册", width="large")
+    @st.dialog("新增记录", width="large")
     def _show_add_roster_dialog(self):
         """显示新增花名册对话框（严格参考民兵干部花名册）"""
         # 初始化表单数据
@@ -977,7 +885,7 @@ class AnnualTrainingRosterPage:
                 else:
                     st.toast(f"发现 {len(errors)} 个验证错误，请检查表单", icon="⚠️")
 
-    @st.dialog("查看年度参训民兵花名册详情", width="large")
+    @st.dialog("查看记录", width="large")
     def _show_view_dialog(self, roster_id: int):
         """显示查看对话框"""
         try:
@@ -985,8 +893,6 @@ class AnnualTrainingRosterPage:
             if not roster:
                 st.error("记录不存在")
                 return
-            # 使用与新增对话框一致的布局，但全部为只读（disabled）
-            st.subheader(f"查看年度参训民兵花名册 - {roster.name}")
 
             # 基本信息（与新增对话框相同的两列布局）
             st.subheader("📋 基本信息")
@@ -1088,7 +994,7 @@ class AnnualTrainingRosterPage:
         except Exception as e:
             st.error(f"加载年度参训民兵花名册信息时发生错误: {str(e)}")
 
-    @st.dialog("编辑年度参训民兵花名册", width="large")
+    @st.dialog("编辑记录", width="large")
     def _show_edit_dialog(self, roster_id: int):
         """显示编辑对话框"""
         try:
@@ -1112,7 +1018,6 @@ class AnnualTrainingRosterPage:
                 st.session_state[edit_form_key] = {}
 
             with st.form(f"{self.key_prefix}_edit_form_{roster_id}"):
-                st.subheader(f"编辑年度参训民兵花名册 - {roster.name}")
 
                 # 基本信息（与新增对话框保持一致的两列布局）
                 st.subheader("📋 基本信息")
