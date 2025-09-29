@@ -857,26 +857,6 @@ class AnnualTrainingRosterPage:
                     is_qualified = False
                 else:
                     is_qualified = None
-                
-            col1, col2 = st.columns(2)
-            with col1:
-            # 自动计算训练天数（即时计算，不依赖回调）
-                training_days = 0
-                if training_start_date and training_end_date:
-                    if training_end_date < training_start_date:
-                        st.warning("训练结束时间早于开始时间，请检查输入。")
-                        training_days = 0
-                    else:
-                        training_days = (training_end_date - training_start_date).days + 1
-                elif training_start_date or training_end_date:
-                    training_days = 1
-                st.number_input(
-                    "训练天数",
-                    value=training_days,
-                    disabled=True,
-                    help="根据训练开始和结束时间自动计算",
-                    key=mk(self.key_prefix, "training_days_add"),
-                )
 
             training_content = st.text_area(
                 "训练内容",
@@ -954,7 +934,6 @@ class AnnualTrainingRosterPage:
                             "training_unit": training_unit.strip(),
                             "training_start_date": training_start_date,
                             "training_end_date": training_end_date,
-                            "training_days": training_days,
                             "training_location": (
                                 training_location.strip() if training_location else None
                             ),
@@ -970,7 +949,6 @@ class AnnualTrainingRosterPage:
                                 militia_unit.strip() if militia_unit else None
                             ),
                             "unit_filter": unit.strip() if unit else None,
-                            "year": year,
                         }
 
                         # 创建记录
@@ -1076,7 +1054,6 @@ class AnnualTrainingRosterPage:
                 st.text_input("训练开始时间", value=(roster.training_start_date.strftime('%Y-%m-%d') if roster.training_start_date else ''), disabled=True)
                 st.text_input("参训单位", value=roster.training_unit or "", disabled=True)
                 st.text_input("训练成绩", value=roster.training_result or "", disabled=True)
-                st.number_input("训练天数", value=roster.training_days or 0, disabled=True)
             with col2:
                 st.text_input("组训地点", value=roster.training_location or "", disabled=True)
                 st.text_input("训练结束时间", value=(roster.training_end_date.strftime('%Y-%m-%d') if roster.training_end_date else ''), disabled=True)
@@ -1302,25 +1279,6 @@ class AnnualTrainingRosterPage:
                         is_qualified = False
                     else:
                         is_qualified = None
-
-                # 其他信息
-                col1, col2 = st.columns(2)
-                with col1:
-                    training_days = 0
-                    if training_start_date and training_end_date:
-                        if training_end_date < training_start_date:
-                            st.warning("训练结束时间早于开始时间，请检查输入。")
-                            training_days = 0
-                        else:
-                            training_days = (training_end_date - training_start_date).days + 1
-                    elif training_start_date or training_end_date:
-                        training_days = 1
-                    st.number_input(
-                        "训练天数",
-                        value=training_days,
-                        disabled=True,
-                        help="根据训练开始和结束时间自动计算",
-                    )
                 training_content = st.text_area(
                     "训练内容",
                     value=st.session_state.get(edit_form_key, {}).get("training_content", roster.training_content or ""),
@@ -1404,7 +1362,6 @@ class AnnualTrainingRosterPage:
                                 "training_unit": training_unit.strip(),
                                 "training_start_date": training_start_date,
                                 "training_end_date": training_end_date,
-                                "training_days": training_days,
                                 "training_location": (
                                     training_location.strip()
                                     if training_location
@@ -1424,7 +1381,6 @@ class AnnualTrainingRosterPage:
                                     militia_unit.strip() if militia_unit else None
                                 ),
                                 "unit_filter": unit.strip() if unit else None,
-                                "year": year,
                             }
 
                             # 处理照片上传
