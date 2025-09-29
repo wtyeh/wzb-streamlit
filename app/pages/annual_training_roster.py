@@ -105,6 +105,11 @@ class AnnualTrainingRosterPage:
 
     def _render_filters(self):
         """渲染筛选器"""
+        # 支持通过 session_state.reset_filters 标记来清空并重置筛选控件
+        reset_filters = st.session_state.get("reset_filters", False)
+        if reset_filters:
+            # 清除标记，后续控件使用局部变量决定默认值
+            st.session_state.reset_filters = False
 
         with st.expander("筛选条件", expanded=False):
             col1, col2, col3 = st.columns([2, 2, 1])
@@ -112,10 +117,26 @@ class AnnualTrainingRosterPage:
             with col1:
                 # 单位筛选
                 available_units = self.roster_service.get_available_units()
+                # 如果触发了重置，确保 session_state 中的值被置为默认 "全部"
+                if reset_filters:
+                    st.session_state["annual_training_roster_unit_filter"] = (
+                        "全部" if available_units else None
+                    )
+                # 选择框会将选中值存入 session_state key
                 selected_unit = st.selectbox(
                     "参训单位",
                     options=available_units,
-                    index=0 if available_units else None,
+                    index=(
+                        available_units.index(
+                            st.session_state.get(
+                                "annual_training_roster_unit_filter", available_units[0]
+                            )
+                        )
+                        if st.session_state.get("annual_training_roster_unit_filter") in available_units
+                        else 0
+                    )
+                    if available_units
+                    else None,
                     key="annual_training_roster_unit_filter",
                 )
 
@@ -126,15 +147,37 @@ class AnnualTrainingRosterPage:
                     # 移除所有“全部”，再插入到首位，防止重复
                     available_years = [y for y in available_years if y != "全部"]
                     available_years.insert(0, "全部")
+                # 如果触发了重置，确保 session_state 中的值被置为默认 "全部"
+                if reset_filters and available_years:
+                    st.session_state["annual_training_roster_year_filter"] = "全部"
+
+                # 计算 index，使得当 session_state 中已有值时能够正确显示
+                year_index = 0
+                if (
+                    st.session_state.get("annual_training_roster_year_filter")
+                    in available_years
+                ):
+                    year_index = available_years.index(
+                        st.session_state.get("annual_training_roster_year_filter")
+                    )
+
                 selected_year = st.selectbox(
                     "训练年度",
                     options=available_years,
-                    index=0,
+                    index=year_index if available_years else 0,
                     key="annual_training_roster_year_filter",
                 )
 
-            with col3:
-                st.write("")  # 占位
+            if st.button("🗑️ 清空筛选", key=mk(self.key_prefix, "clear_filters")):
+                filter_keys = [
+                    "annual_training_roster_unit_filter",
+                    "annual_training_roster_year_filter",
+                ]
+                for k in filter_keys:
+                    if k in st.session_state:
+                        del st.session_state[k]
+                st.session_state.reset_filters = True
+                st.rerun()
 
     def _render_rosters_table(self, rosters: List[AnnualTrainingRoster]):
         """渲染年度参训民兵花名册数据表格"""
@@ -498,11 +541,9 @@ class AnnualTrainingRosterPage:
             st.session_state.add_annual_training_roster_form_data = {}
 
         with st.form(f"{self.key_prefix}_add_form", clear_on_submit=False):
-            st.subheader("新增年度参训民兵花名册")
-
             # 基本信息
             st.subheader("📋 基本信息")
-            col1, col2, col3 = st.columns(3)
+            col1, col2 = st.columns(2)
 
             with col1:
                 # 姓名字段
@@ -539,6 +580,15 @@ class AnnualTrainingRosterPage:
                     gender_options,
                     index=gender_index,
                 )
+                # 部职别
+                position = st.text_input(
+                    "部职别*",
+                    value=st.session_state.add_annual_training_roster_form_data.get(
+                        "position", ""
+                    ),
+                    placeholder="如：民兵连长、民兵排长等",
+                )
+                position_error_placeholder = st.empty()
 
             with col2:
                 political_options = [
@@ -602,8 +652,6 @@ class AnnualTrainingRosterPage:
                     education_options,
                     index=education_index,
                 )
-
-            with col3:
                 # 民族选择
                 ethnicity_options = [
                     "",
@@ -644,18 +692,7 @@ class AnnualTrainingRosterPage:
                     index=ethnicity_index,
                 )
 
-                # 部职别
-                position = st.text_input(
-                    "部职别*",
-                    value=st.session_state.add_annual_training_roster_form_data.get(
-                        "position", ""
-                    ),
-                    placeholder="如：民兵连长、民兵排长等",
-                )
-                position_error_placeholder = st.empty()
-
             # 身份信息
-            st.markdown("---")
             st.subheader("🆔 身份信息")
             col1, col2 = st.columns(2)
 
@@ -679,7 +716,6 @@ class AnnualTrainingRosterPage:
                 )
 
             # 工作信息
-            st.markdown("---")
             st.subheader("📝 工作信息")
             col1, col2 = st.columns(2)
 
@@ -718,7 +754,6 @@ class AnnualTrainingRosterPage:
                 )
 
             # 训练信息
-            st.markdown("---")
             st.subheader("🎯 训练信息")
             col1, col2 = st.columns(2)
 
