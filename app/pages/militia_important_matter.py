@@ -40,6 +40,9 @@ class MilitiaImportantMatterPage:
             # 加载数据
             year = st.session_state.get("militia_important_matter_year_filter")
             unit = st.session_state.get("militia_important_matter_unit_filter")
+            # 若为“全部”，则传None
+            year = None if year in (None, "全部") else year
+            unit = None if unit in (None, "全部") else unit
             matters = self.matter_service.get_matters_by_filters(year, unit)
 
             # 数据表格
@@ -105,29 +108,48 @@ class MilitiaImportantMatterPage:
         st.info('暂无数据，点击"新增"开始录入信息')
 
     def _render_filters(self):
-        """渲染筛选器"""
+        """渲染筛选器（支持清空筛选）"""
+        # 检查是否需要重置筛选条件
+        reset_filters = st.session_state.get("reset_filters", False)
+        if reset_filters:
+            st.session_state.reset_filters = False
+
         with st.expander("筛选条件", expanded=False):
             col1, col2 = st.columns(2)
 
+            # 单位筛选，增加“全部”
+            available_units = self.matter_service.get_available_units()
+            unit_options = ["全部"] + available_units if available_units and (len(available_units) == 0 or available_units[0] != "全部") else available_units
             with col1:
-                # 单位筛选
-                available_units = self.matter_service.get_available_units()
                 selected_unit = st.selectbox(
                     "单位",
-                    options=available_units,
-                    index=0 if available_units else None,
+                    options=unit_options,
+                    index=0 if reset_filters else (unit_options.index(st.session_state.get("militia_important_matter_unit_filter", "全部")) if "militia_important_matter_unit_filter" in st.session_state and st.session_state["militia_important_matter_unit_filter"] in unit_options else 0),
                     key="militia_important_matter_unit_filter",
                 )
 
+            # 年度筛选，增加“全部”
+            available_years = self.matter_service.get_available_years()
+            year_options = ["全部"] + available_years if available_years and (len(available_years) == 0 or available_years[0] != "全部") else available_years
             with col2:
-                # 年度筛选
-                available_years = self.matter_service.get_available_years()
                 selected_year = st.selectbox(
                     "年度",
-                    options=available_years,
-                    index=0 if available_years else None,
+                    options=year_options,
+                    index=0 if reset_filters else (year_options.index(st.session_state.get("militia_important_matter_year_filter", "全部")) if "militia_important_matter_year_filter" in st.session_state and st.session_state["militia_important_matter_year_filter"] in year_options else 0),
                     key="militia_important_matter_year_filter",
                 )
+
+            # 清空筛选按钮
+            filter_keys = [
+                "militia_important_matter_unit_filter",
+                "militia_important_matter_year_filter",
+            ]
+            if st.button("🗑️ 清空筛选", key=mk(self.key_prefix, "clear_filters")):
+                for k in filter_keys:
+                    if k in st.session_state:
+                        del st.session_state[k]
+                st.session_state.reset_filters = True
+                st.rerun()
 
     def _render_matters_table(self, matters: List[MilitiaImportantMatter]):
         """渲染民兵要事登记本数据表格（严格参考 officer_management.py，表格下方显示筛选/总共/已选中）"""
