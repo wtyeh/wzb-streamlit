@@ -516,13 +516,13 @@ class MilitiaOutingRegisterPage:
             )
 
             # 提交按钮
-            col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
-            with col2:
+            col1, col2 = st.columns([1, 1])
+            with col1:
                 submitted = st.form_submit_button(
-                    "✅ 确认新增", type="primary", width="stretch"
+                    "✅ 保存", type="primary", width="stretch"
                 )
 
-            with col4:
+            with col2:
                 cancelled = st.form_submit_button("❌ 取消", width="stretch")
 
             if cancelled:
