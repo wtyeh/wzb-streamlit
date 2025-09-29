@@ -125,6 +125,10 @@ class MilitiaOutingRegisterPage:
 
     def _render_filters(self):
         """渲染筛选器"""
+        # 检查是否需要重置筛选条件
+        reset_filters = st.session_state.get("reset_filters", False)
+        if reset_filters:
+            st.session_state.reset_filters = False
 
         with st.expander("筛选条件", expanded=False):
             col1, col2, col3 = st.columns([1, 2, 2])
@@ -133,8 +137,8 @@ class MilitiaOutingRegisterPage:
                 # 姓名模糊匹配
                 name_keyword = st.text_input(
                     "姓名关键字",
-                    value=st.session_state.get(
-                        "militia_outing_register_name_filter", ""
+                    value=(
+                        "" if reset_filters else st.session_state.get("militia_outing_register_name_filter", "")
                     ),
                     placeholder="输入姓名进行模糊匹配",
                     key="militia_outing_register_name_filter",
@@ -145,39 +149,45 @@ class MilitiaOutingRegisterPage:
                 with fill_col1:
                     outing_start_date = st.date_input(
                         "外出 - 开始时间",
-                        value=st.session_state.get(
-                            "militia_outing_register_outing_start_date", None
-                        ),
+                        value=(None if reset_filters else st.session_state.get("militia_outing_register_outing_start_date", None)),
                         key="militia_outing_register_outing_start_date",
                     )
                 with fill_col2:
                     outing_end_date = st.date_input(
                         "结束时间",
-                        value=st.session_state.get(
-                            "militia_outing_register_outing_end_date", None
-                        ),
+                        value=(None if reset_filters else st.session_state.get("militia_outing_register_outing_end_date", None)),
                         key="militia_outing_register_outing_end_date",
                     )
 
-        with col3:
-            fill_col1, fill_col2 = st.columns(2)
-            with fill_col1:
-                return_start_date = st.date_input(
-                    "归队 - 开始时间",
-                    value=st.session_state.get(
-                        "militia_outing_register_return_start_date", None
-                    ),
-                    key="militia_outing_register_return_start_date",
-                )
+            with col3:
+                fill_col1, fill_col2 = st.columns(2)
+                with fill_col1:
+                    return_start_date = st.date_input(
+                        "归队 - 开始时间",
+                        value=(None if reset_filters else st.session_state.get("militia_outing_register_return_start_date", None)),
+                        key="militia_outing_register_return_start_date",
+                    )
+                with fill_col2:
+                    return_end_date = st.date_input(
+                        "归队 - 结束时间",
+                        value=(None if reset_filters else st.session_state.get("militia_outing_register_return_end_date", None)),
+                        key="militia_outing_register_return_end_date",
+                    )
 
-            with fill_col2:
-                return_end_date = st.date_input(
-                    "归队 - 结束时间",
-                    value=st.session_state.get(
-                        "militia_outing_register_return_end_date", None
-                    ),
-                    key="militia_outing_register_return_end_date",
-                )
+            # 清空筛选按钮
+            filter_keys = [
+                "militia_outing_register_name_filter",
+                "militia_outing_register_outing_start_date",
+                "militia_outing_register_outing_end_date",
+                "militia_outing_register_return_start_date",
+                "militia_outing_register_return_end_date",
+            ]
+            if st.button("🗑️ 清空筛选", key=mk(self.key_prefix, "clear_filters")):
+                for k in filter_keys:
+                    if k in st.session_state:
+                        del st.session_state[k]
+                st.session_state.reset_filters = True
+                st.rerun()
 
     def _render_registers_table(self, registers: List[MilitiaOutingRegister]):
         """渲染民兵外出登记本数据表格"""
