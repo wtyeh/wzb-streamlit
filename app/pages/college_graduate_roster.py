@@ -89,8 +89,21 @@ class CollegeGraduateRosterPage:
 
         st.info('暂无数据，点击"新增"开始录入信息')
 
+
     def _render_filters(self):
         """渲染筛选器"""
+
+        # 检查是否需要重置筛选条件
+        reset_filters = st.session_state.get("reset_filters", False)
+        if reset_filters:
+            # 清空所有筛选相关 session_state
+            st.session_state["college_graduate_roster_county_filter"] = "全部"
+            st.session_state["college_graduate_roster_town_filter"] = "全部"
+            st.session_state["college_graduate_roster_year_filter_str"] = "全部"
+            st.session_state["college_graduate_roster_year_filter"] = 0
+            st.session_state["college_graduate_roster_month_filter_str"] = "全部"
+            st.session_state["college_graduate_roster_month_filter"] = 0
+            st.session_state.reset_filters = False
 
         with st.expander("筛选条件", expanded=False):
             col1, col2, col3, col4 = st.columns([2, 2, 2, 2])
@@ -107,9 +120,7 @@ class CollegeGraduateRosterPage:
 
             with col2:
                 # 镇筛选（根据选择的县动态更新）
-                available_towns = self.roster_service.get_available_towns(
-                    selected_county
-                )
+                available_towns = self.roster_service.get_available_towns(selected_county)
                 selected_town = st.selectbox(
                     "镇",
                     options=available_towns,
@@ -122,17 +133,13 @@ class CollegeGraduateRosterPage:
                 available_years = self.roster_service.get_available_years()
                 year_options = []
                 if available_years:
-                    year_options = ["全部"] + [
-                        str(year) for year in available_years if year != 0
-                    ]
-
+                    year_options = ["全部"] + [str(year) for year in available_years if year != 0]
                 selected_year_str = st.selectbox(
                     "年",
                     options=year_options,
                     index=0 if year_options else None,
                     key="college_graduate_roster_year_filter_str",
                 )
-
                 # 转换为数字存储
                 if selected_year_str == "全部":
                     st.session_state["college_graduate_roster_year_filter"] = 0
@@ -146,17 +153,13 @@ class CollegeGraduateRosterPage:
                 available_months = self.roster_service.get_available_months()
                 month_options = []
                 if available_months:
-                    month_options = ["全部"] + [
-                        f"{month}月" for month in available_months if month != 0
-                    ]
-
+                    month_options = ["全部"] + [f"{month}月" for month in available_months if month != 0]
                 selected_month_str = st.selectbox(
                     "月",
                     options=month_options,
                     index=0 if month_options else None,
                     key="college_graduate_roster_month_filter_str",
                 )
-
                 # 转换为数字存储
                 if selected_month_str == "全部":
                     st.session_state["college_graduate_roster_month_filter"] = 0
@@ -166,6 +169,11 @@ class CollegeGraduateRosterPage:
                         if selected_month_str and selected_month_str != "全部"
                         else 0
                     )
+
+            # 清空筛选按钮
+            if st.button("🗑️ 清空筛选", key=mk(self.key_prefix, "clear_filters")):
+                st.session_state.reset_filters = True
+                st.rerun()
 
     def _render_rosters_table(self, rosters: List[CollegeGraduateRoster]):
         """渲染适龄大学毕业生兵员潜力摸排花名册数据表格（严格参考 officer_management.py，表格下方显示筛选/总共/已选中）"""
