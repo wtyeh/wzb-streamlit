@@ -8,14 +8,7 @@ from datetime import date, datetime
 from typing import List
 
 import streamlit as st
-
-# 尝试导入pandas，如果失败则使用简单表格
-try:
-    import pandas as pd
-
-    PANDAS_AVAILABLE = True
-except ImportError:
-    PANDAS_AVAILABLE = False
+import pandas as pd
 
 from ..models.veteran_roster import VeteranRoster
 from ..services.veteran_roster_service import veteran_roster_service
@@ -98,7 +91,7 @@ class VeteranRosterPage:
 
         # 创建筛选条件区域
         with st.expander("筛选条件", expanded=False):
-            col1, col2, col3, col4, col5 = st.columns([2, 2, 2, 3, 1.5])
+            col1, col2, col3, col4 = st.columns(4)
 
             with col1:
                 # 县（区）筛选
@@ -152,20 +145,19 @@ class VeteranRosterPage:
                     key=mk(self.key_prefix, f"branch_filter_{reset_counter}"),
                 )
 
-            with col5:
-                # 重置按钮
-                if st.button(
-                    "🔄 清空筛选",
-                    help="清空所有筛选条件",
-                    key=mk(self.key_prefix, "clear_filters"),
-                ):
-                    # 增加重置计数器，强制重新创建所有筛选组件
-                    st.session_state.filter_reset_counter = reset_counter + 1
-                    st.session_state.selected_veteran_rosters = []
-                    st.session_state.table_reset_counter = (
-                        st.session_state.get("table_reset_counter", 0) + 1
-                    )
-                    st.rerun()
+            
+            if st.button(
+                "🔄 清空筛选",
+                help="清空所有筛选条件",
+                key=mk(self.key_prefix, "clear_filters"),
+            ):
+                # 增加重置计数器，强制重新创建所有筛选组件
+                st.session_state.filter_reset_counter = reset_counter + 1
+                st.session_state.selected_veteran_rosters = []
+                st.session_state.table_reset_counter = (
+                    st.session_state.get("table_reset_counter", 0) + 1
+                )
+                st.rerun()
 
         # 应用筛选逻辑
         filtered_rosters = rosters.copy()
@@ -216,7 +208,7 @@ class VeteranRosterPage:
 
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty")
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty"), width="stretch"
             ):
                 self._show_add_roster_dialog()
 
@@ -226,6 +218,7 @@ class VeteranRosterPage:
                 disabled=True,
                 help="无数据可查看",
                 key=mk(self.key_prefix, "view_btn_empty"),
+                width="stretch"
             )
 
         with col3:
@@ -234,6 +227,7 @@ class VeteranRosterPage:
                 disabled=True,
                 help="无数据可编辑",
                 key=mk(self.key_prefix, "edit_btn_empty"),
+                width="stretch"
             )
 
         with col4:
@@ -242,10 +236,11 @@ class VeteranRosterPage:
                 disabled=True,
                 help="无数据可删除",
                 key=mk(self.key_prefix, "delete_btn_empty"),
+                width="stretch"
             )
 
         with col5:
-            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_empty")):
+            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_empty"), width="stretch"):
                 # 增加重置计数器，强制重新创建所有筛选组件
                 current_reset_counter = st.session_state.get("filter_reset_counter", 0)
                 st.session_state.filter_reset_counter = current_reset_counter + 1
@@ -268,10 +263,7 @@ class VeteranRosterPage:
             st.info('暂无数据，点击"新增"开始录入信息')
             return
 
-        if PANDAS_AVAILABLE:
-            self._render_pandas_table(rosters)
-        else:
-            self._render_simple_table(rosters)
+        self._render_pandas_table(rosters)
 
         st.markdown("---")
 
@@ -279,7 +271,7 @@ class VeteranRosterPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table"), width="stretch"
             ):
                 self._show_add_roster_dialog()
 
@@ -291,6 +283,7 @@ class VeteranRosterPage:
                 "👁️ 查看",
                 disabled=selected_count != 1,
                 key=mk(self.key_prefix, "view_btn"),
+                width="stretch"
             ):
                 if selected_count == 1:
                     self._show_view_roster_dialog(
@@ -302,6 +295,7 @@ class VeteranRosterPage:
                 "✏️ 编辑",
                 disabled=selected_count != 1,
                 key=mk(self.key_prefix, "edit_btn"),
+                width="stretch"
             ):
                 if selected_count == 1:
                     self._show_edit_roster_dialog(
@@ -313,12 +307,13 @@ class VeteranRosterPage:
                 "🗑️ 删除",
                 disabled=selected_count == 0,
                 key=mk(self.key_prefix, "delete_btn"),
+                width="stretch"
             ):
                 if selected_count > 0:
                     self._show_delete_confirmation()
 
         with col5:
-            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table")):
+            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table"), width="stretch"):
                 # 增加重置计数器，强制重新创建所有筛选组件
                 current_reset_counter = st.session_state.get("filter_reset_counter", 0)
                 st.session_state.filter_reset_counter = current_reset_counter + 1
@@ -331,7 +326,11 @@ class VeteranRosterPage:
         with col6:
             col6_1, col6_2 = st.columns([1, 1])
             with col6_1:
-                st.metric("总数量", len(rosters))
+                filtered_count = len(rosters)
+                if total_count is not None and total_count != filtered_count:
+                    st.metric("筛选", filtered_count, delta=f"共{total_count}")
+                else:
+                    st.metric("总共", filtered_count)
             with col6_2:
                 st.metric("已选中", selected_count)
 
