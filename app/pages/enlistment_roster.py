@@ -8,14 +8,7 @@ from datetime import date, datetime
 from typing import List
 
 import streamlit as st
-
-# 尝试导入pandas，如果失败则使用简单表格
-try:
-    import pandas as pd
-
-    PANDAS_AVAILABLE = True
-except ImportError:
-    PANDAS_AVAILABLE = False
+import pandas as pd
 
 from ..models.enlistment_roster import EnlistmentRoster
 from ..services.enlistment_roster_service import enlistment_roster_service
@@ -53,6 +46,8 @@ class EnlistmentRosterPage:
         """渲染页面"""
 
         try:
+            # （重置由 _apply_filters 中的 reset flag 处理）
+
             # 先获取所有数据
             all_rosters = self.roster_service.get_all_rosters()
 
@@ -88,23 +83,34 @@ class EnlistmentRosterPage:
 
     def _apply_filters(self, rosters: List[EnlistmentRoster]) -> List[EnlistmentRoster]:
         """应用筛选条件"""
-        # 检查是否需要重置筛选条件
+
+        # 检查是否需要重置筛选条件（reset flag 来自按钮回调）
         reset_filters = st.session_state.get("reset_filters", False)
         if reset_filters:
+            # 清除标志，后续控件创建时使用默认值
             st.session_state.reset_filters = False
 
         # 创建筛选条件区域
         with st.expander("筛选条件", expanded=False):
-            col1, col2, col3, col4, col5 = st.columns([2, 2, 2, 3, 1.5])
+            col1, col2, col3, col4 = st.columns(4)
 
             with col1:
                 # 县（区）筛选
                 available_counties = [""] + self.roster_service.get_counties()
+                county_key = f"{self.key_prefix}_county_filter"
+                if reset_filters:
+                    county_index = 0
+                else:
+                    county_default = st.session_state.get(county_key, available_counties[0] if available_counties else "")
+                    try:
+                        county_index = available_counties.index(county_default)
+                    except ValueError:
+                        county_index = 0
                 selected_county = st.selectbox(
                     "县（区）",
                     options=available_counties,
-                    index=0 if reset_filters else None,
-                    key=f"{self.key_prefix}_county_filter",
+                    index=county_index,
+                    key=county_key,
                 )
 
             with col2:
@@ -116,11 +122,20 @@ class EnlistmentRosterPage:
                 else:
                     available_towns = [""] + self.roster_service.get_towns()
 
+                town_key = f"{self.key_prefix}_town_filter"
+                if reset_filters:
+                    town_index = 0
+                else:
+                    town_default = st.session_state.get(town_key, available_towns[0] if available_towns else "")
+                    try:
+                        town_index = available_towns.index(town_default)
+                    except ValueError:
+                        town_index = 0
                 selected_town = st.selectbox(
                     "镇（街道）",
                     options=available_towns,
-                    index=0 if reset_filters else None,
-                    key=f"{self.key_prefix}_town_filter",
+                    index=town_index,
+                    key=town_key,
                 )
 
             with col3:
@@ -136,11 +151,20 @@ class EnlistmentRosterPage:
                 else:
                     available_villages = [""] + self.roster_service.get_villages()
 
+                village_key = f"{self.key_prefix}_village_filter"
+                if reset_filters:
+                    village_index = 0
+                else:
+                    village_default = st.session_state.get(village_key, available_villages[0] if available_villages else "")
+                    try:
+                        village_index = available_villages.index(village_default)
+                    except ValueError:
+                        village_index = 0
                 selected_village = st.selectbox(
                     "村（社区）",
                     options=available_villages,
-                    index=0 if reset_filters else None,
-                    key=f"{self.key_prefix}_village_filter",
+                    index=village_index,
+                    key=village_key,
                 )
 
             with col4:
@@ -148,40 +172,55 @@ class EnlistmentRosterPage:
                 fill_col1, fill_col2 = st.columns(2)
 
                 with fill_col1:
+                    fill_date_start_key = f"{self.key_prefix}_fill_date_start"
+                    if reset_filters:
+                        fill_date_start_default = None
+                    else:
+                        fill_date_start_default = st.session_state.get(fill_date_start_key, None)
                     fill_date_start = st.date_input(
                         "填报时间 - 开始日期",
-                        value=(
-                            None
-                            if reset_filters
-                            else st.session_state.get(
-                                "enlistment_roster_fill_date_start"
-                            )
-                        ),
+                        value=fill_date_start_default,
                         help="选择填报时间起始日期",
-                        key=f"{self.key_prefix}_fill_date_start",
+                        key=fill_date_start_key,
                     )
 
                 with fill_col2:
+                    fill_date_end_key = f"{self.key_prefix}_fill_date_end"
+                    if reset_filters:
+                        fill_date_end_default = None
+                    else:
+                        fill_date_end_default = st.session_state.get(fill_date_end_key, None)
                     fill_date_end = st.date_input(
                         "结束日期",
-                        value=(
-                            None
-                            if reset_filters
-                            else st.session_state.get("enlistment_roster_fill_date_end")
-                        ),
+                        value=fill_date_end_default,
                         help="选择填报时间结束日期",
-                        key=f"{self.key_prefix}_fill_date_end",
+                        key=fill_date_end_key,
                     )
 
-            with col5:
-                # 重置按钮
-                if st.button("🔄 清空筛选", help="清空所有筛选条件"):
-                    st.session_state.reset_filters = True
-                    st.session_state.selected_enlistment_rosters = []
-                    st.session_state.table_reset_counter = (
-                        st.session_state.get("table_reset_counter", 0) + 1
-                    )
-                    st.rerun()
+            # 使用回调设置重置标志，避免在同一运行周期中修改与控件同 key 的 session_state
+            def _request_clear_filters():
+                # 设置重置标志，并清除所有筛选相关 session_state key
+                st.session_state["reset_filters"] = True
+                st.session_state.selected_enlistment_rosters = []
+                st.session_state.table_reset_counter = (
+                    st.session_state.get("table_reset_counter", 0) + 1
+                )
+                # 清除所有筛选相关的 session_state key
+                for k in [
+                    "enlistment_roster_county_filter",
+                    "enlistment_roster_town_filter",
+                    "enlistment_roster_village_filter",
+                    "enlistment_roster_fill_date_start",
+                    "enlistment_roster_fill_date_end",
+                ]:
+                    if k in st.session_state:
+                        del st.session_state[k]
+
+            st.button(
+                "🔄 清空筛选",
+                help="清空所有筛选条件",
+                on_click=_request_clear_filters,
+            )
 
         # 应用筛选逻辑
         filtered_rosters = rosters.copy()
@@ -236,27 +275,27 @@ class EnlistmentRosterPage:
 
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty")
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty"), width="stretch"
             ):
                 self._show_add_roster_dialog()
 
         with col2:
-            st.button("👁️ 查看", disabled=True, help="无数据可查看")
+            st.button("👁️ 查看", key=mk(self.key_prefix, "view_btn_empty"), disabled=True, help="无数据可查看", width="stretch")
 
         with col3:
-            st.button("✏️ 编辑", disabled=True, help="无数据可编辑")
+            st.button("✏️ 编辑", key=mk(self.key_prefix, "edit_btn_empty"), disabled=True, help="无数据可编辑", width="stretch")
 
         with col4:
-            st.button("🗑️ 删除", disabled=True, help="无数据可删除")
+            st.button("🗑️ 删除", key=mk(self.key_prefix, "delete_btn_empty"), disabled=True, help="无数据可删除", width="stretch")
 
         with col5:
-            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_empty")):
+            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_empty"), width="stretch"):
                 st.session_state.reset_filters = True
                 st.session_state.selected_enlistment_rosters = []
                 st.session_state.table_reset_counter = (
                     st.session_state.get("table_reset_counter", 0) + 1
                 )
-                st.rerun()
+                st.experimental_rerun()
 
         with col6:
             st.metric("总数量", 0)
@@ -271,10 +310,7 @@ class EnlistmentRosterPage:
             st.info('暂无数据，点击"新增"开始录入信息')
             return
 
-        if PANDAS_AVAILABLE:
-            self._render_pandas_table(rosters)
-        else:
-            self._render_simple_table(rosters)
+        self._render_pandas_table(rosters)
 
         st.markdown("---")
 
@@ -282,7 +318,7 @@ class EnlistmentRosterPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table"), width="stretch"
             ):
                 self._show_add_roster_dialog()
 
@@ -294,6 +330,7 @@ class EnlistmentRosterPage:
                 "👁️ 查看",
                 disabled=selected_count != 1,
                 key=mk(self.key_prefix, "view_btn_table"),
+                width="stretch"
             ):
                 if selected_count == 1:
                     self._show_view_roster_dialog(
@@ -305,6 +342,7 @@ class EnlistmentRosterPage:
                 "✏️ 编辑",
                 disabled=selected_count != 1,
                 key=mk(self.key_prefix, "edit_btn_table"),
+                width="stretch"
             ):
                 if selected_count == 1:
                     self._show_edit_roster_dialog(
@@ -316,12 +354,13 @@ class EnlistmentRosterPage:
                 "🗑️ 删除",
                 disabled=selected_count == 0,
                 key=mk(self.key_prefix, "delete_btn_table"),
+                width="stretch"
             ):
                 if selected_count > 0:
                     self._show_delete_confirmation()
 
         with col5:
-            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table")):
+            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table"), width="stretch"):
                 st.session_state.selected_enlistment_rosters = []
                 st.session_state.table_reset_counter = (
                     st.session_state.get("table_reset_counter", 0) + 1
@@ -433,47 +472,7 @@ class EnlistmentRosterPage:
                     selected_names.append(f"{roster.name}-{roster.village}")
             st.toast(f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names)}")
 
-    def _render_simple_table(self, rosters: List[EnlistmentRoster]):
-        """简单表格渲染（无pandas）"""
-        st.write("注意：当前环境未安装pandas，使用简单表格显示")
-
-        for idx, roster in enumerate(rosters):
-            party_join_str = ""
-            if roster.party_join_date:
-                party_join_str = roster.party_join_date.strftime("%Y年%m月")
-
-            with st.expander(
-                f"{roster.serial_number or idx+1}. {roster.name} - {roster.gender or '未知性别'}"
-            ):
-                col1, col2 = st.columns(2)
-                with col1:
-                    st.write(f"**民族**: {roster.ethnicity or '未填写'}")
-                    st.write(f"**身份证号**: {roster.id_number or '未填写'}")
-                    st.write(f"**政治面貌**: {roster.political_status or '未填写'}")
-                    st.write(f"**文化程度**: {roster.education_level or '未填写'}")
-                    st.write(f"**家庭电话**: {roster.home_phone or '未填写'}")
-                with col2:
-                    st.write(f"**家庭地址**: {roster.home_address or '未填写'}")
-                    st.write(f"**入党年月**: {party_join_str or '未填写'}")
-                    if roster.remarks:
-                        clean_remarks = self._clean_html_for_display(
-                            roster.remarks, 100
-                        )
-                        st.write(f"**备注**: {clean_remarks}")
-
-                # 操作按钮
-                col_btn1, col_btn2, col_btn3 = st.columns(3)
-                with col_btn1:
-                    if st.button(f"查看_{roster.id}", key=f"view_{roster.id}"):
-                        self._show_view_roster_dialog(roster.id)
-                with col_btn2:
-                    if st.button(f"编辑_{roster.id}", key=f"edit_{roster.id}"):
-                        self._show_edit_roster_dialog(roster.id)
-                with col_btn3:
-                    if st.button(f"删除_{roster.id}", key=f"delete_{roster.id}"):
-                        self._show_single_delete_confirmation(roster.id)
-
-    @st.dialog("新增应征入伍人员", width="large")
+    @st.dialog("新增记录", width="large")
     def _show_add_roster_dialog(self):
         """显示新增花名册对话框"""
         try:
@@ -656,7 +655,7 @@ class EnlistmentRosterPage:
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
                     submit_clicked = st.form_submit_button(
-                        "保存", type="primary", width="stretch"
+                        "✅ 保存", type="primary", width="stretch"
                     )
                 with col_submit2:
                     cancel_clicked = st.form_submit_button(
@@ -735,12 +734,12 @@ class EnlistmentRosterPage:
                             st.toast(f"❌ 保存失败：{str(e)}", icon="❌")
 
                 elif cancel_clicked:
-                    st.rerun()
+                    st.experimental_rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("查看应征入伍人员信息", width="large")
+    @st.dialog("查看记录", width="large")
     def _show_view_roster_dialog(self, roster_id: int):
         """显示查看花名册对话框"""
         try:
@@ -858,12 +857,12 @@ class EnlistmentRosterPage:
                 st.text("无备注")
 
             if st.button("❌ 取消", width="stretch"):
-                st.rerun()
+                        st.experimental_rerun()
 
         except Exception as e:
             st.error(f"查看时发生错误: {str(e)}")
 
-    @st.dialog("编辑应征入伍人员信息", width="large")
+    @st.dialog("编辑记录", width="large")
     def _show_edit_roster_dialog(self, roster_id: int):
         """显示编辑花名册对话框"""
         try:
@@ -1229,7 +1228,7 @@ class EnlistmentRosterPage:
                             st.toast(f"❌ 更新失败：{str(e)}", icon="❌")
 
                 elif cancel_clicked:
-                    st.rerun()
+                    st.experimental_rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
@@ -1242,7 +1241,7 @@ class EnlistmentRosterPage:
 
         col1, col2 = st.columns([1, 1])
         with col1:
-            if st.button("确认删除", type="primary"):
+            if st.button("✅ 确认", type="primary", width="stretch"):
                 try:
                     deleted_count = self.roster_service.delete_rosters(
                         st.session_state.selected_enlistment_rosters
@@ -1257,37 +1256,7 @@ class EnlistmentRosterPage:
                     st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
 
         with col2:
-            if st.button("❌ 取消"):
-                st.rerun()
-
-    @st.dialog("确认删除")
-    def _show_single_delete_confirmation(self, roster_id: int):
-        """显示单条记录删除确认对话框"""
-        roster = self.roster_service.get_roster_by_id(roster_id)
-        if roster:
-            st.warning(f"确定要删除 {roster.name} 的记录吗？此操作不可撤销！")
-        else:
-            st.error("记录不存在")
-            return
-
-        col1, col2 = st.columns([1, 1])
-        with col1:
-            if st.button("确认删除", type="primary"):
-                try:
-                    success = self.roster_service.delete_roster(roster_id)
-                    if success:
-                        st.toast(f"✅ 已成功删除 {roster.name} 的记录", icon="✅")
-                        st.session_state.table_reset_counter = (
-                            st.session_state.get("table_reset_counter", 0) + 1
-                        )
-                        st.rerun()
-                    else:
-                        st.toast("❌ 删除失败：记录不存在", icon="❌")
-                except Exception as e:
-                    st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
-
-        with col2:
-            if st.button("❌ 取消"):
+            if st.button("❌ 取消", width="stretch"):
                 st.rerun()
 
 
