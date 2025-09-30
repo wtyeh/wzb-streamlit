@@ -563,16 +563,16 @@ class EnlistmentRosterPage:
                 col3, col4 = st.columns(2)
 
                 with col3:
-                    home_address = st.text_area(
-                        "家庭地址", placeholder="请输入家庭地址"
-                    )
-                    home_phone = st.text_input("家庭电话", placeholder="请输入家庭电话")
-
-                with col4:
                     contact_phone = st.text_input(
                         "联系电话", placeholder="请输入联系电话"
                     )
                     email = st.text_input("电子邮箱", placeholder="请输入电子邮箱")
+
+                with col4:
+                    home_phone = st.text_input("家庭电话", placeholder="请输入家庭电话")
+                    home_address = st.text_area(
+                        "家庭地址", placeholder="请输入家庭地址"
+                    )
 
                 # 工作信息
                 st.subheader("工作信息")
@@ -618,9 +618,10 @@ class EnlistmentRosterPage:
                     physical_condition = st.selectbox(
                         "身体状况", ["", "优秀", "良好", "一般", "较差"]
                     )
-                    uploaded_file = st.file_uploader(
-                        "上传照片", type=["jpg", "jpeg", "png"]
-                    )
+                
+                uploaded_file = st.file_uploader(
+                    "上传照片", type=["jpg", "jpeg", "png"]
+                )
 
                 # 特长技能
                 st.subheader("特长技能")
@@ -781,14 +782,14 @@ class EnlistmentRosterPage:
             col3, col4 = st.columns(2)
 
             with col3:
-                st.text_area("家庭地址", value=roster.home_address or "", disabled=True)
-                st.text_input("家庭电话", value=roster.home_phone or "", disabled=True)
-
-            with col4:
                 st.text_input(
                     "联系电话", value=roster.contact_phone or "", disabled=True
                 )
                 st.text_input("电子邮箱", value=roster.email or "", disabled=True)
+
+            with col4:
+                st.text_input("家庭电话", value=roster.home_phone or "", disabled=True)
+                st.text_area("家庭地址", value=roster.home_address or "", disabled=True)
 
             # 工作信息
             st.subheader("工作信息")
@@ -824,9 +825,11 @@ class EnlistmentRosterPage:
                 st.text_input(
                     "身体状况", value=roster.physical_condition or "", disabled=True
                 )
-                # 显示照片
+            
+            photo_col1, photo_co2, photo_col3 = st.columns([1, 2, 1])
+            with photo_co2:
                 if roster.photo and os.path.exists(roster.photo):
-                    st.image(roster.photo, caption="个人照片", width=200)
+                    st.image(roster.photo, caption="个人照片", width=300)
                 else:
                     st.text("暂无照片")
 
@@ -994,18 +997,6 @@ class EnlistmentRosterPage:
                 col3, col4 = st.columns(2)
 
                 with col3:
-                    home_address = st.text_area(
-                        "家庭地址",
-                        value=roster.home_address or "",
-                        placeholder="请输入家庭地址",
-                    )
-                    home_phone = st.text_input(
-                        "家庭电话",
-                        value=roster.home_phone or "",
-                        placeholder="请输入家庭电话",
-                    )
-
-                with col4:
                     contact_phone = st.text_input(
                         "联系电话",
                         value=roster.contact_phone or "",
@@ -1015,6 +1006,18 @@ class EnlistmentRosterPage:
                         "电子邮箱",
                         value=roster.email or "",
                         placeholder="请输入电子邮箱",
+                    )
+
+                with col4:
+                    home_phone = st.text_input(
+                        "家庭电话",
+                        value=roster.home_phone or "",
+                        placeholder="请输入家庭电话",
+                    )
+                    home_address = st.text_area(
+                        "家庭地址",
+                        value=roster.home_address or "",
+                        placeholder="请输入家庭地址",
                     )
 
                 # 工作信息
@@ -1091,12 +1094,13 @@ class EnlistmentRosterPage:
                             else 0
                         ),
                     )
-
-                    uploaded_file = st.file_uploader(
-                        "上传照片", type=["jpg", "jpeg", "png"]
-                    )
+                photo_col1, photo_co2, photo_col3 = st.columns([1, 2, 1])
+                with photo_co2:
                     if roster.photo and os.path.exists(roster.photo):
-                        st.image(roster.photo, caption="当前照片", width=150)
+                        st.image(roster.photo, caption="当前照片", width=300)
+                uploaded_file = st.file_uploader(
+                    "上传照片", type=["jpg", "jpeg", "png"]
+                )
 
                 # 特长技能
                 st.subheader("特长技能")
