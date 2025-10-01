@@ -338,6 +338,11 @@ class ArmedForcesRecordPage:
                     ]
                     day_of_week = weekdays[occurrence_date.weekday()]
 
+                occurrence_time_input = st.time_input(
+                    "发生时间", value=None, key="add_occurrence_time"
+                )
+                occurrence_time_error_placeholder = st.empty()
+
                 # 星期几显示框（自动计算，禁用输入）
                 st.text_input(
                     "星期几",
@@ -346,10 +351,6 @@ class ArmedForcesRecordPage:
                     key="add_day_of_week",
                     help="根据选择的日期自动计算",
                 )
-                occurrence_time_input = st.time_input(
-                    "发生时间", value=None, key="add_occurrence_time"
-                )
-                occurrence_time_error_placeholder = st.empty()
 
                 # 组合日期和时间
                 occurrence_time = None
@@ -608,8 +609,8 @@ class ArmedForcesRecordPage:
 
             with col2:
                 st.text_input("地点", value=record.location or "", disabled=True)
-                st.text_input("天气", value=record.weather or "", disabled=True)
                 st.text_input("记录人", value=record.recorder or "", disabled=True)
+                st.text_input("天气", value=record.weather or "", disabled=True)
                 st.text_area(
                     "动用装备",
                     value=record.equipment_used or "",
@@ -698,6 +699,16 @@ class ArmedForcesRecordPage:
                     ),
                     key="edit_occurrence_date",
                 )
+                occurrence_time_input = st.time_input(
+                    "发生时间",
+                    value=(
+                        record.occurrence_time.time()
+                        if record.occurrence_time
+                        else None
+                    ),
+                    key="edit_occurrence_time",
+                )
+                occurrence_time_error_placeholder = st.empty()
 
                 # 自动计算星期几（只需要日期即可）
                 day_of_week = ""
@@ -724,16 +735,6 @@ class ArmedForcesRecordPage:
                     key=mk(self.key_prefix, f"edit_day_of_week_{record_id}"),
                     help="根据选择的日期自动计算",
                 )
-                occurrence_time_input = st.time_input(
-                    "发生时间",
-                    value=(
-                        record.occurrence_time.time()
-                        if record.occurrence_time
-                        else None
-                    ),
-                    key="edit_occurrence_time",
-                )
-                occurrence_time_error_placeholder = st.empty()
 
                 # 组合日期和时间
                 occurrence_time = None
@@ -1057,11 +1058,6 @@ class ArmedForcesRecordPage:
         record_count = len(selected_records)
 
         st.warning(f"确定要删除选中的 **{record_count}** 条记录吗？此操作不可撤销。")
-
-        # 显示将要删除的记录
-        with st.expander("查看将要删除的记录"):
-            for record in selected_records:
-                st.write(f"- {record.name}")
 
         col1, col2 = st.columns(2)
         with col1:
