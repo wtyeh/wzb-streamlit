@@ -192,13 +192,6 @@ class VeteranRosterPage:
                 if roster.military_branch == selected_branch.strip()
             ]
 
-        # 显示筛选结果统计
-        total_count = len(rosters)
-        filtered_count = len(filtered_rosters)
-
-        if filtered_count < total_count:
-            st.info(f"📊 筛选结果：显示 {filtered_count} 条记录（共 {total_count} 条）")
-
         return filtered_rosters
 
     def _render_empty_state(self):
