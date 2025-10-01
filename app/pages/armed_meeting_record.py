@@ -161,24 +161,47 @@ class ArmedMeetingRecordPage:
 
     def _render_filters(self):
         """渲染筛选器"""
+        filter_keys = [
+            "meeting_name_filter",
+            "location_filter",
+            "host_filter",
+            "participants_filter",
+            "meeting_start_date_filter",
+            "meeting_end_date_filter",
+        ]
+        # 检查是否需要重置筛选条件
+        if st.session_state.get("filter_reset_counter", 0) > 0:
+            for key in filter_keys:
+                if key in st.session_state:
+                    del st.session_state[key]
+            # 只重置一次
+            st.session_state.filter_reset_counter = 0
+
         with st.expander("🔍 筛选条件", expanded=False):
             filters = {}
             col1, col2, col3 = st.columns(3)
 
             with col1:
                 meeting_name_filter = st.text_input(
-                    "会议名称", key="meeting_name_filter"
+                    "会议名称", key="meeting_name_filter",
+                    value=st.session_state.get("meeting_name_filter", "")
                 )
                 if meeting_name_filter:
                     filters["meeting_name"] = meeting_name_filter
 
             with col2:
-                location_filter = st.text_input("地点", key="location_filter")
+                location_filter = st.text_input(
+                    "地点", key="location_filter",
+                    value=st.session_state.get("location_filter", "")
+                )
                 if location_filter:
                     filters["location"] = location_filter
 
             with col3:
-                host_filter = st.text_input("主持人", key="host_filter")
+                host_filter = st.text_input(
+                    "主持人", key="host_filter",
+                    value=st.session_state.get("host_filter", "")
+                )
                 if host_filter:
                     filters["host"] = host_filter
 
@@ -187,14 +210,16 @@ class ArmedMeetingRecordPage:
 
             with col4:
                 participants_filter = st.text_input(
-                    "参加人员", key="participants_filter"
+                    "参加人员", key="participants_filter",
+                    value=st.session_state.get("participants_filter", "")
                 )
                 if participants_filter:
                     filters["participants"] = participants_filter
 
             with col5:
                 start_date = st.date_input(
-                    "开始日期", value=None, key="meeting_start_date_filter"
+                    "开始日期", value=st.session_state.get("meeting_start_date_filter", None),
+                    key="meeting_start_date_filter"
                 )
                 if start_date:
                     filters["start_date"] = datetime.combine(
@@ -202,7 +227,8 @@ class ArmedMeetingRecordPage:
                     )
             with col6:
                 end_date = st.date_input(
-                    "结束日期", value=None, key="meeting_end_date_filter"
+                    "结束日期", value=st.session_state.get("meeting_end_date_filter", None),
+                    key="meeting_end_date_filter"
                 )
                 if end_date:
                     filters["end_date"] = datetime.combine(
@@ -211,24 +237,10 @@ class ArmedMeetingRecordPage:
 
             # 清空按钮
             if st.button("清空筛选", key="clear_meeting_filters"):
-                # 清除所有筛选相关的session state
-                filter_keys = [
-                    "meeting_name_filter",
-                    "location_filter",
-                    "host_filter",
-                    "recorder_filter",
-                    "participants_filter",
-                    "meeting_start_date_filter",
-                    "meeting_end_date_filter",
-                ]
                 for key in filter_keys:
                     if key in st.session_state:
                         del st.session_state[key]
-
-                # 增加计数器确保清空
-                st.session_state.filter_reset_counter = (
-                    st.session_state.get("filter_reset_counter", 0) + 1
-                )
+                st.session_state.filter_reset_counter = 1
                 st.rerun()
 
             return filters
