@@ -187,56 +187,69 @@ class MilitiaEquipmentRegisterPage:
 
     def _render_filters(self):
         """渲染筛选器"""
+        # 检查是否需要重置筛选条件
+        reset_filters = st.session_state.get("equipment_reset_filters", False)
+        if reset_filters:
+            st.session_state.equipment_reset_filters = False
+
         with st.expander("🔍 筛选条件", expanded=False):
             filters = {}
             col1, col2, col3 = st.columns(3)
 
             with col1:
-                name_filter = st.text_input("器材名称", key="equipment_name_filter")
+                name_filter = st.text_input(
+                    "器材名称",
+                    value=("" if reset_filters else st.session_state.get("equipment_name_filter", "")),
+                    key="equipment_name_filter"
+                )
                 if name_filter:
                     filters["name"] = name_filter
 
             with col2:
                 approver_filter = st.text_input(
-                    "批准人", key="equipment_approver_filter"
+                    "批准人",
+                    value=("" if reset_filters else st.session_state.get("equipment_approver_filter", "")),
+                    key="equipment_approver_filter"
                 )
                 if approver_filter:
                     filters["approver"] = approver_filter
 
             with col3:
-                handler_filter = st.text_input("经办人", key="equipment_handler_filter")
+                handler_filter = st.text_input(
+                    "经办人",
+                    value=("" if reset_filters else st.session_state.get("equipment_handler_filter", "")),
+                    key="equipment_handler_filter"
+                )
                 if handler_filter:
                     filters["handler"] = handler_filter
 
-            # 时间范围筛选
-            st.subheader("时间范围筛选")
-            col4, col5 = st.columns(2)
+            inbound_outbound_col1, inbound_outbound_col2, inbound_outbound_col3, inbound_outbound_col4 = st.columns(4)
 
-            with col4:
-                st.write("出库时间范围")
+            with inbound_outbound_col1:
                 outbound_start_date = st.date_input(
-                    "出库开始日期",
-                    value=None,
+                    "出库 - 开始日期",
+                    value=(None if reset_filters else st.session_state.get("equipment_outbound_start_date_filter", None)),
                     key="equipment_outbound_start_date_filter",
                 )
                 if outbound_start_date:
                     filters["outbound_start_date"] = datetime.combine(
                         outbound_start_date, datetime.min.time()
                     )
-
+            with inbound_outbound_col2:
                 outbound_end_date = st.date_input(
-                    "出库结束日期", value=None, key="equipment_outbound_end_date_filter"
+                    "结束日期",
+                    value=(None if reset_filters else st.session_state.get("equipment_outbound_end_date_filter", None)),
+                    key="equipment_outbound_end_date_filter"
                 )
                 if outbound_end_date:
                     filters["outbound_end_date"] = datetime.combine(
                         outbound_end_date, datetime.max.time()
                     )
 
-            with col5:
-                st.write("入库时间范围")
+            with inbound_outbound_col3:
                 inbound_start_date = st.date_input(
-                    "入库开始日期",
-                    value=None,
+                    "入库 - 开始日期",
+                    value=(None if reset_filters else st.session_state.get("equipment_inbound_start_date_filter", None)),
                     key="equipment_inbound_start_date_filter",
                 )
                 if inbound_start_date:
@@ -244,8 +257,11 @@ class MilitiaEquipmentRegisterPage:
                         inbound_start_date, datetime.min.time()
                     )
 
+            with inbound_outbound_col4:
                 inbound_end_date = st.date_input(
-                    "入库结束日期", value=None, key="equipment_inbound_end_date_filter"
+                    "结束日期",
+                    value=(None if reset_filters else st.session_state.get("equipment_inbound_end_date_filter", None)),
+                    key="equipment_inbound_end_date_filter"
                 )
                 if inbound_end_date:
                     filters["inbound_end_date"] = datetime.combine(
@@ -253,27 +269,22 @@ class MilitiaEquipmentRegisterPage:
                     )
 
             # 清空筛选按钮
-            if st.button(
-                "🗑️ 清空筛选",
-                key=f"clear_filters_{st.session_state.get('filter_reset_counter', 0)}",
-            ):
-                # 清空所有筛选相关的session state
-                filter_keys = [
-                    "equipment_name_filter",
-                    "equipment_handler_filter",
-                    "equipment_approver_filter",
-                    "equipment_min_quantity_filter",
-                    "equipment_max_quantity_filter",
-                    "equipment_outbound_start_date_filter",
-                    "equipment_outbound_end_date_filter",
-                    "equipment_inbound_start_date_filter",
-                    "equipment_inbound_end_date_filter",
-                ]
+            filter_keys = [
+                "equipment_name_filter",
+                "equipment_handler_filter",
+                "equipment_approver_filter",
+                "equipment_min_quantity_filter",
+                "equipment_max_quantity_filter",
+                "equipment_outbound_start_date_filter",
+                "equipment_outbound_end_date_filter",
+                "equipment_inbound_start_date_filter",
+                "equipment_inbound_end_date_filter",
+            ]
+            if st.button("🗑️ 清空筛选", key=f"clear_filters_{st.session_state.get('filter_reset_counter', 0)}"):
                 for key in filter_keys:
                     if key in st.session_state:
                         del st.session_state[key]
-
-                # 增加计数器确保清空
+                st.session_state.equipment_reset_filters = True
                 st.session_state.filter_reset_counter = (
                     st.session_state.get("filter_reset_counter", 0) + 1
                 )
