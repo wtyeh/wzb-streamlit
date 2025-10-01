@@ -163,25 +163,37 @@ class ArmedForcesRecordPage:
 
     def _render_filters(self):
         """渲染筛选器"""
+        reset_filters = st.session_state.get("armed_forces_reset_filters", False)
+        if reset_filters:
+            st.session_state.armed_forces_reset_filters = False
+
         with st.expander("🔍 筛选条件", expanded=False):
             filters = {}
             col1, col2, col3 = st.columns(3)
 
             with col1:
-                name_filter = st.text_input("名称", key="armed_forces_name_filter")
+                name_filter = st.text_input(
+                    "名称",
+                    value=("" if reset_filters else st.session_state.get("armed_forces_name_filter", "")),
+                    key="armed_forces_name_filter"
+                )
                 if name_filter:
                     filters["name"] = name_filter
 
             with col2:
                 location_filter = st.text_input(
-                    "地点", key="armed_forces_location_filter"
+                    "地点",
+                    value=("" if reset_filters else st.session_state.get("armed_forces_location_filter", "")),
+                    key="armed_forces_location_filter"
                 )
                 if location_filter:
                     filters["location"] = location_filter
 
             with col3:
                 personnel_filter = st.text_input(
-                    "人员", key="armed_forces_personnel_filter"
+                    "人员",
+                    value=("" if reset_filters else st.session_state.get("armed_forces_personnel_filter", "")),
+                    key="armed_forces_personnel_filter"
                 )
                 if personnel_filter:
                     filters["personnel"] = personnel_filter
@@ -189,16 +201,19 @@ class ArmedForcesRecordPage:
             col4, col5, col6 = st.columns(3)
 
             with col4:
-                # 设备筛选
                 equipment_filter = st.text_input(
-                    "动用装备", key="armed_forces_equipment_filter"
+                    "动用装备",
+                    value=("" if reset_filters else st.session_state.get("armed_forces_equipment_filter", "")),
+                    key="armed_forces_equipment_filter"
                 )
                 if equipment_filter:
                     filters["equipment_used"] = equipment_filter
 
             with col5:
                 start_date = st.date_input(
-                    "开始日期", value=None, key="armed_forces_start_date_filter"
+                    "开始日期",
+                    value=(None if reset_filters else st.session_state.get("armed_forces_start_date_filter", None)),
+                    key="armed_forces_start_date_filter"
                 )
                 if start_date:
                     filters["start_date"] = datetime.combine(
@@ -207,7 +222,9 @@ class ArmedForcesRecordPage:
 
             with col6:
                 end_date = st.date_input(
-                    "结束日期", value=None, key="armed_forces_end_date_filter"
+                    "结束日期",
+                    value=(None if reset_filters else st.session_state.get("armed_forces_end_date_filter", None)),
+                    key="armed_forces_end_date_filter"
                 )
                 if end_date:
                     filters["end_date"] = datetime.combine(
@@ -215,23 +232,19 @@ class ArmedForcesRecordPage:
                     )
 
             # 清空按钮
-            if st.button(
-                "清空筛选", key=mk(self.key_prefix, "clear_armed_forces_filters")
-            ):
-                # 清除所有筛选相关的session state
-                filter_keys = [
-                    "armed_forces_name_filter",
-                    "armed_forces_location_filter",
-                    "armed_forces_personnel_filter",
-                    "armed_forces_start_date_filter",
-                    "armed_forces_end_date_filter",
-                    "armed_forces_equipment_filter",
-                ]
+            filter_keys = [
+                "armed_forces_name_filter",
+                "armed_forces_location_filter",
+                "armed_forces_personnel_filter",
+                "armed_forces_start_date_filter",
+                "armed_forces_end_date_filter",
+                "armed_forces_equipment_filter",
+            ]
+            if st.button("清空筛选", key=mk(self.key_prefix, "clear_armed_forces_filters")):
                 for key in filter_keys:
                     if key in st.session_state:
                         del st.session_state[key]
-
-                # 增加计数器确保清空
+                st.session_state.armed_forces_reset_filters = True
                 st.session_state.filter_reset_counter = (
                     st.session_state.get("filter_reset_counter", 0) + 1
                 )
