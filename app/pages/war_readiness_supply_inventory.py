@@ -362,9 +362,6 @@ class WarReadinessSupplyInventoryPage:
                 supply = next((s for s in supplies if s.id == supply_id), None)
                 if supply:
                     selected_names.append(f"{supply.supply_name}")
-            st.toast(
-                f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names[:3])}{'...' if len(selected_names) > 3 else ''}"
-            )
 
     def _display_report(self, supplies: List[WarReadinessSupplyInventory]):
         """显示报表内容 - 严格按照参考文档的横向表格格式"""
