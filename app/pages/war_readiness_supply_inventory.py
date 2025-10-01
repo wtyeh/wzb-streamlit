@@ -11,13 +11,7 @@ from typing import List
 
 import streamlit as st
 
-# 尝试导入pandas，如果失败则使用简单表格
-try:
-    import pandas as pd
-
-    PANDAS_AVAILABLE = True
-except ImportError:
-    PANDAS_AVAILABLE = False
+import pandas as pd
 
 from ..models.war_readiness_supply_inventory import WarReadinessSupplyInventory
 from ..services.war_readiness_supply_inventory_service import (
@@ -83,11 +77,7 @@ class WarReadinessSupplyInventoryPage:
             # 正常显示操作区、筛选区、数据列表、生成报表按钮
             self._render_filters()
             if supplies:
-                if PANDAS_AVAILABLE:
-                    self._render_pandas_table(filtered_supplies)
-                else:
-                    self._render_simple_table(filtered_supplies)
-                self._render_report_section(filtered_supplies)
+                self._render_pandas_table(filtered_supplies)
             else:
                 st.info("暂无数据，请点击'新增'按钮添加第一条记录。")
             self._render_action_buttons()
@@ -365,47 +355,6 @@ class WarReadinessSupplyInventoryPage:
                 f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names[:3])}{'...' if len(selected_names) > 3 else ''}"
             )
 
-    def _render_simple_table(self, supplies: List[WarReadinessSupplyInventory]):
-        """简单表格渲染（无pandas）"""
-        st.write("注意：当前环境未安装pandas，使用简单表格显示")
-
-        for idx, supply in enumerate(supplies):
-            with st.expander(
-                f"{supply.serial_number or idx+1}. {supply.supply_name} - {supply.category}"
-            ):
-                col1, col2 = st.columns(2)
-                with col1:
-                    st.write(f"**分类**: {supply.category or '未填写'}")
-                    st.write(f"**物资名称**: {supply.supply_name or '未填写'}")
-                    st.write(f"**单位**: {supply.unit or '未填写'}")
-                with col2:
-                    st.write(f"**数量**: {supply.quantity or 0}")
-                    if supply.remarks:
-                        st.write(f"**备注**: {supply.remarks}")
-
-    def _render_statistics(self, supplies: List[WarReadinessSupplyInventory]):
-        """渲染统计信息"""
-        with st.expander("📈 统计信息", expanded=False):
-            stats = self.supply_service.get_summary_stats()
-
-            col1, col2, col3 = st.columns(3)
-            with col1:
-                st.metric("物资种类总数", len(supplies))
-            with col2:
-                total_quantity = sum(supply.quantity for supply in supplies)
-                st.metric("数量总计", total_quantity)
-            with col3:
-                categories = len(
-                    set(supply.category for supply in supplies if supply.category)
-                )
-                st.metric("分类总数", categories)
-
-    def _render_report_section(self, supplies: List[WarReadinessSupplyInventory]):
-        """渲染报表生成区域和报表显示"""
-        st.markdown("---")
-        # 报表按钮已移至操作按钮区
-        pass
-
     def _display_report(self, supplies: List[WarReadinessSupplyInventory]):
         """显示报表内容 - 严格按照参考文档的横向表格格式"""
         if not supplies:
@@ -588,145 +537,6 @@ class WarReadinessSupplyInventoryPage:
 
         return table_html
 
-    def _generate_report(self, supplies: List[WarReadinessSupplyInventory]):
-        """生成HTML报表（保留用于兼容性）"""
-        if not supplies:
-            st.warning("没有数据可生成报表")
-            return
-
-        # 生成报表显示内容和完整HTML文件
-        display_content, full_html_content = self._create_html_report(supplies)
-
-        # 在页面下方显示报表
-        st.markdown("## 📋 战备物资库一览表报表")
-        # st.markdown(display_content, unsafe_allow_html=True)
-        st.html(display_content, unsafe_allow_html=True)
-
-        # 提供下载按钮
-        st.download_button(
-            label="✅ 下载HTML报表",
-            data=full_html_content,
-            file_name=f"战备物资库一览表_{datetime.now().strftime('%Y%m%d_%H%M%S')}.html",
-            mime="text/html",
-        )
-
-    def _create_html_report(
-        self, supplies: List[WarReadinessSupplyInventory]
-    ) -> tuple[str, str]:
-        """创建HTML报表内容 - 严格参照物资器材一览表-static.htm格式
-
-        Returns:
-            tuple: (display_content, full_html_content) - 页面显示内容和完整HTML文件内容
-        """
-        # 获取当前日期
-        current_date = datetime.now().strftime("%Y年%m月%d日")
-
-        # 按分类分组物资数据
-        categories_data = self._group_supplies_by_category(supplies)
-
-        # 生成表格内容
-        table_content = self._generate_horizontal_table_content(
-            categories_data, current_date
-        )
-
-        # 生成用于页面显示的内容（只包含样式和表格）
-        display_content = f"""
-        <style>
-            .report-table {{
-                border-collapse: collapse;
-                width: 100%;
-                font-family: Arial, sans-serif;
-                margin: 20px 0;
-            }}
-            
-            .report-table th {{
-                background-color: #D9E2F3;
-                font-weight: bold;
-                text-align: center;
-                border: 1px solid #5B9BD5;
-                padding: 8px;
-            }}
-            
-            .report-table td {{
-                border: 1px solid #5B9BD5;
-                padding: 8px;
-                text-align: center;
-            }}
-            
-            .header-main {{
-                background-color: #FFFFFF;
-                font-size: 18px;
-                font-weight: bold;
-            }}
-            
-            .header-main-start {{
-                background-color: #FFFFFF;
-                font-size: 18px;
-                font-weight: bold;
-                text-align: center;
-                vertical-align: middle;
-                padding: 10px;
-            }}
-            
-            .category-header {{
-                background-color: #DDEBF7;
-            }}
-            
-            .serial-numbers th {{
-                background-color: #E2EFDA;
-            }}
-            
-            .first-column {{
-                background-color: #FFFACD !important;
-            }}
-            
-            .report-category-style-1 {{
-                background-color: #E6F3FF !important;
-            }}
-            
-            .report-category-style-2 {{
-                background-color: #FFE4CC !important;
-            }}
-            
-            .report-category-style-3 {{
-                background-color: #E8F5E8 !important;
-            }}
-            
-            .report-category-style-4 {{
-                background-color: #FFFFFF !important;
-            }}
-            
-            .report-category-style-5 {{
-                background-color: #FFFACD !important;
-            }}
-            
-            .report-category-style-6 {{
-                background-color: #F0F0F0 !important;
-            }}
-            
-            .report-footer {{
-                margin-top: 30px;
-                text-align: right;
-                font-family: '宋体', SimSun, serif;
-            }}
-        </style>
-        
-        <table class="report-table">
-            {table_content}
-        </table>
-        
-        <div class="report-footer">
-            <p>制表人：___________&nbsp;&nbsp;&nbsp;&nbsp;审核人：___________&nbsp;&nbsp;&nbsp;&nbsp;日期：{current_date}</p>
-        </div>
-        """
-
-        # 生成完整的HTML文件内容
-        full_html_content = self._generate_horizontal_table_html(
-            categories_data, current_date
-        )
-
-        return display_content, full_html_content
-
     def _group_supplies_by_category(
         self, supplies: List[WarReadinessSupplyInventory]
     ) -> dict:
@@ -811,126 +621,6 @@ class WarReadinessSupplyInventoryPage:
         # 返回组合的表格内容
         return f"{header_html}{category_header_html}{serial_html}{supply_name_html}{unit_html}{quantity_html}"
 
-    def _generate_horizontal_table_html(
-        self, categories_data: dict, current_date: str
-    ) -> str:
-        """生成横向布局的完整HTML文档"""
-        # 生成表格内容
-        table_content = self._generate_horizontal_table_content(
-            categories_data, current_date
-        )
-
-        # 组装完整的HTML文档
-        html_content = f"""
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <meta charset="UTF-8">
-            <title>战备物资器材库一览表</title>
-            <style>
-                table {{
-                    border-collapse: collapse;
-                    width: 100%;
-                    font-family: Arial, sans-serif;
-                }}
-                
-                th {{
-                    background-color: #D9E2F3;
-                    font-weight: bold;
-                    text-align: center;
-                    border: 1px solid #5B9BD5;
-                    padding: 8px;
-                }}
-                
-                td {{
-                    border: 1px solid #5B9BD5;
-                    padding: 8px;
-                    text-align: center;
-                }}
-                
-                .header-main {{
-                    background-color: #FFFFFF;
-                    font-size: 18px;
-                    font-weight: bold;
-                }}
-                
-                .header-main-start {{
-                    background-color: #FFFFFF;
-                    font-size: 18px;
-                    font-weight: bold;
-                    text-align: center;
-                    vertical-align: middle;
-                    padding: 10px;
-                }}
-                
-                .category-header {{
-                    background-color: #DDEBF7;
-                }}
-                
-                .serial-numbers th {{
-                    background-color: #E2EFDA;
-                }}
-                
-                .first-column {{
-                    background-color: #FFFACD !important;
-                }}
-                
-                .report-category-style-1 {{
-                    background-color: #E6F3FF !important;
-                }}
-                
-                .report-category-style-2 {{
-                    background-color: #FFE4CC !important;
-                }}
-                
-                .report-category-style-3 {{
-                    background-color: #E8F5E8 !important;
-                }}
-                
-                .report-category-style-4 {{
-                    background-color: #FFFFFF !important;
-                }}
-                
-                .report-category-style-5 {{
-                    background-color: #FFFACD !important;
-                }}
-                
-                .report-category-style-6 {{
-                    background-color: #F0F0F0 !important;
-                }}
-                
-                .footer {{
-                    margin-top: 30px;
-                    text-align: right;
-                    font-family: '宋体', SimSun, serif;
-                }}
-                .vertical-text {{
-                    writing-mode: vertical-lr;
-                    text-orientation: mixed;
-                    white-space: pre-line;
-                    word-break: break-all;
-                    font-size: 13px;
-                    line-height: 1.2;
-                    padding: 4px 2px;
-                    min-width: 24px;
-                    max-width: 40px;
-                }}
-            </style>
-        </head>
-        <body>
-            <table>
-                {table_content}
-            </table>
-            
-            <div class="footer">
-                <p>制表人：___________&nbsp;&nbsp;&nbsp;&nbsp;审核人：___________&nbsp;&nbsp;&nbsp;&nbsp;日期：{current_date}</p>
-            </div>
-        </body>
-        </html>
-        """
-
-        return html_content
-
     def _get_category_class(self, idx: int = None) -> str:
         """根据分类序号循环分配预定样式"""
         style_list = [
@@ -997,39 +687,12 @@ class WarReadinessSupplyInventoryPage:
             st.session_state[cache_key] = default_data_uri
             return default_data_uri
 
-    def _export_csv(self):
-        """导出CSV"""
-        try:
-            # 获取筛选后的数据
-            supplies = self.supply_service.get_all_supplies()
-            filtered_supplies = self._apply_filters(supplies)
-
-            if not filtered_supplies:
-                st.warning("没有数据可导出")
-                return
-
-            csv_content = self.supply_service.export_to_csv(
-                category=st.session_state.get("supply_category_filter"),
-                supply_name=st.session_state.get("supply_name_filter"),
-                unit=st.session_state.get("supply_unit_filter"),
-            )
-
-            st.download_button(
-                label="✅ 下载CSV文件",
-                data=csv_content.encode("utf-8-sig"),
-                file_name=f"战备物资库一览表_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
-                mime="text/csv",
-            )
-            st.success("CSV文件准备完成，请点击下载按钮")
-        except Exception as e:
-            st.error(f"导出失败：{str(e)}")
-
-    @st.dialog("新增战备物资", width="large")
+    @st.dialog("新增记录", width="large")
     def _show_add_dialog(self):
         """显示新增对话框"""
         self._render_supply_form()
 
-    @st.dialog("编辑战备物资", width="large")
+    @st.dialog("编辑记录", width="large")
     def _show_edit_dialog(self, supply_id: int):
         """显示编辑对话框"""
         supply = self.supply_service.get_supply_by_id(supply_id)
@@ -1038,7 +701,7 @@ class WarReadinessSupplyInventoryPage:
             return
         self._render_supply_form(supply)
 
-    @st.dialog("查看战备物资", width="large")
+    @st.dialog("查看记录", width="large")
     def _show_view_dialog(self, supply_id: int):
         """显示查看对话框"""
         supply = self.supply_service.get_supply_by_id(supply_id)
@@ -1161,17 +824,17 @@ class WarReadinessSupplyInventoryPage:
             )
 
         # 按钮区
-        col_btn1, col_btn2, col_btn3 = st.columns([1, 1, 1])
         if not readonly:
-            with col_btn2:
+            col_btn1, col_btn2 = st.columns(2)
+            with col_btn1:
                 submit_button = st.button(
-                    "✅ 确认更新" if is_edit else "✅ 确认新增",
+                    "✅ 保存",
                     type="primary",
                     width="stretch",
                 )
-            with col_btn3:
+            with col_btn2:
                 cancel_button = st.button("❌ 取消", width="stretch")
-
+        
             if cancel_button:
                 st.rerun()
 
@@ -1224,9 +887,8 @@ class WarReadinessSupplyInventoryPage:
                 else:
                     st.toast(f"发现 {len(errors)} 个验证错误，请检查表单", icon="⚠️")
         else:
-            with col_btn2:
-                if st.button("关闭", width="stretch"):
-                    st.rerun()
+            if st.button("❌ 取消", width="stretch"):
+                st.rerun()
 
     @st.dialog("确认删除", width="medium")
     def _show_delete_confirmation(self):
@@ -1246,17 +908,12 @@ class WarReadinessSupplyInventoryPage:
             st.error("未找到要删除的记录")
             return
 
-        st.warning("⚠️ 确认要删除以下记录吗？此操作不可撤销！")
-
-        for supply in supplies_to_delete:
-            st.write(
-                f"• {supply.category} - {supply.supply_name} ({supply.quantity}{supply.unit})"
-            )
+        st.warning(f"确定要删除选中的 {len(supplies_to_delete)} 条记录吗？此操作不可撤销！")
 
         col1, col2 = st.columns(2)
 
         with col1:
-            if st.button("确认删除", type="primary", width="stretch"):
+            if st.button("✅ 确认", type="primary", width="stretch"):
                 try:
                     deleted_count = 0
                     for supply in supplies_to_delete:
