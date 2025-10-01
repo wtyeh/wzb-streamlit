@@ -180,8 +180,12 @@ class MilitiaEquipmentInventoryPage:
 
             with col6:
                 col6_1, col6_2 = st.columns([1, 1])
+                total_count = len(inventories)
                 with col6_1:
-                    st.metric("总数量", len(filtered_inventories), delta=f"共{len(inventories)}")
+                    if total_count != len(filtered_inventories):
+                        st.metric("筛选", len(filtered_inventories), delta=f"共{total_count}")
+                    else:
+                        st.metric("总共", len(filtered_inventories))
                 with col6_2:
                     st.metric("已选中", selected_count)
 

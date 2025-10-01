@@ -177,8 +177,12 @@ class MilitiaEquipmentRegisterPage:
 
             with col6:
                 col6_1, col6_2 = st.columns([1, 1])
+                total_count = len(registers)
                 with col6_1:
-                    st.metric("总数量", len(filtered_registers), delta=f"共{len(registers)}")
+                    if total_count != len(filtered_registers):
+                        st.metric("筛选", len(filtered_registers), delta=f"共{total_count}")
+                    else:
+                        st.metric("总共", len(filtered_registers))
                 with col6_2:
                     st.metric("已选中", selected_count)
 
@@ -506,7 +510,7 @@ class MilitiaEquipmentRegisterPage:
                             st.toast(f"❌ 创建失败：{str(e)}", icon="❌")
 
                 with col_submit2:
-                    if st.form_submit_button("❌ 取消"):
+                    if st.form_submit_button("❌ 取消", width="stretch"):
                         st.rerun()
 
         except Exception as e:
@@ -593,7 +597,7 @@ class MilitiaEquipmentRegisterPage:
                 )
 
             # 关闭按钮
-            if st.button("❌ 取消", type="secondary"):
+            if st.button("❌ 取消", type="secondary", width="stretch"):
                 st.rerun()
 
         except Exception as e:

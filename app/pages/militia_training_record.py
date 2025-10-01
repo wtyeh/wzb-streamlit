@@ -213,7 +213,10 @@ class MilitiaTrainingRecordPage:
         with col6:
             col6_1, col6_2 = st.columns([1, 1])
             with col6_1:
-                st.metric("筛选", len(records), delta=f"共{total_count}")
+                if total_count != len(records):
+                    st.metric("筛选", len(records), delta=f"共{total_count}")
+                else:
+                    st.metric("总共", len(records))
             with col6_2:
                 st.metric("已选中", selected_count)
 
