@@ -165,6 +165,18 @@ class ArmedForcesRecordPage:
         """渲染筛选器"""
         reset_filters = st.session_state.get("armed_forces_reset_filters", False)
         if reset_filters:
+            # 清空所有筛选相关的session state，确保所有字段都被清空
+            filter_keys = [
+                "armed_forces_name_filter",
+                "armed_forces_location_filter",
+                "armed_forces_personnel_filter",
+                "armed_forces_start_date_filter",
+                "armed_forces_end_date_filter",
+                "armed_forces_equipment_filter",
+            ]
+            for key in filter_keys:
+                if key in st.session_state:
+                    del st.session_state[key]
             st.session_state.armed_forces_reset_filters = False
 
         with st.expander("🔍 筛选条件", expanded=False):
