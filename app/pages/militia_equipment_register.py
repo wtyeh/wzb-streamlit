@@ -10,14 +10,7 @@ from datetime import date, datetime
 from typing import List
 
 import streamlit as st
-
-# 尝试导入pandas，如果失败则使用简单表格
-try:
-    import pandas as pd
-
-    PANDAS_AVAILABLE = True
-except ImportError:
-    PANDAS_AVAILABLE = False
+import pandas as pd
 
 from ..models.militia_equipment_register import MilitiaEquipmentRegister
 from ..services.militia_equipment_register_service import (
@@ -82,18 +75,18 @@ class MilitiaEquipmentRegisterPage:
 
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty")
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty"), width="stretch"
             ):
                 self._show_add_register_dialog()
 
         with col2:
-            st.button("👁️ 查看", disabled=True, help="无数据可查看")
+            st.button("👁️ 查看", disabled=True, help="无数据可查看", width="stretch")
 
         with col3:
-            st.button("✏️ 编辑", disabled=True, help="无数据可编辑")
+            st.button("✏️ 编辑", disabled=True, help="无数据可编辑", width="stretch")
 
         with col4:
-            st.button("🗑️ 删除", disabled=True, help="无数据可删除")
+            st.button("🗑️ 删除", disabled=True, help="无数据可删除", width="stretch")
 
         st.info('暂无数据，点击"新增"开始录入信息')
 
@@ -118,11 +111,7 @@ class MilitiaEquipmentRegisterPage:
             # 获取表格重置计数器
             reset_counter = st.session_state.get("table_reset_counter", 0)
 
-            # 先渲染表格，确保选择状态更新
-            if PANDAS_AVAILABLE:
-                self._render_pandas_table(filtered_registers, reset_counter)
-            else:
-                self._render_simple_table(filtered_registers)
+            self._render_pandas_table(filtered_registers, reset_counter)
 
             st.markdown("---")
 
@@ -131,7 +120,7 @@ class MilitiaEquipmentRegisterPage:
 
             with col1:
                 if st.button(
-                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
+                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table"), width="stretch"
                 ):
                     self._show_add_register_dialog()
 
@@ -144,6 +133,7 @@ class MilitiaEquipmentRegisterPage:
                         "👁️ 查看",
                         disabled=selected_count != 1,
                         key=mk(self.key_prefix, "view_btn_table"),
+                        width="stretch"
                     )
                     and selected_count == 1
                 ):
@@ -157,6 +147,7 @@ class MilitiaEquipmentRegisterPage:
                         "✏️ 编辑",
                         disabled=selected_count != 1,
                         key=mk(self.key_prefix, "edit_btn_table"),
+                        width="stretch"
                     )
                     and selected_count == 1
                 ):
@@ -170,6 +161,7 @@ class MilitiaEquipmentRegisterPage:
                         "🗑️ 删除",
                         disabled=selected_count == 0,
                         key=mk(self.key_prefix, "delete_btn_table"),
+                        width="stretch"
                     )
                     and selected_count > 0
                 ):
@@ -181,7 +173,7 @@ class MilitiaEquipmentRegisterPage:
                         self._show_delete_confirmation()
 
             with col5:
-                if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table")):
+                if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table"), width="stretch"):
                     st.session_state.selected_equipment_registers = []
                     st.session_state.table_reset_counter = (
                         st.session_state.get("table_reset_counter", 0) + 1
@@ -191,7 +183,7 @@ class MilitiaEquipmentRegisterPage:
             with col6:
                 col6_1, col6_2 = st.columns([1, 1])
                 with col6_1:
-                    st.metric("总数量", len(filtered_registers))
+                    st.metric("总数量", len(filtered_registers), delta=f"共{len(registers)}")
                 with col6_2:
                     st.metric("已选中", selected_count)
 
@@ -387,79 +379,8 @@ class MilitiaEquipmentRegisterPage:
 
         except Exception as e:
             st.error(f"表格显示错误: {str(e)}")
-            # 降级到简单表格
-            self._render_simple_table(registers)
 
-    def _render_simple_table(self, registers: List[MilitiaEquipmentRegister]):
-        """渲染简单表格（不使用pandas）"""
-        try:
-            # 确保 selected_equipment_registers 已初始化
-            if "selected_equipment_registers" not in st.session_state:
-                st.session_state.selected_equipment_registers = []
-
-            # 表格标题
-            cols = st.columns([1, 2, 3, 3, 2, 2, 2, 2, 3])
-            headers = [
-                "选择",
-                "序号",
-                "器材名称",
-                "出库时间",
-                "入库时间",
-                "数量",
-                "经办人",
-                "批准人",
-                "备注",
-            ]
-            for col, header in zip(cols, headers):
-                col.write(f"**{header}**")
-
-            # 表格数据
-            for i, register in enumerate(registers):
-                cols = st.columns([1, 2, 3, 3, 2, 2, 2, 2, 3])
-
-                # 选择框
-                selected = cols[0].checkbox(
-                    "",
-                    key=f"select_register_{register.id}",
-                    label_visibility="collapsed",
-                )
-                if (
-                    selected
-                    and register.id not in st.session_state.selected_equipment_registers
-                ):
-                    st.session_state.selected_equipment_registers.append(register.id)
-                elif (
-                    not selected
-                    and register.id in st.session_state.selected_equipment_registers
-                ):
-                    st.session_state.selected_equipment_registers.remove(register.id)
-
-                # 数据列
-                cols[1].write(
-                    register.serial_number if register.serial_number else i + 1
-                )
-                cols[2].write(register.name or "")
-                cols[3].write(
-                    register.outbound_time.strftime("%Y-%m-%d %H:%M")
-                    if register.outbound_time
-                    else ""
-                )
-                cols[4].write(
-                    register.inbound_time.strftime("%Y-%m-%d %H:%M")
-                    if register.inbound_time
-                    else ""
-                )
-                cols[5].write(
-                    register.quantity if register.quantity is not None else ""
-                )
-                cols[6].write(register.handler or "")
-                cols[7].write(register.approver or "")
-                cols[8].write(self._clean_html_for_display(register.remarks, 30))
-
-        except Exception as e:
-            st.error(f"简单表格显示错误: {str(e)}")
-
-    @st.dialog("新增登记记录", width="large")
+    @st.dialog("新增记录", width="large")
     def _show_add_register_dialog(self) -> None:
         """显示新增登记记录对话框"""
         try:
@@ -518,7 +439,7 @@ class MilitiaEquipmentRegisterPage:
                 # 提交按钮
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
-                    if st.form_submit_button("保存", type="primary"):
+                    if st.form_submit_button("✅ 保存", type="primary", width="stretch"):
                         # 清除之前的错误消息
                         name_error_placeholder.empty()
 
@@ -588,7 +509,7 @@ class MilitiaEquipmentRegisterPage:
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("查看登记记录", width="large")
+    @st.dialog("查看记录", width="large")
     def _show_view_register_dialog(self, register_id: int) -> None:
         """显示查看登记记录对话框"""
         try:
@@ -669,13 +590,13 @@ class MilitiaEquipmentRegisterPage:
                 )
 
             # 关闭按钮
-            if st.button("关闭", type="secondary"):
+            if st.button("❌ 取消", type="secondary"):
                 st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("编辑登记记录", width="large")
+    @st.dialog("编辑记录", width="large")
     def _show_edit_register_dialog(self, register_id: int):
         """显示编辑登记记录对话框"""
         try:
@@ -781,7 +702,7 @@ class MilitiaEquipmentRegisterPage:
                 # 提交按钮
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
-                    if st.form_submit_button("保存", type="primary"):
+                    if st.form_submit_button("✅ 保存", type="primary", width="stretch"):
                         # 清除之前的错误消息
                         name_error_placeholder.empty()
 
@@ -847,7 +768,7 @@ class MilitiaEquipmentRegisterPage:
                             st.toast(f"❌ 更新失败：{str(e)}", icon="❌")
 
                 with col_submit2:
-                    if st.form_submit_button("❌ 取消"):
+                    if st.form_submit_button("❌ 取消", width="stretch"):
                         st.rerun()
 
         except Exception as e:
@@ -866,7 +787,7 @@ class MilitiaEquipmentRegisterPage:
 
             col1, col2 = st.columns([1, 1])
             with col1:
-                if st.button("确认删除", type="primary"):
+                if st.button("确认删除", type="primary", width="stretch"):
                     try:
                         deleted_count = self.register_service.delete_multiple_registers(
                             st.session_state.selected_equipment_registers
@@ -881,7 +802,7 @@ class MilitiaEquipmentRegisterPage:
                         st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
 
             with col2:
-                if st.button("❌ 取消"):
+                if st.button("❌ 取消", width="stretch"):
                     st.rerun()
 
         except Exception as e:
