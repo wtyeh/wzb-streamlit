@@ -87,7 +87,8 @@ class WarReadinessSupplyInventoryPage:
         st.session_state.current_report_data = []
 
     def _render_action_buttons(self):
-        """渲染所有控制按钮于同一行"""
+        """渲染所有控制按钮于同一行，按钮根据选中行数动态启用/禁用"""
+        selected_count = len(st.session_state.selected_war_supplies) if st.session_state.selected_war_supplies else 0
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1])
 
         with col1:
@@ -100,43 +101,53 @@ class WarReadinessSupplyInventoryPage:
                 self._show_add_dialog()
 
         with col2:
-            if st.button(
-                "✏️ 编辑", width="stretch", key=mk(self.key_prefix, "edit_btn")
-            ):
-                if st.session_state.selected_war_supplies:
-                    if len(st.session_state.selected_war_supplies) == 1:
-                        self._show_edit_dialog(
-                            st.session_state.selected_war_supplies[0]
-                        )
-                    else:
-                        st.warning("请只选择一条记录进行编辑")
-                else:
-                    st.warning("请选择要编辑的记录")
+            can_edit = selected_count == 1
+            if can_edit:
+                if st.button(
+                    "✏️ 编辑",
+                    key=mk(self.key_prefix, "edit_btn_enabled"),
+                    help="编辑选中的物资信息",
+                    width="stretch"
+                ):
+                    self._show_edit_dialog(st.session_state.selected_war_supplies[0])
+            else:
+                st.button(
+                    "✏️ 编辑",
+                    disabled=True,
+                    key=mk(self.key_prefix, "edit_btn_disabled"),
+                    help="请选择一条记录进行编辑",
+                    width="stretch"
+                )
 
         with col3:
-            if st.button(
-                "👁️ 查看", width="stretch", key=mk(self.key_prefix, "view_btn")
-            ):
-                if st.session_state.selected_war_supplies:
-                    if len(st.session_state.selected_war_supplies) == 1:
-                        self._show_view_dialog(
-                            st.session_state.selected_war_supplies[0]
-                        )
-                    else:
-                        st.warning("请只选择一条记录进行查看")
-                else:
-                    st.warning("请选择要查看的记录")
+            can_view = selected_count == 1
+            if can_view:
+                if st.button(
+                    "👁️ 查看",
+                    key=mk(self.key_prefix, "view_btn_enabled"),
+                    help="查看选中的物资详情",
+                    width="stretch"
+                ):
+                    self._show_view_dialog(st.session_state.selected_war_supplies[0])
+            else:
+                st.button(
+                    "👁️ 查看",
+                    disabled=True,
+                    key=mk(self.key_prefix, "view_btn_disabled"),
+                    help="请选择一条记录进行查看",
+                    width="stretch"
+                )
 
         with col4:
+            can_delete = selected_count > 0
             if st.button(
                 "🗑️ 删除",
-                width="stretch",
+                disabled=not can_delete,
                 key=mk(self.key_prefix, "delete_btn"),
+                width="stretch"
             ):
-                if st.session_state.selected_war_supplies:
+                if can_delete:
                     self._show_delete_confirmation()
-                else:
-                    st.warning("请选择要删除的记录")
 
         with col5:
             if st.button(
