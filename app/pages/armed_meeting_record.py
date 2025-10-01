@@ -322,12 +322,6 @@ class ArmedMeetingRecordPage:
                 if meeting_date and meeting_time:
                     meeting_datetime = datetime.combine(meeting_date, meeting_time)
 
-                participants = st.text_area(
-                    "参加人员 *", placeholder="请输入参加人员信息"
-                )
-                participants_error_placeholder = st.empty()
-                location_error_placeholder = st.empty()
-
             with col2:
                 host = st.text_input("主持人 *", placeholder="请输入主持人姓名")
                 host_error_placeholder = st.empty()
@@ -336,6 +330,12 @@ class ArmedMeetingRecordPage:
                 recorder_error_placeholder = st.empty()
 
                 location = st.text_input("地点 *", placeholder="请输入会议地点")
+
+            participants = st.text_area(
+                "参加人员 *", placeholder="请输入参加人员信息"
+            )
+            participants_error_placeholder = st.empty()
+            location_error_placeholder = st.empty()
 
             # 主要内容（使用富文本编辑器）
             st.subheader("主要内容")
@@ -469,13 +469,13 @@ class ArmedMeetingRecordPage:
             with col2:
                 st.text_input("主持人", value=record.host or "", disabled=True)
                 st.text_input("记录人", value=record.recorder or "", disabled=True)
-                st.text_area(
-                    "参加人员",
-                    value=record.participants or "",
-                    disabled=True,
-                    height=100,
-                )
-
+            
+            st.text_area(
+                "参加人员",
+                value=record.participants or "",
+                disabled=True,
+                height=100,
+            )
             # 主要内容
             st.subheader("主要内容")
             if record.main_content:
@@ -507,7 +507,7 @@ class ArmedMeetingRecordPage:
                     disabled=True,
                 )
 
-            if st.button("❌ 取消", key=f"{self.key_prefix}_view_close"):
+            if st.button("❌ 取消", key=f"{self.key_prefix}_view_close", width="stretch"):
                 st.rerun()
 
         except Exception as e:
@@ -558,13 +558,6 @@ class ArmedMeetingRecordPage:
                 if meeting_date and meeting_time:
                     meeting_datetime = datetime.combine(meeting_date, meeting_time)
 
-                participants = st.text_area(
-                    "参加人员 *",
-                    value=record.participants or "",
-                    placeholder="请输入参加人员信息",
-                )
-                participants_error_placeholder = st.empty()
-
             with col2:
                 host = st.text_input(
                     "主持人 *", value=record.host or "", placeholder="请输入主持人姓名"
@@ -582,6 +575,13 @@ class ArmedMeetingRecordPage:
                     "地点 *", value=record.location or "", placeholder="请输入会议地点"
                 )
                 location_error_placeholder = st.empty()
+
+            participants = st.text_area(
+                "参加人员 *",
+                value=record.participants or "",
+                placeholder="请输入参加人员信息",
+            )
+            participants_error_placeholder = st.empty()
 
             # 主要内容（使用富文本编辑器）
             st.subheader("主要内容")
@@ -691,11 +691,6 @@ class ArmedMeetingRecordPage:
         record_count = len(selected_records)
 
         st.warning(f"确定要删除选中的 **{record_count}** 条记录吗？")
-
-        # 显示将要删除的记录
-        with st.expander("查看将要删除的记录"):
-            for record in selected_records:
-                st.write(f"- {record.meeting_name}")
 
         col1, col2 = st.columns(2)
         with col1:
