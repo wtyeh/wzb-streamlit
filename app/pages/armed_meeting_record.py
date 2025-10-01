@@ -10,14 +10,7 @@ from datetime import date, datetime
 from typing import List
 
 import streamlit as st
-
-# 尝试导入pandas，如果失败则使用简单表格
-try:
-    import pandas as pd
-
-    PANDAS_AVAILABLE = True
-except ImportError:
-    PANDAS_AVAILABLE = False
+import pandas as pd
 
 from ..models.armed_meeting_record import ArmedMeetingRecord
 from ..services.armed_meeting_record_service import armed_meeting_record_service
@@ -70,6 +63,7 @@ class ArmedMeetingRecordPage:
                     "➕ 新增记录",
                     type="primary",
                     key=mk(self.key_prefix, "add_btn_empty"),
+                    width="stretch",
                 ):
                     self._show_add_record_dialog()
                 return
@@ -102,7 +96,7 @@ class ArmedMeetingRecordPage:
 
             with col1:
                 if st.button(
-                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
+                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table"), width="stretch"
                 ):
                     self._show_add_record_dialog()
 
@@ -114,6 +108,7 @@ class ArmedMeetingRecordPage:
                     "👁️ 查看",
                     disabled=selected_count != 1,
                     key=mk(self.key_prefix, "view_btn_table"),
+                    width="stretch"
                 ):
                     if selected_count == 1:
                         self._show_view_record_dialog(
@@ -125,6 +120,7 @@ class ArmedMeetingRecordPage:
                     "✏️ 编辑",
                     disabled=selected_count != 1,
                     key=mk(self.key_prefix, "edit_btn_table"),
+                    width="stretch"
                 ):
                     if selected_count == 1:
                         self._show_edit_record_dialog(
@@ -136,17 +132,13 @@ class ArmedMeetingRecordPage:
                     "🗑️ 删除",
                     disabled=selected_count == 0,
                     key=mk(self.key_prefix, "delete_btn_table"),
+                    width="stretch"
                 ):
                     if selected_count > 0:
-                        if selected_count == 1:
-                            self._show_single_delete_confirmation(
-                                st.session_state.selected_meeting_records[0]
-                            )
-                        else:
-                            self._show_delete_confirmation()
+                        self._show_delete_confirmation()
 
             with col5:
-                if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table")):
+                if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table"), width="stretch"):
                     st.session_state.selected_meeting_records = []
                     st.session_state.table_reset_counter = (
                         st.session_state.get("table_reset_counter", 0) + 1
@@ -155,8 +147,12 @@ class ArmedMeetingRecordPage:
 
             with col6:
                 col6_1, col6_2 = st.columns([1, 1])
+                total_count = len(records)
                 with col6_1:
-                    st.metric("总数量", len(filtered_records))
+                    if total_count != len(records):
+                        st.metric("筛选", len(records), delta=f"共{total_count}")
+                    else:
+                        st.metric("总共", len(records))
                 with col6_2:
                     st.metric("已选中", selected_count)
 
@@ -190,22 +186,13 @@ class ArmedMeetingRecordPage:
             col4, col5, col6 = st.columns(3)
 
             with col4:
-                recorder_filter = st.text_input("记录人", key="recorder_filter")
-                if recorder_filter:
-                    filters["recorder"] = recorder_filter
-
-            with col5:
                 participants_filter = st.text_input(
                     "参加人员", key="participants_filter"
                 )
                 if participants_filter:
                     filters["participants"] = participants_filter
 
-            # 时间范围筛选
-            st.subheader("时间范围筛选")
-            col7, col8 = st.columns(2)
-
-            with col7:
+            with col5:
                 start_date = st.date_input(
                     "开始日期", value=None, key="meeting_start_date_filter"
                 )
@@ -213,8 +200,7 @@ class ArmedMeetingRecordPage:
                     filters["start_date"] = datetime.combine(
                         start_date, datetime.min.time()
                     )
-
-            with col8:
+            with col6:
                 end_date = st.date_input(
                     "结束日期", value=None, key="meeting_end_date_filter"
                 )
@@ -300,7 +286,7 @@ class ArmedMeetingRecordPage:
         except Exception as e:
             st.error(f"pandas表格显示错误: {str(e)}")
 
-    @st.dialog("新增武装会议记录", width="large")
+    @st.dialog("新增记录", width="large")
     def _show_add_record_dialog(self) -> None:
         """显示新增会议记录对话框"""
         try:
@@ -351,7 +337,7 @@ class ArmedMeetingRecordPage:
             col_submit1, col_submit2 = st.columns([1, 1])
             with col_submit1:
                 if st.button(
-                    "保存", type="primary", key=mk(self.key_prefix, "save_add_record")
+                    "✅ 保存", type="primary", key=mk(self.key_prefix, "save_add_record"), width="stretch"
                 ):
                     # 清除之前的错误消息
                     name_error_placeholder.empty()
@@ -434,13 +420,13 @@ class ArmedMeetingRecordPage:
                         st.toast(f"❌ 创建失败：{str(e)}", icon="❌")
 
             with col_submit2:
-                if st.button("❌ 取消", key=mk(self.key_prefix, "cancel_add_record")):
+                if st.button("❌ 取消", key=mk(self.key_prefix, "cancel_add_record"), width="stretch"):
                     st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("查看武装会议记录", width="large")
+    @st.dialog("查看记录", width="large")
     def _show_view_record_dialog(self, record_id: int) -> None:
         """显示查看会议记录对话框"""
         try:
@@ -509,10 +495,13 @@ class ArmedMeetingRecordPage:
                     disabled=True,
                 )
 
+            if st.button("❌ 取消", key=f"{self.key_prefix}_view_close"):
+                st.rerun()
+
         except Exception as e:
             st.error(f"显示记录详情时发生错误: {str(e)}")
 
-    @st.dialog("编辑武装会议记录", width="large")
+    @st.dialog("编辑记录", width="large")
     def _show_edit_record_dialog(self, record_id: int) -> None:
         """显示编辑会议记录对话框"""
         try:
@@ -594,7 +583,7 @@ class ArmedMeetingRecordPage:
             col_submit1, col_submit2 = st.columns([1, 1])
             with col_submit1:
                 if st.button(
-                    "✅ 保存修改", type="primary", key="save_edit_meeting_record"
+                    "✅ 保存", type="primary", key="save_edit_meeting_record", width="stretch"
                 ):
                     # 清除之前的错误消息
                     name_error_placeholder.empty()
@@ -677,40 +666,11 @@ class ArmedMeetingRecordPage:
                         st.toast(f"❌ 更新失败：{str(e)}", icon="❌")
 
             with col_submit2:
-                if st.button("❌ 取消", key="cancel_edit_meeting_record"):
+                if st.button("❌ 取消", key="cancel_edit_meeting_record", width="stretch"):
                     st.rerun()
 
         except Exception as e:
             st.error(f"显示编辑对话框时发生错误: {str(e)}")
-
-    @st.dialog("确认删除", width="medium")
-    def _show_single_delete_confirmation(self, record: ArmedMeetingRecord) -> None:
-        """显示单个记录删除确认对话框"""
-        st.write(f"确定要删除武装会议记录 **{record.meeting_name}** 吗？")
-        st.write("此操作不可撤销。")
-
-        col1, col2 = st.columns(2)
-        with col1:
-            if st.button("确认删除", type="primary", width="stretch"):
-                try:
-                    if self.record_service.delete_record(record.id):
-                        st.toast(
-                            f"✅ 已删除武装会议记录: {record.meeting_name}", icon="✅"
-                        )
-                        # 清空选择状态
-                        st.session_state.selected_meeting_records = []
-                        st.session_state.table_reset_counter = (
-                            st.session_state.get("table_reset_counter", 0) + 1
-                        )
-                        st.rerun()
-                    else:
-                        st.toast("❌ 删除失败", icon="❌")
-                except Exception as e:
-                    st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
-
-        with col2:
-            if st.button("❌ 取消", width="stretch"):
-                st.rerun()
 
     @st.dialog("批量删除确认", width="medium")
     def _show_delete_confirmation(self) -> None:
@@ -718,8 +678,7 @@ class ArmedMeetingRecordPage:
         selected_records = st.session_state.selected_meeting_records
         record_count = len(selected_records)
 
-        st.write(f"确定要删除选中的 **{record_count}** 条武装会议记录吗？")
-        st.write("此操作不可撤销。")
+        st.warning(f"确定要删除选中的 **{record_count}** 条记录吗？")
 
         # 显示将要删除的记录
         with st.expander("查看将要删除的记录"):

@@ -231,7 +231,6 @@ class MilitiaPoliticalEducationRecordPage:
             }
             for i, r in enumerate(records)
         ]
-        import pandas as pd
         df = pd.DataFrame(table_data)
         edited_df = st.data_editor(
             df,
