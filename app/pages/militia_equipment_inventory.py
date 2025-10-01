@@ -168,12 +168,7 @@ class MilitiaEquipmentInventoryPage:
                     )
                     and selected_count > 0
                 ):
-                    if selected_count == 1:
-                        self._show_single_delete_confirmation(
-                            st.session_state.selected_equipment_inventories[0]
-                        )
-                    else:
-                        self._show_delete_confirmation()
+                    self._show_delete_confirmation()
 
             with col5:
                 if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table"), width="stretch"):
@@ -762,44 +757,7 @@ class MilitiaEquipmentInventoryPage:
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("确认删除")
-    def _show_single_delete_confirmation(self, inventory_id: int):
-        """显示单条记录删除确认对话框"""
-        try:
-            inventory = self.inventory_service.get_inventory_by_id(inventory_id)
-            if inventory:
-                st.warning(
-                    f"确定要删除器材 {inventory.name} 的记录吗？此操作不可撤销！"
-                )
-            else:
-                st.error("记录不存在")
-                return
-
-            col1, col2 = st.columns([1, 1])
-            with col1:
-                if st.button("确认删除", type="primary"):
-                    try:
-                        success = self.inventory_service.delete_inventory(inventory_id)
-                        if success:
-                            st.toast(
-                                f"✅ 已成功删除器材 {inventory.name} 的记录", icon="✅"
-                            )
-                            st.session_state.inventory_table_reset_counter = (
-                                st.session_state.get("inventory_table_reset_counter", 0)
-                                + 1
-                            )
-                            st.rerun()
-                        else:
-                            st.toast("❌ 删除失败：记录不存在", icon="❌")
-                    except Exception as e:
-                        st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
-
-            with col2:
-                if st.button("❌ 取消"):
-                    st.rerun()
-
-        except Exception as e:
-            st.error(f"显示对话框时发生错误: {str(e)}")
+    # 删除 _show_single_delete_confirmation，统一使用 _show_delete_confirmation
 
 # 创建页面实例
 militia_equipment_inventory_page = MilitiaEquipmentInventoryPage()

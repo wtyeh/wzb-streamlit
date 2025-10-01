@@ -165,12 +165,7 @@ class MilitiaEquipmentRegisterPage:
                     )
                     and selected_count > 0
                 ):
-                    if selected_count == 1:
-                        self._show_single_delete_confirmation(
-                            st.session_state.selected_equipment_registers[0]
-                        )
-                    else:
-                        self._show_delete_confirmation()
+                    self._show_delete_confirmation()
 
             with col5:
                 if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table"), width="stretch"):
@@ -373,9 +368,6 @@ class MilitiaEquipmentRegisterPage:
                     register = next((r for r in registers if r.id == register_id), None)
                     if register:
                         selected_names.append(f"{register.name}")
-                st.toast(
-                    f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names)}"
-                )
 
         except Exception as e:
             st.error(f"表格显示错误: {str(e)}")
@@ -807,43 +799,6 @@ class MilitiaEquipmentRegisterPage:
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
-
-    @st.dialog("确认删除")
-    def _show_single_delete_confirmation(self, register_id: int):
-        """显示单条记录删除确认对话框"""
-        try:
-            register = self.register_service.get_register_by_id(register_id)
-            if register:
-                st.warning(f"确定要删除器材 {register.name} 的记录吗？此操作不可撤销！")
-            else:
-                st.error("记录不存在")
-                return
-
-            col1, col2 = st.columns([1, 1])
-            with col1:
-                if st.button("确认删除", type="primary"):
-                    try:
-                        success = self.register_service.delete_register(register_id)
-                        if success:
-                            st.toast(
-                                f"✅ 已成功删除器材 {register.name} 的记录", icon="✅"
-                            )
-                            st.session_state.table_reset_counter = (
-                                st.session_state.get("table_reset_counter", 0) + 1
-                            )
-                            st.rerun()
-                        else:
-                            st.toast("❌ 删除失败：记录不存在", icon="❌")
-                    except Exception as e:
-                        st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
-
-            with col2:
-                if st.button("❌ 取消"):
-                    st.rerun()
-
-        except Exception as e:
-            st.error(f"显示对话框时发生错误: {str(e)}")
-
 
 # 创建页面实例
 militia_equipment_register_page = MilitiaEquipmentRegisterPage()
