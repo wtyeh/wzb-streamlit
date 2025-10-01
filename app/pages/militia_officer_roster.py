@@ -450,7 +450,7 @@ class MilitiaOfficerRosterPage:
                 all_rosters = self.roster_service.get_all_rosters()
                 total_count = len(all_rosters)
                 if total_count != len(rosters):
-                    st.metric("筛选", len(rosters), delta=total_count)
+                    st.metric("筛选", len(rosters), delta=f"共{total_count}")
                 else:
                     st.metric("总共", len(rosters))
             with col6_2:

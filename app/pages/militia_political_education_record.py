@@ -210,7 +210,7 @@ class MilitiaPoliticalEducationRecordPage:
             c6a, c6b = st.columns(2)
             with c6a:
                 if total_count != len(records):
-                    st.metric("筛选", len(records), delta=total_count)
+                    st.metric("筛选", len(records), delta=f"共{total_count}")
                 else:
                     st.metric("总共", len(records))
             with c6b:

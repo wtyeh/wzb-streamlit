@@ -176,7 +176,7 @@ class MilitiaEquipmentInventoryPage:
                         self._show_delete_confirmation()
 
             with col5:
-                if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table")):
+                if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table"), width="stretch"):
                     st.session_state.selected_equipment_inventories = []
                     st.session_state.inventory_table_reset_counter = (
                         st.session_state.get("inventory_table_reset_counter", 0) + 1
@@ -186,7 +186,7 @@ class MilitiaEquipmentInventoryPage:
             with col6:
                 col6_1, col6_2 = st.columns([1, 1])
                 with col6_1:
-                    st.metric("总数量", len(filtered_inventories), delta=len(inventories))
+                    st.metric("总数量", len(filtered_inventories), delta=f"共{len(inventories)}")
                 with col6_2:
                     st.metric("已选中", selected_count)
 
@@ -195,26 +195,38 @@ class MilitiaEquipmentInventoryPage:
 
     def _render_filters(self):
         """渲染筛选器"""
+        # 检查是否需要重置筛选条件
+        reset_filters = st.session_state.get("inventory_reset_filters", False)
+        if reset_filters:
+            st.session_state.inventory_reset_filters = False
+
         with st.expander("🔍 筛选条件", expanded=False):
             filters = {}
             col1, col2, col3 = st.columns(3)
 
             with col1:
-                name_filter = st.text_input("器材名称", key="inventory_name_filter")
+                name_filter = st.text_input(
+                    "器材名称",
+                    value=("" if reset_filters else st.session_state.get("inventory_name_filter", "")),
+                    key="inventory_name_filter"
+                )
                 if name_filter:
                     filters["name"] = name_filter
 
             with col2:
                 custodian_filter = st.text_input(
-                    "保管人", key="inventory_custodian_filter"
+                    "保管人",
+                    value=("" if reset_filters else st.session_state.get("inventory_custodian_filter", "")),
+                    key="inventory_custodian_filter"
                 )
                 if custodian_filter:
                     filters["custodian"] = custodian_filter
 
             with col3:
-
                 distribution_unit_filter = st.text_input(
-                    "配发单位", key="inventory_distribution_unit_filter"
+                    "配发单位",
+                    value=("" if reset_filters else st.session_state.get("inventory_distribution_unit_filter", "")),
+                    key="inventory_distribution_unit_filter"
                 )
                 if distribution_unit_filter:
                     filters["distribution_unit"] = distribution_unit_filter
@@ -226,7 +238,7 @@ class MilitiaEquipmentInventoryPage:
             with col4:
                 distribution_start_date = st.date_input(
                     "配发开始日期",
-                    value=None,
+                    value=(None if reset_filters else st.session_state.get("inventory_distribution_start_date_filter", None)),
                     key="inventory_distribution_start_date_filter",
                 )
                 if distribution_start_date:
@@ -237,7 +249,7 @@ class MilitiaEquipmentInventoryPage:
             with col5:
                 distribution_end_date = st.date_input(
                     "配发结束日期",
-                    value=None,
+                    value=(None if reset_filters else st.session_state.get("inventory_distribution_end_date_filter", None)),
                     key="inventory_distribution_end_date_filter",
                 )
                 if distribution_end_date:
@@ -246,25 +258,20 @@ class MilitiaEquipmentInventoryPage:
                     )
 
             # 清空筛选按钮
-            if st.button(
-                "🗑️ 清空筛选",
-                key=f"clear_inventory_filters_{st.session_state.get('inventory_filter_reset_counter', 0)}",
-            ):
-                # 清空所有筛选相关的session state
-                filter_keys = [
-                    "inventory_name_filter",
-                    "inventory_distribution_unit_filter",
-                    "inventory_custodian_filter",
-                    "inventory_min_quantity_filter",
-                    "inventory_max_quantity_filter",
-                    "inventory_distribution_start_date_filter",
-                    "inventory_distribution_end_date_filter",
-                ]
+            filter_keys = [
+                "inventory_name_filter",
+                "inventory_distribution_unit_filter",
+                "inventory_custodian_filter",
+                "inventory_min_quantity_filter",
+                "inventory_max_quantity_filter",
+                "inventory_distribution_start_date_filter",
+                "inventory_distribution_end_date_filter",
+            ]
+            if st.button("🗑️ 清空筛选", key=f"clear_inventory_filters_{st.session_state.get('inventory_filter_reset_counter', 0)}"):
                 for key in filter_keys:
                     if key in st.session_state:
                         del st.session_state[key]
-
-                # 增加计数器确保清空
+                st.session_state.inventory_reset_filters = True
                 st.session_state.inventory_filter_reset_counter = (
                     st.session_state.get("inventory_filter_reset_counter", 0) + 1
                 )
