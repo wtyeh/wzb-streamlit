@@ -673,6 +673,10 @@ class ArmedForcesRecordPage:
                     ),
                     disabled=True,
                 )
+                
+            st.markdown("---")
+            if st.button("❌ 取消", width="stretch"):
+                st.rerun()
 
         except Exception as e:
             st.error(f"显示记录详情时发生错误: {str(e)}")
