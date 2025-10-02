@@ -386,7 +386,7 @@ class CollegeGraduateRosterPage:
             st.warning("请先选择要删除的记录")
             return
 
-        st.warning(f"确认删除 {len(selected_ids)} 条记录？")
+        st.warning(f"确定要删除选中的 **{len(selected_ids)}** 条记录吗？此操作不可撤销。")
 
         try:
             col1, col2 = st.columns(2)

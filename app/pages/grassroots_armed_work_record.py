@@ -2585,9 +2585,7 @@ class GrassrootsArmedWorkRecordPage:
         """显示删除确认对话框"""
         selected_records = st.session_state.selected_grassroots_armed_work_records
 
-        st.warning(
-                f"⚠️ 确认删除选中的 {len(selected_records)} 条记录吗？此操作不可恢复！", 
-            )
+        st.warning(f"确定要删除选中的 **{len(selected_records)}** 条记录吗？此操作不可撤销。")
 
         col1, col2 = st.columns(2)
         with col1:

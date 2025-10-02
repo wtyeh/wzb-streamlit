@@ -898,7 +898,7 @@ class WarReadinessSupplyInventoryPage:
             if st.button("❌ 取消", width="stretch"):
                 st.rerun()
 
-    @st.dialog("确认删除", width="medium")
+    @st.dialog("删除确认", width="medium")
     def _show_delete_confirmation(self):
         """渲染删除确认对话框"""
         if not st.session_state.selected_war_supplies:
