@@ -460,7 +460,7 @@ class MilitiaTrainingRecordPage:
             ):
                 st.rerun()
 
-    @st.dialog("删除确认", width="small")
+    @st.dialog("删除确认", width="medium")
     def _show_delete_confirmation(self):
         """显示删除确认对话框（使用 st.dialog）"""
         selected_count = len(st.session_state.selected_records)

@@ -641,7 +641,7 @@ class MilitiaPoliticalEducationRecordPage:
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("确认删除")
+    @st.dialog("确认删除", width="medium")
     def _show_delete_confirmation(self):
         """显示删除确认对话框"""
         selected_count = len(
