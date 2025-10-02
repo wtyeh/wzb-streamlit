@@ -116,17 +116,28 @@ class GrassrootsArmedWorkRecordPage:
             else:
                 records = self.record_service.get_all_records()
 
-            # 显示记录统计
-            total_count = len(records)
+            # 统计数量
+            filtered_count = len(records)
+            all_records = self.record_service.get_all_records()
+            total_count = len(all_records)
 
             # 显示表格
-            if total_count > 0:
+            if filtered_count > 0:
                 self._render_pandas_table(records)
+                st.markdown("---")
             else:
                 st.info("暂无记录")
 
-            # 操作按钮
-            col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 2, 1])
+            # 在表格渲染后再读取选中数量，保证状态为最新
+            sel = st.session_state.get("selected_grassroots_armed_work_records", [])
+            # 容错：确保 sel 为列表
+            if not isinstance(sel, list):
+                sel = []
+                st.session_state.selected_grassroots_armed_work_records = []
+            selected_count = len(sel)
+
+            # 操作按钮和统计
+            col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
             with col1:
                 if st.button(
@@ -134,51 +145,71 @@ class GrassrootsArmedWorkRecordPage:
                 ):
                     self._show_add_record_dialog()
 
-            # 获取选中记录数量
-            selected_count = len(
-                st.session_state.selected_grassroots_armed_work_records
-            )
-
             with col2:
-                if st.button(
-                    "👁️ 查看",
-                    disabled=selected_count != 1,
-                    key=mk(self.key_prefix, "view_btn_table"),
-                    width="stretch"
-                ):
-                    if selected_count == 1:
-                        record_id = (
-                            st.session_state.selected_grassroots_armed_work_records[
-                                0
-                            ].id
-                        )
-                        self._show_view_record_dialog(record_id)
+                can_view = selected_count == 1
+                if can_view:
+                    try:
+                        view_record_id = sel[0].id
+                    except Exception:
+                        # 如果意外不是对象列表，尝试按id列表处理
+                        try:
+                            view_record_id = int(sel[0])
+                        except Exception:
+                            view_record_id = None
+
+                    if view_record_id is not None and st.button(
+                        "👁️ 查看",
+                        key=mk(self.key_prefix, "view_btn_table"),
+                        help="查看选中的记录详情",
+                        width="stretch"
+                    ):
+                        self._show_view_record_dialog(view_record_id)
+                else:
+                    st.button(
+                        "👁️ 查看",
+                        disabled=True,
+                        key=mk(self.key_prefix, "view_btn_table_disabled"),
+                        help="请选择一条记录进行查看",
+                        width="stretch"
+                    )
 
             with col3:
-                if st.button(
-                    "✏️ 编辑",
-                    disabled=selected_count != 1,
-                    key=mk(self.key_prefix, "edit_btn_table"),
-                    width="stretch"
-                ):
-                    if selected_count == 1:
-                        record_id = (
-                            st.session_state.selected_grassroots_armed_work_records[
-                                0
-                            ].id
-                        )
-                        self._show_edit_record_dialog(record_id)
+                can_edit = selected_count == 1
+                if can_edit:
+                    try:
+                        edit_record_id = sel[0].id
+                    except Exception:
+                        try:
+                            edit_record_id = int(sel[0])
+                        except Exception:
+                            edit_record_id = None
+
+                    if edit_record_id is not None and st.button(
+                        "✏️ 编辑",
+                        key=mk(self.key_prefix, "edit_btn_table"),
+                        help="编辑选中的记录信息",
+                        width="stretch"
+                    ):
+                        self._show_edit_record_dialog(edit_record_id)
+                else:
+                    st.button(
+                        "✏️ 编辑",
+                        disabled=True,
+                        key=mk(self.key_prefix, "edit_btn_table_disabled"),
+                        help="请选择一条记录进行编辑",
+                        width="stretch"
+                    )
 
             with col4:
+                has_selection = selected_count > 0
                 if st.button(
                     "🗑️ 删除",
-                    disabled=selected_count == 0,
+                    disabled=not has_selection,
                     key=mk(self.key_prefix, "delete_btn_table"),
                     width="stretch"
                 ):
-                    if selected_count > 0:
-                        self._show_delete_confirmation()
-            
+                    self._show_delete_confirmation()
+
             with col5:
                 if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_table"), width="stretch"):
                     # 清除实际用于筛选的 session_state key
@@ -198,8 +229,14 @@ class GrassrootsArmedWorkRecordPage:
                     st.rerun()
 
             with col6:
-                # 显示总数量
-                st.metric("总数量", total_count)
+                col6_1, col6_2 = st.columns([1, 1])
+                with col6_1:
+                    if total_count != filtered_count:
+                        st.metric("筛选", filtered_count, delta=f"共{total_count}")
+                    else:
+                        st.metric("总共", filtered_count)
+                with col6_2:
+                    st.metric("已选中", selected_count)
 
         except Exception as e:
             st.error(f"加载记录列表失败：{str(e)}")
@@ -274,8 +311,8 @@ class GrassrootsArmedWorkRecordPage:
     def _render_pandas_table(self, records: List[GrassrootsArmedWorkRecord]):
         """使用pandas渲染表格"""
         # 准备表格数据
-        table_data = []
-        for record in records:
+        df_data = []
+        for idx, record in enumerate(records):
             # 计算专武干部信息
             cadre_total = (
                 (record.director_quota or 0)
@@ -302,13 +339,14 @@ class GrassrootsArmedWorkRecordPage:
 
             # 计算在位率
             total_quota = cadre_total + militia_total
-            total_present = cadre_present + militia_present
+            total_present = cadre_present + militia_total
             attendance_rate = (
                 (total_present / total_quota * 100) if total_quota > 0 else 0
             )
 
-            table_data.append(
+            df_data.append(
                 {
+                    "选择": False,
                     "序号": record.serial_number,
                     "年份": record.year,
                     "月份": f"{record.month}月",
@@ -322,39 +360,51 @@ class GrassrootsArmedWorkRecordPage:
                         if record.created_at
                         else "-"
                     ),
+                    "ID": record.id,
                 }
             )
 
-        if not table_data:
+        if not df_data:
             st.warning("没有数据可显示")
             return
 
         # 创建DataFrame
-        df = pd.DataFrame(table_data)
+        df = pd.DataFrame(df_data)
 
-        # 使用dataframe显示表格，启用选择功能
-        event = st.dataframe(
+        # 使用data_editor显示表格
+        editor_key = mk(
+            self.key_prefix,
+            f"table_{st.session_state.get('table_reset_counter', 0)}",
+        )
+        edited_df = st.data_editor(
             df,
             width="stretch",
             hide_index=True,
-            on_select="rerun",
-            selection_mode="multi-row",
-            key=f"{self.key_prefix}_table",
+            key=editor_key,
+            column_config={
+                "选择": st.column_config.CheckboxColumn("选择", help="选择此行进行操作", default=False),
+                "ID": None, # 隐藏ID列
+            },
+            disabled=[
+                "序号",
+                "年份",
+                "月份",
+                "第几周",
+                "填报人",
+                "专武干部",
+                "民兵分队",
+                "在位率",
+                "创建时间",
+            ],
         )
 
         # 更新选中记录
-        previous_selected = getattr(
-            st.session_state, "selected_grassroots_armed_work_records", []
-        )
-        previous_count = len(previous_selected)
-
-        if event.selection.rows:
-            selected_indices = event.selection.rows
-            st.session_state.selected_grassroots_armed_work_records = [
-                records[i] for i in selected_indices
-            ]
-        else:
-            st.session_state.selected_grassroots_armed_work_records = []
+        selected_rows = edited_df[edited_df["选择"]]
+        selected_record_ids = selected_rows["ID"].tolist()
+        
+        # 为了与按钮逻辑保持一致，我们将存储完整的记录对象
+        selected_records = [record for record in records if record.id in selected_record_ids]
+        st.session_state.selected_grassroots_armed_work_records = selected_records
 
     @st.dialog("新增记录", width="large")
     def _show_add_record_dialog(self):
@@ -2530,12 +2580,13 @@ class GrassrootsArmedWorkRecordPage:
         except Exception as e:
             st.error(f"显示编辑对话框时发生错误: {str(e)}")
 
+    @st.dialog("删除确认", width="large")
     def _show_delete_confirmation(self):
         """显示删除确认对话框"""
         selected_records = st.session_state.selected_grassroots_armed_work_records
 
         st.warning(
-                f"⚠️ 确认删除选中的 {len(selected_records)} 条记录吗？此操作不可恢复！"
+                f"⚠️ 确认删除选中的 {len(selected_records)} 条记录吗？此操作不可恢复！", 
             )
 
         col1, col2 = st.columns(2)
