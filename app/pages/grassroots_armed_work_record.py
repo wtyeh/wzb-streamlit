@@ -7,15 +7,7 @@ from datetime import datetime
 from typing import Dict, List, Optional
 
 import streamlit as st
-
-# 尝试导入pandas，如果失败则使用简单表格
-try:
-    import pandas as pd
-
-    PANDAS_AVAILABLE = True
-except ImportError:
-    PANDAS_AVAILABLE = False
-
+import pandas as pd
 from ..models.grassroots_armed_work_record import GrassrootsArmedWorkRecord
 from ..services.grassroots_armed_work_record_service import (
     grassroots_armed_work_record_service,
@@ -138,7 +130,7 @@ class GrassrootsArmedWorkRecordPage:
 
             with col1:
                 if st.button(
-                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
+                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table"), width="stretch"
                 ):
                     self._show_add_record_dialog()
 
@@ -152,6 +144,7 @@ class GrassrootsArmedWorkRecordPage:
                     "👁️ 查看",
                     disabled=selected_count != 1,
                     key=mk(self.key_prefix, "view_btn_table"),
+                    width="stretch"
                 ):
                     if selected_count == 1:
                         record_id = (
@@ -166,6 +159,7 @@ class GrassrootsArmedWorkRecordPage:
                     "✏️ 编辑",
                     disabled=selected_count != 1,
                     key=mk(self.key_prefix, "edit_btn_table"),
+                    width="stretch"
                 ):
                     if selected_count == 1:
                         record_id = (
@@ -180,6 +174,7 @@ class GrassrootsArmedWorkRecordPage:
                     "🗑️ 删除",
                     disabled=selected_count == 0,
                     key=mk(self.key_prefix, "delete_btn_table"),
+                    width="stretch"
                 ):
                     if selected_count > 0:
                         self._show_delete_confirmation()
@@ -255,10 +250,6 @@ class GrassrootsArmedWorkRecordPage:
 
     def _render_pandas_table(self, records: List[GrassrootsArmedWorkRecord]):
         """使用pandas渲染表格"""
-        if not PANDAS_AVAILABLE:
-            st.error("❌ pandas库未安装，无法显示表格")
-            return
-
         # 准备表格数据
         table_data = []
         for record in records:
@@ -342,31 +333,7 @@ class GrassrootsArmedWorkRecordPage:
         else:
             st.session_state.selected_grassroots_armed_work_records = []
 
-        # 检查选中状态是否发生变化并显示toast
-        current_selected = st.session_state.selected_grassroots_armed_work_records
-        current_count = len(current_selected)
-
-        if current_count != previous_count:
-            if current_count == 0:
-                st.toast("已取消所有选择", icon="ℹ️")
-            elif current_count == 1:
-                record = current_selected[0]
-                toast_msg = (
-                    f"已选中1条记录: {record.year}年{record.month}月第{record.week}周"
-                )
-                if record.reporter:
-                    toast_msg += f" ({record.reporter})"
-                st.toast(toast_msg, icon="✅")
-            else:
-                # 显示选中的记录摘要
-                years = set(r.year for r in current_selected)
-                if len(years) == 1:
-                    year = list(years)[0]
-                    st.toast(f"已选中{current_count}条记录: {year}年记录", icon="✅")
-                else:
-                    st.toast(f"已选中{current_count}条记录", icon="✅")
-
-    @st.dialog("新增基层武装工作要事志记录", width="large")
+    @st.dialog("新增记录", width="large")
     def _show_add_record_dialog(self):
         """显示新增记录对话框"""
         try:
@@ -918,10 +885,11 @@ class GrassrootsArmedWorkRecordPage:
 
             with col_submit1:
                 if st.button(
-                    "✅ 创建记录",
+                    "✅ 保存",
                     type="primary",
-                    width="stretch",
                     key=mk(self.key_prefix, "create_record_btn"),
+                    help="点击创建基层武装工作要事志记录",
+                    width="stretch",
                 ):
                     try:
                         # 验证必填字段
@@ -1124,15 +1092,16 @@ class GrassrootsArmedWorkRecordPage:
             with col_submit2:
                 if st.button(
                     "❌ 取消",
-                    width="stretch",
                     key=mk(self.key_prefix, "cancel_create_record_btn"),
+                    help="点击取消并关闭对话框",
+                    width="stretch",
                 ):
                     st.rerun()
 
         except Exception as e:
             st.error(f"显示新增对话框时发生错误: {str(e)}")
 
-    @st.dialog("查看基层武装工作要事志记录", width="large")
+    @st.dialog("查看记录", width="large")
     def _show_view_record_dialog(self, record_id: int):
         """显示查看记录对话框"""
         try:
@@ -1695,11 +1664,13 @@ class GrassrootsArmedWorkRecordPage:
                     ),
                     disabled=True,
                 )
+            if st.button("❌ 取消", width="stretch"):
+                st.rerun()
 
         except Exception as e:
             st.error(f"显示记录详情时发生错误: {str(e)}")
 
-    @st.dialog("编辑基层武装工作要事志记录", width="large")
+    @st.dialog("编辑记录", width="large")
     def _show_edit_record_dialog(self, record_id: int):
         """显示编辑记录对话框"""
         try:
@@ -2315,10 +2286,10 @@ class GrassrootsArmedWorkRecordPage:
 
             with col_submit1:
                 if st.button(
-                    "✅ 保存修改",
+                    "✅ 保存",
                     type="primary",
+                    key=mk(self.key_prefix, f"edit_save_{record_id}"),
                     width="stretch",
-                    key=mk(self.key_prefix, "edit_save", record_id),
                 ):
                     try:
                         # 验证必填字段
@@ -2528,8 +2499,8 @@ class GrassrootsArmedWorkRecordPage:
             with col_submit2:
                 if st.button(
                     "❌ 取消",
+                    key=mk(self.key_prefix, f"edit_cancel_{record_id}"),
                     width="stretch",
-                    key=mk(self.key_prefix, "edit_cancel", record_id),
                 ):
                     st.rerun()
 
@@ -2540,22 +2511,18 @@ class GrassrootsArmedWorkRecordPage:
         """显示删除确认对话框"""
         selected_records = st.session_state.selected_grassroots_armed_work_records
 
-        if len(selected_records) == 1:
-            record = selected_records[0]
-            st.warning(
-                f"⚠️ 确认删除 {record.year}年{record.month}月第{record.week}周 的记录吗？"
-            )
-        else:
-            st.warning(
+        st.warning(
                 f"⚠️ 确认删除选中的 {len(selected_records)} 条记录吗？此操作不可恢复！"
             )
 
         col1, col2 = st.columns(2)
         with col1:
             if st.button(
-                "✅ 确认删除",
+                "✅ 确认",
                 type="primary",
                 key=mk(self.key_prefix, "delete_confirm_btn"),
+                help="点击确认删除选中的记录",
+                width="stretch",
             ):
                 try:
                     success_count = 0
@@ -2577,7 +2544,7 @@ class GrassrootsArmedWorkRecordPage:
                     st.error(f"❌ 删除失败：{str(e)}")
 
         with col2:
-            if st.button("❌ 取消", key=mk(self.key_prefix, "delete_cancel_btn")):
+            if st.button("❌ 取消", key=mk(self.key_prefix, "delete_cancel_btn"), width="stretch"):
                 st.rerun()
 
 
