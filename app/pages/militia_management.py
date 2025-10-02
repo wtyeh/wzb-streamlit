@@ -1423,16 +1423,16 @@ class MilitiaManagementPage:
         except Exception as e:
             st.error(f"加载编辑页面时发生错误: {str(e)}")
 
-    @st.dialog("批量删除确认")
+    @st.dialog("删除确认", width="medium")
     def _show_delete_dialog(self):
-        """显示批量删除确认对话框"""
+        """显示删除确认对话框"""
         selected_ids = st.session_state.selected_militias
 
         if not selected_ids:
             st.warning("请先选择要删除的记录")
             return
 
-        st.warning(f"确定要删除选中的 {len(selected_ids)} 条记录吗？此操作不可恢复！")
+        st.warning(f"确定要删除选中的 **{len(selected_ids)}** 条记录吗？此操作不可撤销。")
         st.markdown("")
 
         try:

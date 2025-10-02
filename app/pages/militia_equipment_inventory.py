@@ -734,7 +734,7 @@ class MilitiaEquipmentInventoryPage:
                 st.session_state.selected_equipment_inventories = []
 
             selected_count = len(st.session_state.selected_equipment_inventories)
-            st.warning(f"确定要删除选中的 {selected_count} 条记录吗？此操作不可撤销！")
+            st.warning(f"确定要删除选中的 **{selected_count}** 条记录吗？此操作不可撤销。")
 
             col1, col2 = st.columns([1, 1])
             with col1:

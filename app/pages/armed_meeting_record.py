@@ -684,13 +684,13 @@ class ArmedMeetingRecordPage:
         except Exception as e:
             st.error(f"显示编辑对话框时发生错误: {str(e)}")
 
-    @st.dialog("批量删除确认", width="medium")
+    @st.dialog("删除确认", width="medium")
     def _show_delete_confirmation(self) -> None:
-        """显示批量删除确认对话框"""
+        """显示删除确认对话框"""
         selected_records = st.session_state.selected_meeting_records
         record_count = len(selected_records)
 
-        st.warning(f"确定要删除选中的 **{record_count}** 条记录吗？")
+        st.warning(f"确定要删除选中的 **{record_count}** 条记录吗？此操作不可撤销。")
 
         col1, col2 = st.columns(2)
         with col1:

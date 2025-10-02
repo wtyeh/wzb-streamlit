@@ -916,7 +916,7 @@ class WarReadinessSupplyInventoryPage:
             st.error("未找到要删除的记录")
             return
 
-        st.warning(f"确定要删除选中的 {len(supplies_to_delete)} 条记录吗？此操作不可撤销！")
+        st.warning(f"确定要删除选中的 **{len(supplies_to_delete)}** 条记录吗？此操作不可撤销。")
 
         col1, col2 = st.columns(2)
 

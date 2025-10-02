@@ -200,12 +200,7 @@ class ImportantMatterRecordPage:
                     key=mk(self.key_prefix, "delete_btn_table"),
                 ):
                     if selected_count > 0:
-                        if selected_count == 1:
-                            self._show_single_delete_confirmation(
-                                st.session_state.selected_important_matter_records[0]
-                            )
-                        else:
-                            self._show_delete_confirmation()
+                        self._show_delete_confirmation()
 
             with col5:
                 if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table")):
@@ -748,46 +743,13 @@ class ImportantMatterRecordPage:
         except Exception as e:
             st.error(f"显示编辑对话框时发生错误: {str(e)}")
 
-    @st.dialog("确认删除", width="medium")
-    def _show_single_delete_confirmation(self, record: ImportantMatterRecord) -> None:
-        """显示单个记录删除确认对话框"""
-        st.write(
-            f"确定要删除 **{record.year}年{record.month}月第{record.week}周** 的重要事项记录吗？"
-        )
-        st.write("此操作不可撤销。")
-
-        col1, col2 = st.columns(2)
-        with col1:
-            if st.button("确认删除", type="primary", width="stretch"):
-                try:
-                    if self.record_service.delete_record(record.id):
-                        st.toast(
-                            f"✅ 已删除重要事项记录: {record.year}年{record.month}月第{record.week}周",
-                            icon="✅",
-                        )
-                        # 清空选择状态
-                        st.session_state.selected_important_matter_records = []
-                        st.session_state.important_table_reset_counter = (
-                            st.session_state.get("important_table_reset_counter", 0) + 1
-                        )
-                        st.rerun()
-                    else:
-                        st.toast("❌ 删除失败", icon="❌")
-                except Exception as e:
-                    st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
-
-        with col2:
-            if st.button("❌ 取消", width="stretch"):
-                st.rerun()
-
-    @st.dialog("批量删除确认", width="medium")
+    @st.dialog("删除确认", width="medium")
     def _show_delete_confirmation(self) -> None:
-        """显示批量删除确认对话框"""
+        """显示删除确认对话框"""
         selected_records = st.session_state.selected_important_matter_records
         record_count = len(selected_records)
 
-        st.write(f"确定要删除选中的 **{record_count}** 条重要事项记录吗？")
-        st.write("此操作不可撤销。")
+        st.warning(f"确定要删除选中的 **{record_count}** 条记录吗？此操作不可撤销。")
 
         # 显示将要删除的记录
         with st.expander("查看将要删除的记录"):

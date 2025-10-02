@@ -340,9 +340,9 @@ class MilitiaImportantMatterPage:
                     len(st.session_state.selected_militia_important_matters),
                 )
 
-    @st.dialog("批量删除确认")
+    @st.dialog("删除确认", width="medium")
     def _show_delete_dialog(self):
-        """显示批量删除确认对话框"""
+        """显示删除确认对话框"""
         selected_ids = st.session_state.selected_militia_important_matters
 
         if not selected_ids:

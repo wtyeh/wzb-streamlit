@@ -1067,9 +1067,9 @@ class ArmedForcesRecordPage:
         except Exception as e:
             st.error(f"显示编辑对话框时发生错误: {str(e)}")
 
-    @st.dialog("批量删除确认", width="medium")
+    @st.dialog("删除确认", width="medium")
     def _show_delete_confirmation(self) -> None:
-        """显示批量删除确认对话框"""
+        """显示删除确认对话框"""
         selected_records = st.session_state.selected_armed_forces_records
         record_count = len(selected_records)
 

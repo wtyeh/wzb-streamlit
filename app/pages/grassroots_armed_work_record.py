@@ -2580,7 +2580,7 @@ class GrassrootsArmedWorkRecordPage:
         except Exception as e:
             st.error(f"显示编辑对话框时发生错误: {str(e)}")
 
-    @st.dialog("删除确认", width="large")
+    @st.dialog("删除确认", width="medium")
     def _show_delete_confirmation(self):
         """显示删除确认对话框"""
         selected_records = st.session_state.selected_grassroots_armed_work_records

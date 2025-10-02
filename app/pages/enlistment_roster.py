@@ -1237,11 +1237,11 @@ class EnlistmentRosterPage:
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("确认删除")
+    @st.dialog("确认删除", width="medium")
     def _show_delete_confirmation(self):
         """显示删除确认对话框"""
         selected_count = len(st.session_state.selected_enlistment_rosters)
-        st.warning(f"确定要删除选中的 {selected_count} 条记录吗？此操作不可撤销！")
+        st.warning(f"确定要删除选中的 **{selected_count}** 条记录吗？此操作不可撤销。")
 
         col1, col2 = st.columns([1, 1])
         with col1:

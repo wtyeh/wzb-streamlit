@@ -456,16 +456,16 @@ class MilitiaOfficerRosterPage:
             with col6_2:
                 st.metric("已选中", selected_count)
 
-    @st.dialog("批量删除确认")
+    @st.dialog("删除确认", width="medium")
     def _show_delete_dialog(self):
-        """显示批量删除确认对话框"""
+        """显示删除确认对话框"""
         selected_ids = st.session_state.selected_militia_officer_rosters
 
         if not selected_ids:
             st.warning("请先选择要删除的记录")
             return
 
-        st.warning(f"确定要删除选中的 {len(selected_ids)} 条记录吗？此操作不可恢复！")
+        st.warning(f"确定要删除选中的 **{len(selected_ids)}** 条记录吗？此操作不可撤销。")
 
         try:
             col1, col2 = st.columns(2)

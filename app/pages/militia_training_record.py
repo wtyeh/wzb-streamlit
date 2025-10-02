@@ -464,7 +464,7 @@ class MilitiaTrainingRecordPage:
     def _show_delete_confirmation(self):
         """显示删除确认对话框（使用 st.dialog）"""
         selected_count = len(st.session_state.selected_records)
-        st.warning(f"⚠️ 确定要删除选中的 {selected_count} 条记录吗？此操作不可恢复！")
+        st.warning(f"确定要删除选中的 **{selected_count}** 条记录吗？此操作不可撤销。")
 
         st.markdown("")
 
