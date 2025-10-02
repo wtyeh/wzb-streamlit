@@ -178,6 +178,24 @@ class GrassrootsArmedWorkRecordPage:
                 ):
                     if selected_count > 0:
                         self._show_delete_confirmation()
+            
+            with col5:
+                if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_table"), width="stretch"):
+                    # 清除实际用于筛选的 session_state key
+                    for key in [
+                        "filter_year_grassroots",
+                        "filter_month_grassroots",
+                        "filter_week_grassroots",
+                        "filter_reporter_grassroots",
+                    ]:
+                        if key in st.session_state:
+                            del st.session_state[key]
+                    st.session_state.reset_filters = True
+                    st.session_state.selected_grassroots_armed_work_records = []
+                    st.session_state.table_reset_counter = (
+                        st.session_state.get("table_reset_counter", 0) + 1
+                    )
+                    st.rerun()
 
             with col6:
                 # 显示总数量
@@ -188,63 +206,68 @@ class GrassrootsArmedWorkRecordPage:
 
     def _render_filters(self) -> dict:
         """渲染筛选器并返回筛选条件"""
+
+
+        # 检查是否需要重置筛选条件
+        reset_filters = st.session_state.get("reset_filters", False)
+        if reset_filters:
+            st.session_state.reset_filters = False
+
         with st.expander("🔍 筛选条件", expanded=False):
             col1, col2, col3, col4, col5 = st.columns(5)
 
             with col1:
-                # 年份筛选
                 current_year = datetime.now().year
-                year_options = ["全部"] + [
-                    str(year) for year in range(current_year - 5, current_year + 1)
-                ]
+                year_options = ["全部"] + [str(year) for year in range(current_year - 5, current_year + 1)]
+                year_value = "全部" if reset_filters else st.session_state.get("filter_year_grassroots", "全部")
+                year_index = year_options.index(str(year_value)) if str(year_value) in year_options else 0
                 st.selectbox(
                     "年份",
                     options=year_options,
-                    index=0,
-                    key=f"{self.key_prefix}_filter_year",
+                    index=year_index,
+                    key="filter_year_grassroots",
                 )
-
             with col2:
-                # 月份筛选
                 month_options = ["全部"] + [str(i) for i in range(1, 13)]
+                month_value = "全部" if reset_filters else st.session_state.get("filter_month_grassroots", "全部")
+                month_index = month_options.index(str(month_value)) if str(month_value) in month_options else 0
                 st.selectbox(
                     "月份",
                     options=month_options,
-                    index=0,
-                    key=f"{self.key_prefix}_filter_month",
+                    index=month_index,
+                    key="filter_month_grassroots",
                 )
-
             with col3:
-                # 周筛选
                 week_options = ["全部"] + [str(i) for i in range(1, 6)]
+                week_value = "全部" if reset_filters else st.session_state.get("filter_week_grassroots", "全部")
+                week_index = week_options.index(str(week_value)) if str(week_value) in week_options else 0
                 st.selectbox(
                     "第几周",
                     options=week_options,
-                    index=0,
-                    key=f"{self.key_prefix}_filter_week",
+                    index=week_index,
+                    key="filter_week_grassroots",
                 )
-
             with col4:
-                # 填报人筛选
+                reporter_value = "" if reset_filters else st.session_state.get("filter_reporter_grassroots", "")
                 st.text_input(
                     "填报人",
                     placeholder="输入填报人姓名筛选",
-                    key=mk(self.key_prefix, "filter_reporter"),
+                    key="filter_reporter_grassroots",
+                    value=reporter_value,
                 )
-
-            with col5:
-                # 重置按钮
-                if st.button("🔄 重置筛选", key=mk(self.key_prefix, "reset_filters")):
-                    # 清除所有筛选条件
-                    for key in [
-                        mk(self.key_prefix, "filter_year"),
-                        mk(self.key_prefix, "filter_month"),
-                        mk(self.key_prefix, "filter_week"),
-                        f"{self.key_prefix}_filter_reporter",
-                    ]:
-                        if key in st.session_state:
-                            del st.session_state[key]
-                    st.rerun()
+            # 清空筛选按钮
+            filter_keys = [
+                "filter_year_grassroots",
+                "filter_month_grassroots",
+                "filter_week_grassroots",
+                "filter_reporter_grassroots",
+            ]
+            if st.button("🗑️ 清空筛选", key=mk(self.key_prefix, "clear_filters")):
+                for k in filter_keys:
+                    if k in st.session_state:
+                        del st.session_state[k]
+                st.session_state.reset_filters = True
+                st.rerun()
 
         return self._get_current_filters()
 
