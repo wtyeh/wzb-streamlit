@@ -721,52 +721,70 @@ class GrassrootsArmedWorkRecordPage:
                 value=None,
             )
 
-            # 战备执勤
             st.header("战备执勤")
+            st.subheader("**战备值班分队**")
             duty_col1, duty_col2, duty_col3 = st.columns(3)
             with duty_col1:
                 duty_team_quota = st.number_input(
-                    "战备值班分队编制",
+                    "编制（人）",
                     min_value=0,
                     value=0,
                     step=1,
                     key="add_duty_quota",
                 )
+            with duty_col2:
+                duty_team_current = st.number_input(
+                    "在位（人）",
+                    min_value=0,
+                    value=0,
+                    step=1,
+                    key="add_duty_current",
+                )
+            with duty_col3:
+                if duty_team_quota > 0:
+                    duty_rate = f"{(duty_team_current / duty_team_quota * 100):.1f}%"
+                else:
+                    duty_rate = "0.0%"
+                st.metric("在位率", duty_rate)
+
+            st.subheader("**战备其他情况**")
+            duty_other_col1, duty_other_col2, duty_other_col3 = st.columns(3)
+            with duty_other_col1:
                 duty_plan_revised = st.selectbox(
                     "战备方案是否修订",
                     options=["否", "是"],
                     index=0,
                     key="add_duty_plan_revised",
                 )
-            with duty_col2:
-                duty_team_current = st.number_input(
-                    "战备值班分队在位",
-                    min_value=0,
-                    value=0,
-                    step=1,
-                    key="add_duty_current",
+                equipment_check_maintained = st.selectbox(
+                    "战备器材检查保养",
+                    options=["否", "是"],
+                    index=0,
+                    key="add_equipment_check_maintained",
                 )
+            with duty_other_col2:
                 duty_education_count = st.number_input(
-                    "战备教育次数",
+                    "战备教育（次数）",
                     min_value=0,
                     value=0,
                     step=1,
                     key="add_duty_education_count",
                 )
-            with duty_col3:
-                # 计算战备执勤在位率
-                if duty_team_quota > 0:
-                    duty_rate = f"{(duty_team_current / duty_team_quota * 100):.1f}%"
-                else:
-                    duty_rate = "0.0%"
-                st.metric("在位率", duty_rate)
                 equipment_check_rate = st.number_input(
-                    "战备器材完好率 (%)",
+                    "完好率 (%)",
                     min_value=0.0,
                     max_value=100.0,
                     value=0.0,
                     step=0.1,
                     key="add_equipment_check_rate",
+                )
+            with duty_other_col3:
+                duty_education_person_count = st.number_input(
+                    "战备教育（人数）",
+                    min_value=0,
+                    value=0,
+                    step=1,
+                    key="add_duty_education_person_count",
                 )
 
             # 重大事件
@@ -1086,6 +1104,8 @@ class GrassrootsArmedWorkRecordPage:
                             "duty_team_current": duty_team_current,
                             "duty_plan_revised": duty_plan_revised == "是",
                             "duty_education_count": duty_education_count,
+                            "duty_education_person_count": duty_education_person_count,
+                            "equipment_check_maintained": equipment_check_maintained == "是",
                             "equipment_check_rate": equipment_check_rate,
                             "disaster_situation": (
                                 disaster_situation
@@ -1503,56 +1523,60 @@ class GrassrootsArmedWorkRecordPage:
             else:
                 st.write("无")
 
-            # 战备执勤
-            st.header("战备执勤")
-
-            # 战备值班分队
             st.subheader("**战备值班分队**")
             duty_col1, duty_col2, duty_col3 = st.columns(3)
             with duty_col1:
                 st.text_input(
-                    "编制",
-                    value=f"{record.duty_team_quota or 0}人",
+                    "编制（人）",
+                    value=f"{record.duty_team_quota or 0}",
                     disabled=True,
                     key="view_duty_quota",
                 )
             with duty_col2:
                 st.text_input(
-                    "在位",
-                    value=f"{record.duty_team_current or 0}人",
+                    "在位（人）",
+                    value=f"{record.duty_team_current or 0}",
                     disabled=True,
                     key="view_duty_current",
                 )
             with duty_col3:
-                duty_rate = record.duty_team_rate
-                st.text_input(
-                    "在位率",
-                    value=f"{duty_rate:.1f}%",
-                    disabled=True,
-                    key="view_duty_rate",
-                )
+                duty_rate = getattr(record, "duty_team_rate", 0.0)
+                st.metric("在位率", f"{duty_rate:.1f}%")
 
-            # 战备其他情况
-            duty_other_col1, duty_other_col2 = st.columns(2)
+            st.subheader("**战备其他情况**")
+            duty_other_col1, duty_other_col2, duty_other_col3 = st.columns(3)
             with duty_other_col1:
                 st.text_input(
                     "战备方案是否修订",
-                    value="是" if record.duty_plan_revised else "否",
+                    value="是" if getattr(record, "duty_plan_revised", False) else "否",
                     disabled=True,
                     key="view_plan_revised",
                 )
                 st.text_input(
-                    "战备器材完好率",
-                    value=f"{record.equipment_check_rate or 90.0:.1f}%",
+                    "战备器材检查保养",
+                    value="是" if getattr(record, "equipment_check_maintained", False) else "否",
                     disabled=True,
-                    key="view_equipment_rate",
+                    key="view_equipment_check_maintained",
                 )
             with duty_other_col2:
                 st.text_input(
-                    "战备教育",
-                    value=f"{record.duty_education_count or 0}次",
+                    "战备教育（次数）",
+                    value=f"{getattr(record, 'duty_education_count', 0)}",
                     disabled=True,
-                    key="view_duty_education",
+                    key="view_duty_education_count",
+                )
+                st.text_input(
+                    "完好率 (%)",
+                    value=f"{getattr(record, 'equipment_check_rate', 0.0):.1f}%",
+                    disabled=True,
+                    key="view_equipment_check_rate",
+                )
+            with duty_other_col3:
+                st.text_input(
+                    "战备教育（人数）",
+                    value=f"{getattr(record, 'duty_education_person_count', 0)}",
+                    disabled=True,
+                    key="view_duty_education_person_count",
                 )
 
             # 重大情况
@@ -2128,49 +2152,70 @@ class GrassrootsArmedWorkRecordPage:
                 value=record.farewell_followup or "",
             )
 
-            # 战备执勤
             st.header("战备执勤")
+            st.subheader("**战备值班分队**")
             duty_col1, duty_col2, duty_col3 = st.columns(3)
             with duty_col1:
                 duty_team_quota = st.number_input(
-                    "战备值班分队编制",
+                    "编制（人）",
                     min_value=0,
                     value=record.duty_team_quota or 0,
                     step=1,
                     key=f"edit_duty_quota_{record_id}",
                 )
+            with duty_col2:
+                duty_team_current = st.number_input(
+                    "在位（人）",
+                    min_value=0,
+                    value=record.duty_team_current or 0,
+                    step=1,
+                    key=f"edit_duty_current_{record_id}",
+                )
+            with duty_col3:
+                if duty_team_quota > 0:
+                    duty_rate = f"{(duty_team_current / duty_team_quota * 100):.1f}%"
+                else:
+                    duty_rate = "0.0%"
+                st.metric("在位率", duty_rate)
+            
+            st.subheader("**战备其他情况**")
+            duty_other_col1, duty_other_col2, duty_other_col3 = st.columns(3)
+            with duty_other_col1:
                 duty_plan_revised = st.selectbox(
                     "战备方案是否修订",
                     options=["否", "是"],
                     index=1 if record.duty_plan_revised else 0,
                     key=f"edit_duty_plan_revised_{record_id}",
                 )
-            with duty_col2:
-                duty_team_current = st.number_input(
-                    "战备值班分队在位",
-                    min_value=0,
-                    value=record.duty_team_current or 0,
-                    step=1,
-                    key=f"edit_duty_current_{record_id}",
+                equipment_check_maintained = st.selectbox(
+                    "战备器材检查保养",
+                    options=["否", "是"],
+                    index=1 if getattr(record, "equipment_check_maintained", "否") == "是" else 0 if 'record' in locals() else 0,
+                    key=f"edit_equipment_check_maintained_{record_id}" if 'record_id' in locals() else "add_equipment_check_maintained",
                 )
+            with duty_other_col2:
                 duty_education_count = st.number_input(
-                    "战备教育次数",
+                    "战备教育（次数）",
                     min_value=0,
-                    value=record.duty_education_count or 0,
+                    value=getattr(record, "duty_education_count", 0) if 'record' in locals() else 0,
                     step=1,
-                    key=f"edit_duty_education_count_{record_id}",
+                    key=f"edit_duty_education_count_{record_id}" if 'record_id' in locals() else "add_duty_education_count",
                 )
-            with duty_col3:
-                # 计算战备执勤在位率
-                duty_rate = f"{(duty_team_current / duty_team_quota * 100):.1f}%" if duty_team_quota > 0 else "0.0%"
-                st.metric("在位率", duty_rate)
                 equipment_check_rate = st.number_input(
-                    "战备器材完好率 (%)",
+                    "完好率 (%)",
                     min_value=0.0,
                     max_value=100.0,
-                    value=record.equipment_check_rate or 90.0,
+                    value=record.equipment_check_rate if 'record' in locals() else 0.0,
                     step=0.1,
-                    key=f"edit_equipment_check_rate_{record_id}",
+                    key=f"edit_equipment_check_rate_{record_id}" if 'record_id' in locals() else "add_equipment_check_rate",
+                )
+            with duty_other_col3:
+                duty_education_person_count = st.number_input(
+                    "战备教育（人数）",
+                    min_value=0,
+                    value=getattr(record, "duty_education_person_count", 0) if 'record' in locals() else 0,
+                    step=1,
+                    key=f"edit_duty_education_person_count_{record_id}" if 'record_id' in locals() else "add_duty_education_person_count",
                 )
 
             # 重大事件
@@ -2366,7 +2411,7 @@ class GrassrootsArmedWorkRecordPage:
                 facility_count = st.number_input(
                     "辖区军事设施数量（处）",
                     min_value=0,
-                    value=record.facility_count or 0,
+                    value=getattr(record, "facility_count", 0),
                     step=1,
                     key=f"edit_facility_count_{record_id}",
                 )
@@ -2374,7 +2419,7 @@ class GrassrootsArmedWorkRecordPage:
                 facility_intact = st.selectbox(
                     "军事设施是否完好",
                     options=["否", "是"],
-                    index=1 if record.facility_intact else 0,
+                    index=1 if getattr(record, "facility_intact", False) else 0,
                     key=f"edit_facility_intact_{record_id}",
                 )
 
@@ -2486,11 +2531,12 @@ class GrassrootsArmedWorkRecordPage:
                                 if farewell_followup and farewell_followup.strip()
                                 else None
                             ),
-                            # 战备执勤
                             "duty_team_quota": duty_team_quota,
                             "duty_team_current": duty_team_current,
                             "duty_plan_revised": duty_plan_revised == "是",
                             "duty_education_count": duty_education_count,
+                            "duty_education_person_count": duty_education_person_count,
+                            "equipment_check_maintained": equipment_check_maintained == "是",
                             "equipment_check_rate": equipment_check_rate,
                             "disaster_situation": (
                                 disaster_situation

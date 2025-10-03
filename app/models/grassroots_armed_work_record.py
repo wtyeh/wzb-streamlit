@@ -92,7 +92,9 @@ class GrassrootsArmedWorkRecord(Base):
     duty_team_current = Column(Integer, default=0, comment="战备值班分队在位")
     duty_plan_revised = Column(Boolean, default=False, comment="战备方案是否修订")
     duty_education_count = Column(Integer, default=0, comment="战备教育次数")
+    duty_education_person_count = Column(Integer, default=0, comment="战备教育人数")
     equipment_check_rate = Column(Float, default=0.0, comment="战备器材完好率")
+    equipment_check_maintained = Column(String(10), default="否", comment="战备器材检查保修（是/否）")
 
     # 灾害/安全事故/疫情
     disaster_situation = Column(Text, comment="重大灾害、安全事故、重大疫情")
@@ -228,7 +230,9 @@ class GrassrootsArmedWorkRecord(Base):
             "duty_team_current": self.duty_team_current,
             "duty_plan_revised": self.duty_plan_revised,
             "duty_education_count": self.duty_education_count,
+            "duty_education_person_count": self.duty_education_person_count,
             "equipment_check_rate": self.equipment_check_rate,
+            "equipment_check_maintained": self.equipment_check_maintained,
             "disaster_situation": self.disaster_situation,
             "militia_deployment": self.militia_deployment,
             "mobilization_survey_progress": self.mobilization_survey_progress,
