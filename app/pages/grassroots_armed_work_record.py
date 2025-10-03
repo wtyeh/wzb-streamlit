@@ -243,8 +243,6 @@ class GrassrootsArmedWorkRecordPage:
 
     def _render_filters(self) -> dict:
         """渲染筛选器并返回筛选条件"""
-
-
         # 检查是否需要重置筛选条件
         reset_filters = st.session_state.get("reset_filters", False)
         if reset_filters:
@@ -411,7 +409,7 @@ class GrassrootsArmedWorkRecordPage:
         """显示新增记录对话框"""
         try:
             # 基本信息
-            st.subheader("基本信息")
+            st.header("基本信息")
             col1, col2, col3 = st.columns(3)
 
             with col1:
@@ -435,10 +433,10 @@ class GrassrootsArmedWorkRecordPage:
             reporter = st.text_input("填报人", placeholder="请输入填报人姓名")
 
             # 专武干部情况
-            st.subheader("专武干部情况")
+            st.header("专武干部情况")
             cadre_col1, cadre_col2, cadre_col3 = st.columns(3)
             with cadre_col1:
-                st.markdown("**部长**")
+                st.subheader("**部长**")
                 director_quota = st.number_input(
                     "编制人数", min_value=0, value=0, step=1, key="add_director_quota"
                 )
@@ -453,7 +451,7 @@ class GrassrootsArmedWorkRecordPage:
                     key="add_director_leave_days",
                 )
             with cadre_col2:
-                st.markdown("**副部长**")
+                st.subheader("**副部长**")
                 vice_director_quota = st.number_input(
                     "编制人数",
                     min_value=0,
@@ -476,7 +474,7 @@ class GrassrootsArmedWorkRecordPage:
                     key="add_vice_director_leave_days",
                 )
             with cadre_col3:
-                st.markdown("**干事**")
+                st.subheader("**干事**")
                 officer_quota = st.number_input(
                     "编制人数", min_value=0, value=0, step=1, key="add_officer_quota"
                 )
@@ -491,18 +489,22 @@ class GrassrootsArmedWorkRecordPage:
                     key="add_officer_leave_days",
                 )
 
-            # 基层民兵分队情况
-            st.subheader("基层民兵分队情况")
+            # 基干民兵分队情况
+            st.header("基干民兵分队情况")
             militia_col1, militia_col2, militia_col3 = st.columns(3)
             with militia_col1:
-                st.markdown("**应急分队**")
+                st.subheader("**应急分队**")
                 emergency_team_name = st.text_input(
                     "分队名称",
                     value="应急分队",
                     key="add_emergency_name",
                 )
                 emergency_team_quota = st.number_input(
-                    "编制人数", min_value=0, value=0, step=1, key="add_emergency_quota"
+                    "编制人数",
+                    min_value=0,
+                    value=0,
+                    step=1,
+                    key="add_emergency_quota",
                 )
                 emergency_team_current = st.number_input(
                     "在位人数",
@@ -527,7 +529,7 @@ class GrassrootsArmedWorkRecordPage:
                     emergency_rate = "0.0%"
                 st.metric("在位率", emergency_rate)
             with militia_col2:
-                st.markdown("**支援分队**")
+                st.subheader("**支援分队**")
                 support_team_name = st.text_input(
                     "分队名称",
                     value="支援分队",
@@ -555,7 +557,7 @@ class GrassrootsArmedWorkRecordPage:
                     support_rate = "0.0%"
                 st.metric("在位率", support_rate)
             with militia_col3:
-                st.markdown("**其他分队**")
+                st.subheader("**其他分队**")
                 other_team_name = st.text_input(
                     "分队名称",
                     value="其他分队",
@@ -581,27 +583,25 @@ class GrassrootsArmedWorkRecordPage:
                     other_rate = "0.0%"
                 st.metric("在位率", other_rate)
 
-            # 民兵工作情况
-            st.subheader("民兵工作情况")
+            st.header("民兵工作")
 
-            st.markdown("**民兵组织整顿工作进度**")
+            st.subheader("**民兵组织整顿工作进度**")
             militia_organization_progress = ChineseQuillEditor.render_editor(
                 key="add_militia_organization",
                 placeholder="请输入民兵组织整顿工作进度...",
                 value=None,
             )
 
-            st.markdown("**民兵军事训练情况**")
+            st.subheader("**民兵军事训练情况**")
             militia_training_situation = ChineseQuillEditor.render_editor(
                 key="add_militia_training",
                 placeholder="请输入民兵军事训练情况...",
                 value=None,
             )
 
-            # 兵员征集
-            st.subheader("兵员征集")
+            st.header("兵员征集")
 
-            st.markdown("**征兵宣传活动情况**")
+            st.subheader("**征兵宣传活动情况**")
             recruitment_publicity = ChineseQuillEditor.render_editor(
                 key="add_recruitment_publicity",
                 placeholder="请输入征兵宣传活动情况...",
@@ -609,7 +609,7 @@ class GrassrootsArmedWorkRecordPage:
             )
 
             # 兵役登记
-            st.markdown("**兵役登记**")
+            st.subheader("**兵役登记**")
             recruit_col1, recruit_col2, recruit_col3 = st.columns(3)
             with recruit_col1:
                 military_registration_total = st.number_input(
@@ -635,65 +635,86 @@ class GrassrootsArmedWorkRecordPage:
                     registration_rate = "0.0%"
                 st.metric("登记率", registration_rate)
 
-            # 征兵任务数及报名数
-            st.markdown("**征兵任务数及报名数**")
+            # 征兵任务数及报名情况
+            st.subheader("**征兵任务数及报名情况**")
             task_col1, task_col2 = st.columns(2)
             with task_col1:
-                st.markdown("**任务数**")
+                st.subheader("**任务情况**")
                 recruitment_task_count = st.number_input(
-                    "任务数",
+                    "任务数（人）",
                     min_value=0,
                     value=0,
                     step=1,
                     key="add_task_count",
                 )
                 recruitment_college_count = st.number_input(
-                    "大学生数",
+                    "大学生数（人）",
                     min_value=0,
                     value=0,
                     step=1,
                     key="add_college_count",
                 )
+                recruitment_graduate_count = st.number_input(
+                    "毕业生数（人）",
+                    min_value=0,
+                    value=0,
+                    step=1,
+                    key="add_graduate_count",
+                )
                 recruitment_highschool_count = st.number_input(
-                    "高中生数",
+                    "高中生数（人）",
                     min_value=0,
                     value=0,
                     step=1,
                     key="add_highschool_count",
                 )
             with task_col2:
-                st.markdown("**报名数**")
+                st.subheader("**报名情况**")
                 recruitment_signup_count = st.number_input(
-                    "报名数",
+                    "报名数（人）",
                     min_value=0,
                     value=0,
                     step=1,
                     key="add_signup_count",
                 )
-                recruitment_graduate_count = st.number_input(
-                    "毕业生数",
+                signup_college_count = st.number_input(
+                    "大学生数（人）",
                     min_value=0,
                     value=0,
                     step=1,
-                    key="add_graduate_count",
+                    key="add_signup_college_count",
+                )
+                signup_graduate_count = st.number_input(
+                    "毕业生数（人）",
+                    min_value=0,
+                    value=0,
+                    step=1,
+                    key="add_signup_graduate_count",
+                )
+                signup_highschool_count = st.number_input(
+                    "高中生数（人）",
+                    min_value=0,
+                    value=0,
+                    step=1,
+                    key="add_signup_highschool_count",
                 )
 
             # 征兵工作其他情况
-            st.markdown("**初审初检情况**")
+            st.subheader("**初审初检情况**")
             precheck_situation = ChineseQuillEditor.render_editor(
                 key="add_precheck_situation",
                 placeholder="请输入初审初检情况...",
                 value=None,
             )
 
-            st.markdown("**走访调查情况**")
+            st.subheader("**走访调查情况**")
             visit_investigation = ChineseQuillEditor.render_editor(
                 key="add_visit_investigation",
                 placeholder="请输入走访调查情况...",
                 value=None,
             )
 
-            st.markdown("**新兵欢送及后续工作**")
+            st.subheader("**新兵欢送及后续工作**")
             farewell_followup = ChineseQuillEditor.render_editor(
                 key="add_farewell_followup",
                 placeholder="请输入新兵欢送及后续工作...",
@@ -701,7 +722,7 @@ class GrassrootsArmedWorkRecordPage:
             )
 
             # 战备执勤
-            st.subheader("战备执勤")
+            st.header("战备执勤")
             duty_col1, duty_col2, duty_col3 = st.columns(3)
             with duty_col1:
                 duty_team_quota = st.number_input(
@@ -749,14 +770,14 @@ class GrassrootsArmedWorkRecordPage:
                 )
 
             # 重大事件
-            st.markdown("**辖区内发生的重大灾害、安全事故、重大疫情**")
+            st.subheader("**辖区突发情况**")
             disaster_situation = ChineseQuillEditor.render_editor(
                 key="add_disaster_situation",
                 placeholder="请输入重大灾害、安全事故、重大疫情情况...",
                 value=None,
             )
 
-            st.markdown("**动用民兵情况**")
+            st.subheader("**动用民兵情况**")
             militia_deployment = ChineseQuillEditor.render_editor(
                 key="add_militia_deployment",
                 placeholder="请输入动用民兵情况...",
@@ -764,44 +785,44 @@ class GrassrootsArmedWorkRecordPage:
             )
 
             # 动员准备
-            st.subheader("动员准备")
+            st.header("动员准备")
 
-            st.markdown("**国防动员潜力调查工作进度**")
+            st.subheader("**国防动员潜力调查工作进度**")
             mobilization_survey_progress = ChineseQuillEditor.render_editor(
                 key="add_mobilization_survey_progress",
                 placeholder="请输入国防动员潜力调查工作进度...",
                 value=None,
             )
 
-            st.markdown("**上级下达动员需求落实情况**")
+            st.subheader("**上级下达动员需求落实情况**")
             mobilization_demand_implementation = ChineseQuillEditor.render_editor(
                 key="add_mobilization_demand_implementation",
                 placeholder="请输入上级下达动员需求落实情况...",
                 value=None,
             )
 
-            st.markdown("**动员演练情况**")
+            st.subheader("**动员演练情况**")
             mobilization_drill = ChineseQuillEditor.render_editor(
                 key="add_mobilization_drill",
                 placeholder="请输入动员演练情况...",
                 value=None,
             )
 
-            st.markdown("**退役士兵预备役登记情况**")
+            st.subheader("**退役士兵预备役登记情况**")
             retired_reserve_registration = ChineseQuillEditor.render_editor(
                 key="add_retired_reserve_registration",
                 placeholder="请输入退役士兵预备役登记情况...",
                 value=None,
             )
 
-            st.markdown("**地方与军事专业对口技术人员预备役登记情况**")
+            st.subheader("**地方与军事专业对口技术人员预备役登记情况**")
             tech_reserve_registration = ChineseQuillEditor.render_editor(
                 key="add_tech_reserve_registration",
                 placeholder="请输入技术人员预备役登记情况...",
                 value=None,
             )
 
-            st.markdown("**军民通用物资装备储备情况**")
+            st.subheader("**军民通用物资装备储备情况**")
             material_reserve = ChineseQuillEditor.render_editor(
                 key="add_material_reserve",
                 placeholder="请输入军民通用物资装备储备情况...",
@@ -809,39 +830,39 @@ class GrassrootsArmedWorkRecordPage:
             )
 
             # 学习教育
-            st.subheader("学习教育")
+            st.header("学习教育")
             education_col1, education_col2 = st.columns(2)
             with education_col1:
                 security_check_count = st.number_input(
-                    "安全保密排查次数",
+                    "安全保密排查（次数）",
                     min_value=0,
                     value=0,
                     step=1,
                     key="add_security_check_count",
                 )
                 meeting_count = st.number_input(
-                    "参加县级人武部专武干部例会次数",
+                    "参加县级人武部专武干部例会（次数）",
                     min_value=0,
                     value=0,
                     step=1,
                     key="add_meeting_count",
                 )
                 meeting_person_count = st.number_input(
-                    "参加例会人数",
+                    "参加县级人武部专武干部例会（人数）",
                     min_value=0,
                     value=0,
                     step=1,
                     key="add_meeting_person_count",
                 )
                 political_education_count = st.number_input(
-                    "基干民兵政治教育次数",
+                    "基干民兵政治教育（次数）",
                     min_value=0,
                     value=0,
                     step=1,
                     key="add_political_education_count",
                 )
                 political_education_person_count = st.number_input(
-                    "基干民兵政治教育人数",
+                    "基干民兵政治教育（人数）",
                     min_value=0,
                     value=0,
                     step=1,
@@ -849,28 +870,28 @@ class GrassrootsArmedWorkRecordPage:
                 )
             with education_col2:
                 theory_study_count = st.number_input(
-                    "专武干部集中理论学习次数",
+                    "专武干部参加本级及上级组织的集中理论学习情况（次数）",
                     min_value=0,
                     value=0,
                     step=1,
                     key="add_theory_study_count",
                 )
                 theory_study_person_count = st.number_input(
-                    "集中理论学习人数",
+                    "专武干部参加本级及上级组织的集中理论学习情况（人数）",
                     min_value=0,
                     value=0,
                     step=1,
                     key="add_theory_study_person_count",
                 )
                 instructor_teaching_count = st.number_input(
-                    "政治教导员授课次数",
+                    "基层武装部政治教导员为民兵上政治教育课情况（次数）",
                     min_value=0,
                     value=0,
                     step=1,
                     key="add_instructor_teaching_count",
                 )
                 instructor_teaching_person_count = st.number_input(
-                    "政治教导员授课人数",
+                    "基层武装部政治教导员为民兵上政治教育课情况（人数）",
                     min_value=0,
                     value=0,
                     step=1,
@@ -878,23 +899,23 @@ class GrassrootsArmedWorkRecordPage:
                 )
 
             # 双拥工作
-            st.subheader("双拥工作")
+            st.header("双拥工作")
 
-            st.markdown("**拥军优属情况**")
+            st.subheader("**拥军优属情况**")
             military_support = ChineseQuillEditor.render_editor(
                 key="add_military_support",
                 placeholder="请输入拥军优属情况...",
                 value=None,
             )
 
-            st.markdown("**乡村振兴情况**")
+            st.subheader("**乡村振兴情况**")
             rural_rejuvenation = ChineseQuillEditor.render_editor(
                 key="add_rural_rejuvenation",
                 placeholder="请输入乡村振兴情况...",
                 value=None,
             )
 
-            st.markdown("**涉军维权情况**")
+            st.subheader("**涉军维权情况**")
             rights_protection = ChineseQuillEditor.render_editor(
                 key="add_rights_protection",
                 placeholder="请输入涉军维权情况...",
@@ -905,14 +926,14 @@ class GrassrootsArmedWorkRecordPage:
             support_col1, support_col2 = st.columns(2)
             with support_col1:
                 honor_medal_count = st.number_input(
-                    "挂军属光荣牌数量",
+                    "挂军属光荣牌（块）",
                     min_value=0,
                     value=0,
                     step=1,
                     key="add_honor_medal_count",
                 )
                 defense_education_count = st.number_input(
-                    "组织国防教育活动次数",
+                    "组织国防教育活动（次数）",
                     min_value=0,
                     value=0,
                     step=1,
@@ -920,14 +941,14 @@ class GrassrootsArmedWorkRecordPage:
                 )
             with support_col2:
                 commendation_count = st.number_input(
-                    "送立功喜报数量",
+                    "送立功喜报（份）数量",
                     min_value=0,
                     value=0,
                     step=1,
                     key="add_commendation_count",
                 )
 
-            st.markdown("**其他活动情况**")
+            st.subheader("**其他活动情况**")
             other_activities = ChineseQuillEditor.render_editor(
                 key="add_other_activities",
                 placeholder="请输入其他活动情况...",
@@ -935,11 +956,11 @@ class GrassrootsArmedWorkRecordPage:
             )
 
             # 军事设施保护
-            st.subheader("军事设施保护")
+            st.header("军事设施保护")
             facility_col1, facility_col2 = st.columns(2)
             with facility_col1:
                 facility_count = st.number_input(
-                    "辖区军事设施数量",
+                    "辖区军事设施数量（处）",
                     min_value=0,
                     value=0,
                     step=1,
@@ -996,7 +1017,7 @@ class GrassrootsArmedWorkRecordPage:
                             "officer_quota": officer_quota,
                             "officer_current": officer_current,
                             "officer_leave_days": officer_leave_days,
-                            # 基层民兵分队情况
+                            # 基干民兵分队情况
                             "emergency_team_name": (
                                 emergency_team_name.strip()
                                 if emergency_team_name
@@ -1017,7 +1038,6 @@ class GrassrootsArmedWorkRecordPage:
                             "other_team_quota": other_team_quota,
                             "other_team_current": other_team_current,
                             "other_team_leave": other_team_leave,
-                            # 民兵工作情况
                             "militia_organization_progress": (
                                 militia_organization_progress
                                 if militia_organization_progress
@@ -1030,7 +1050,6 @@ class GrassrootsArmedWorkRecordPage:
                                 and militia_training_situation.strip()
                                 else None
                             ),
-                            # 兵员征集
                             "recruitment_publicity": (
                                 recruitment_publicity
                                 if recruitment_publicity
@@ -1044,6 +1063,9 @@ class GrassrootsArmedWorkRecordPage:
                             "recruitment_college_count": recruitment_college_count,
                             "recruitment_graduate_count": recruitment_graduate_count,
                             "recruitment_highschool_count": recruitment_highschool_count,
+                            "signup_college_count": signup_college_count,
+                            "signup_graduate_count": signup_graduate_count,
+                            "signup_highschool_count": signup_highschool_count,
                             "precheck_situation": (
                                 precheck_situation
                                 if precheck_situation and precheck_situation.strip()
@@ -1184,7 +1206,7 @@ class GrassrootsArmedWorkRecordPage:
                 return
 
             # 基本信息
-            st.subheader("基本信息")
+            st.header("基本信息")
             col1, col2, col3 = st.columns(3)
 
             with col1:
@@ -1210,10 +1232,10 @@ class GrassrootsArmedWorkRecordPage:
             st.text_input("填报人", value=record.reporter or "", disabled=True)
 
             # 专武干部情况
-            st.subheader("专武干部情况")
+            st.header("专武干部情况")
             cadre_col1, cadre_col2, cadre_col3 = st.columns(3)
             with cadre_col1:
-                st.markdown("**部长**")
+                st.subheader("**部长**")
                 st.text_input(
                     "编制人数",
                     value=str(record.director_quota or 0),
@@ -1233,7 +1255,7 @@ class GrassrootsArmedWorkRecordPage:
                     key="view_director_leave_days",
                 )
             with cadre_col2:
-                st.markdown("**副部长**")
+                st.subheader("**副部长**")
                 st.text_input(
                     "编制人数",
                     value=str(record.vice_director_quota or 0),
@@ -1253,7 +1275,7 @@ class GrassrootsArmedWorkRecordPage:
                     key="view_vice_director_leave_days",
                 )
             with cadre_col3:
-                st.markdown("**干事**")
+                st.subheader("**干事**")
                 st.text_input(
                     "编制人数",
                     value=str(record.officer_quota or 0),
@@ -1273,11 +1295,11 @@ class GrassrootsArmedWorkRecordPage:
                     key="view_officer_leave_days",
                 )
 
-            # 基层民兵分队情况
-            st.subheader("基层民兵分队情况")
+            # 基干民兵分队情况
+            st.header("基干民兵分队情况")
             militia_col1, militia_col2, militia_col3 = st.columns(3)
             with militia_col1:
-                st.markdown("**应急分队**")
+                st.subheader("**应急分队**")
                 st.text_input(
                     "分队名称",
                     value=record.emergency_team_name or "应急分队",
@@ -1297,19 +1319,14 @@ class GrassrootsArmedWorkRecordPage:
                     key="view_emergency_current",
                 )
                 st.text_input(
-                    "在位率",
-                    value=f"{record.emergency_team_rate:.1f}%",
-                    disabled=True,
-                    key="view_emergency_rate",
-                )
-                st.text_input(
                     "请假情况",
                     value=str(record.emergency_team_leave or 0),
                     disabled=True,
                     key="view_emergency_leave",
                 )
+                st.metric("在位率", f"{record.emergency_team_rate:.1f}%")
             with militia_col2:
-                st.markdown("**支援分队**")
+                st.subheader("**支援分队**")
                 st.text_input(
                     "分队名称",
                     value=record.support_team_name or "支援分队",
@@ -1329,19 +1346,14 @@ class GrassrootsArmedWorkRecordPage:
                     key="view_support_current",
                 )
                 st.text_input(
-                    "在位率",
-                    value=f"{record.support_team_rate:.1f}%",
-                    disabled=True,
-                    key="view_support_rate",
-                )
-                st.text_input(
                     "请假情况",
                     value=str(record.support_team_leave or 0),
                     disabled=True,
                     key="view_support_leave",
                 )
+                st.metric("在位率", f"{record.support_team_rate:.1f}%")
             with militia_col3:
-                st.markdown("**其他分队**")
+                st.subheader("**其他分队**")
                 st.text_input(
                     "分队名称",
                     value=record.other_team_name or "其他分队",
@@ -1361,44 +1373,37 @@ class GrassrootsArmedWorkRecordPage:
                     key="view_other_current",
                 )
                 st.text_input(
-                    "在位率",
-                    value=f"{record.other_team_rate:.1f}%",
-                    disabled=True,
-                    key="view_other_rate",
-                )
-                st.text_input(
                     "请假情况",
                     value=str(record.other_team_leave or 0),
                     disabled=True,
                     key="view_other_leave",
                 )
+                st.metric("在位率", f"{record.other_team_rate:.1f}%")
 
-            # 民兵工作情况
-            st.subheader("民兵工作")
+            st.header("民兵工作")
 
-            st.markdown("**民兵组织整顿工作进度**")
+            st.subheader("**民兵组织整顿工作进度**")
             if record.militia_organization_progress:
                 st.html(record.militia_organization_progress)
             else:
                 st.write("无")
 
-            st.markdown("**民兵军事训练情况**")
+            st.subheader("**民兵军事训练情况**")
             if record.militia_training_situation:
                 st.html(record.militia_training_situation)
             else:
                 st.write("无")
 
-            # 兵员征集
-            st.subheader("兵员征集")
+            st.header("兵员征集")
 
-            st.markdown("**征兵宣传活动情况**")
+            st.subheader("**征兵宣传活动情况**")
             if record.recruitment_publicity:
                 st.html(record.recruitment_publicity)
             else:
                 st.write("无")
 
             # 兵役登记
-            st.markdown("**兵役登记**")
+            st.subheader("**兵役登记**")
             recruit_col1, recruit_col2, recruit_col3 = st.columns(3)
             with recruit_col1:
                 st.text_input(
@@ -1423,86 +1428,86 @@ class GrassrootsArmedWorkRecordPage:
                     key="view_registration_rate",
                 )
 
-            # 征兵任务数及报名数
-            st.markdown("**征兵任务数及报名数**")
+            # 征兵任务数及报名情况
+            st.subheader("**征兵任务数及报名情况**")
             task_col1, task_col2 = st.columns(2)
             with task_col1:
-                st.markdown("**任务数**")
+                st.subheader("**任务情况**")
                 st.text_input(
-                    "任务数",
+                    "任务数（人）",
                     value=f"{record.recruitment_task_count or 0}人",
                     disabled=True,
                     key="view_task_count",
                 )
                 st.text_input(
-                    "大学生数",
+                    "大学生数（人）",
                     value=f"{record.recruitment_college_count or 0}人",
                     disabled=True,
                     key="view_task_college",
                 )
                 st.text_input(
-                    "毕业生数",
+                    "毕业生数（人）",
                     value=f"{record.recruitment_graduate_count or 0}人",
                     disabled=True,
                     key="view_task_graduate",
                 )
                 st.text_input(
-                    "高中生数",
+                    "高中生数（人）",
                     value=f"{record.recruitment_highschool_count or 0}人",
                     disabled=True,
                     key="view_task_highschool",
                 )
             with task_col2:
-                st.markdown("**报名数**")
+                st.subheader("**报名情况**")
                 st.text_input(
-                    "报名数",
+                    "报名数（人）",
                     value=f"{record.recruitment_signup_count or 0}人",
                     disabled=True,
                     key="view_signup_count",
                 )
                 st.text_input(
-                    "大学生数",
-                    value="根据实际情况填写",
+                    "大学生数（人）",
+                    value=f"{record.signup_college_count or 0}人" if hasattr(record, "signup_college_count") else "",
                     disabled=True,
                     key="view_signup_college",
                 )
                 st.text_input(
-                    "毕业生数",
-                    value="根据实际情况填写",
+                    "毕业生数（人）",
+                    value=f"{record.signup_graduate_count or 0}人" if hasattr(record, "signup_graduate_count") else "",
                     disabled=True,
                     key="view_signup_graduate",
                 )
                 st.text_input(
-                    "高中生数",
-                    value="根据实际情况填写",
+                    "高中生数（人）",
+                    value=f"{record.signup_highschool_count or 0}人" if hasattr(record, "signup_highschool_count") else "",
                     disabled=True,
                     key="view_signup_highschool",
                 )
 
             # 征兵其他情况
-            st.markdown("**初审初检情况**")
+            st.subheader("**初审初检情况**")
             if record.precheck_situation:
                 st.html(record.precheck_situation)
             else:
                 st.write("无")
 
-            st.markdown("**走访调查情况**")
+            st.subheader("**走访调查情况**")
             if record.visit_investigation:
                 st.html(record.visit_investigation)
             else:
                 st.write("无")
 
-            st.markdown("**新兵欢送及后续工作**")
+            st.subheader("**新兵欢送及后续工作**")
             if record.farewell_followup:
                 st.html(record.farewell_followup)
             else:
                 st.write("无")
 
             # 战备执勤
-            st.subheader("战备执勤")
+            st.header("战备执勤")
 
             # 战备值班分队
-            st.markdown("**战备值班分队**")
+            st.subheader("**战备值班分队**")
             duty_col1, duty_col2, duty_col3 = st.columns(3)
             with duty_col1:
                 st.text_input(
@@ -1551,116 +1556,134 @@ class GrassrootsArmedWorkRecordPage:
                 )
 
             # 重大情况
-            st.markdown("**辖区内发生的重大灾害、安全事故、重大疫情**")
+            st.subheader("**辖区突发情况**")
             if record.disaster_situation:
                 st.html(record.disaster_situation)
             else:
                 st.write("无")
 
-            st.markdown("**动用民兵情况**")
+            st.subheader("**动用民兵情况**")
             if record.militia_deployment:
                 st.html(record.militia_deployment)
             else:
                 st.write("无")
 
             # 动员准备
-            st.subheader("动员准备")
+            st.header("动员准备")
 
-            st.markdown("**国防动员潜力调查工作进度**")
+            st.subheader("**国防动员潜力调查工作进度**")
             if record.mobilization_survey_progress:
                 st.html(record.mobilization_survey_progress)
             else:
                 st.write("无")
 
-            st.markdown("**上级下达动员需求落实情况**")
+            st.subheader("**上级下达动员需求落实情况**")
             if record.mobilization_demand_implementation:
                 st.html(record.mobilization_demand_implementation)
             else:
                 st.write("无")
 
-            st.markdown("**动员演练情况**")
+            st.subheader("**动员演练情况**")
             if record.mobilization_drill:
                 st.html(record.mobilization_drill)
             else:
                 st.write("无")
 
-            st.markdown("**退役士兵预备役登记情况**")
+            st.subheader("**退役士兵预备役登记情况**")
             if record.retired_reserve_registration:
                 st.html(record.retired_reserve_registration)
             else:
                 st.write("无")
 
-            st.markdown("**地方与军事专业对口技术人员预备役登记情况**")
+            st.subheader("**地方与军事专业对口技术人员预备役登记情况**")
             if record.tech_reserve_registration:
                 st.html(record.tech_reserve_registration)
             else:
                 st.write("无")
 
-            st.markdown("**军民通用物资装备储备情况**")
+            st.subheader("**军民通用物资装备储备情况**")
             if record.material_reserve:
                 st.html(record.material_reserve)
             else:
                 st.write("无")
 
             # 学习教育
-            st.subheader("学习教育")
+            st.header("学习教育")
 
             edu_col1, edu_col2 = st.columns(2)
             with edu_col1:
                 st.text_input(
-                    "安全保密排查",
-                    value=f"{record.security_check_count or 0}次",
+                    "安全保密排查（次数）",
+                    value=f"{record.security_check_count or 0}",
                     disabled=True,
-                    key="view_security_check",
+                    key="view_security_check_count",
                 )
                 st.text_input(
-                    "基干民兵政治教育",
-                    value=f"{record.political_education_count or 0}次 {record.political_education_person_count or 0}人",
+                    "参加县级人武部专武干部例会（次数）",
+                    value=f"{record.meeting_count or 0}",
                     disabled=True,
-                    key="view_political_education",
+                    key="view_meeting_count",
                 )
                 st.text_input(
-                    "专武干部参加集中理论学习",
-                    value=f"{record.theory_study_count or 0}次 {record.theory_study_person_count or 0}人",
+                    "参加县级人武部专武干部例会（人数）",
+                    value=f"{record.meeting_person_count or 0}",
                     disabled=True,
-                    key="view_theory_study",
+                    key="view_meeting_person_count",
+                )
+                st.text_input(
+                    "基干民兵政治教育（次数）",
+                    value=f"{record.political_education_count or 0}",
+                    disabled=True,
+                    key="view_political_education_count",
+                )
+                st.text_input(
+                    "基干民兵政治教育（人数）",
+                    value=f"{record.political_education_person_count or 0}",
+                    disabled=True,
+                    key="view_political_education_person_count",
                 )
             with edu_col2:
                 st.text_input(
-                    "参加县级人武部专武干部例会",
-                    value=f"{record.meeting_count or 0}次 {record.meeting_person_count or 0}人",
+                    "专武干部参加本级及上级组织的集中理论学习情况（次数）",
+                    value=f"{record.theory_study_count or 0}",
                     disabled=True,
-                    key="view_meeting",
+                    key="view_theory_study_count",
                 )
                 st.text_input(
-                    "参加训练人员的政治教育情况",
-                    value="根据实际情况填写",
+                    "专武干部参加本级及上级组织的集中理论学习情况（人数）",
+                    value=f"{record.theory_study_person_count or 0}",
                     disabled=True,
-                    key="view_training_education",
+                    key="view_theory_study_person_count",
                 )
                 st.text_input(
-                    "基层武装部政治教导员为民兵上政治教育课",
-                    value=f"{record.instructor_teaching_count or 0}次 {record.instructor_teaching_person_count or 0}人",
+                    "基层武装部政治教导员为民兵上政治教育课情况（次数）",
+                    value=f"{record.instructor_teaching_count or 0}",
                     disabled=True,
-                    key="view_instructor_teaching",
+                    key="view_instructor_teaching_count",
+                )
+                st.text_input(
+                    "基层武装部政治教导员为民兵上政治教育课情况（人数）",
+                    value=f"{record.instructor_teaching_person_count or 0}",
+                    disabled=True,
+                    key="view_instructor_teaching_person_count",
                 )
 
             # 双拥工作
-            st.subheader("双拥工作")
+            st.header("双拥工作")
 
-            st.markdown("**拥军优属情况**")
+            st.subheader("**拥军优属情况**")
             if record.military_support:
                 st.html(record.military_support)
             else:
                 st.write("无")
 
-            st.markdown("**乡村振兴情况**")
+            st.subheader("**乡村振兴情况**")
             if record.rural_rejuvenation:
                 st.html(record.rural_rejuvenation)
             else:
                 st.write("无")
 
-            st.markdown("**涉军维权情况**")
+            st.subheader("**涉军维权情况**")
             if record.rights_protection:
                 st.html(record.rights_protection)
             else:
@@ -1670,38 +1693,38 @@ class GrassrootsArmedWorkRecordPage:
             support_col1, support_col2 = st.columns(2)
             with support_col1:
                 st.text_input(
-                    "挂军属光荣牌",
+                    "挂军属光荣牌（块）",
                     value=f"{record.honor_medal_count or 0}块",
                     disabled=True,
                     key="view_honor_medal",
                 )
                 st.text_input(
-                    "组织国防教育活动",
+                    "组织国防教育活动（次数）",
                     value=f"{record.defense_education_count or 0}次",
                     disabled=True,
                     key="view_defense_education",
                 )
             with support_col2:
                 st.text_input(
-                    "送立功喜报",
+                    "送立功喜报（份）",
                     value=f"{record.commendation_count or 0}份",
                     disabled=True,
                     key="view_commendation",
                 )
 
-            st.markdown("**其他活动情况**")
+            st.subheader("**其他活动情况**")
             if record.other_activities:
                 st.html(record.other_activities)
             else:
                 st.write("无")
 
             # 军事设施保护
-            st.subheader("军事设施保护")
+            st.header("军事设施保护")
 
             facility_col1, facility_col2 = st.columns(2)
             with facility_col1:
                 st.text_input(
-                    "辖区军事设施数量",
+                    "辖区军事设施数量（处）",
                     value=f"{record.facility_count or 0}处",
                     disabled=True,
                     key="view_facility_count",
@@ -1753,7 +1776,7 @@ class GrassrootsArmedWorkRecordPage:
                 return
 
             # 基本信息
-            st.subheader("基本信息")
+            st.header("基本信息")
             col1, col2, col3 = st.columns(3)
 
             with col1:
@@ -1800,10 +1823,10 @@ class GrassrootsArmedWorkRecordPage:
             )
 
             # 专武干部情况
-            st.subheader("专武干部情况")
+            st.header("专武干部情况")
             cadre_col1, cadre_col2, cadre_col3 = st.columns(3)
             with cadre_col1:
-                st.markdown("**部长**")
+                st.subheader("**部长**")
                 director_quota = st.number_input(
                     "编制人数",
                     min_value=0,
@@ -1826,7 +1849,7 @@ class GrassrootsArmedWorkRecordPage:
                     key=f"edit_director_leave_days_{record_id}",
                 )
             with cadre_col2:
-                st.markdown("**副部长**")
+                st.subheader("**副部长**")
                 vice_director_quota = st.number_input(
                     "编制人数",
                     min_value=0,
@@ -1849,7 +1872,7 @@ class GrassrootsArmedWorkRecordPage:
                     key=f"edit_vice_director_leave_days_{record_id}",
                 )
             with cadre_col3:
-                st.markdown("**干事**")
+                st.subheader("**干事**")
                 officer_quota = st.number_input(
                     "编制人数",
                     min_value=0,
@@ -1872,137 +1895,123 @@ class GrassrootsArmedWorkRecordPage:
                     key=f"edit_officer_leave_days_{record_id}",
                 )
 
-            # 基层民兵分队情况
-            st.subheader("基层民兵分队情况")
+            # 基干民兵分队情况
+            st.header("基干民兵分队情况")
             militia_col1, militia_col2, militia_col3 = st.columns(3)
             with militia_col1:
-                st.markdown("**应急分队**")
+                st.subheader("**应急分队**")
+                # 应急分队字段定义（新增/编辑弹窗）
                 emergency_team_name = st.text_input(
                     "分队名称",
-                    value=record.emergency_team_name or "应急分队",
-                    key=f"edit_emergency_name_{record_id}",
+                    value=record.emergency_team_name if 'record' in locals() else "应急分队",
+                    key=f"edit_emergency_name_{record_id}" if 'record_id' in locals() else "add_emergency_name",
                 )
                 emergency_team_quota = st.number_input(
                     "编制人数",
                     min_value=0,
-                    value=record.emergency_team_quota or 0,
+                    value=record.emergency_team_quota if 'record' in locals() else 0,
                     step=1,
-                    key=f"edit_emergency_quota_{record_id}",
+                    key=f"edit_emergency_quota_{record_id}" if 'record_id' in locals() else "add_emergency_quota",
                 )
                 emergency_team_current = st.number_input(
                     "在位人数",
                     min_value=0,
-                    value=record.emergency_team_current or 0,
+                    value=record.emergency_team_current if 'record' in locals() else 0,
                     step=1,
-                    key=f"edit_emergency_current_{record_id}",
+                    key=f"edit_emergency_current_{record_id}" if 'record_id' in locals() else "add_emergency_current",
                 )
                 emergency_team_leave = st.number_input(
                     "请假情况",
                     min_value=0,
-                    value=record.emergency_team_leave or 0,
+                    value=record.emergency_team_leave if 'record' in locals() else 0,
                     step=1,
-                    key=f"edit_emergency_leave_{record_id}",
+                    key=f"edit_emergency_leave_{record_id}" if 'record_id' in locals() else "add_emergency_leave",
                 )
                 # 计算应急分队在位率
-                if emergency_team_quota > 0:
-                    emergency_rate = (
-                        f"{(emergency_team_current / emergency_team_quota * 100):.1f}%"
-                    )
-                else:
-                    emergency_rate = "0.0%"
+                emergency_rate = f"{(emergency_team_current / emergency_team_quota * 100):.1f}%" if emergency_team_quota > 0 else "0.0%"
                 st.metric("在位率", emergency_rate)
             with militia_col2:
-                st.markdown("**支援分队**")
+                st.subheader("**支援分队**")
                 support_team_name = st.text_input(
                     "分队名称",
-                    value=record.support_team_name or "支援分队",
-                    key=f"edit_support_name_{record_id}",
+                    value=record.support_team_name if 'record' in locals() else "支援分队",
+                    key=f"edit_support_name_{record_id}" if 'record_id' in locals() else "add_support_name",
                 )
                 support_team_quota = st.number_input(
                     "编制人数",
                     min_value=0,
-                    value=record.support_team_quota or 0,
+                    value=record.support_team_quota if 'record' in locals() else 0,
                     step=1,
-                    key=f"edit_support_quota_{record_id}",
+                    key=f"edit_support_quota_{record_id}" if 'record_id' in locals() else "add_support_quota",
                 )
                 support_team_current = st.number_input(
                     "在位人数",
                     min_value=0,
-                    value=record.support_team_current or 0,
+                    value=record.support_team_current if 'record' in locals() else 0,
                     step=1,
-                    key=f"edit_support_current_{record_id}",
+                    key=f"edit_support_current_{record_id}" if 'record_id' in locals() else "add_support_current",
                 )
                 support_team_leave = st.number_input(
                     "请假情况",
                     min_value=0,
-                    value=record.support_team_leave or 0,
+                    value=record.support_team_leave if 'record' in locals() else 0,
                     step=1,
-                    key=f"edit_support_leave_{record_id}",
+                    key=f"edit_support_leave_{record_id}" if 'record_id' in locals() else "add_support_leave",
                 )
                 # 计算支援分队在位率
-                if support_team_quota > 0:
-                    support_rate = (
-                        f"{(support_team_current / support_team_quota * 100):.1f}%"
-                    )
-                else:
-                    support_rate = "0.0%"
+                support_rate = f"{(support_team_current / support_team_quota * 100):.1f}%" if support_team_quota > 0 else "0.0%"
                 st.metric("在位率", support_rate)
             with militia_col3:
-                st.markdown("**其他分队**")
+                st.subheader("**其他分队**")
                 other_team_name = st.text_input(
                     "分队名称",
-                    value=record.other_team_name or "其他分队",
-                    key=f"edit_other_name_{record_id}",
+                    value=record.other_team_name if 'record' in locals() else "其他分队",
+                    key=f"edit_other_name_{record_id}" if 'record_id' in locals() else "add_other_name",
                 )
                 other_team_quota = st.number_input(
                     "编制人数",
                     min_value=0,
-                    value=record.other_team_quota or 0,
+                    value=record.other_team_quota if 'record' in locals() else 0,
                     step=1,
-                    key=f"edit_other_quota_{record_id}",
+                    key=f"edit_other_quota_{record_id}" if 'record_id' in locals() else "add_other_quota",
                 )
                 other_team_current = st.number_input(
                     "在位人数",
                     min_value=0,
-                    value=record.other_team_current or 0,
+                    value=record.other_team_current if 'record' in locals() else 0,
                     step=1,
-                    key=f"edit_other_current_{record_id}",
+                    key=f"edit_other_current_{record_id}" if 'record_id' in locals() else "add_other_current",
                 )
                 other_team_leave = st.number_input(
                     "请假情况",
                     min_value=0,
-                    value=record.other_team_leave or 0,
+                    value=record.other_team_leave if 'record' in locals() else 0,
                     step=1,
-                    key=f"edit_other_leave_{record_id}",
+                    key=f"edit_other_leave_{record_id}" if 'record_id' in locals() else "add_other_leave",
                 )
                 # 计算其他分队在位率
-                if other_team_quota > 0:
-                    other_rate = f"{(other_team_current / other_team_quota * 100):.1f}%"
-                else:
-                    other_rate = "0.0%"
+                other_rate = f"{(other_team_current / other_team_quota * 100):.1f}%" if other_team_quota > 0 else "0.0%"
                 st.metric("在位率", other_rate)
 
-            # 民兵工作情况
-            st.subheader("民兵工作情况")
+            st.header("民兵工作")
 
-            st.markdown("**民兵组织整顿工作进度**")
+            st.subheader("**民兵组织整顿工作进度**")
             militia_organization_progress = ChineseQuillEditor.render_editor(
                 key=f"edit_militia_organization_{record_id}",
                 placeholder="请输入民兵组织整顿工作进度...",
                 value=record.militia_organization_progress or "",
             )
 
-            st.markdown("**民兵军事训练情况**")
+            st.subheader("**民兵军事训练情况**")
             militia_training_situation = ChineseQuillEditor.render_editor(
                 key=f"edit_militia_training_{record_id}",
                 placeholder="请输入民兵军事训练情况...",
                 value=record.militia_training_situation or "",
             )
 
-            # 兵员征集
-            st.subheader("兵员征集")
+            st.header("兵员征集")
 
-            st.markdown("**征兵宣传活动情况**")
+            st.subheader("**征兵宣传活动情况**")
             recruitment_publicity = ChineseQuillEditor.render_editor(
                 key=f"edit_recruitment_publicity_{record_id}",
                 placeholder="请输入征兵宣传活动情况...",
@@ -2010,7 +2019,7 @@ class GrassrootsArmedWorkRecordPage:
             )
 
             # 兵役登记
-            st.markdown("**兵役登记**")
+            st.subheader("**兵役登记**")
             recruit_col1, recruit_col2, recruit_col3 = st.columns(3)
             with recruit_col1:
                 military_registration_total = st.number_input(
@@ -2030,71 +2039,89 @@ class GrassrootsArmedWorkRecordPage:
                 )
             with recruit_col3:
                 # 计算登记率
-                if military_registration_total > 0:
-                    registration_rate = f"{(military_registration_registered / military_registration_total * 100):.1f}%"
-                else:
-                    registration_rate = "0.0%"
+                registration_rate = f"{(military_registration_registered / military_registration_total * 100):.1f}%" if military_registration_total > 0 else "0.0%"
                 st.metric("登记率", registration_rate)
 
-            # 征兵任务数及报名数
-            st.markdown("**征兵任务数及报名数**")
+            # 征兵任务数及报名情况
+            st.subheader("**征兵任务数及报名情况**")
             task_col1, task_col2 = st.columns(2)
             with task_col1:
-                st.markdown("**任务数**")
+                st.subheader("**任务情况**")
                 recruitment_task_count = st.number_input(
-                    "任务数",
+                    "任务数（人）",
                     min_value=0,
-                    value=record.recruitment_task_count or 0,
+                    value=record.recruitment_task_count if 'record' in locals() else 0,
                     step=1,
-                    key=f"edit_task_count_{record_id}",
+                    key=f"edit_task_count_{record_id}" if 'record_id' in locals() else "add_task_count",
                 )
                 recruitment_college_count = st.number_input(
-                    "大学生数",
+                    "大学生数（人）",
                     min_value=0,
-                    value=record.recruitment_college_count or 0,
+                    value=record.recruitment_college_count if 'record' in locals() else 0,
                     step=1,
-                    key=f"edit_college_count_{record_id}",
-                )
-                recruitment_highschool_count = st.number_input(
-                    "高中生数",
-                    min_value=0,
-                    value=record.recruitment_highschool_count or 0,
-                    step=1,
-                    key=f"edit_highschool_count_{record_id}",
-                )
-            with task_col2:
-                st.markdown("**报名数**")
-                recruitment_signup_count = st.number_input(
-                    "报名数",
-                    min_value=0,
-                    value=record.recruitment_signup_count or 0,
-                    step=1,
-                    key=f"edit_signup_count_{record_id}",
+                    key=f"edit_college_count_{record_id}" if 'record_id' in locals() else "add_college_count",
                 )
                 recruitment_graduate_count = st.number_input(
-                    "毕业生数",
+                    "毕业生数（人）",
                     min_value=0,
-                    value=record.recruitment_graduate_count or 0,
+                    value=record.recruitment_graduate_count if 'record' in locals() else 0,
                     step=1,
-                    key=f"edit_graduate_count_{record_id}",
+                    key=f"edit_graduate_count_{record_id}" if 'record_id' in locals() else "add_graduate_count",
+                )
+                recruitment_highschool_count = st.number_input(
+                    "高中生数（人）",
+                    min_value=0,
+                    value=record.recruitment_highschool_count if 'record' in locals() else 0,
+                    step=1,
+                    key=f"edit_highschool_count_{record_id}" if 'record_id' in locals() else "add_highschool_count",
+                )
+            with task_col2:
+                st.subheader("**报名情况**")
+                recruitment_signup_count = st.number_input(
+                    "报名数（人）",
+                    min_value=0,
+                    value=record.recruitment_signup_count if 'record' in locals() else 0,
+                    step=1,
+                    key=f"edit_signup_count_{record_id}" if 'record_id' in locals() else "add_signup_count",
+                )
+                signup_college_count = st.number_input(
+                    "大学生数（人）",
+                    min_value=0,
+                    value=getattr(record, "signup_college_count", 0) if 'record' in locals() else 0,
+                    step=1,
+                    key=f"edit_signup_college_count_{record_id}" if 'record_id' in locals() else "add_signup_college_count",
+                )
+                signup_graduate_count = st.number_input(
+                    "毕业生数（人）",
+                    min_value=0,
+                    value=getattr(record, "signup_graduate_count", 0) if 'record' in locals() else 0,
+                    step=1,
+                    key=f"edit_signup_graduate_count_{record_id}" if 'record_id' in locals() else "add_signup_graduate_count",
+                )
+                signup_highschool_count = st.number_input(
+                    "高中生数（人）",
+                    min_value=0,
+                    value=getattr(record, "signup_highschool_count", 0) if 'record' in locals() else 0,
+                    step=1,
+                    key=f"edit_signup_highschool_count_{record_id}" if 'record_id' in locals() else "add_signup_highschool_count",
                 )
 
             # 征兵工作其他情况
-            st.markdown("**初审初检情况**")
+            st.subheader("**初审初检情况**")
             precheck_situation = ChineseQuillEditor.render_editor(
                 key=f"edit_precheck_situation_{record_id}",
                 placeholder="请输入初审初检情况...",
                 value=record.precheck_situation or "",
             )
 
-            st.markdown("**走访调查情况**")
+            st.subheader("**走访调查情况**")
             visit_investigation = ChineseQuillEditor.render_editor(
                 key=f"edit_visit_investigation_{record_id}",
                 placeholder="请输入走访调查情况...",
                 value=record.visit_investigation or "",
             )
 
-            st.markdown("**新兵欢送及后续工作**")
+            st.subheader("**新兵欢送及后续工作**")
             farewell_followup = ChineseQuillEditor.render_editor(
                 key=f"edit_farewell_followup_{record_id}",
                 placeholder="请输入新兵欢送及后续工作...",
@@ -2102,7 +2129,7 @@ class GrassrootsArmedWorkRecordPage:
             )
 
             # 战备执勤
-            st.subheader("战备执勤")
+            st.header("战备执勤")
             duty_col1, duty_col2, duty_col3 = st.columns(3)
             with duty_col1:
                 duty_team_quota = st.number_input(
@@ -2135,10 +2162,7 @@ class GrassrootsArmedWorkRecordPage:
                 )
             with duty_col3:
                 # 计算战备执勤在位率
-                if duty_team_quota > 0:
-                    duty_rate = f"{(duty_team_current / duty_team_quota * 100):.1f}%"
-                else:
-                    duty_rate = "0.0%"
+                duty_rate = f"{(duty_team_current / duty_team_quota * 100):.1f}%" if duty_team_quota > 0 else "0.0%"
                 st.metric("在位率", duty_rate)
                 equipment_check_rate = st.number_input(
                     "战备器材完好率 (%)",
@@ -2150,14 +2174,14 @@ class GrassrootsArmedWorkRecordPage:
                 )
 
             # 重大事件
-            st.markdown("**辖区内发生的重大灾害、安全事故、重大疫情**")
+            st.subheader("**辖区突发情况**")
             disaster_situation = ChineseQuillEditor.render_editor(
                 key=f"edit_disaster_situation_{record_id}",
                 placeholder="请输入重大灾害、安全事故、重大疫情情况...",
                 value=record.disaster_situation or "",
             )
 
-            st.markdown("**动用民兵情况**")
+            st.subheader("**动用民兵情况**")
             militia_deployment = ChineseQuillEditor.render_editor(
                 key=f"edit_militia_deployment_{record_id}",
                 placeholder="请输入动用民兵情况...",
@@ -2165,44 +2189,44 @@ class GrassrootsArmedWorkRecordPage:
             )
 
             # 动员准备
-            st.subheader("动员准备")
+            st.header("动员准备")
 
-            st.markdown("**国防动员潜力调查工作进度**")
+            st.subheader("**国防动员潜力调查工作进度**")
             mobilization_survey_progress = ChineseQuillEditor.render_editor(
                 key=f"edit_mobilization_survey_progress_{record_id}",
                 placeholder="请输入国防动员潜力调查工作进度...",
                 value=record.mobilization_survey_progress or "",
             )
 
-            st.markdown("**上级下达动员需求落实情况**")
+            st.subheader("**上级下达动员需求落实情况**")
             mobilization_demand_implementation = ChineseQuillEditor.render_editor(
                 key=f"edit_mobilization_demand_implementation_{record_id}",
                 placeholder="请输入上级下达动员需求落实情况...",
                 value=record.mobilization_demand_implementation or "",
             )
 
-            st.markdown("**动员演练情况**")
+            st.subheader("**动员演练情况**")
             mobilization_drill = ChineseQuillEditor.render_editor(
                 key=f"edit_mobilization_drill_{record_id}",
                 placeholder="请输入动员演练情况...",
                 value=record.mobilization_drill or "",
             )
 
-            st.markdown("**退役士兵预备役登记情况**")
+            st.subheader("**退役士兵预备役登记情况**")
             retired_reserve_registration = ChineseQuillEditor.render_editor(
                 key=f"edit_retired_reserve_registration_{record_id}",
                 placeholder="请输入退役士兵预备役登记情况...",
                 value=record.retired_reserve_registration or "",
             )
 
-            st.markdown("**地方与军事专业对口技术人员预备役登记情况**")
+            st.subheader("**地方与军事专业对口技术人员预备役登记情况**")
             tech_reserve_registration = ChineseQuillEditor.render_editor(
                 key=f"edit_tech_reserve_registration_{record_id}",
                 placeholder="请输入技术人员预备役登记情况...",
                 value=record.tech_reserve_registration or "",
             )
 
-            st.markdown("**军民通用物资装备储备情况**")
+            st.subheader("**军民通用物资装备储备情况**")
             material_reserve = ChineseQuillEditor.render_editor(
                 key=f"edit_material_reserve_{record_id}",
                 placeholder="请输入军民通用物资装备储备情况...",
@@ -2210,39 +2234,39 @@ class GrassrootsArmedWorkRecordPage:
             )
 
             # 学习教育
-            st.subheader("学习教育")
+            st.header("学习教育")
             education_col1, education_col2 = st.columns(2)
             with education_col1:
                 security_check_count = st.number_input(
-                    "安全保密排查次数",
+                    "安全保密排查（次数）",
                     min_value=0,
                     value=record.security_check_count or 0,
                     step=1,
                     key=f"edit_security_check_count_{record_id}",
                 )
                 meeting_count = st.number_input(
-                    "参加县级人武部专武干部例会次数",
+                    "参加县级人武部专武干部例会（次数）",
                     min_value=0,
                     value=record.meeting_count or 0,
                     step=1,
                     key=f"edit_meeting_count_{record_id}",
                 )
                 meeting_person_count = st.number_input(
-                    "参加例会人数",
+                    "参加县级人武部专武干部例会（人数）",
                     min_value=0,
                     value=record.meeting_person_count or 0,
                     step=1,
                     key=f"edit_meeting_person_count_{record_id}",
                 )
                 political_education_count = st.number_input(
-                    "基干民兵政治教育次数",
+                    "基干民兵政治教育（次数）",
                     min_value=0,
                     value=record.political_education_count or 0,
                     step=1,
                     key=f"edit_political_education_count_{record_id}",
                 )
                 political_education_person_count = st.number_input(
-                    "基干民兵政治教育人数",
+                    "基干民兵政治教育（人数）",
                     min_value=0,
                     value=record.political_education_person_count or 0,
                     step=1,
@@ -2250,28 +2274,28 @@ class GrassrootsArmedWorkRecordPage:
                 )
             with education_col2:
                 theory_study_count = st.number_input(
-                    "专武干部集中理论学习次数",
+                    "专武干部参加本级及上级组织的集中理论学习情况（次数）",
                     min_value=0,
                     value=record.theory_study_count or 0,
                     step=1,
                     key=f"edit_theory_study_count_{record_id}",
                 )
                 theory_study_person_count = st.number_input(
-                    "集中理论学习人数",
+                    "专武干部参加本级及上级组织的集中理论学习情况（人数）",
                     min_value=0,
                     value=record.theory_study_person_count or 0,
                     step=1,
                     key=f"edit_theory_study_person_count_{record_id}",
                 )
                 instructor_teaching_count = st.number_input(
-                    "政治教导员授课次数",
+                    "基层武装部政治教导员为民兵上政治教育课情况（次数）",
                     min_value=0,
                     value=record.instructor_teaching_count or 0,
                     step=1,
                     key=f"edit_instructor_teaching_count_{record_id}",
                 )
                 instructor_teaching_person_count = st.number_input(
-                    "政治教导员授课人数",
+                    "基层武装部政治教导员为民兵上政治教育课情况（人数）",
                     min_value=0,
                     value=record.instructor_teaching_person_count or 0,
                     step=1,
@@ -2279,23 +2303,23 @@ class GrassrootsArmedWorkRecordPage:
                 )
 
             # 双拥工作
-            st.subheader("双拥工作")
+            st.header("双拥工作")
 
-            st.markdown("**拥军优属情况**")
+            st.subheader("**拥军优属情况**")
             military_support = ChineseQuillEditor.render_editor(
                 key=f"edit_military_support_{record_id}",
                 placeholder="请输入拥军优属情况...",
                 value=record.military_support or "",
             )
 
-            st.markdown("**乡村振兴情况**")
+            st.subheader("**乡村振兴情况**")
             rural_rejuvenation = ChineseQuillEditor.render_editor(
                 key=f"edit_rural_rejuvenation_{record_id}",
                 placeholder="请输入乡村振兴情况...",
                 value=record.rural_rejuvenation or "",
             )
 
-            st.markdown("**涉军维权情况**")
+            st.subheader("**涉军维权情况**")
             rights_protection = ChineseQuillEditor.render_editor(
                 key=f"edit_rights_protection_{record_id}",
                 placeholder="请输入涉军维权情况...",
@@ -2306,14 +2330,14 @@ class GrassrootsArmedWorkRecordPage:
             support_col1, support_col2 = st.columns(2)
             with support_col1:
                 honor_medal_count = st.number_input(
-                    "挂军属光荣牌数量",
+                    "挂军属光荣牌（块）",
                     min_value=0,
                     value=record.honor_medal_count or 0,
                     step=1,
                     key=f"edit_honor_medal_count_{record_id}",
                 )
                 defense_education_count = st.number_input(
-                    "组织国防教育活动次数",
+                    "组织国防教育活动（次数）",
                     min_value=0,
                     value=record.defense_education_count or 0,
                     step=1,
@@ -2321,14 +2345,14 @@ class GrassrootsArmedWorkRecordPage:
                 )
             with support_col2:
                 commendation_count = st.number_input(
-                    "送立功喜报数量",
+                    "送立功喜报（份）数量",
                     min_value=0,
                     value=record.commendation_count or 0,
                     step=1,
                     key=f"edit_commendation_count_{record_id}",
                 )
 
-            st.markdown("**其他活动情况**")
+            st.subheader("**其他活动情况**")
             other_activities = ChineseQuillEditor.render_editor(
                 key=f"edit_other_activities_{record_id}",
                 placeholder="请输入其他活动情况...",
@@ -2336,11 +2360,11 @@ class GrassrootsArmedWorkRecordPage:
             )
 
             # 军事设施保护
-            st.subheader("军事设施保护")
+            st.header("军事设施保护")
             facility_col1, facility_col2 = st.columns(2)
             with facility_col1:
                 facility_count = st.number_input(
-                    "辖区军事设施数量",
+                    "辖区军事设施数量（处）",
                     min_value=0,
                     value=record.facility_count or 0,
                     step=1,
@@ -2398,7 +2422,7 @@ class GrassrootsArmedWorkRecordPage:
                             "officer_quota": officer_quota,
                             "officer_current": officer_current,
                             "officer_leave_days": officer_leave_days,
-                            # 基层民兵分队情况
+                            # 基干民兵分队情况
                             "emergency_team_name": (
                                 emergency_team_name.strip()
                                 if emergency_team_name
@@ -2419,7 +2443,6 @@ class GrassrootsArmedWorkRecordPage:
                             "other_team_quota": other_team_quota,
                             "other_team_current": other_team_current,
                             "other_team_leave": other_team_leave,
-                            # 民兵工作情况
                             "militia_organization_progress": (
                                 militia_organization_progress
                                 if militia_organization_progress
@@ -2432,7 +2455,6 @@ class GrassrootsArmedWorkRecordPage:
                                 and militia_training_situation.strip()
                                 else None
                             ),
-                            # 兵员征集
                             "recruitment_publicity": (
                                 recruitment_publicity
                                 if recruitment_publicity
@@ -2446,6 +2468,9 @@ class GrassrootsArmedWorkRecordPage:
                             "recruitment_college_count": recruitment_college_count,
                             "recruitment_graduate_count": recruitment_graduate_count,
                             "recruitment_highschool_count": recruitment_highschool_count,
+                            "signup_college_count": signup_college_count,
+                            "signup_graduate_count": signup_graduate_count,
+                            "signup_highschool_count": signup_highschool_count,
                             "precheck_situation": (
                                 precheck_situation
                                 if precheck_situation and precheck_situation.strip()
