@@ -2,24 +2,14 @@
 重要事项登记页面 - 严格参考militia_equipment_register.py样式
 """
 
-import csv
-import io
-import os
 import re
 from datetime import date, datetime
 from typing import List
 
 import streamlit as st
+import pandas as pd
 
 from ..utils.key_helpers import mk
-
-# 尝试导入pandas，如果失败则使用简单表格
-try:
-    import pandas as pd
-
-    PANDAS_AVAILABLE = True
-except ImportError:
-    PANDAS_AVAILABLE = False
 
 from ..models.important_matter_record import ImportantMatterRecord
 from ..services.important_matter_record_service import important_matter_record_service
