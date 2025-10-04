@@ -154,7 +154,7 @@ class ImportantMatterRecordPage:
 
             with col1:
                 if st.button(
-                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
+                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table"), width="stretch"
                 ):
                     self._show_add_record_dialog()
 
@@ -166,6 +166,7 @@ class ImportantMatterRecordPage:
                     "👁️ 查看",
                     disabled=selected_count != 1,
                     key=mk(self.key_prefix, "view_btn_table"),
+                    width="stretch"
                 ):
                     if selected_count == 1:
                         self._show_view_record_dialog(
@@ -177,6 +178,7 @@ class ImportantMatterRecordPage:
                     "✏️ 编辑",
                     disabled=selected_count != 1,
                     key=mk(self.key_prefix, "edit_btn_table"),
+                    width="stretch"
                 ):
                     if selected_count == 1:
                         self._show_edit_record_dialog(
@@ -188,12 +190,13 @@ class ImportantMatterRecordPage:
                     "🗑️ 删除",
                     disabled=selected_count == 0,
                     key=mk(self.key_prefix, "delete_btn_table"),
+                    width="stretch"
                 ):
                     if selected_count > 0:
                         self._show_delete_confirmation()
 
             with col5:
-                if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table")):
+                if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table"), width="stretch"):
                     st.session_state.selected_important_matter_records = []
                     st.session_state.important_table_reset_counter = (
                         st.session_state.get("important_table_reset_counter", 0) + 1
@@ -201,9 +204,13 @@ class ImportantMatterRecordPage:
                     st.rerun()
 
             with col6:
+                total_count = len(records)
                 col6_1, col6_2 = st.columns([1, 1])
                 with col6_1:
-                    st.metric("总数量", len(filtered_records))
+                    if total_count and total_count != len(filtered_records):
+                        st.metric("筛选", len(filtered_records), delta=f"共{total_count}")
+                    else:
+                        st.metric("总共", len(filtered_records))
                 with col6_2:
                     st.metric("已选中", selected_count)
 
@@ -365,7 +372,7 @@ class ImportantMatterRecordPage:
         except Exception as e:
             st.error(f"pandas表格显示错误: {str(e)}")
 
-    @st.dialog("新增重要事项记录", width="large")
+    @st.dialog("新增记录", width="large")
     def _show_add_record_dialog(self) -> None:
         """显示新增记录对话框"""
         try:
@@ -428,7 +435,7 @@ class ImportantMatterRecordPage:
             col_submit1, col_submit2 = st.columns([1, 1])
             with col_submit1:
                 if st.button(
-                    "保存", type="primary", key=mk(self.key_prefix, "save_add")
+                    "✅ 保存", type="primary", key=mk(self.key_prefix, "save_add"), width="stretch"
                 ):
                     # 清除之前的错误消息
                     year_error_placeholder.empty()
@@ -496,13 +503,13 @@ class ImportantMatterRecordPage:
                         st.toast(f"❌ 创建失败：{str(e)}", icon="❌")
 
             with col_submit2:
-                if st.button("❌ 取消", key=mk(self.key_prefix, "cancel_add")):
+                if st.button("❌ 取消", key=mk(self.key_prefix, "cancel_add"), width="stretch"):
                     st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("查看重要事项记录", width="large")
+    @st.dialog("查看记录", width="large")
     def _show_view_record_dialog(self, record_id: int) -> None:
         """显示查看记录对话框"""
         try:
@@ -584,11 +591,13 @@ class ImportantMatterRecordPage:
                     ),
                     disabled=True,
                 )
+            if st.button("❌ 取消", width="stretch"):
+                st.rerun()
 
         except Exception as e:
             st.error(f"显示记录详情时发生错误: {str(e)}")
 
-    @st.dialog("编辑重要事项记录", width="large")
+    @st.dialog("编辑记录", width="large")
     def _show_edit_record_dialog(self, record_id: int) -> None:
         """显示编辑记录对话框"""
         try:
@@ -659,7 +668,7 @@ class ImportantMatterRecordPage:
             col_submit1, col_submit2 = st.columns([1, 1])
             with col_submit1:
                 if st.button(
-                    "✅ 保存修改", type="primary", key=mk(self.key_prefix, "save_edit")
+                    "✅ 保存", type="primary", key=mk(self.key_prefix, "save_edit"), width="stretch"
                 ):
                     # 清除之前的错误消息
                     year_error_placeholder.empty()
@@ -727,7 +736,7 @@ class ImportantMatterRecordPage:
                         st.toast(f"❌ 更新失败：{str(e)}", icon="❌")
 
             with col_submit2:
-                if st.button("❌ 取消", key=mk(self.key_prefix, "cancel_edit")):
+                if st.button("❌ 取消", key=mk(self.key_prefix, "cancel_edit"), width="stretch"):
                     st.rerun()
 
         except Exception as e:
@@ -741,14 +750,9 @@ class ImportantMatterRecordPage:
 
         st.warning(f"确定要删除选中的 **{record_count}** 条记录吗？此操作不可撤销。")
 
-        # 显示将要删除的记录
-        with st.expander("查看将要删除的记录"):
-            for record in selected_records:
-                st.write(f"- {record.year}年{record.month}月第{record.week}周")
-
         col1, col2 = st.columns(2)
         with col1:
-            if st.button("确认删除", type="primary", width="stretch"):
+            if st.button("✅ 确认", type="primary", width="stretch"):
                 try:
                     success_count = 0
                     for record in selected_records:
@@ -787,5 +791,4 @@ important_matter_record_page = ImportantMatterRecordPage()
 
 def show_important_matter_record():
     """显示重要事项登记页面的入口函数"""
-    important_matter_record_page.render()
     important_matter_record_page.render()
