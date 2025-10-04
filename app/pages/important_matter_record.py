@@ -61,52 +61,53 @@ class ImportantMatterRecordPage:
         """获取当前筛选条件"""
         filters = {}
 
-        # 从session state获取筛选条件
-        if (
-            hasattr(st.session_state, "filter_year_important")
-            and st.session_state.filter_year_important
-        ):
-            filters["year"] = st.session_state.filter_year_important
-        if (
-            hasattr(st.session_state, "filter_month_important")
-            and st.session_state.filter_month_important
-        ):
-            filters["month"] = st.session_state.filter_month_important
-        if (
-            hasattr(st.session_state, "filter_week_important")
-            and st.session_state.filter_week_important
-        ):
-            filters["week"] = st.session_state.filter_week_important
+        # 年/月/周使用页面级key前缀
+        year_key = mk(self.key_prefix, "filter_year")
+        month_key = mk(self.key_prefix, "filter_month")
+        week_key = mk(self.key_prefix, "filter_week")
 
-        # 文本筛选条件
-        if (
-            hasattr(st.session_state, "filter_superior_inspection")
-            and st.session_state.filter_superior_inspection
-            and st.session_state.filter_superior_inspection.strip()
-        ):
-            filters["superior_inspection"] = (
-                st.session_state.filter_superior_inspection.strip()
-            )
-        if (
-            hasattr(st.session_state, "filter_important_meeting")
-            and st.session_state.filter_important_meeting
-            and st.session_state.filter_important_meeting.strip()
-        ):
-            filters["important_meeting"] = (
-                st.session_state.filter_important_meeting.strip()
-            )
-        if (
-            hasattr(st.session_state, "filter_major_activity")
-            and st.session_state.filter_major_activity
-            and st.session_state.filter_major_activity.strip()
-        ):
-            filters["major_activity"] = st.session_state.filter_major_activity.strip()
-        if (
-            hasattr(st.session_state, "filter_training_task")
-            and st.session_state.filter_training_task
-            and st.session_state.filter_training_task.strip()
-        ):
-            filters["training_task"] = st.session_state.filter_training_task.strip()
+        year_val = st.session_state.get(year_key, None)
+        month_val = st.session_state.get(month_key, None)
+        week_val = st.session_state.get(week_key, None)
+
+        # 如果值为 "全部" 或 None，则不作为筛选条件
+        if year_val is not None and year_val != "全部":
+            try:
+                filters["year"] = int(year_val)
+            except Exception:
+                filters["year"] = year_val
+
+        if month_val is not None and month_val != "全部":
+            try:
+                filters["month"] = int(month_val)
+            except Exception:
+                filters["month"] = month_val
+
+        if week_val is not None and week_val != "全部":
+            try:
+                filters["week"] = int(week_val)
+            except Exception:
+                filters["week"] = week_val
+
+        # 文本筛选条件使用相同前缀的key
+        superior_key = mk(self.key_prefix, "filter_superior_inspection")
+        important_meeting_key = mk(self.key_prefix, "filter_important_meeting")
+        major_activity_key = mk(self.key_prefix, "filter_major_activity")
+        training_task_key = mk(self.key_prefix, "filter_training_task")
+
+        superior_val = st.session_state.get(superior_key, "")
+        important_meeting_val = st.session_state.get(important_meeting_key, "")
+        major_activity_val = st.session_state.get(major_activity_key, "")
+        training_task_val = st.session_state.get(training_task_key, "")
+
+        if superior_val and isinstance(superior_val, str) and superior_val.strip():
+            filters["superior_inspection"] = superior_val.strip()
+        if important_meeting_val and isinstance(important_meeting_val, str) and important_meeting_val.strip():
+            filters["important_meeting"] = important_meeting_val.strip()
+        if major_activity_val and isinstance(major_activity_val, str) and major_activity_val.strip():
+            filters["major_activity"] = major_activity_val.strip()
+        if training_task_val and isinstance(training_task_val, str) and training_task_val.strip():
+            filters["training_task"] = training_task_val.strip()
 
         return filters
 
@@ -219,99 +220,101 @@ class ImportantMatterRecordPage:
 
     def _render_filters(self):
         """渲染筛选器"""
+        # 检查是否需要重置筛选条件
+        reset_filters = st.session_state.get("important_reset_filters", False)
+        if reset_filters:
+            st.session_state.important_reset_filters = False
+
+        # 预先构建选项并确保 session_state 中存在有效的初始值，避免 Streamlit 显示 "Choose an option"
+        current_year = datetime.now().year
+        year_options = ["全部"] + list(range(current_year, current_year - 30, -1))
+        month_options = ["全部"] + list(range(1, 13))
+        week_options = ["全部"] + list(range(1, 6))
+
+        year_key = mk(self.key_prefix, "filter_year")
+        month_key = mk(self.key_prefix, "filter_month")
+        week_key = mk(self.key_prefix, "filter_week")
+
+        # 如果需要重置，或 session_state 中没有值或值无效，则初始化为 "全部"
+        if reset_filters or year_key not in st.session_state or st.session_state.get(year_key) not in year_options:
+            st.session_state[year_key] = "全部"
+        if reset_filters or month_key not in st.session_state or st.session_state.get(month_key) not in month_options:
+            st.session_state[month_key] = "全部"
+        if reset_filters or week_key not in st.session_state or st.session_state.get(week_key) not in week_options:
+            st.session_state[week_key] = "全部"
+
         with st.expander("🔍 筛选条件", expanded=False):
             col1, col2, col3 = st.columns(3)
 
             with col1:
-                # 年份筛选
-                current_year = datetime.now().year
-                year_options = [None] + list(range(current_year, current_year - 30, -1))
                 year_filter = st.selectbox(
                     "年份",
                     options=year_options,
-                    format_func=lambda x: "请选择年份" if x is None else str(x),
-                    key=mk(self.key_prefix, "filter_year"),
+                    key=year_key,
+                    format_func=lambda x: str(x),
                 )
 
             with col2:
-                # 月份筛选
-                month_options = [None] + list(range(1, 13))
                 month_filter = st.selectbox(
                     "月份",
                     options=month_options,
-                    format_func=lambda x: "请选择月份" if x is None else f"{x}月",
-                    key=mk(self.key_prefix, "filter_month"),
+                    key=month_key,
+                    format_func=lambda x: f"{x}月" if isinstance(x, int) else str(x),
                 )
 
             with col3:
-                # 周数筛选
-                week_options = [None] + list(range(1, 6))
                 week_filter = st.selectbox(
                     "第几周",
                     options=week_options,
-                    format_func=lambda x: "请选择周数" if x is None else f"第{x}周",
-                    key=mk(self.key_prefix, "filter_week"),
+                    key=week_key,
+                    format_func=lambda x: f"第{x}周" if isinstance(x, int) else str(x),
                 )
 
-            # 第二行筛选 - 内容关键词筛选
             col4, col5, col6 = st.columns(3)
-
             with col4:
                 superior_inspection_filter = st.text_input(
-                    "上级检查", key=mk(self.key_prefix, "filter_superior_inspection")
+                    "上级检查",
+                    value=("" if reset_filters else st.session_state.get(mk(self.key_prefix, "filter_superior_inspection"), "")),
+                    key=mk(self.key_prefix, "filter_superior_inspection")
                 )
-
             with col5:
                 important_meeting_filter = st.text_input(
-                    "重要会议", key=mk(self.key_prefix, "filter_important_meeting")
+                    "重要会议",
+                    value=("" if reset_filters else st.session_state.get(mk(self.key_prefix, "filter_important_meeting"), "")),
+                    key=mk(self.key_prefix, "filter_important_meeting")
                 )
-
             with col6:
                 major_activity_filter = st.text_input(
-                    "大项活动", key=mk(self.key_prefix, "filter_major_activity")
+                    "大项活动",
+                    value=("" if reset_filters else st.session_state.get(mk(self.key_prefix, "filter_major_activity"), "")),
+                    key=mk(self.key_prefix, "filter_major_activity")
                 )
 
-            # 第三行筛选
             col7, col8, col9 = st.columns(3)
-
             with col7:
                 training_task_filter = st.text_input(
-                    "演训任务", key=mk(self.key_prefix, "filter_training_task")
+                    "演训任务",
+                    value=("" if reset_filters else st.session_state.get(mk(self.key_prefix, "filter_training_task"), "")),
+                    key=mk(self.key_prefix, "filter_training_task")
                 )
 
-            # 清空按钮
-            if st.button("清空筛选", key=mk(self.key_prefix, "clear_filters")):
-                # 清除所有筛选相关的session state，并设置为None确保页面显示也清空
-                filter_keys = [
-                    mk(self.key_prefix, "filter_year"),
-                    mk(self.key_prefix, "filter_month"),
-                    mk(self.key_prefix, "filter_week"),
-                    mk(self.key_prefix, "filter_superior_inspection"),
-                    mk(self.key_prefix, "filter_important_meeting"),
-                    mk(self.key_prefix, "filter_major_activity"),
-                    mk(self.key_prefix, "filter_training_task"),
-                ]
-                for key in filter_keys:
-                    # 删除旧值
-                    if key in st.session_state:
-                        del st.session_state[key]
-                    # 显式设置为None或空字符串，确保页面显示清空
-                    if (
-                        key.endswith("_filter_year")
-                        or key.endswith("_filter_month")
-                        or key.endswith("_filter_week")
-                    ):
-                        st.session_state[key] = None
-                    else:
-                        st.session_state[key] = ""
-
-                # 增加计数器确保清空
-                st.session_state.important_filter_reset_counter = (
-                    st.session_state.get("important_filter_reset_counter", 0) + 1
-                )
+            # 清空筛选按钮
+            filter_keys = [
+                mk(self.key_prefix, "filter_year"),
+                mk(self.key_prefix, "filter_month"),
+                mk(self.key_prefix, "filter_week"),
+                mk(self.key_prefix, "filter_superior_inspection"),
+                mk(self.key_prefix, "filter_important_meeting"),
+                mk(self.key_prefix, "filter_major_activity"),
+                mk(self.key_prefix, "filter_training_task"),
+            ]
+            if st.button("🗑️ 清空筛选", key=mk(self.key_prefix, "clear_filters")):
+                for k in filter_keys:
+                    if k in st.session_state:
+                        del st.session_state[k]
+                st.session_state.important_reset_filters = True
                 st.rerun()
 
-            # 返回当前的筛选条件
             return self._get_current_filters()
 
     def _render_pandas_table(
