@@ -380,7 +380,7 @@ class ImportantMatterRecordPage:
         """显示新增记录对话框"""
         try:
             # 基本信息
-            st.subheader("基本信息")
+            st.header("基本信息")
             col1, col2, col3 = st.columns(3)
 
             with col1:
@@ -404,30 +404,30 @@ class ImportantMatterRecordPage:
                 week_error_placeholder = st.empty()
 
             # 重要事项内容（使用富文本编辑器）
-            st.subheader("重要事项内容")
+            st.header("重要事项内容")
 
-            st.markdown("**上级检查**")
+            st.subheader("**上级检查**")
             superior_inspection = ChineseQuillEditor.render_editor(
                 key=mk(self.key_prefix, "add_superior_inspection"),
                 placeholder="请输入上级检查相关内容...",
                 value=None,
             )
 
-            st.markdown("**大项活动**")
+            st.subheader("**大项活动**")
             major_activity = ChineseQuillEditor.render_editor(
                 key=mk(self.key_prefix, "add_major_activity"),
                 placeholder="请输入大项活动相关内容...",
                 value=None,
             )
 
-            st.markdown("**重要会议**")
+            st.subheader("**重要会议**")
             important_meeting = ChineseQuillEditor.render_editor(
                 key=mk(self.key_prefix, "add_important_meeting"),
                 placeholder="请输入重要会议相关内容...",
                 value=None,
             )
 
-            st.markdown("**演训任务**")
+            st.subheader("**演训任务**")
             training_task = ChineseQuillEditor.render_editor(
                 key=mk(self.key_prefix, "add_training_task"),
                 placeholder="请输入演训任务相关内容...",
@@ -522,7 +522,7 @@ class ImportantMatterRecordPage:
                 return
 
             # 基本信息
-            st.subheader("基本信息")
+            st.header("基本信息")
             col1, col2, col3 = st.columns(3)
 
             with col1:
@@ -545,34 +545,34 @@ class ImportantMatterRecordPage:
                 )
 
             # 重要事项内容
-            st.subheader("重要事项内容")
+            st.header("重要事项内容")
 
-            st.markdown("**上级检查**")
+            st.subheader("**上级检查**")
             if record.superior_inspection:
                 st.html(record.superior_inspection)
             else:
                 st.write("无")
 
-            st.markdown("**大项活动**")
+            st.subheader("**大项活动**")
             if record.major_activity:
                 st.html(record.major_activity)
             else:
                 st.write("无")
 
-            st.markdown("**重要会议**")
+            st.subheader("**重要会议**")
             if record.important_meeting:
                 st.html(record.important_meeting)
             else:
                 st.write("无")
 
-            st.markdown("**演训任务**")
+            st.subheader("**演训任务**")
             if record.training_task:
                 st.html(record.training_task)
             else:
                 st.write("无")
 
             # 系统信息
-            st.subheader("系统信息")
+            st.header("系统信息")
             col6, col7 = st.columns(2)
             with col6:
                 st.text_input(
@@ -610,7 +610,7 @@ class ImportantMatterRecordPage:
                 return
 
             # 基本信息
-            st.subheader("基本信息")
+            st.header("基本信息")
             col1, col2, col3 = st.columns(3)
 
             with col1:
@@ -637,30 +637,30 @@ class ImportantMatterRecordPage:
                 week_error_placeholder = st.empty()
 
             # 重要事项内容（使用富文本编辑器）
-            st.subheader("重要事项内容")
+            st.header("重要事项内容")
 
-            st.markdown("**上级检查**")
+            st.subheader("**上级检查**")
             superior_inspection = ChineseQuillEditor.render_editor(
                 key=mk(self.key_prefix, "edit_superior_inspection"),
                 placeholder="请输入上级检查相关内容...",
                 value=record.superior_inspection or "",
             )
 
-            st.markdown("**大项活动**")
+            st.subheader("**大项活动**")
             major_activity = ChineseQuillEditor.render_editor(
                 key=mk(self.key_prefix, "edit_major_activity"),
                 placeholder="请输入大项活动相关内容...",
                 value=record.major_activity or "",
             )
 
-            st.markdown("**重要会议**")
+            st.subheader("**重要会议**")
             important_meeting = ChineseQuillEditor.render_editor(
                 key=mk(self.key_prefix, "edit_important_meeting"),
                 placeholder="请输入重要会议相关内容...",
                 value=record.important_meeting or "",
             )
 
-            st.markdown("**演训任务**")
+            st.subheader("**演训任务**")
             training_task = ChineseQuillEditor.render_editor(
                 key=mk(self.key_prefix, "edit_training_task"),
                 placeholder="请输入演训任务相关内容...",
