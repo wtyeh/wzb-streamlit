@@ -184,3 +184,14 @@ units:
 - 民兵排一
 - 某某单位
 - 基层单位
+genders:
+- 男
+- 女
+training_results:
+- 优秀
+- 良好
+- 合格
+- 不合格
+is_qualified_options:
+- 是
+- 否

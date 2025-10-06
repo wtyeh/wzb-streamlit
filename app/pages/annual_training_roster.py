@@ -13,6 +13,7 @@ import streamlit as st
 from ..models.annual_training_roster import AnnualTrainingRoster
 from ..services.annual_training_roster_service import annual_training_roster_service
 from ..utils.key_helpers import mk
+from ..utils.config import get_config_loader
 
 
 class AnnualTrainingRosterPage:
@@ -21,6 +22,8 @@ class AnnualTrainingRosterPage:
     def __init__(self):
         self.roster_service = annual_training_roster_service
         self.key_prefix = "annual_training_roster"
+        # centralized config loader for selectbox option lists
+        self.config = get_config_loader()
         # 初始化session state
         if "selected_annual_training_rosters" not in st.session_state:
             st.session_state.selected_annual_training_rosters = []
@@ -481,7 +484,8 @@ class AnnualTrainingRosterPage:
                     min_value=date(1900, 1, 1),
                 )
 
-                gender_options = ["", "男", "女"]
+                # 性别选项从配置读取（回退到默认男/女）
+                gender_options = [""] + list(self.config.get("genders", ["男", "女"]))
                 gender_index = 0
                 if (
                     st.session_state.add_annual_training_roster_form_data.get("gender")
@@ -508,21 +512,8 @@ class AnnualTrainingRosterPage:
                 position_error_placeholder = st.empty()
 
             with col2:
-                political_options = [
-                    "",
-                    "中共党员",
-                    "中共预备党员",
-                    "共青团员",
-                    "民革党员",
-                    "民盟盟员",
-                    "民建会员",
-                    "民进会员",
-                    "农工党党员",
-                    "致公党党员",
-                    "九三学社社员",
-                    "台盟盟员",
-                    "群众",
-                ]
+                # 政治面貌从配置读取
+                political_options = [""] + list(self.config.get_political_statuses())
                 political_index = 0
                 if (
                     st.session_state.add_annual_training_roster_form_data.get(
@@ -541,17 +532,8 @@ class AnnualTrainingRosterPage:
                     index=political_index,
                 )
 
-                education_options = [
-                    "",
-                    "小学",
-                    "初中",
-                    "高中",
-                    "中专",
-                    "大专",
-                    "本科",
-                    "硕士",
-                    "博士",
-                ]
+                # 文化程度从配置读取
+                education_options = [""] + list(self.config.get_education_levels())
                 education_index = 0
                 if (
                     st.session_state.add_annual_training_roster_form_data.get(
@@ -570,27 +552,8 @@ class AnnualTrainingRosterPage:
                     index=education_index,
                 )
                 # 民族选择
-                ethnicity_options = [
-                    "",
-                    "汉族",
-                    "蒙古族",
-                    "回族",
-                    "藏族",
-                    "维吾尔族",
-                    "苗族",
-                    "彝族",
-                    "壮族",
-                    "布依族",
-                    "朝鲜族",
-                    "满族",
-                    "侗族",
-                    "瑶族",
-                    "白族",
-                    "土家族",
-                    "哈尼族",
-                    "哈萨克族",
-                    "傣族",
-                ]
+                # 民族从配置读取
+                ethnicity_options = [""] + list(self.config.get_ethnicities())
                 ethnicity_index = 0
                 if (
                     st.session_state.add_annual_training_roster_form_data.get(
@@ -701,7 +664,8 @@ class AnnualTrainingRosterPage:
                     placeholder="请输入参训单位",
                 )
                 training_unit_error_placeholder = st.empty()
-                training_result_options = ["", "优秀", "良好", "合格", "不合格"]
+                # 训练成绩优先从配置读取，否则使用内置回退
+                training_result_options = [""] + list(self.config.get("training_results", ["优秀", "良好", "合格", "不合格"]))
                 training_result_index = 0
                 if (
                     st.session_state.add_annual_training_roster_form_data.get(
@@ -743,7 +707,8 @@ class AnnualTrainingRosterPage:
                     placeholder="请输入所属单位",
                 )
                 
-                is_qualified_options = ["", "是", "否"]
+                # 是否合格选项也可从配置读取（回退到 是/否）
+                is_qualified_options = [""] + list(self.config.get("is_qualified_options", ["是", "否"]))
                 is_qualified_index = 0
                 if (
                     st.session_state.add_annual_training_roster_form_data.get(
@@ -905,30 +870,16 @@ class AnnualTrainingRosterPage:
                     value=roster.birth_date if roster.birth_date else None,
                     disabled=True,
                 )
-                gender_options = ["", "男", "女"]
+                gender_options = [""] + list(self.config.get("genders", ["男", "女"]))
                 st.selectbox("性别", gender_options, index=(gender_options.index(roster.gender) if roster.gender in gender_options else 0), disabled=True)
                 st.text_input("部职别", value=roster.position or "", disabled=True)
 
             with col2:
-                political_options = [
-                    "",
-                    "中共党员",
-                    "中共预备党员",
-                    "共青团员",
-                    "民革党员",
-                    "民盟盟员",
-                    "民建会员",
-                    "民进会员",
-                    "农工党党员",
-                    "致公党党员",
-                    "九三学社社员",
-                    "台盟盟员",
-                    "群众",
-                ]
+                political_options = [""] + list(self.config.get_political_statuses())
                 st.selectbox("政治面貌", political_options, index=(political_options.index(roster.political_status) if roster.political_status in political_options else 0), disabled=True)
-                education_options = ["", "小学", "初中", "高中", "中专", "大专", "本科", "硕士", "博士"]
+                education_options = [""] + list(self.config.get_education_levels())
                 st.selectbox("文化程度", education_options, index=(education_options.index(roster.education_level) if roster.education_level in education_options else 0), disabled=True)
-                ethnicity_options = ["", "汉族", "蒙古族", "回族", "藏族", "维吾尔族", "苗族", "彝族", "壮族", "布依族", "朝鲜族", "满族", "侗族", "瑶族", "白族", "土家族", "哈尼族", "哈萨克族", "傣族"]
+                ethnicity_options = [""] + list(self.config.get_ethnicities())
                 st.selectbox("民族", ethnicity_options, index=(ethnicity_options.index(roster.ethnicity) if roster.ethnicity in ethnicity_options else 0), disabled=True)
 
             # 身份信息
@@ -1037,7 +988,7 @@ class AnnualTrainingRosterPage:
                         min_value=date(1900, 1, 1),
                     )
 
-                    gender_options = ["", "男", "女"]
+                    gender_options = [""] + list(self.config.get("genders", ["男", "女"]))
                     gender_index = 0
                     gender_val = st.session_state.get(edit_form_key, {}).get("gender", roster.gender or "")
                     if gender_val in gender_options:
@@ -1055,33 +1006,19 @@ class AnnualTrainingRosterPage:
                     position_error_placeholder = st.empty()
 
                 with col2:
-                    political_options = [
-                        "",
-                        "中共党员",
-                        "中共预备党员",
-                        "共青团员",
-                        "民革党员",
-                        "民盟盟员",
-                        "民建会员",
-                        "民进会员",
-                        "农工党党员",
-                        "致公党党员",
-                        "九三学社社员",
-                        "台盟盟员",
-                        "群众",
-                    ]
+                    political_options = [""] + list(self.config.get_political_statuses())
                     political_val = st.session_state.get(edit_form_key, {}).get("political_status", roster.political_status or "")
                     political_index = political_options.index(political_val) if political_val in political_options else 0
                     political_status = st.selectbox(
                         "政治面貌", political_options, index=political_index
                     )
 
-                    education_options = ["", "小学", "初中", "高中", "中专", "大专", "本科", "硕士", "博士"]
+                    education_options = [""] + list(self.config.get_education_levels())
                     education_val = st.session_state.get(edit_form_key, {}).get("education_level", roster.education_level or "")
                     education_index = education_options.index(education_val) if education_val in education_options else 0
                     education_level = st.selectbox("文化程度", education_options, index=education_index)
 
-                    ethnicity_options = ["", "汉族", "蒙古族", "回族", "藏族", "维吾尔族", "苗族", "彝族", "壮族", "布依族", "朝鲜族", "满族", "侗族", "瑶族", "白族", "土家族", "哈尼族", "哈萨克族", "傣族"]
+                    ethnicity_options = [""] + list(self.config.get_ethnicities())
                     ethnicity_val = st.session_state.get(edit_form_key, {}).get("ethnicity", roster.ethnicity or "")
                     ethnicity_index = ethnicity_options.index(ethnicity_val) if ethnicity_val in ethnicity_options else 0
                     ethnicity = st.selectbox("民族", ethnicity_options, index=ethnicity_index)
@@ -1154,7 +1091,7 @@ class AnnualTrainingRosterPage:
                         placeholder="请输入参训单位",
                     )
                     training_unit_error_placeholder = st.empty()
-                    training_result_options = ["", "优秀", "良好", "合格", "不合格"]
+                    training_result_options = [""] + list(self.config.get("training_results", ["优秀", "良好", "合格", "不合格"]))
                     training_result_val = st.session_state.get(edit_form_key, {}).get("training_result", roster.training_result or "")
                     training_result_index = training_result_options.index(training_result_val) if training_result_val in training_result_options else 0
                     training_result = st.selectbox("训练成绩", training_result_options, index=training_result_index)
@@ -1174,7 +1111,7 @@ class AnnualTrainingRosterPage:
                         placeholder="请输入所属单位",
                     )
                     # 是否合格
-                    is_qualified_options = ["", "是", "否"]
+                    is_qualified_options = [""] + list(self.config.get("is_qualified_options", ["是", "否"]))
                     is_qualified_val = st.session_state.get(edit_form_key, {}).get("is_qualified", roster.is_qualified)
                     is_qualified_index = 1 if is_qualified_val else 2 if is_qualified_val is False else 0
                     is_qualified_sel = st.selectbox("是否合格", is_qualified_options, index=is_qualified_index)
