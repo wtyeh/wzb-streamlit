@@ -23,7 +23,7 @@ DATA_DISPLAY_MAP = {
     "军兵种": "military_branches",
     "军衔": "military_ranks",
     "天气": "weather_options",
-    "单位": "units",
+    "训练结果": "training_results",
 }
 
 

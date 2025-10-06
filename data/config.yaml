@@ -192,6 +192,7 @@ training_results:
 - 良好
 - 合格
 - 不合格
+- 免训
 is_qualified_options:
 - 是
 - 否
