@@ -13,6 +13,7 @@ from ..models.college_graduate_roster import CollegeGraduateRoster
 from ..services.college_graduate_roster_service import college_graduate_roster_service
 from ..utils.chinese_quill_editor import ChineseQuillEditor
 from ..utils.key_helpers import mk
+from ..utils.config import get_config_loader
 
 
 class CollegeGraduateRosterPage:
@@ -21,6 +22,8 @@ class CollegeGraduateRosterPage:
     def __init__(self):
         self.roster_service = college_graduate_roster_service
         self.key_prefix = "college_graduate_roster"
+        # centralized config loader for selectbox option lists
+        self.config = get_config_loader()
         # 初始化session state
         if "selected_college_graduate_rosters" not in st.session_state:
             st.session_state.selected_college_graduate_rosters = []
@@ -449,66 +452,8 @@ class CollegeGraduateRosterPage:
                 )
                 id_number_error_placeholder = st.empty()
 
-                # 民族选择
-                ethnicity_options = [
-                    "",
-                    "汉族",
-                    "蒙古族",
-                    "回族",
-                    "藏族",
-                    "维吾尔族",
-                    "苗族",
-                    "彝族",
-                    "壮族",
-                    "布依族",
-                    "朝鲜族",
-                    "满族",
-                    "侗族",
-                    "瑶族",
-                    "白族",
-                    "土家族",
-                    "哈尼族",
-                    "哈萨克族",
-                    "傣族",
-                    "黎族",
-                    "傈僳族",
-                    "佤族",
-                    "畲族",
-                    "高山族",
-                    "拉祜族",
-                    "水族",
-                    "东乡族",
-                    "纳西族",
-                    "景颇族",
-                    "柯尔克孜族",
-                    "土族",
-                    "达斡尔族",
-                    "仫佬族",
-                    "羌族",
-                    "布朗族",
-                    "撒拉族",
-                    "毛南族",
-                    "仡佬族",
-                    "锡伯族",
-                    "阿昌族",
-                    "普米族",
-                    "塔吉克族",
-                    "怒族",
-                    "乌孜别克族",
-                    "俄罗斯族",
-                    "鄂温克族",
-                    "德昂族",
-                    "保安族",
-                    "裕固族",
-                    "京族",
-                    "塔塔尔族",
-                    "独龙族",
-                    "鄂伦春族",
-                    "赫哲族",
-                    "门巴族",
-                    "珞巴族",
-                    "基诺族",
-                ]
+                # 民族从配置读取（不使用硬编码默认值）
+                ethnicity_options = [""] + list(self.config.get_ethnicities() or [])
                 ethnicity_index = 0
                 if (
                     st.session_state.add_college_graduate_roster_form_data.get(
@@ -529,21 +474,8 @@ class CollegeGraduateRosterPage:
 
             with col2:
                 # 政治面貌
-                political_options = [
-                    "",
-                    "中共党员",
-                    "中共预备党员",
-                    "共青团员",
-                    "民革党员",
-                    "民盟盟员",
-                    "民建会员",
-                    "民进会员",
-                    "农工党党员",
-                    "致公党党员",
-                    "九三学社社员",
-                    "台盟盟员",
-                    "群众",
-                ]
+                # 政治面貌从配置读取（不使用硬编码默认值）
+                political_options = [""] + list(self.config.get_political_statuses() or [])
                 political_index = 0
                 if (
                     st.session_state.add_college_graduate_roster_form_data.get(
@@ -563,13 +495,8 @@ class CollegeGraduateRosterPage:
                 )
 
                 # 学历
-                education_options = [
-                    "",
-                    "专科",
-                    "本科",
-                    "硕士",
-                    "博士",
-                ]
+                # 学历从配置读取（不使用硬编码默认值）
+                education_options = [""] + list(self.config.get_education_levels() or [])
                 education_index = 0
                 if (
                     st.session_state.add_college_graduate_roster_form_data.get(
@@ -890,66 +817,8 @@ class CollegeGraduateRosterPage:
                     )
                     id_number_error_placeholder = st.empty()
 
-                    # 民族选择
-                    ethnicity_options = [
-                        "",
-                        "汉族",
-                        "蒙古族",
-                        "回族",
-                        "藏族",
-                        "维吾尔族",
-                        "苗族",
-                        "彝族",
-                        "壮族",
-                        "布依族",
-                        "朝鲜族",
-                        "满族",
-                        "侗族",
-                        "瑶族",
-                        "白族",
-                        "土家族",
-                        "哈尼族",
-                        "哈萨克族",
-                        "傣族",
-                        "黎族",
-                        "傈僳族",
-                        "佤族",
-                        "畲族",
-                        "高山族",
-                        "拉祜族",
-                        "水族",
-                        "东乡族",
-                        "纳西族",
-                        "景颇族",
-                        "柯尔克孜族",
-                        "土族",
-                        "达斡尔族",
-                        "仫佬族",
-                        "羌族",
-                        "布朗族",
-                        "撒拉族",
-                        "毛南族",
-                        "仡佬族",
-                        "锡伯族",
-                        "阿昌族",
-                        "普米族",
-                        "塔吉克族",
-                        "怒族",
-                        "乌孜别克族",
-                        "俄罗斯族",
-                        "鄂温克族",
-                        "德昂族",
-                        "保安族",
-                        "裕固族",
-                        "京族",
-                        "塔塔尔族",
-                        "独龙族",
-                        "鄂伦春族",
-                        "赫哲族",
-                        "门巴族",
-                        "珞巴族",
-                        "基诺族",
-                    ]
+                    # 民族从配置读取（不使用硬编码默认值）
+                    ethnicity_options = [""] + list(self.config.get_ethnicities() or [])
                     ethnicity_index = 0
                     current_ethnicity = st.session_state[
                         f"edit_college_graduate_roster_form_data_{roster_id}"
@@ -963,22 +832,8 @@ class CollegeGraduateRosterPage:
                     )
 
                 with col2:
-                    # 政治面貌
-                    political_options = [
-                        "",
-                        "中共党员",
-                        "中共预备党员",
-                        "共青团员",
-                        "民革党员",
-                        "民盟盟员",
-                        "民建会员",
-                        "民进会员",
-                        "农工党党员",
-                        "致公党党员",
-                        "九三学社社员",
-                        "台盟盟员",
-                        "群众",
-                    ]
+                    # 政治面貌从配置读取（不使用硬编码默认值）
+                    political_options = [""] + list(self.config.get_political_statuses() or [])
                     political_index = 0
                     current_political = st.session_state[
                         f"edit_college_graduate_roster_form_data_{roster_id}"
@@ -991,14 +846,8 @@ class CollegeGraduateRosterPage:
                         index=political_index,
                     )
 
-                    # 学历
-                    education_options = [
-                        "",
-                        "专科",
-                        "本科",
-                        "硕士",
-                        "博士",
-                    ]
+                    # 学历从配置读取（不使用硬编码默认值）
+                    education_options = [""] + list(self.config.get_education_levels() or [])
                     education_index = 0
                     current_education = st.session_state[
                         f"edit_college_graduate_roster_form_data_{roster_id}"
