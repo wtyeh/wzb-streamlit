@@ -1,5 +1,5 @@
 """
-政治面貌基础数据管理页面
+基础数据管理页面
 
 实现要求：页面交互严格参照 `app/pages/militia_outing_register.py` 的风格，提供增删改查操作，数据保存在 `data/config.yaml` 的 `political_statuses` 列表中。
 """
@@ -33,7 +33,7 @@ class PoliticalStatusManagementPage:
         self.cfg = get_config_loader()
 
     def render(self):
-        # st.header("政治面貌基础数据管理")
+        # st.header("基础数据管理")
 
         # 管理目标选择（第一步）
         managed_key_state = mk(self.key_prefix, "managed_key")

@@ -141,15 +141,15 @@ def render_page_by_name(page_name: str):
         militia_important_matter_page.render()
         return
 
-    if page_name in ("政治面貌基础数据管理",):
+    if page_name in ("基础数据管理",):
         try:
-            from app.pages.political_status_management import PoliticalStatusManagementPage
+            from app.pages.base_data_management import BaseDataManagementPage
 
-            page = PoliticalStatusManagementPage()
+            page = BaseDataManagementPage()
             page.render()
         except Exception as e:
             # Show detailed exception to help debugging
-            st.error("无法加载政治面貌管理页面：请检查模块导入或代码错误。错误信息如下：")
+            st.error("无法加载基础数据管理页面：请检查模块导入或代码错误。错误信息如下：")
             st.exception(e)
         return
 
@@ -656,7 +656,7 @@ def main():
                 "icon": "gear-fill",
                 "pages": [
                     ("系统设置", "gear-fill"),
-                    ("政治面貌基础数据管理", "person-badge"),
+                    ("基础数据管理", "person-badge"),
                 ],
             },
         }
