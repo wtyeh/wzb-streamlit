@@ -17,7 +17,9 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-_CONFIG_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "config.yaml")
+_CONFIG_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "data", "config.yaml"
+)
 _lock = threading.Lock()
 
 
@@ -94,6 +96,44 @@ class ConfigLoader:
 
     def get_units(self) -> List[str]:
         return list(self.get("units", []) or [])
+    # Persistence helpers
+    def save(self) -> None:
+        """Persist current in-memory config back to the YAML file."""
+        directory = os.path.dirname(self.path)
+        if directory and not os.path.exists(directory):
+            os.makedirs(directory, exist_ok=True)
+        with open(self.path, "w", encoding="utf-8") as f:
+            yaml.safe_dump(self._data, f, allow_unicode=True, sort_keys=False)
+
+    def set_list(self, key: str, items: List[str]) -> None:
+        """Replace a top-level list in the config and save."""
+        self._data[key] = list(items)
+        self.save()
+
+    def add_item(self, key: str, item: str) -> None:
+        """Add item to a list if not present and save."""
+        lst = list(self._data.get(key, []) or [])
+        if item not in lst:
+            lst.append(item)
+            self._data[key] = lst
+            self.save()
+
+    def update_item(self, key: str, index: int, new_value: str) -> None:
+        """Update list item by index and save."""
+        lst = list(self._data.get(key, []) or [])
+        if 0 <= index < len(lst):
+            lst[index] = new_value
+            self._data[key] = lst
+            self.save()
+
+    def remove_items_by_indices(self, key: str, indices: List[int]) -> None:
+        """Remove items from list by their indices (indices may be in any order)."""
+        lst = list(self._data.get(key, []) or [])
+        for i in sorted(set(indices), reverse=True):
+            if 0 <= i < len(lst):
+                lst.pop(i)
+        self._data[key] = lst
+        self.save()
 
 
 # Module-level helper for quick access

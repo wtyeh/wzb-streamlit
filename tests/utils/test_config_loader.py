@@ -1,4 +1,4 @@
-from app.config import get_config_loader
+from app.utils.config import get_config_loader
 
 
 def test_config_loader_basic():

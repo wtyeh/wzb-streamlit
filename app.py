@@ -141,6 +141,18 @@ def render_page_by_name(page_name: str):
         militia_important_matter_page.render()
         return
 
+    if page_name in ("政治面貌基础数据管理",):
+        try:
+            from app.pages.political_status_management import PoliticalStatusManagementPage
+
+            page = PoliticalStatusManagementPage()
+            page.render()
+        except Exception as e:
+            # Show detailed exception to help debugging
+            st.error("无法加载政治面貌管理页面：请检查模块导入或代码错误。错误信息如下：")
+            st.exception(e)
+        return
+
     if page_name in ("武装要事记录本",):
         show_armed_forces_record()
         return
@@ -642,7 +654,10 @@ def main():
             # 保留系统设置
             "系统": {
                 "icon": "gear-fill",
-                "pages": [("系统设置", "gear-fill")],
+                "pages": [
+                    ("系统设置", "gear-fill"),
+                    ("政治面貌基础数据管理", "person-badge"),
+                ],
             },
         }
 
