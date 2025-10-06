@@ -19,6 +19,7 @@ from ..models.armed_forces_record import ArmedForcesRecord
 from ..services.armed_forces_record_service import armed_forces_record_service
 from ..utils.chinese_quill_editor import ChineseQuillEditor
 from ..utils.key_helpers import mk
+from ..utils.config import get_config_loader
 
 
 class ArmedForcesRecordPage:
@@ -28,6 +29,8 @@ class ArmedForcesRecordPage:
         self.record_service = armed_forces_record_service
         # 页面级组件 key 前缀以避免与其它标签页冲突
         self.key_prefix = "armed_forces_record"
+        # config loader for centralized lists (天气等)
+        self.config = get_config_loader()
         # 初始化session state
         if "selected_armed_forces_records" not in st.session_state:
             st.session_state.selected_armed_forces_records = []
@@ -381,23 +384,8 @@ class ArmedForcesRecordPage:
                     # 记录人
                     recorder = st.text_input("记录人", placeholder="请输入记录人姓名")
 
-                    # 天气
-                    weather_options = [
-                        "晴",
-                        "多云",
-                        "阴",
-                        "小雨",
-                        "中雨",
-                        "大雨",
-                        "暴雨",
-                        "雷阵雨",
-                        "小雪",
-                        "中雪",
-                        "大雪",
-                        "雾",
-                        "霾",
-                        "沙尘",
-                    ]
+                    # 天气从配置读取（不使用硬编码默认值）
+                    weather_options = list(self.config.get_weather_options() or [])
                     weather = st.selectbox(
                         "天气",
                         options=[""] + weather_options,
@@ -781,23 +769,8 @@ class ArmedForcesRecordPage:
                         placeholder="请输入记录人姓名",
                     )
 
-                    # 天气
-                    weather_options = [
-                        "晴",
-                        "多云",
-                        "阴",
-                        "小雨",
-                        "中雨",
-                        "大雨",
-                        "暴雨",
-                        "雷阵雨",
-                        "小雪",
-                        "中雪",
-                        "大雪",
-                        "雾",
-                        "霾",
-                        "沙尘",
-                    ]
+                    # 天气从配置读取（不使用硬编码默认值）
+                    weather_options = list(self.config.get_weather_options() or [])
                     current_weather = record.weather or ""
                     weather_index = 0
                     if current_weather in weather_options:

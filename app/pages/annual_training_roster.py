@@ -484,8 +484,8 @@ class AnnualTrainingRosterPage:
                     min_value=date(1900, 1, 1),
                 )
 
-                # 性别选项从配置读取（回退到默认男/女）
-                gender_options = [""] + list(self.config.get("genders", ["男", "女"]))
+                # 性别选项从配置读取（不使用硬编码默认值）
+                gender_options = [""] + list(self.config.get("genders") or [])
                 gender_index = 0
                 if (
                     st.session_state.add_annual_training_roster_form_data.get("gender")
@@ -664,8 +664,8 @@ class AnnualTrainingRosterPage:
                     placeholder="请输入参训单位",
                 )
                 training_unit_error_placeholder = st.empty()
-                # 训练成绩优先从配置读取，否则使用内置回退
-                training_result_options = [""] + list(self.config.get("training_results", ["优秀", "良好", "合格", "不合格"]))
+                # 训练成绩从配置读取（不使用硬编码默认值）
+                training_result_options = [""] + list(self.config.get("training_results") or [])
                 training_result_index = 0
                 if (
                     st.session_state.add_annual_training_roster_form_data.get(
@@ -707,8 +707,8 @@ class AnnualTrainingRosterPage:
                     placeholder="请输入所属单位",
                 )
                 
-                # 是否合格选项也可从配置读取（回退到 是/否）
-                is_qualified_options = [""] + list(self.config.get("is_qualified_options", ["是", "否"]))
+                # 是否合格选项从配置读取（不使用硬编码默认值）
+                is_qualified_options = [""] + list(self.config.get("is_qualified_options") or [])
                 is_qualified_index = 0
                 if (
                     st.session_state.add_annual_training_roster_form_data.get(
