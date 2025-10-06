@@ -196,3 +196,16 @@ training_results:
 is_qualified_options:
 - 是
 - 否
+enlistment_intentions:
+- 非常愿意
+- 比较愿意
+- 一般
+- 不太愿意
+- 完全不愿意
+- 视情况而定
+physical_condition:
+- 优秀
+- 良好
+- 一般
+- 较差
+- 差

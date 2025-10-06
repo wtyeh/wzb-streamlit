@@ -10,6 +10,7 @@ import streamlit as st
 import pandas as pd
 
 from ..utils.key_helpers import mk
+from ..utils.config import get_config_loader
 
 from ..models.important_matter_record import ImportantMatterRecord
 from ..services.important_matter_record_service import important_matter_record_service
@@ -21,6 +22,8 @@ class ImportantMatterRecordPage:
 
     def __init__(self):
         self.record_service = important_matter_record_service
+        # centralized config loader for selectbox options
+        self.config = get_config_loader()
         # 页面级组件 key 前缀，防止不同标签页冲突
         self.key_prefix = "important_matter_record"
         # 初始化session state

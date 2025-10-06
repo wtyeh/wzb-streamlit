@@ -14,6 +14,7 @@ from ..services.grassroots_armed_work_record_service import (
 )
 from ..utils.chinese_quill_editor import ChineseQuillEditor
 from ..utils.key_helpers import mk
+from ..utils.config import get_config_loader
 
 
 class GrassrootsArmedWorkRecordPage:
@@ -21,6 +22,8 @@ class GrassrootsArmedWorkRecordPage:
 
     def __init__(self):
         self.record_service = grassroots_armed_work_record_service
+        # load centralized config for selectbox options
+        self.config = get_config_loader()
         # 页面级组件 key 前缀，防止与其它标签页冲突
         self.key_prefix = "grassroots_armed_work_record"
         # 初始化session state
@@ -750,15 +753,17 @@ class GrassrootsArmedWorkRecordPage:
             st.subheader("**战备其他情况**")
             duty_other_col1, duty_other_col2, duty_other_col3 = st.columns(3)
             with duty_other_col1:
+                # Use centralized config options for boolean-like choices
+                is_qualified_add_opts = [""] + list(self.config.get("is_qualified_options") or [])
                 duty_plan_revised = st.selectbox(
                     "战备方案是否修订",
-                    options=["否", "是"],
+                    options=is_qualified_add_opts,
                     index=0,
                     key="add_duty_plan_revised",
                 )
                 equipment_check_maintained = st.selectbox(
                     "战备器材检查保养",
-                    options=["否", "是"],
+                    options=is_qualified_add_opts,
                     index=0,
                     key="add_equipment_check_maintained",
                 )
@@ -985,10 +990,11 @@ class GrassrootsArmedWorkRecordPage:
                     key="add_facility_count",
                 )
             with facility_col2:
+                is_qualified_add_opts = [""] + list(self.config.get("is_qualified_options") or [])
                 facility_intact = st.selectbox(
                     "军事设施是否完好",
-                    options=["否", "是"],
-                    index=1,
+                    options=is_qualified_add_opts,
+                    index=1 if (len(is_qualified_add_opts) > 1 and is_qualified_add_opts[1] == "是") else 0,
                     key="add_facility_intact",
                 )
 
@@ -2181,17 +2187,20 @@ class GrassrootsArmedWorkRecordPage:
             st.subheader("**战备其他情况**")
             duty_other_col1, duty_other_col2, duty_other_col3 = st.columns(3)
             with duty_other_col1:
+                is_qualified_opts = [""] + list(self.config.get("is_qualified_options") or [])
+                duty_plan_index = 1 if getattr(record, "duty_plan_revised", False) else 0
+                equipment_check_index = 1 if getattr(record, "equipment_check_maintained", False) else 0
                 duty_plan_revised = st.selectbox(
                     "战备方案是否修订",
-                    options=["否", "是"],
-                    index=1 if record.duty_plan_revised else 0,
+                    options=is_qualified_opts,
+                    index=duty_plan_index,
                     key=f"edit_duty_plan_revised_{record_id}",
                 )
                 equipment_check_maintained = st.selectbox(
                     "战备器材检查保养",
-                    options=["否", "是"],
-                    index=1 if getattr(record, "equipment_check_maintained", "否") == "是" else 0 if 'record' in locals() else 0,
-                    key=f"edit_equipment_check_maintained_{record_id}" if 'record_id' in locals() else "add_equipment_check_maintained",
+                    options=is_qualified_opts,
+                    index=equipment_check_index,
+                    key=f"edit_equipment_check_maintained_{record_id}",
                 )
             with duty_other_col2:
                 duty_education_count = st.number_input(
@@ -2418,7 +2427,7 @@ class GrassrootsArmedWorkRecordPage:
             with facility_col2:
                 facility_intact = st.selectbox(
                     "军事设施是否完好",
-                    options=["否", "是"],
+                    options=is_qualified_opts,
                     index=1 if getattr(record, "facility_intact", False) else 0,
                     key=f"edit_facility_intact_{record_id}",
                 )

@@ -14,6 +14,7 @@ from ..models.enlistment_roster import EnlistmentRoster
 from ..services.enlistment_roster_service import enlistment_roster_service
 from ..utils.chinese_quill_editor import ChineseQuillEditor
 from ..utils.key_helpers import mk
+from ..utils.config import get_config_loader
 
 
 class EnlistmentRosterPage:
@@ -21,6 +22,8 @@ class EnlistmentRosterPage:
 
     def __init__(self):
         self.roster_service = enlistment_roster_service
+        # centralized config loader for selectbox options
+        self.config = get_config_loader()
         # 页面级组件 key 前缀，避免不同标签页冲突
         self.key_prefix = "enlistment_roster"
         # 初始化session state
@@ -295,7 +298,7 @@ class EnlistmentRosterPage:
                 st.session_state.table_reset_counter = (
                     st.session_state.get("table_reset_counter", 0) + 1
                 )
-                st.experimental_rerun()
+                st.rerun()
 
         with col6:
             st.metric("总数量", 0)
@@ -470,7 +473,6 @@ class EnlistmentRosterPage:
                 roster = next((r for r in rosters if r.id == roster_id), None)
                 if roster:
                     selected_names.append(f"{roster.name}-{roster.village}")
-            st.toast(f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names)}")
 
     @st.dialog("新增记录", width="large")
     def _show_add_roster_dialog(self):
@@ -488,30 +490,10 @@ class EnlistmentRosterPage:
                     name = st.text_input("姓名 *", placeholder="请输入姓名")
                     name_error_placeholder = st.empty()  # 错误占位符
 
-                    gender = st.selectbox("性别", ["", "男", "女"])
+                    gender = st.selectbox("性别", [""] + list(self.config.get("genders") or []))
                     ethnicity = st.selectbox(
                         "民族",
-                        [
-                            "",
-                            "汉族",
-                            "蒙古族",
-                            "回族",
-                            "藏族",
-                            "维吾尔族",
-                            "苗族",
-                            "彝族",
-                            "壮族",
-                            "布依族",
-                            "朝鲜族",
-                            "满族",
-                            "侗族",
-                            "瑶族",
-                            "白族",
-                            "土家族",
-                            "哈尼族",
-                            "哈萨克族",
-                            "傣族",
-                        ],
+                        [""] + list(self.config.get_ethnicities() or []),
                     )
                     id_number = st.text_input(
                         "身份证号 *", placeholder="请输入18位身份证号"
@@ -521,35 +503,11 @@ class EnlistmentRosterPage:
                 with col2:
                     political_status = st.selectbox(
                         "政治面貌",
-                        [
-                            "",
-                            "中共党员",
-                            "中共预备党员",
-                            "共青团员",
-                            "民革党员",
-                            "民盟盟员",
-                            "民建会员",
-                            "民进会员",
-                            "农工党党员",
-                            "致公党党员",
-                            "九三学社社员",
-                            "台盟盟员",
-                            "群众",
-                        ],
+                        [""] + list(self.config.get_political_statuses() or []),
                     )
                     education_level = st.selectbox(
                         "文化程度",
-                        [
-                            "",
-                            "小学",
-                            "初中",
-                            "高中",
-                            "中专",
-                            "大专",
-                            "本科",
-                            "硕士",
-                            "博士",
-                        ],
+                        [""] + list(self.config.get_education_levels() or []),
                     )
                     birth_date = st.date_input(
                         "出生年月", value=None, help="请选择出生日期"
@@ -599,24 +557,16 @@ class EnlistmentRosterPage:
                 with col7:
                     enlistment_intention = st.selectbox(
                         "入伍意愿",
-                        ["", "非常愿意", "愿意", "一般", "不太愿意", "不愿意"],
+                        [""] + list(self.config.get("enlistment_intentions") or []),
                     )
                     preferred_service = st.selectbox(
                         "意向兵种",
-                        [
-                            "",
-                            "陆军",
-                            "海军",
-                            "空军",
-                            "火箭军",
-                            "战略支援部队",
-                            "武警部队",
-                        ],
+                        [""] + list(self.config.get_military_branches() or []),
                     )
 
                 with col8:
                     physical_condition = st.selectbox(
-                        "身体状况", ["", "优秀", "良好", "一般", "较差"]
+                        "身体状况", [""] + list(self.config.get("physical_conditions") or [])
                     )
                 
                 uploaded_file = st.file_uploader(
@@ -735,7 +685,7 @@ class EnlistmentRosterPage:
                             st.toast(f"❌ 保存失败：{str(e)}", icon="❌")
 
                 elif cancel_clicked:
-                    st.experimental_rerun()
+                    st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
@@ -860,7 +810,7 @@ class EnlistmentRosterPage:
                 st.text("无备注")
 
             if st.button("❌ 取消", width="stretch"):
-                        st.experimental_rerun()
+                        st.rerun()
 
         except Exception as e:
             st.error(f"查看时发生错误: {str(e)}")
@@ -890,35 +840,15 @@ class EnlistmentRosterPage:
 
                     gender = st.selectbox(
                         "性别",
-                        ["", "男", "女"],
+                        [""] + list(self.config.get("genders") or []),
                         index=(
-                            ["", "男", "女"].index(roster.gender)
-                            if roster.gender in ["", "男", "女"]
+                            ([""] + list(self.config.get("genders") or [])).index(roster.gender)
+                            if roster.gender in ([""] + list(self.config.get("genders") or []))
                             else 0
                         ),
                     )
 
-                    ethnicities = [
-                        "",
-                        "汉族",
-                        "蒙古族",
-                        "回族",
-                        "藏族",
-                        "维吾尔族",
-                        "苗族",
-                        "彝族",
-                        "壮族",
-                        "布依族",
-                        "朝鲜族",
-                        "满族",
-                        "侗族",
-                        "瑶族",
-                        "白族",
-                        "土家族",
-                        "哈尼族",
-                        "哈萨克族",
-                        "傣族",
-                    ]
+                    ethnicities = [""] + list(self.config.get_ethnicities() or [])
                     ethnicity = st.selectbox(
                         "民族",
                         ethnicities,
@@ -937,21 +867,7 @@ class EnlistmentRosterPage:
                     id_number_error_placeholder = st.empty()
 
                 with col2:
-                    political_statuses = [
-                        "",
-                        "中共党员",
-                        "中共预备党员",
-                        "共青团员",
-                        "民革党员",
-                        "民盟盟员",
-                        "民建会员",
-                        "民进会员",
-                        "农工党党员",
-                        "致公党党员",
-                        "九三学社社员",
-                        "台盟盟员",
-                        "群众",
-                    ]
+                    political_statuses = [""] + list(self.config.get_political_statuses() or [])
                     political_status = st.selectbox(
                         "政治面貌",
                         political_statuses,
@@ -962,17 +878,7 @@ class EnlistmentRosterPage:
                         ),
                     )
 
-                    education_levels = [
-                        "",
-                        "小学",
-                        "初中",
-                        "高中",
-                        "中专",
-                        "大专",
-                        "本科",
-                        "硕士",
-                        "博士",
-                    ]
+                    education_levels = [""] + list(self.config.get_education_levels() or [])
                     education_level = st.selectbox(
                         "文化程度",
                         education_levels,
@@ -1053,7 +959,7 @@ class EnlistmentRosterPage:
                 col7, col8 = st.columns(2)
 
                 with col7:
-                    intentions = ["", "非常愿意", "愿意", "一般", "不太愿意", "不愿意"]
+                    intentions = [""] + list(self.config.get("enlistment_intentions") or [])
                     enlistment_intention = st.selectbox(
                         "入伍意愿",
                         intentions,
@@ -1064,15 +970,7 @@ class EnlistmentRosterPage:
                         ),
                     )
 
-                    services = [
-                        "",
-                        "陆军",
-                        "海军",
-                        "空军",
-                        "火箭军",
-                        "战略支援部队",
-                        "武警部队",
-                    ]
+                    services = [""] + list(self.config.get_military_branches() or [])
                     preferred_service = st.selectbox(
                         "意向兵种",
                         services,
@@ -1084,7 +982,7 @@ class EnlistmentRosterPage:
                     )
 
                 with col8:
-                    conditions = ["", "优秀", "良好", "一般", "较差"]
+                    conditions = [""] + list(self.config.get("physical_conditions") or [])
                     physical_condition = st.selectbox(
                         "身体状况",
                         conditions,
@@ -1232,7 +1130,7 @@ class EnlistmentRosterPage:
                             st.toast(f"❌ 更新失败：{str(e)}", icon="❌")
 
                 elif cancel_clicked:
-                    st.experimental_rerun()
+                    st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
