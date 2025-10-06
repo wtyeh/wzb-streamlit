@@ -16,6 +16,7 @@ from ..models.armed_meeting_record import ArmedMeetingRecord
 from ..services.armed_meeting_record_service import armed_meeting_record_service
 from ..utils.chinese_quill_editor import ChineseQuillEditor
 from ..utils.key_helpers import mk
+from ..utils.config import get_config_loader
 
 
 class ArmedMeetingRecordPage:
@@ -25,6 +26,8 @@ class ArmedMeetingRecordPage:
         self.record_service = armed_meeting_record_service
         # 页面级组件 key 前缀，避免与其它页面冲突
         self.key_prefix = "armed_meeting_record"
+        # centralized config loader for selectbox option lists
+        self.config = get_config_loader()
         # 初始化session state
         if "selected_meeting_records" not in st.session_state:
             st.session_state.selected_meeting_records = []
