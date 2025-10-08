@@ -1431,7 +1431,7 @@ class MilitiaManagementPage:
             col1, col2 = st.columns(2)
 
             with col1:
-                if st.button("✅ 确认删除", type="primary", width="stretch"):
+                if st.button("✅ 确认", type="primary", width="stretch"):
                     try:
                         deleted_count = self.service.delete_militias_batch(selected_ids)
                         if deleted_count > 0:

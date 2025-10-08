@@ -396,7 +396,7 @@ class MilitiaOutingRegisterPage:
             col1, col2 = st.columns(2)
 
             with col1:
-                if st.button("✅ 确认删除", type="primary", width="stretch"):
+                if st.button("✅ 确认", type="primary", width="stretch"):
                     try:
                         success_count = 0
                         for register_id in selected_ids:
