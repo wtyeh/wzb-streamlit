@@ -5,16 +5,8 @@
 from datetime import date, datetime
 from typing import List
 
-# 尝试导入pandas，如果失败则使用简单表格
-try:
-    import pandas as pd
-    import streamlit as st
-
-    PANDAS_AVAILABLE = True
-except ImportError:
-    import streamlit as st
-
-    PANDAS_AVAILABLE = False
+import pandas as pd
+import streamlit as st
 
 from ..models.militia_outing_register import MilitiaOutingRegister
 from ..services.militia_outing_register_service import militia_outing_register_service
@@ -80,7 +72,7 @@ class MilitiaOutingRegisterPage:
 
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty")
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty"), width="stretch"
             ):
                 self._show_add_register_dialog()
 
@@ -90,6 +82,7 @@ class MilitiaOutingRegisterPage:
                 disabled=True,
                 help="无数据可查看",
                 key=mk(self.key_prefix, "view_btn_empty"),
+                width="stretch"
             )
 
         with col3:
@@ -98,6 +91,7 @@ class MilitiaOutingRegisterPage:
                 disabled=True,
                 help="无数据可编辑",
                 key=mk(self.key_prefix, "edit_btn_empty"),
+                width="stretch"
             )
 
         with col4:
@@ -106,10 +100,11 @@ class MilitiaOutingRegisterPage:
                 disabled=True,
                 help="无数据可删除",
                 key=mk(self.key_prefix, "delete_btn_empty"),
+                width="stretch"
             )
 
         with col5:
-            if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_empty")):
+            if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_empty"), width="stretch"):
                 st.session_state.reset_filters = True
                 st.session_state.selected_militia_outing_registers = []
                 # 重置表格计数器，强制重新渲染data_editor
@@ -125,6 +120,10 @@ class MilitiaOutingRegisterPage:
 
     def _render_filters(self):
         """渲染筛选器"""
+        # 检查是否需要重置筛选条件
+        reset_filters = st.session_state.get("reset_filters", False)
+        if reset_filters:
+            st.session_state.reset_filters = False
 
         with st.expander("筛选条件", expanded=False):
             col1, col2, col3 = st.columns([1, 2, 2])
@@ -133,8 +132,8 @@ class MilitiaOutingRegisterPage:
                 # 姓名模糊匹配
                 name_keyword = st.text_input(
                     "姓名关键字",
-                    value=st.session_state.get(
-                        "militia_outing_register_name_filter", ""
+                    value=(
+                        "" if reset_filters else st.session_state.get("militia_outing_register_name_filter", "")
                     ),
                     placeholder="输入姓名进行模糊匹配",
                     key="militia_outing_register_name_filter",
@@ -145,39 +144,45 @@ class MilitiaOutingRegisterPage:
                 with fill_col1:
                     outing_start_date = st.date_input(
                         "外出 - 开始时间",
-                        value=st.session_state.get(
-                            "militia_outing_register_outing_start_date", None
-                        ),
+                        value=(None if reset_filters else st.session_state.get("militia_outing_register_outing_start_date", None)),
                         key="militia_outing_register_outing_start_date",
                     )
                 with fill_col2:
                     outing_end_date = st.date_input(
                         "结束时间",
-                        value=st.session_state.get(
-                            "militia_outing_register_outing_end_date", None
-                        ),
+                        value=(None if reset_filters else st.session_state.get("militia_outing_register_outing_end_date", None)),
                         key="militia_outing_register_outing_end_date",
                     )
 
-        with col3:
-            fill_col1, fill_col2 = st.columns(2)
-            with fill_col1:
-                return_start_date = st.date_input(
-                    "归队 - 开始时间",
-                    value=st.session_state.get(
-                        "militia_outing_register_return_start_date", None
-                    ),
-                    key="militia_outing_register_return_start_date",
-                )
+            with col3:
+                fill_col1, fill_col2 = st.columns(2)
+                with fill_col1:
+                    return_start_date = st.date_input(
+                        "归队 - 开始时间",
+                        value=(None if reset_filters else st.session_state.get("militia_outing_register_return_start_date", None)),
+                        key="militia_outing_register_return_start_date",
+                    )
+                with fill_col2:
+                    return_end_date = st.date_input(
+                        "归队 - 结束时间",
+                        value=(None if reset_filters else st.session_state.get("militia_outing_register_return_end_date", None)),
+                        key="militia_outing_register_return_end_date",
+                    )
 
-            with fill_col2:
-                return_end_date = st.date_input(
-                    "归队 - 结束时间",
-                    value=st.session_state.get(
-                        "militia_outing_register_return_end_date", None
-                    ),
-                    key="militia_outing_register_return_end_date",
-                )
+            # 清空筛选按钮
+            filter_keys = [
+                "militia_outing_register_name_filter",
+                "militia_outing_register_outing_start_date",
+                "militia_outing_register_outing_end_date",
+                "militia_outing_register_return_start_date",
+                "militia_outing_register_return_end_date",
+            ]
+            if st.button("🗑️ 清空筛选", key=mk(self.key_prefix, "clear_filters")):
+                for k in filter_keys:
+                    if k in st.session_state:
+                        del st.session_state[k]
+                st.session_state.reset_filters = True
+                st.rerun()
 
     def _render_registers_table(self, registers: List[MilitiaOutingRegister]):
         """渲染民兵外出登记本数据表格"""
@@ -185,101 +190,50 @@ class MilitiaOutingRegisterPage:
             st.info('暂无数据，点击"新增"开始录入信息')
             return
 
-        if PANDAS_AVAILABLE:
-            # 获取总数（不受筛选影响）
-            # 获取总数（不受筛选影响）
-            all_registers = self.register_service.get_all_registers()
-            total_count = len(all_registers)
-            # ...existing code to build df_data, DataFrame, data_editor, selection, etc...
-            df_data = []
-            for idx, register in enumerate(registers):
-                outing_date_str = (
-                    register.outing_date.strftime("%Y-%m-%d")
-                    if register.outing_date
-                    else ""
-                )
-                planned_return_str = (
-                    register.planned_return_date.strftime("%Y-%m-%d")
-                    if register.planned_return_date
-                    else ""
-                )
-                actual_return_str = (
-                    register.actual_return_date.strftime("%Y-%m-%d")
-                    if register.actual_return_date
-                    else ""
-                )
-                df_data.append(
-                    {
-                        "选择": False,
-                        "序号": idx + 1,
-                        "姓名": register.name or "",
-                        "部职别": register.position or "",
-                        "外出事由": register.outing_reason or "",
-                        "外出地点": register.outing_location or "",
-                        "外出时间": outing_date_str,
-                        "拟外出时间": planned_return_str,
-                        "联系电话": register.contact_phone or "",
-                        "归队时间": actual_return_str,
-                        "ID": register.id,
-                    }
-                )
-            df = pd.DataFrame(df_data)
-            editor_key = mk(
-                self.key_prefix,
-                f"table_{st.session_state.get('table_reset_counter', 0)}",
+        all_registers = self.register_service.get_all_registers()
+        total_count = len(all_registers)
+        # ...existing code to build df_data, DataFrame, data_editor, selection, etc...
+        df_data = []
+        for idx, register in enumerate(registers):
+            outing_date_str = (
+                register.outing_date.strftime("%Y-%m-%d")
+                if register.outing_date
+                else ""
             )
-            edited_df = st.data_editor(
-                df[
-                    [
-                        "选择",
-                        "序号",
-                        "姓名",
-                        "部职别",
-                        "外出事由",
-                        "外出地点",
-                        "外出时间",
-                        "拟外出时间",
-                        "联系电话",
-                        "归队时间",
-                    ]
-                ],
-                use_container_width=True,
-                hide_index=True,
-                height=400,
-                key=editor_key,
-                column_config={
-                    "选择": st.column_config.CheckboxColumn(
-                        "选择", help="选择此行进行操作", default=False
-                    ),
-                    "序号": st.column_config.NumberColumn(
-                        "序号", help="序号", disabled=True
-                    ),
-                    "姓名": st.column_config.TextColumn(
-                        "姓名", help="民兵姓名", disabled=True
-                    ),
-                    "部职别": st.column_config.TextColumn(
-                        "部职别", help="部职别", disabled=True
-                    ),
-                    "外出事由": st.column_config.TextColumn(
-                        "外出事由", help="外出事由", disabled=True
-                    ),
-                    "外出地点": st.column_config.TextColumn(
-                        "外出地点", help="外出地点", disabled=True
-                    ),
-                    "外出时间": st.column_config.TextColumn(
-                        "外出时间", help="外出时间", disabled=True
-                    ),
-                    "拟外出时间": st.column_config.TextColumn(
-                        "拟外出时间", help="拟外出时间", disabled=True
-                    ),
-                    "联系电话": st.column_config.TextColumn(
-                        "联系电话", help="联系电话", disabled=True
-                    ),
-                    "归队时间": st.column_config.TextColumn(
-                        "归队时间", help="归队时间", disabled=True
-                    ),
-                },
-                disabled=[
+            planned_return_str = (
+                register.planned_return_date.strftime("%Y-%m-%d")
+                if register.planned_return_date
+                else ""
+            )
+            actual_return_str = (
+                register.actual_return_date.strftime("%Y-%m-%d")
+                if register.actual_return_date
+                else ""
+            )
+            df_data.append(
+                {
+                    "选择": False,
+                    "序号": idx + 1,
+                    "姓名": register.name or "",
+                    "部职别": register.position or "",
+                    "外出事由": register.outing_reason or "",
+                    "外出地点": register.outing_location or "",
+                    "外出时间": outing_date_str,
+                    "拟外出时间": planned_return_str,
+                    "联系电话": register.contact_phone or "",
+                    "归队时间": actual_return_str,
+                    "ID": register.id,
+                }
+            )
+        df = pd.DataFrame(df_data)
+        editor_key = mk(
+            self.key_prefix,
+            f"table_{st.session_state.get('table_reset_counter', 0)}",
+        )
+        edited_df = st.data_editor(
+            df[
+                [
+                    "选择",
                     "序号",
                     "姓名",
                     "部职别",
@@ -289,189 +243,160 @@ class MilitiaOutingRegisterPage:
                     "拟外出时间",
                     "联系电话",
                     "归队时间",
-                ],
-            )
-            selected_rows = edited_df[edited_df["选择"] == True]
-            selected_register_ids = []
-            if not selected_rows.empty:
-                for idx in selected_rows.index:
-                    if idx < len(registers):
-                        register_id = registers[idx].id
-                        selected_register_ids.append(register_id)
-            st.session_state.selected_militia_outing_registers = selected_register_ids
-            if registers:
-                st.markdown("---")
-            selected_count = len(st.session_state.selected_militia_outing_registers)
-            col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
-            with col1:
+                ]
+            ],
+            width="stretch",
+            hide_index=True,
+            height=400,
+            key=editor_key,
+            column_config={
+                "选择": st.column_config.CheckboxColumn(
+                    "选择", help="选择此行进行操作", default=False
+                ),
+                "序号": st.column_config.NumberColumn(
+                    "序号", help="序号", disabled=True
+                ),
+                "姓名": st.column_config.TextColumn(
+                    "姓名", help="民兵姓名", disabled=True
+                ),
+                "部职别": st.column_config.TextColumn(
+                    "部职别", help="部职别", disabled=True
+                ),
+                "外出事由": st.column_config.TextColumn(
+                    "外出事由", help="外出事由", disabled=True
+                ),
+                "外出地点": st.column_config.TextColumn(
+                    "外出地点", help="外出地点", disabled=True
+                ),
+                "外出时间": st.column_config.TextColumn(
+                    "外出时间", help="外出时间", disabled=True
+                ),
+                "拟外出时间": st.column_config.TextColumn(
+                    "拟外出时间", help="拟外出时间", disabled=True
+                ),
+                "联系电话": st.column_config.TextColumn(
+                    "联系电话", help="联系电话", disabled=True
+                ),
+                "归队时间": st.column_config.TextColumn(
+                    "归队时间", help="归队时间", disabled=True
+                ),
+            },
+            disabled=[
+                "序号",
+                "姓名",
+                "部职别",
+                "外出事由",
+                "外出地点",
+                "外出时间",
+                "拟外出时间",
+                "联系电话",
+                "归队时间",
+            ],
+        )
+        selected_rows = edited_df[edited_df["选择"] == True]
+        selected_register_ids = []
+        if not selected_rows.empty:
+            for idx in selected_rows.index:
+                if idx < len(registers):
+                    register_id = registers[idx].id
+                    selected_register_ids.append(register_id)
+        st.session_state.selected_militia_outing_registers = selected_register_ids
+        if registers:
+            st.markdown("---")
+        selected_count = len(st.session_state.selected_militia_outing_registers)
+        col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
+        with col1:
+            if st.button(
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table"), width="stretch"
+            ):
+                self._show_add_register_dialog()
+        with col2:
+            can_view = selected_count == 1
+            if can_view:
+                view_register_id = (
+                    st.session_state.selected_militia_outing_registers[0]
+                )
                 if st.button(
-                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
+                    "👁️ 查看",
+                    key=mk(self.key_prefix, "view_btn_table"),
+                    help="查看选中的外出登记详情",
+                    width="stretch"
                 ):
-                    self._show_add_register_dialog()
-            with col2:
-                can_view = selected_count == 1
-                if can_view:
-                    view_register_id = (
-                        st.session_state.selected_militia_outing_registers[0]
-                    )
-                    if st.button(
-                        "👁️ 查看",
-                        key=mk(self.key_prefix, "view_btn_table"),
-                        help="查看选中的外出登记详情",
-                    ):
-                        self._show_view_dialog(view_register_id)
-                else:
-                    st.button(
-                        "👁️ 查看",
-                        disabled=True,
-                        key=mk(self.key_prefix, "view_btn_table_disabled"),
-                        help="请选择一条记录进行查看",
-                    )
-            with col3:
-                can_edit = selected_count == 1
-                if can_edit:
-                    edit_register_id = (
-                        st.session_state.selected_militia_outing_registers[0]
-                    )
-                    if st.button(
-                        "✏️ 编辑",
-                        key=mk(self.key_prefix, "edit_btn_table"),
-                        help="编辑选中的外出登记信息",
-                    ):
-                        self._show_edit_dialog(edit_register_id)
-                else:
-                    st.button(
-                        "✏️ 编辑",
-                        disabled=True,
-                        key=mk(self.key_prefix, "edit_btn_table_disabled"),
-                        help="请选择一条记录进行编辑",
-                    )
-            with col4:
-                has_selection = selected_count > 0
+                    self._show_view_dialog(view_register_id)
+            else:
+                st.button(
+                    "👁️ 查看",
+                    disabled=True,
+                    key=mk(self.key_prefix, "view_btn_table_disabled"),
+                    help="请选择一条记录进行查看",
+                    width="stretch"
+                )
+        with col3:
+            can_edit = selected_count == 1
+            if can_edit:
+                edit_register_id = (
+                    st.session_state.selected_militia_outing_registers[0]
+                )
                 if st.button(
-                    "🗑️ 删除",
-                    disabled=not has_selection,
-                    key=mk(self.key_prefix, "delete_btn_table"),
+                    "✏️ 编辑",
+                    key=mk(self.key_prefix, "edit_btn_table"),
+                    help="编辑选中的外出登记信息",
+                    width="stretch"
                 ):
-                    if has_selection:
-                        self._show_delete_dialog()
-            with col5:
-                if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_table")):
-                    st.session_state.reset_filters = True
-                    st.session_state.selected_militia_outing_registers = []
-                    st.session_state.table_reset_counter = (
-                        st.session_state.get("table_reset_counter", 0) + 1
-                    )
-                    st.rerun()
-            with col6:
-                col6_1, col6_2 = st.columns([1, 1])
-                with col6_1:
-                    # delta始终显示总记录数
-                    if total_count != len(registers):
-                        st.metric("筛选", len(registers), delta=f"共{total_count}")
-                    else:
-                        st.metric("总共", len(registers))
-                with col6_2:
-                    st.metric("已选中", selected_count)
-        else:
-            self._render_simple_table(registers)
-
-    def _render_simple_table(self, registers: List[MilitiaOutingRegister]):
-        """简单表格显示（不支持pandas时的备选方案）"""
-        st.warning("💡 安装pandas可获得更好的编辑体验")
-
-        # 表头
-        cols = st.columns([1, 2, 2, 3, 3, 2, 2, 2, 2])
-        headers = [
-            "序号",
-            "姓名",
-            "部职别",
-            "外出事由",
-            "外出地点",
-            "外出时间",
-            "拟外出时间",
-            "联系电话",
-            "归队时间",
-        ]
-
-        for i, header in enumerate(headers):
-            cols[i].write(f"**{header}**")
-
-        st.divider()
-
-        # 显示表格数据
-        for i, register in enumerate(registers, 1):
-            with st.container():
-                cols = st.columns([1, 2, 2, 3, 3, 2, 2, 2, 2])
-
-                cols[0].write(f"**{i}**")
-                cols[1].write(register.name or "")
-                cols[2].write(register.position or "")
-                cols[3].write(register.outing_reason or "")
-                cols[4].write(register.outing_location or "")
-                cols[5].write(
-                    register.outing_date.strftime("%Y-%m-%d")
-                    if register.outing_date
-                    else ""
+                    self._show_edit_dialog(edit_register_id)
+            else:
+                st.button(
+                    "✏️ 编辑",
+                    disabled=True,
+                    key=mk(self.key_prefix, "edit_btn_table_disabled"),
+                    help="请选择一条记录进行编辑",
+                    width="stretch"
                 )
-                cols[6].write(
-                    register.planned_return_date.strftime("%Y-%m-%d")
-                    if register.planned_return_date
-                    else ""
+        with col4:
+            has_selection = selected_count > 0
+            if st.button(
+                "🗑️ 删除",
+                disabled=not has_selection,
+                key=mk(self.key_prefix, "delete_btn_table"),
+                width="stretch"
+            ):
+                if has_selection:
+                    self._show_delete_dialog()
+        with col5:
+            if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_table"), width="stretch"):
+                st.session_state.reset_filters = True
+                st.session_state.selected_militia_outing_registers = []
+                st.session_state.table_reset_counter = (
+                    st.session_state.get("table_reset_counter", 0) + 1
                 )
-                cols[7].write(register.contact_phone or "")
-                cols[8].write(
-                    register.actual_return_date.strftime("%Y-%m-%d")
-                    if register.actual_return_date
-                    else ""
-                )
+                st.rerun()
+        with col6:
+            col6_1, col6_2 = st.columns([1, 1])
+            with col6_1:
+                # delta始终显示总记录数
+                if total_count != len(registers):
+                    st.metric("筛选", len(registers), delta=f"共{total_count}")
+                else:
+                    st.metric("总共", len(registers))
+            with col6_2:
+                st.metric("已选中", selected_count)
 
-                # 添加操作按钮
-                with st.expander(f"操作 - {register.name}"):
-                    col1, col2, col3 = st.columns(3)
-                    with col1:
-                        if st.button("👁️ 查看", key=f"view_{register.id}"):
-                            self._show_view_dialog(register.id)
-                    with col2:
-                        if st.button("✏️ 编辑", key=f"edit_{register.id}"):
-                            self._show_edit_dialog(register.id)
-                    with col3:
-                        if st.button("🗑️ 删除", key=f"delete_{register.id}"):
-                            # 临时存储要删除的记录
-                            st.session_state.selected_militia_outing_registers = [
-                                register.id
-                            ]
-                            self._show_delete_dialog()
-
-        st.divider()
-
-    @st.dialog("批量删除确认")
+    @st.dialog("删除确认", width="medium")
     def _show_delete_dialog(self):
-        """显示批量删除确认对话框"""
+        """显示删除确认对话框"""
         selected_ids = st.session_state.selected_militia_outing_registers
 
         if not selected_ids:
             st.warning("请先选择要删除的记录")
             return
 
-        st.subheader(f"确认删除 {len(selected_ids)} 条记录？")
-        st.warning("⚠️ 此操作不可恢复！")
+        st.warning(f"确定要删除选中的 **{len(selected_ids)}** 条记录吗？此操作不可撤销。")
 
         try:
-            # 显示将要删除的记录
-            registers_to_delete = []
-            for register_id in selected_ids:
-                register = self.register_service.get_register_by_id(register_id)
-                if register:
-                    registers_to_delete.append(register)
-
-            for register in registers_to_delete:
-                st.write(f"• {register.name} - {register.outing_reason}")
-
             col1, col2 = st.columns(2)
 
             with col1:
-                if st.button("✅ 确认删除", type="primary", use_container_width=True):
+                if st.button("✅ 确认删除", type="primary", width="stretch"):
                     try:
                         success_count = 0
                         for register_id in selected_ids:
@@ -492,13 +417,13 @@ class MilitiaOutingRegisterPage:
                         st.toast(f"删除失败: {str(e)}", icon="❌")
 
             with col2:
-                if st.button("❌ 取消", use_container_width=True):
+                if st.button("❌ 取消", width="stretch"):
                     st.rerun()
 
         except Exception as e:
             st.error(f"加载删除确认页面时发生错误: {str(e)}")
 
-    @st.dialog("新增民兵外出登记", width="large")
+    @st.dialog("新增记录", width="large")
     def _show_add_register_dialog(self):
         """显示新增外出登记对话框"""
         # 初始化表单数据
@@ -506,10 +431,6 @@ class MilitiaOutingRegisterPage:
             st.session_state.add_militia_outing_register_form_data = {}
 
         with st.form("add_militia_outing_register_form", clear_on_submit=False):
-            st.subheader("新增民兵外出登记")
-
-            # 基本信息
-            st.subheader("📋 基本信息")
             col1, col2 = st.columns(2)
 
             with col1:
@@ -522,14 +443,14 @@ class MilitiaOutingRegisterPage:
                     placeholder="请输入姓名",
                 )
                 name_error_placeholder = st.empty()  # 错误占位符
-
-                position = st.text_input(
-                    "部职别",
+                outing_location = st.text_input(
+                    "外出地点*",
                     value=st.session_state.add_militia_outing_register_form_data.get(
-                        "position", ""
+                        "outing_location", ""
                     ),
-                    placeholder="请输入部职别",
+                    placeholder="请输入外出地点",
                 )
+                location_error_placeholder = st.empty()
 
             with col2:
                 outing_reason = st.text_input(
@@ -541,21 +462,24 @@ class MilitiaOutingRegisterPage:
                 )
                 reason_error_placeholder = st.empty()
 
-                outing_location = st.text_input(
-                    "外出地点*",
+                position = st.text_input(
+                    "部职别",
                     value=st.session_state.add_militia_outing_register_form_data.get(
-                        "outing_location", ""
+                        "position", ""
                     ),
-                    placeholder="请输入外出地点",
+                    placeholder="请输入部职别",
                 )
-                location_error_placeholder = st.empty()
 
-            # 时间信息
-            st.markdown("---")
-            st.subheader("⏰ 时间信息")
-            col1, col2, col3 = st.columns(3)
+            col1, col2 = st.columns(2)
 
             with col1:
+                contact_phone = st.text_input(
+                    "联系电话",
+                    value=st.session_state.add_militia_outing_register_form_data.get(
+                        "contact_phone", ""
+                    ),
+                    placeholder="请输入联系电话",
+                )
                 outing_date = st.date_input(
                     "外出时间*",
                     value=st.session_state.add_militia_outing_register_form_data.get(
@@ -573,8 +497,6 @@ class MilitiaOutingRegisterPage:
                     ),
                     min_value=date(2000, 1, 1),
                 )
-
-            with col3:
                 actual_return_date = st.date_input(
                     "归队时间",
                     value=st.session_state.add_militia_outing_register_form_data.get(
@@ -582,24 +504,6 @@ class MilitiaOutingRegisterPage:
                     ),
                     min_value=date(2000, 1, 1),
                 )
-
-            # 联系信息
-            st.markdown("---")
-            st.subheader("📞 联系信息")
-            col1, col2 = st.columns(2)
-
-            with col1:
-                contact_phone = st.text_input(
-                    "联系电话",
-                    value=st.session_state.add_militia_outing_register_form_data.get(
-                        "contact_phone", ""
-                    ),
-                    placeholder="请输入联系电话",
-                )
-
-            with col2:
-                st.write("")  # 占位
-
             # 备注
             st.markdown("---")
             remarks = st.text_area(
@@ -612,14 +516,14 @@ class MilitiaOutingRegisterPage:
             )
 
             # 提交按钮
-            col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
-            with col2:
+            col1, col2 = st.columns([1, 1])
+            with col1:
                 submitted = st.form_submit_button(
-                    "✅ 确认新增", type="primary", use_container_width=True
+                    "✅ 保存", type="primary", width="stretch"
                 )
 
-            with col4:
-                cancelled = st.form_submit_button("❌ 取消", use_container_width=True)
+            with col2:
+                cancelled = st.form_submit_button("❌ 取消", width="stretch")
 
             if cancelled:
                 # 清除表单数据
@@ -676,7 +580,7 @@ class MilitiaOutingRegisterPage:
                     error_count = len(errors)
                     st.toast(f"发现 {error_count} 个验证错误，请检查表单", icon="⚠️")
 
-    @st.dialog("查看民兵外出登记详情", width="large")
+    @st.dialog("查看记录", width="large")
     def _show_view_dialog(self, register_id: int):
         """显示查看对话框"""
         try:
@@ -685,31 +589,16 @@ class MilitiaOutingRegisterPage:
                 st.error("记录不存在")
                 return
 
-            st.subheader(f"查看民兵外出登记 - {register.name}")
-
-            # 基本信息
-            st.markdown("### 📋 基本信息")
             col1, col2 = st.columns(2)
 
             with col1:
                 st.text_input("姓名", value=register.name or "", disabled=True)
                 st.text_input(
-                    "外出事由", value=register.outing_reason or "", disabled=True
-                )
-
-            with col2:
-                st.text_input("部职别", value=register.position or "", disabled=True)
-                st.text_input(
                     "外出地点", value=register.outing_location or "", disabled=True
                 )
-
-            st.markdown("---")
-
-            # 时间信息
-            st.markdown("### ⏰ 时间信息")
-            col1, col2, col3 = st.columns(3)
-
-            with col1:
+                st.text_input(
+                    "联系电话", value=register.contact_phone or "", disabled=True
+                )
                 st.text_input(
                     "外出时间",
                     value=(
@@ -722,6 +611,10 @@ class MilitiaOutingRegisterPage:
 
             with col2:
                 st.text_input(
+                    "外出事由", value=register.outing_reason or "", disabled=True
+                )
+                st.text_input("部职别", value=register.position or "", disabled=True)
+                st.text_input(
                     "拟外出时间",
                     value=(
                         register.planned_return_date.strftime("%Y-%m-%d")
@@ -730,8 +623,6 @@ class MilitiaOutingRegisterPage:
                     ),
                     disabled=True,
                 )
-
-            with col3:
                 st.text_input(
                     "归队时间",
                     value=(
@@ -741,20 +632,6 @@ class MilitiaOutingRegisterPage:
                     ),
                     disabled=True,
                 )
-
-            st.markdown("---")
-
-            # 联系信息
-            st.markdown("### 📞 联系信息")
-            col1, col2 = st.columns(2)
-
-            with col1:
-                st.text_input(
-                    "联系电话", value=register.contact_phone or "", disabled=True
-                )
-
-            with col2:
-                st.write("")  # 占位
 
             if register.remarks:
                 st.markdown("### 📝 备注")
@@ -789,21 +666,13 @@ class MilitiaOutingRegisterPage:
 
             # 操作按钮
             st.markdown("---")
-            col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
-
-            with col2:
-                if st.button("✏️ 编辑", use_container_width=True):
-                    st.session_state.selected_militia_outing_registers = [register.id]
-                    self._show_edit_dialog(register.id)
-
-            with col4:
-                if st.button("❌ 取消", use_container_width=True):
-                    st.rerun()
+            if st.button("❌ 取消", width="stretch"):
+                st.rerun()
 
         except Exception as e:
             st.error(f"加载外出登记信息时发生错误: {str(e)}")
 
-    @st.dialog("编辑民兵外出登记", width="large")
+    @st.dialog("编辑记录", width="large")
     def _show_edit_dialog(self, register_id: int):
         """显示编辑对话框"""
         try:
@@ -846,8 +715,6 @@ class MilitiaOutingRegisterPage:
                 }
 
             with st.form(f"edit_militia_outing_register_form_{register_id}"):
-                st.subheader(f"编辑民兵外出登记 - {register.name}")
-
                 # 基本信息
                 st.subheader("📋 基本信息")
                 col1, col2 = st.columns(2)
@@ -860,11 +727,26 @@ class MilitiaOutingRegisterPage:
                     )
                     name_error_placeholder = st.empty()
 
-                    position = st.text_input(
-                        "部职别",
-                        value=st.session_state[edit_form_key].get("position", "") or "",
-                        placeholder="请输入部职别",
+                    outing_location = st.text_input(
+                        "外出地点*",
+                        value=st.session_state[edit_form_key].get(
+                            "outing_location", ""
+                        ),
+                        placeholder="请输入外出地点",
                     )
+                    location_error_placeholder = st.empty()
+                    contact_phone = st.text_input(
+                        "联系电话",
+                        value=st.session_state[edit_form_key].get("contact_phone", "")
+                        or "",
+                        placeholder="请输入联系电话",
+                    )
+                    outing_date = st.date_input(
+                        "外出时间*",
+                        value=st.session_state[edit_form_key].get("outing_date"),
+                        min_value=date(2000, 1, 1),
+                    )
+                    date_error_placeholder = st.empty()
 
                 with col2:
                     outing_reason = st.text_input(
@@ -874,29 +756,11 @@ class MilitiaOutingRegisterPage:
                     )
                     reason_error_placeholder = st.empty()
 
-                    outing_location = st.text_input(
-                        "外出地点*",
-                        value=st.session_state[edit_form_key].get(
-                            "outing_location", ""
-                        ),
-                        placeholder="请输入外出地点",
+                    position = st.text_input(
+                        "部职别",
+                        value=st.session_state[edit_form_key].get("position", "") or "",
+                        placeholder="请输入部职别",
                     )
-                    location_error_placeholder = st.empty()
-
-                # 时间信息
-                st.markdown("---")
-                st.subheader("⏰ 时间信息")
-                col1, col2, col3 = st.columns(3)
-
-                with col1:
-                    outing_date = st.date_input(
-                        "外出时间*",
-                        value=st.session_state[edit_form_key].get("outing_date"),
-                        min_value=date(2000, 1, 1),
-                    )
-                    date_error_placeholder = st.empty()
-
-                with col2:
                     planned_return_date = st.date_input(
                         "拟外出时间",
                         value=st.session_state[edit_form_key].get(
@@ -904,31 +768,12 @@ class MilitiaOutingRegisterPage:
                         ),
                         min_value=date(2000, 1, 1),
                     )
-
-                with col3:
                     actual_return_date = st.date_input(
                         "归队时间",
                         value=st.session_state[edit_form_key].get("actual_return_date"),
                         min_value=date(2000, 1, 1),
                     )
 
-                # 联系信息
-                st.markdown("---")
-                st.subheader("📞 联系信息")
-                col1, col2 = st.columns(2)
-
-                with col1:
-                    contact_phone = st.text_input(
-                        "联系电话",
-                        value=st.session_state[edit_form_key].get("contact_phone", "")
-                        or "",
-                        placeholder="请输入联系电话",
-                    )
-
-                with col2:
-                    st.write("")  # 占位
-
-                # 备注
                 st.markdown("---")
                 remarks = st.text_area(
                     "备注",
@@ -938,15 +783,15 @@ class MilitiaOutingRegisterPage:
                 )
 
                 # 提交按钮
-                col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
-                with col2:
+                col1, col2 = st.columns(2)
+                with col1:
                     submitted = st.form_submit_button(
-                        "✅ 确认修改", type="primary", use_container_width=True
+                        "✅ 保存", type="primary", width="stretch"
                     )
 
-                with col4:
+                with col2:
                     cancelled = st.form_submit_button(
-                        "❌ 取消", use_container_width=True
+                        "❌ 取消", width="stretch"
                     )
 
                 if cancelled:

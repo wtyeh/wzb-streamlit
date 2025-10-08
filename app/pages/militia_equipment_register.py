@@ -10,14 +10,7 @@ from datetime import date, datetime
 from typing import List
 
 import streamlit as st
-
-# 尝试导入pandas，如果失败则使用简单表格
-try:
-    import pandas as pd
-
-    PANDAS_AVAILABLE = True
-except ImportError:
-    PANDAS_AVAILABLE = False
+import pandas as pd
 
 from ..models.militia_equipment_register import MilitiaEquipmentRegister
 from ..services.militia_equipment_register_service import (
@@ -82,18 +75,18 @@ class MilitiaEquipmentRegisterPage:
 
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty")
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty"), width="stretch"
             ):
                 self._show_add_register_dialog()
 
         with col2:
-            st.button("👁️ 查看", disabled=True, help="无数据可查看")
+            st.button("👁️ 查看", disabled=True, help="无数据可查看", width="stretch")
 
         with col3:
-            st.button("✏️ 编辑", disabled=True, help="无数据可编辑")
+            st.button("✏️ 编辑", disabled=True, help="无数据可编辑", width="stretch")
 
         with col4:
-            st.button("🗑️ 删除", disabled=True, help="无数据可删除")
+            st.button("🗑️ 删除", disabled=True, help="无数据可删除", width="stretch")
 
         st.info('暂无数据，点击"新增"开始录入信息')
 
@@ -118,11 +111,7 @@ class MilitiaEquipmentRegisterPage:
             # 获取表格重置计数器
             reset_counter = st.session_state.get("table_reset_counter", 0)
 
-            # 先渲染表格，确保选择状态更新
-            if PANDAS_AVAILABLE:
-                self._render_pandas_table(filtered_registers, reset_counter)
-            else:
-                self._render_simple_table(filtered_registers)
+            self._render_pandas_table(filtered_registers, reset_counter)
 
             st.markdown("---")
 
@@ -131,7 +120,7 @@ class MilitiaEquipmentRegisterPage:
 
             with col1:
                 if st.button(
-                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
+                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table"), width="stretch"
                 ):
                     self._show_add_register_dialog()
 
@@ -144,6 +133,7 @@ class MilitiaEquipmentRegisterPage:
                         "👁️ 查看",
                         disabled=selected_count != 1,
                         key=mk(self.key_prefix, "view_btn_table"),
+                        width="stretch"
                     )
                     and selected_count == 1
                 ):
@@ -157,6 +147,7 @@ class MilitiaEquipmentRegisterPage:
                         "✏️ 编辑",
                         disabled=selected_count != 1,
                         key=mk(self.key_prefix, "edit_btn_table"),
+                        width="stretch"
                     )
                     and selected_count == 1
                 ):
@@ -170,18 +161,14 @@ class MilitiaEquipmentRegisterPage:
                         "🗑️ 删除",
                         disabled=selected_count == 0,
                         key=mk(self.key_prefix, "delete_btn_table"),
+                        width="stretch"
                     )
                     and selected_count > 0
                 ):
-                    if selected_count == 1:
-                        self._show_single_delete_confirmation(
-                            st.session_state.selected_equipment_registers[0]
-                        )
-                    else:
-                        self._show_delete_confirmation()
+                    self._show_delete_confirmation()
 
             with col5:
-                if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table")):
+                if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table"), width="stretch"):
                     st.session_state.selected_equipment_registers = []
                     st.session_state.table_reset_counter = (
                         st.session_state.get("table_reset_counter", 0) + 1
@@ -190,10 +177,12 @@ class MilitiaEquipmentRegisterPage:
 
             with col6:
                 col6_1, col6_2 = st.columns([1, 1])
+                total_count = len(registers)
                 with col6_1:
-                    st.metric(
-                        "筛选", len(filtered_registers), delta=f"共{len(registers)}"
-                    )
+                    if total_count != len(filtered_registers):
+                        st.metric("筛选", len(filtered_registers), delta=f"共{total_count}")
+                    else:
+                        st.metric("总共", len(filtered_registers))
                 with col6_2:
                     st.metric("已选中", selected_count)
 
@@ -202,55 +191,69 @@ class MilitiaEquipmentRegisterPage:
 
     def _render_filters(self):
         """渲染筛选器"""
+        # 检查是否需要重置筛选条件
+        reset_filters = st.session_state.get("equipment_reset_filters", False)
+        if reset_filters:
+            st.session_state.equipment_reset_filters = False
+
         with st.expander("🔍 筛选条件", expanded=False):
             filters = {}
             col1, col2, col3 = st.columns(3)
 
             with col1:
-                name_filter = st.text_input("器材名称", key="equipment_name_filter")
+                name_filter = st.text_input(
+                    "器材名称",
+                    value=("" if reset_filters else st.session_state.get("equipment_name_filter", "")),
+                    key="equipment_name_filter"
+                )
                 if name_filter:
                     filters["name"] = name_filter
 
             with col2:
                 approver_filter = st.text_input(
-                    "批准人", key="equipment_approver_filter"
+                    "批准人",
+                    value=("" if reset_filters else st.session_state.get("equipment_approver_filter", "")),
+                    key="equipment_approver_filter"
                 )
                 if approver_filter:
                     filters["approver"] = approver_filter
 
             with col3:
-                handler_filter = st.text_input("经办人", key="equipment_handler_filter")
+                handler_filter = st.text_input(
+                    "经办人",
+                    value=("" if reset_filters else st.session_state.get("equipment_handler_filter", "")),
+                    key="equipment_handler_filter"
+                )
                 if handler_filter:
                     filters["handler"] = handler_filter
 
-            # 时间范围筛选
-            col4, col5 = st.columns(2)
+            inbound_outbound_col1, inbound_outbound_col2, inbound_outbound_col3, inbound_outbound_col4 = st.columns(4)
 
-            with col4:
-                st.write("出库时间范围")
+            with inbound_outbound_col1:
                 outbound_start_date = st.date_input(
-                    "出库开始日期",
-                    value=None,
+                    "出库 - 开始日期",
+                    value=(None if reset_filters else st.session_state.get("equipment_outbound_start_date_filter", None)),
                     key="equipment_outbound_start_date_filter",
                 )
                 if outbound_start_date:
                     filters["outbound_start_date"] = datetime.combine(
                         outbound_start_date, datetime.min.time()
                     )
-
+            with inbound_outbound_col2:
                 outbound_end_date = st.date_input(
-                    "出库结束日期", value=None, key="equipment_outbound_end_date_filter"
+                    "结束日期",
+                    value=(None if reset_filters else st.session_state.get("equipment_outbound_end_date_filter", None)),
+                    key="equipment_outbound_end_date_filter"
                 )
                 if outbound_end_date:
                     filters["outbound_end_date"] = datetime.combine(
                         outbound_end_date, datetime.max.time()
                     )
 
-            with col5:
-                st.write("入库时间范围")
+            with inbound_outbound_col3:
                 inbound_start_date = st.date_input(
-                    "入库开始日期",
-                    value=None,
+                    "入库 - 开始日期",
+                    value=(None if reset_filters else st.session_state.get("equipment_inbound_start_date_filter", None)),
                     key="equipment_inbound_start_date_filter",
                 )
                 if inbound_start_date:
@@ -258,8 +261,11 @@ class MilitiaEquipmentRegisterPage:
                         inbound_start_date, datetime.min.time()
                     )
 
+            with inbound_outbound_col4:
                 inbound_end_date = st.date_input(
-                    "入库结束日期", value=None, key="equipment_inbound_end_date_filter"
+                    "结束日期",
+                    value=(None if reset_filters else st.session_state.get("equipment_inbound_end_date_filter", None)),
+                    key="equipment_inbound_end_date_filter"
                 )
                 if inbound_end_date:
                     filters["inbound_end_date"] = datetime.combine(
@@ -267,27 +273,22 @@ class MilitiaEquipmentRegisterPage:
                     )
 
             # 清空筛选按钮
-            if st.button(
-                "🗑️ 清空筛选",
-                key=f"clear_filters_{st.session_state.get('filter_reset_counter', 0)}",
-            ):
-                # 清空所有筛选相关的session state
-                filter_keys = [
-                    "equipment_name_filter",
-                    "equipment_handler_filter",
-                    "equipment_approver_filter",
-                    "equipment_min_quantity_filter",
-                    "equipment_max_quantity_filter",
-                    "equipment_outbound_start_date_filter",
-                    "equipment_outbound_end_date_filter",
-                    "equipment_inbound_start_date_filter",
-                    "equipment_inbound_end_date_filter",
-                ]
+            filter_keys = [
+                "equipment_name_filter",
+                "equipment_handler_filter",
+                "equipment_approver_filter",
+                "equipment_min_quantity_filter",
+                "equipment_max_quantity_filter",
+                "equipment_outbound_start_date_filter",
+                "equipment_outbound_end_date_filter",
+                "equipment_inbound_start_date_filter",
+                "equipment_inbound_end_date_filter",
+            ]
+            if st.button("🗑️ 清空筛选", key=f"clear_filters_{st.session_state.get('filter_reset_counter', 0)}"):
                 for key in filter_keys:
                     if key in st.session_state:
                         del st.session_state[key]
-
-                # 增加计数器确保清空
+                st.session_state.equipment_reset_filters = True
                 st.session_state.filter_reset_counter = (
                     st.session_state.get("filter_reset_counter", 0) + 1
                 )
@@ -330,7 +331,7 @@ class MilitiaEquipmentRegisterPage:
             # 使用data_editor显示可编辑表格
             edited_df = st.data_editor(
                 df,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
                 num_rows="fixed",
                 disabled=[
@@ -382,85 +383,11 @@ class MilitiaEquipmentRegisterPage:
                     register = next((r for r in registers if r.id == register_id), None)
                     if register:
                         selected_names.append(f"{register.name}")
-                st.toast(
-                    f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names)}"
-                )
 
         except Exception as e:
             st.error(f"表格显示错误: {str(e)}")
-            # 降级到简单表格
-            self._render_simple_table(registers)
 
-    def _render_simple_table(self, registers: List[MilitiaEquipmentRegister]):
-        """渲染简单表格（不使用pandas）"""
-        try:
-            # 确保 selected_equipment_registers 已初始化
-            if "selected_equipment_registers" not in st.session_state:
-                st.session_state.selected_equipment_registers = []
-
-            # 表格标题
-            cols = st.columns([1, 2, 3, 3, 2, 2, 2, 2, 3])
-            headers = [
-                "选择",
-                "序号",
-                "器材名称",
-                "出库时间",
-                "入库时间",
-                "数量",
-                "经办人",
-                "批准人",
-                "备注",
-            ]
-            for col, header in zip(cols, headers):
-                col.write(f"**{header}**")
-
-            # 表格数据
-            for i, register in enumerate(registers):
-                cols = st.columns([1, 2, 3, 3, 2, 2, 2, 2, 3])
-
-                # 选择框
-                selected = cols[0].checkbox(
-                    "",
-                    key=f"select_register_{register.id}",
-                    label_visibility="collapsed",
-                )
-                if (
-                    selected
-                    and register.id not in st.session_state.selected_equipment_registers
-                ):
-                    st.session_state.selected_equipment_registers.append(register.id)
-                elif (
-                    not selected
-                    and register.id in st.session_state.selected_equipment_registers
-                ):
-                    st.session_state.selected_equipment_registers.remove(register.id)
-
-                # 数据列
-                cols[1].write(
-                    register.serial_number if register.serial_number else i + 1
-                )
-                cols[2].write(register.name or "")
-                cols[3].write(
-                    register.outbound_time.strftime("%Y-%m-%d %H:%M")
-                    if register.outbound_time
-                    else ""
-                )
-                cols[4].write(
-                    register.inbound_time.strftime("%Y-%m-%d %H:%M")
-                    if register.inbound_time
-                    else ""
-                )
-                cols[5].write(
-                    register.quantity if register.quantity is not None else ""
-                )
-                cols[6].write(register.handler or "")
-                cols[7].write(register.approver or "")
-                cols[8].write(self._clean_html_for_display(register.remarks, 30))
-
-        except Exception as e:
-            st.error(f"简单表格显示错误: {str(e)}")
-
-    @st.dialog("新增登记记录", width="large")
+    @st.dialog("新增记录", width="large")
     def _show_add_register_dialog(self) -> None:
         """显示新增登记记录对话框"""
         try:
@@ -519,7 +446,7 @@ class MilitiaEquipmentRegisterPage:
                 # 提交按钮
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
-                    if st.form_submit_button("保存", type="primary"):
+                    if st.form_submit_button("✅ 保存", type="primary", width="stretch"):
                         # 清除之前的错误消息
                         name_error_placeholder.empty()
 
@@ -583,13 +510,13 @@ class MilitiaEquipmentRegisterPage:
                             st.toast(f"❌ 创建失败：{str(e)}", icon="❌")
 
                 with col_submit2:
-                    if st.form_submit_button("❌ 取消"):
+                    if st.form_submit_button("❌ 取消", width="stretch"):
                         st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("查看登记记录", width="large")
+    @st.dialog("查看记录", width="large")
     def _show_view_register_dialog(self, register_id: int) -> None:
         """显示查看登记记录对话框"""
         try:
@@ -670,13 +597,13 @@ class MilitiaEquipmentRegisterPage:
                 )
 
             # 关闭按钮
-            if st.button("关闭", type="secondary"):
+            if st.button("❌ 取消", type="secondary", width="stretch"):
                 st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("编辑登记记录", width="large")
+    @st.dialog("编辑记录", width="large")
     def _show_edit_register_dialog(self, register_id: int):
         """显示编辑登记记录对话框"""
         try:
@@ -782,7 +709,7 @@ class MilitiaEquipmentRegisterPage:
                 # 提交按钮
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
-                    if st.form_submit_button("保存", type="primary"):
+                    if st.form_submit_button("✅ 保存", type="primary", width="stretch"):
                         # 清除之前的错误消息
                         name_error_placeholder.empty()
 
@@ -848,13 +775,13 @@ class MilitiaEquipmentRegisterPage:
                             st.toast(f"❌ 更新失败：{str(e)}", icon="❌")
 
                 with col_submit2:
-                    if st.form_submit_button("❌ 取消"):
+                    if st.form_submit_button("❌ 取消", width="stretch"):
                         st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("确认删除")
+    @st.dialog("删除确认", width="medium")
     def _show_delete_confirmation(self):
         """显示删除确认对话框"""
         try:
@@ -863,11 +790,11 @@ class MilitiaEquipmentRegisterPage:
                 st.session_state.selected_equipment_registers = []
 
             selected_count = len(st.session_state.selected_equipment_registers)
-            st.warning(f"确定要删除选中的 {selected_count} 条记录吗？此操作不可撤销！")
+            st.warning(f"确定要删除选中的 **{selected_count}** 条记录吗？此操作不可撤销。")
 
             col1, col2 = st.columns([1, 1])
             with col1:
-                if st.button("确认删除", type="primary"):
+                if st.button("确认删除", type="primary", width="stretch"):
                     try:
                         deleted_count = self.register_service.delete_multiple_registers(
                             st.session_state.selected_equipment_registers
@@ -882,48 +809,11 @@ class MilitiaEquipmentRegisterPage:
                         st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
 
             with col2:
-                if st.button("❌ 取消"):
+                if st.button("❌ 取消", width="stretch"):
                     st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
-
-    @st.dialog("确认删除")
-    def _show_single_delete_confirmation(self, register_id: int):
-        """显示单条记录删除确认对话框"""
-        try:
-            register = self.register_service.get_register_by_id(register_id)
-            if register:
-                st.warning(f"确定要删除器材 {register.name} 的记录吗？此操作不可撤销！")
-            else:
-                st.error("记录不存在")
-                return
-
-            col1, col2 = st.columns([1, 1])
-            with col1:
-                if st.button("确认删除", type="primary"):
-                    try:
-                        success = self.register_service.delete_register(register_id)
-                        if success:
-                            st.toast(
-                                f"✅ 已成功删除器材 {register.name} 的记录", icon="✅"
-                            )
-                            st.session_state.table_reset_counter = (
-                                st.session_state.get("table_reset_counter", 0) + 1
-                            )
-                            st.rerun()
-                        else:
-                            st.toast("❌ 删除失败：记录不存在", icon="❌")
-                    except Exception as e:
-                        st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
-
-            with col2:
-                if st.button("❌ 取消"):
-                    st.rerun()
-
-        except Exception as e:
-            st.error(f"显示对话框时发生错误: {str(e)}")
-
 
 # 创建页面实例
 militia_equipment_register_page = MilitiaEquipmentRegisterPage()

@@ -504,7 +504,10 @@ def main():
             # 保留系统设置
             "系统": {
                 "icon": "gear-fill",
-                "pages": [("系统设置", "gear-fill")],
+                "pages": [
+                    ("系统设置", "gear-fill"),
+                    ("政治面貌基础数据管理", "person-badge"),
+                ],
             },
         }
 
@@ -666,6 +669,11 @@ def main():
     elif selected == "系统设置":
         setting_page = SettingsPage()
         setting_page.render()
+    elif selected == "政治面貌基础数据管理":
+        from app.pages.political_status_management import PoliticalStatusManagementPage
+
+        page = PoliticalStatusManagementPage()
+        page.render()
 
     # 更新上一次选中的页面名称（用于下次判断是否发生了页面切换）
     st.session_state.last_selected_page = selected

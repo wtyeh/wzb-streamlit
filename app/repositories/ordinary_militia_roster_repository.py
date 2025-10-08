@@ -12,6 +12,20 @@ from ..models.ordinary_militia_roster import OrdinaryMilitiaRoster
 
 
 class OrdinaryMilitiaRosterRepository:
+    def get_available_political_statuses(self) -> List[str]:
+        """获取所有可用的政治面貌（去重且非空）"""
+        db = get_db_session()
+        try:
+            result = (
+                db.query(OrdinaryMilitiaRoster.political_status)
+                .filter(OrdinaryMilitiaRoster.political_status.isnot(None))
+                .filter(OrdinaryMilitiaRoster.political_status != "")
+                .distinct()
+                .all()
+            )
+            return [r[0] for r in result if r[0]]
+        finally:
+            db.close()
     """普通民兵花名册仓储类"""
 
     def create(self, roster_data: Dict[str, Any]) -> OrdinaryMilitiaRoster:

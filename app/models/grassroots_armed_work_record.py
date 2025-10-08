@@ -78,6 +78,11 @@ class GrassrootsArmedWorkRecord(Base):
     recruitment_graduate_count = Column(Integer, default=0, comment="毕业生数")
     recruitment_highschool_count = Column(Integer, default=0, comment="高中生数")
 
+    # 报名情况独立字段
+    signup_college_count = Column(Integer, default=0, comment="报名大学生数")
+    signup_graduate_count = Column(Integer, default=0, comment="报名毕业生数")
+    signup_highschool_count = Column(Integer, default=0, comment="报名高中生数")
+
     precheck_situation = Column(Text, comment="初审初检情况")
     visit_investigation = Column(Text, comment="走访调查情况")
     farewell_followup = Column(Text, comment="新兵欢送及后续工作")
@@ -87,7 +92,9 @@ class GrassrootsArmedWorkRecord(Base):
     duty_team_current = Column(Integer, default=0, comment="战备值班分队在位")
     duty_plan_revised = Column(Boolean, default=False, comment="战备方案是否修订")
     duty_education_count = Column(Integer, default=0, comment="战备教育次数")
+    duty_education_person_count = Column(Integer, default=0, comment="战备教育人数")
     equipment_check_rate = Column(Float, default=0.0, comment="战备器材完好率")
+    equipment_check_maintained = Column(String(10), default="否", comment="战备器材检查保修（是/否）")
 
     # 灾害/安全事故/疫情
     disaster_situation = Column(Text, comment="重大灾害、安全事故、重大疫情")
@@ -213,6 +220,9 @@ class GrassrootsArmedWorkRecord(Base):
             "recruitment_college_count": self.recruitment_college_count,
             "recruitment_graduate_count": self.recruitment_graduate_count,
             "recruitment_highschool_count": self.recruitment_highschool_count,
+            "signup_college_count": self.signup_college_count,
+            "signup_graduate_count": self.signup_graduate_count,
+            "signup_highschool_count": self.signup_highschool_count,
             "precheck_situation": self.precheck_situation,
             "visit_investigation": self.visit_investigation,
             "farewell_followup": self.farewell_followup,
@@ -220,7 +230,9 @@ class GrassrootsArmedWorkRecord(Base):
             "duty_team_current": self.duty_team_current,
             "duty_plan_revised": self.duty_plan_revised,
             "duty_education_count": self.duty_education_count,
+            "duty_education_person_count": self.duty_education_person_count,
             "equipment_check_rate": self.equipment_check_rate,
+            "equipment_check_maintained": self.equipment_check_maintained,
             "disaster_situation": self.disaster_situation,
             "militia_deployment": self.militia_deployment,
             "mobilization_survey_progress": self.mobilization_survey_progress,

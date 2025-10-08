@@ -151,7 +151,7 @@ class MilitiaTrainingRecordPage:
         df = pd.DataFrame(table_data)
         edited_df = st.data_editor(
             df,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             num_rows="fixed",
             disabled=df.columns.drop("选择"),
@@ -213,7 +213,10 @@ class MilitiaTrainingRecordPage:
         with col6:
             col6_1, col6_2 = st.columns([1, 1])
             with col6_1:
-                st.metric("筛选后", len(records), delta=f"总共{total_count}")
+                if total_count != len(records):
+                    st.metric("筛选", len(records), delta=f"共{total_count}")
+                else:
+                    st.metric("总共", len(records))
             with col6_2:
                 st.metric("已选中", selected_count)
 
@@ -457,11 +460,11 @@ class MilitiaTrainingRecordPage:
             ):
                 st.rerun()
 
-    @st.dialog("删除确认", width="small")
+    @st.dialog("删除确认", width="medium")
     def _show_delete_confirmation(self):
         """显示删除确认对话框（使用 st.dialog）"""
         selected_count = len(st.session_state.selected_records)
-        st.warning(f"⚠️ 确定要删除选中的 {selected_count} 条记录吗？此操作不可恢复！")
+        st.warning(f"确定要删除选中的 **{selected_count}** 条记录吗？此操作不可撤销。")
 
         st.markdown("")
 

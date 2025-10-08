@@ -8,14 +8,7 @@ from datetime import date, datetime
 from typing import List
 
 import streamlit as st
-
-# 尝试导入pandas，如果失败则使用简单表格
-try:
-    import pandas as pd
-
-    PANDAS_AVAILABLE = True
-except ImportError:
-    PANDAS_AVAILABLE = False
+import pandas as pd
 
 from ..models.veteran_roster import VeteranRoster
 from ..services.veteran_roster_service import veteran_roster_service
@@ -98,7 +91,7 @@ class VeteranRosterPage:
 
         # 创建筛选条件区域
         with st.expander("筛选条件", expanded=False):
-            col1, col2, col3, col4, col5 = st.columns([2, 2, 2, 3, 1.5])
+            col1, col2, col3, col4 = st.columns(4)
 
             with col1:
                 # 县（区）筛选
@@ -152,20 +145,19 @@ class VeteranRosterPage:
                     key=mk(self.key_prefix, f"branch_filter_{reset_counter}"),
                 )
 
-            with col5:
-                # 重置按钮
-                if st.button(
-                    "🔄 清空筛选",
-                    help="清空所有筛选条件",
-                    key=mk(self.key_prefix, "clear_filters"),
-                ):
-                    # 增加重置计数器，强制重新创建所有筛选组件
-                    st.session_state.filter_reset_counter = reset_counter + 1
-                    st.session_state.selected_veteran_rosters = []
-                    st.session_state.table_reset_counter = (
-                        st.session_state.get("table_reset_counter", 0) + 1
-                    )
-                    st.rerun()
+            
+            if st.button(
+                "🔄 清空筛选",
+                help="清空所有筛选条件",
+                key=mk(self.key_prefix, "clear_filters"),
+            ):
+                # 增加重置计数器，强制重新创建所有筛选组件
+                st.session_state.filter_reset_counter = reset_counter + 1
+                st.session_state.selected_veteran_rosters = []
+                st.session_state.table_reset_counter = (
+                    st.session_state.get("table_reset_counter", 0) + 1
+                )
+                st.rerun()
 
         # 应用筛选逻辑
         filtered_rosters = rosters.copy()
@@ -200,10 +192,6 @@ class VeteranRosterPage:
                 if roster.military_branch == selected_branch.strip()
             ]
 
-        # 显示筛选结果统计
-        total_count = len(rosters)
-        filtered_count = len(filtered_rosters)
-
         return filtered_rosters
 
     def _render_empty_state(self):
@@ -213,7 +201,7 @@ class VeteranRosterPage:
 
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty")
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty"), width="stretch"
             ):
                 self._show_add_roster_dialog()
 
@@ -223,6 +211,7 @@ class VeteranRosterPage:
                 disabled=True,
                 help="无数据可查看",
                 key=mk(self.key_prefix, "view_btn_empty"),
+                width="stretch"
             )
 
         with col3:
@@ -231,6 +220,7 @@ class VeteranRosterPage:
                 disabled=True,
                 help="无数据可编辑",
                 key=mk(self.key_prefix, "edit_btn_empty"),
+                width="stretch"
             )
 
         with col4:
@@ -239,10 +229,11 @@ class VeteranRosterPage:
                 disabled=True,
                 help="无数据可删除",
                 key=mk(self.key_prefix, "delete_btn_empty"),
+                width="stretch"
             )
 
         with col5:
-            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_empty")):
+            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_empty"), width="stretch"):
                 # 增加重置计数器，强制重新创建所有筛选组件
                 current_reset_counter = st.session_state.get("filter_reset_counter", 0)
                 st.session_state.filter_reset_counter = current_reset_counter + 1
@@ -265,10 +256,7 @@ class VeteranRosterPage:
             st.info('暂无数据，点击"新增"开始录入信息')
             return
 
-        if PANDAS_AVAILABLE:
-            self._render_pandas_table(rosters)
-        else:
-            self._render_simple_table(rosters)
+        self._render_pandas_table(rosters)
 
         st.markdown("---")
 
@@ -276,7 +264,7 @@ class VeteranRosterPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table"), width="stretch"
             ):
                 self._show_add_roster_dialog()
 
@@ -288,6 +276,7 @@ class VeteranRosterPage:
                 "👁️ 查看",
                 disabled=selected_count != 1,
                 key=mk(self.key_prefix, "view_btn"),
+                width="stretch"
             ):
                 if selected_count == 1:
                     self._show_view_roster_dialog(
@@ -299,6 +288,7 @@ class VeteranRosterPage:
                 "✏️ 编辑",
                 disabled=selected_count != 1,
                 key=mk(self.key_prefix, "edit_btn"),
+                width="stretch"
             ):
                 if selected_count == 1:
                     self._show_edit_roster_dialog(
@@ -310,12 +300,13 @@ class VeteranRosterPage:
                 "🗑️ 删除",
                 disabled=selected_count == 0,
                 key=mk(self.key_prefix, "delete_btn"),
+                width="stretch"
             ):
                 if selected_count > 0:
                     self._show_delete_confirmation()
 
         with col5:
-            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table")):
+            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table"), width="stretch"):
                 # 增加重置计数器，强制重新创建所有筛选组件
                 current_reset_counter = st.session_state.get("filter_reset_counter", 0)
                 st.session_state.filter_reset_counter = current_reset_counter + 1
@@ -329,7 +320,6 @@ class VeteranRosterPage:
             col6_1, col6_2 = st.columns([1, 1])
             with col6_1:
                 filtered_count = len(rosters)
-                # total_count 由 _render_rosters_table 传入
                 if total_count is not None and total_count != filtered_count:
                     st.metric("筛选", filtered_count, delta=f"共{total_count}")
                 else:
@@ -384,7 +374,7 @@ class VeteranRosterPage:
         # 使用data_editor显示可编辑表格
         edited_df = st.data_editor(
             df,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             num_rows="fixed",
             disabled=[
@@ -467,64 +457,8 @@ class VeteranRosterPage:
                 roster = next((r for r in rosters if r.id == roster_id), None)
                 if roster:
                     selected_names.append(f"{roster.name}-{roster.village}")
-            st.toast(f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names)}")
 
-    def _render_simple_table(self, rosters: List[VeteranRoster]):
-        """简单表格渲染（无pandas）"""
-        st.write("注意：当前环境未安装pandas，使用简单表格显示")
-
-        for idx, roster in enumerate(rosters):
-            enlistment_str = ""
-            if roster.enlistment_date:
-                enlistment_str = roster.enlistment_date.strftime("%Y年%m月")
-
-            discharge_str = ""
-            if roster.discharge_date:
-                discharge_str = roster.discharge_date.strftime("%Y年%m月")
-
-            with st.expander(
-                f"{roster.serial_number or idx+1}. {roster.name} - {roster.military_branch or '未知军兵种'}"
-            ):
-                col1, col2 = st.columns(2)
-                with col1:
-                    st.write(f"**别名**: {roster.alias or '无'}")
-                    st.write(f"**民族**: {roster.ethnicity or '未填写'}")
-                    st.write(f"**身份证号**: {roster.id_number or '未填写'}")
-                    st.write(f"**政治面貌**: {roster.political_status or '未填写'}")
-                    st.write(f"**文化程度**: {roster.education_level or '未填写'}")
-                    st.write(f"**户籍地**: {roster.household_registration or '未填写'}")
-                    st.write(f"**家庭住址**: {roster.home_address or '未填写'}")
-                    st.write(f"**联系人**: {roster.contact_person or '未填写'}")
-                    st.write(f"**联系电话**: {roster.contact_phone or '未填写'}")
-                    st.write(f"**工作单位**: {roster.work_unit or '未填写'}")
-                with col2:
-                    st.write(f"**入伍年月**: {enlistment_str or '未填写'}")
-                    st.write(f"**入伍地**: {roster.enlistment_location or '未填写'}")
-                    st.write(f"**军兵种**: {roster.military_branch or '未填写'}")
-                    st.write(f"**退役部队**: {roster.discharge_unit or '未填写'}")
-                    st.write(
-                        f"**专业类别**: {roster.professional_category or '未填写'}"
-                    )
-                    st.write(f"**专业名称**: {roster.professional_name or '未填写'}")
-                    st.write(f"**军衔**: {roster.military_rank or '未填写'}")
-                    st.write(f"**退伍年月**: {discharge_str or '未填写'}")
-                    st.write(
-                        f"**是否服预备役情况**: {roster.reserve_service_status or '未填写'}"
-                    )
-
-                # 操作按钮
-                col_btn1, col_btn2, col_btn3 = st.columns(3)
-                with col_btn1:
-                    if st.button(f"查看_{roster.id}", key=f"view_{roster.id}"):
-                        self._show_view_roster_dialog(roster.id)
-                with col_btn2:
-                    if st.button(f"编辑_{roster.id}", key=f"edit_{roster.id}"):
-                        self._show_edit_roster_dialog(roster.id)
-                with col_btn3:
-                    if st.button(f"删除_{roster.id}", key=f"delete_{roster.id}"):
-                        self._show_single_delete_confirmation(roster.id)
-
-    @st.dialog("新增退伍军人", width="large")
+    @st.dialog("新增记录", width="large")
     def _show_add_roster_dialog(self):
         """显示新增花名册对话框"""
         try:
@@ -617,17 +551,17 @@ class VeteranRosterPage:
                 col3, col4 = st.columns(2)
 
                 with col3:
+                    contact_person = st.text_input("联系人", placeholder="请输入联系人")
                     household_registration = st.text_area(
                         "户籍地", placeholder="请输入户籍地"
                     )
-                    home_address = st.text_area(
-                        "家庭住址", placeholder="请输入家庭住址"
-                    )
 
                 with col4:
-                    contact_person = st.text_input("联系人", placeholder="请输入联系人")
                     contact_phone = st.text_input(
                         "联系电话", placeholder="请输入联系电话"
+                    )
+                    home_address = st.text_area(
+                        "家庭住址", placeholder="请输入家庭住址"
                     )
 
                 # 工作信息
@@ -718,9 +652,9 @@ class VeteranRosterPage:
                         "是否服预备役情况",
                         ["", "在服预备役", "未服预备役", "已退出预备役"],
                     )
-                    uploaded_file = st.file_uploader(
-                        "上传照片", type=["jpg", "jpeg", "png"]
-                    )
+                uploaded_file = st.file_uploader(
+                    "上传照片", type=["jpg", "jpeg", "png"]
+                )
 
                 with col10:
                     # 空列用于布局
@@ -753,11 +687,11 @@ class VeteranRosterPage:
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
                     submit_clicked = st.form_submit_button(
-                        "保存", type="primary", use_container_width=True
+                        "✅ 保存", type="primary", width="stretch"
                     )
                 with col_submit2:
                     cancel_clicked = st.form_submit_button(
-                        "❌ 取消", use_container_width=True
+                        "❌ 取消", width="stretch"
                     )
 
                 # 处理表单提交
@@ -842,7 +776,7 @@ class VeteranRosterPage:
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("查看退伍军人信息", width="large")
+    @st.dialog("查看记录", width="large")
     def _show_view_roster_dialog(self, roster_id: int):
         """显示查看花名册对话框"""
         try:
@@ -879,18 +813,18 @@ class VeteranRosterPage:
             col3, col4 = st.columns(2)
 
             with col3:
-                st.text_area(
-                    "户籍地", value=roster.household_registration or "", disabled=True
-                )
-                st.text_area("家庭住址", value=roster.home_address or "", disabled=True)
-
-            with col4:
                 st.text_input(
                     "联系人", value=roster.contact_person or "", disabled=True
                 )
+                st.text_area(
+                    "户籍地", value=roster.household_registration or "", disabled=True
+                )
+
+            with col4:
                 st.text_input(
                     "联系电话", value=roster.contact_phone or "", disabled=True
                 )
+                st.text_area("家庭住址", value=roster.home_address or "", disabled=True)
 
             # 工作信息
             st.subheader("工作信息")
@@ -954,11 +888,11 @@ class VeteranRosterPage:
                     value=roster.reserve_service_status or "",
                     disabled=True,
                 )
-
-            with col10:
+            photo_col1, photo_col2, photo_col3 = st.columns([1, 2, 1])
+            with photo_col2:
                 # 显示照片
                 if roster.photo and os.path.exists(roster.photo):
-                    st.image(roster.photo, caption="个人照片", width=200)
+                    st.image(roster.photo, caption="个人照片", width=300)
                 else:
                     st.text("暂无照片")
 
@@ -986,7 +920,7 @@ class VeteranRosterPage:
 
             if st.button(
                 "❌ 取消",
-                use_container_width=True,
+                width="stretch",
                 key=mk(self.key_prefix, "view_close"),
             ):
                 st.rerun()
@@ -994,7 +928,7 @@ class VeteranRosterPage:
         except Exception as e:
             st.error(f"查看时发生错误: {str(e)}")
 
-    @st.dialog("编辑退伍军人信息", width="large")
+    @st.dialog("编辑记录", width="large")
     def _show_edit_roster_dialog(self, roster_id: int):
         """显示编辑花名册对话框"""
         try:
@@ -1125,27 +1059,27 @@ class VeteranRosterPage:
                 col3, col4 = st.columns(2)
 
                 with col3:
-                    household_registration = st.text_area(
-                        "户籍地",
-                        value=roster.household_registration or "",
-                        placeholder="请输入户籍地",
-                    )
-                    home_address = st.text_area(
-                        "家庭住址",
-                        value=roster.home_address or "",
-                        placeholder="请输入家庭住址",
-                    )
-
-                with col4:
                     contact_person = st.text_input(
                         "联系人",
                         value=roster.contact_person or "",
                         placeholder="请输入联系人",
                     )
+                    household_registration = st.text_area(
+                        "户籍地",
+                        value=roster.household_registration or "",
+                        placeholder="请输入户籍地",
+                    )
+
+                with col4:
                     contact_phone = st.text_input(
                         "联系电话",
                         value=roster.contact_phone or "",
                         placeholder="请输入联系电话",
+                    )
+                    home_address = st.text_area(
+                        "家庭住址",
+                        value=roster.home_address or "",
+                        placeholder="请输入家庭住址",
                     )
 
                 # 工作信息
@@ -1279,15 +1213,17 @@ class VeteranRosterPage:
                         ),
                     )
 
-                    uploaded_file = st.file_uploader(
-                        "上传照片", type=["jpg", "jpeg", "png"]
-                    )
-                    if roster.photo and os.path.exists(roster.photo):
-                        st.image(roster.photo, caption="当前照片", width=150)
-
                 with col10:
                     # 空列用于布局
                     pass
+                
+                photo_col1, photo_co2, photo_col3 = st.columns([1, 2, 1])
+                with photo_co2:
+                    if roster.photo and os.path.exists(roster.photo):
+                        st.image(roster.photo, caption="当前照片", width=300)
+                uploaded_file = st.file_uploader(
+                    "上传照片", type=["jpg", "jpeg", "png"]
+                )
 
                 # 管理信息
                 st.subheader("管理信息")
@@ -1330,11 +1266,11 @@ class VeteranRosterPage:
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
                     submit_clicked = st.form_submit_button(
-                        "✅ 保存", type="primary", use_container_width=True
+                        "✅ 保存", type="primary", width="stretch"
                     )
                 with col_submit2:
                     cancel_clicked = st.form_submit_button(
-                        "❌ 取消", use_container_width=True
+                        "❌ 取消", width="stretch"
                     )
 
                 # 处理表单提交
@@ -1421,12 +1357,12 @@ class VeteranRosterPage:
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("确认删除")
+    @st.dialog("删除确认", width="medium")
     def _show_delete_confirmation(self):
         """显示删除确认对话框"""
         try:
             selected_count = len(st.session_state.selected_veteran_rosters)
-            st.warning(f"确定要删除选中的 {selected_count} 条记录吗？此操作不可撤销！")
+            st.warning(f"确定要删除选中的 **{selected_count}** 条记录吗？此操作不可撤销。")
 
             col1, col2 = st.columns([1, 1])
             with col1:
@@ -1434,6 +1370,8 @@ class VeteranRosterPage:
                     "确认删除",
                     type="primary",
                     key=mk(self.key_prefix, "confirm_delete_multi"),
+                    help="删除选中的记录",
+                    width="stretch",
                 ):
                     try:
                         deleted_count = self.roster_service.delete_rosters(
@@ -1449,53 +1387,11 @@ class VeteranRosterPage:
                         st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
 
             with col2:
-                if st.button("❌ 取消", key=mk(self.key_prefix, "cancel_delete_multi")):
+                if st.button("❌ 取消", key=mk(self.key_prefix, "cancel_delete_multi"), width="stretch"):
                     st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
-
-    @st.dialog("确认删除")
-    def _show_single_delete_confirmation(self, roster_id: int):
-        """显示单条记录删除确认对话框"""
-        try:
-            roster = self.roster_service.get_roster_by_id(roster_id)
-            if roster:
-                st.warning(f"确定要删除 {roster.name} 的记录吗？此操作不可撤销！")
-            else:
-                st.error("记录不存在")
-                return
-
-            col1, col2 = st.columns([1, 1])
-            with col1:
-                if st.button(
-                    "确认删除",
-                    type="primary",
-                    key=mk(self.key_prefix, f"confirm_delete_single_{roster_id}"),
-                ):
-                    try:
-                        success = self.roster_service.delete_roster(roster_id)
-                        if success:
-                            st.toast(f"✅ 已成功删除 {roster.name} 的记录", icon="✅")
-                            st.session_state.table_reset_counter = (
-                                st.session_state.get("table_reset_counter", 0) + 1
-                            )
-                            st.rerun()
-                        else:
-                            st.toast("❌ 删除失败：记录不存在", icon="❌")
-                    except Exception as e:
-                        st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
-
-            with col2:
-                if st.button(
-                    "❌ 取消",
-                    key=mk(self.key_prefix, f"cancel_delete_single_{roster_id}"),
-                ):
-                    st.rerun()
-
-        except Exception as e:
-            st.error(f"显示对话框时发生错误: {str(e)}")
-
 
 # 创建页面实例
 veteran_roster_page = VeteranRosterPage()

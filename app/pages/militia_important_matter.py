@@ -11,13 +11,7 @@ from typing import List
 
 import streamlit as st
 
-# 尝试导入pandas，如果失败则使用简单表格
-try:
-    import pandas as pd
-
-    PANDAS_AVAILABLE = True
-except ImportError:
-    PANDAS_AVAILABLE = False
+import pandas as pd
 
 from ..models.militia_important_matter import MilitiaImportantMatter
 from ..services.militia_important_matter_service import militia_important_matter_service
@@ -46,6 +40,9 @@ class MilitiaImportantMatterPage:
             # 加载数据
             year = st.session_state.get("militia_important_matter_year_filter")
             unit = st.session_state.get("militia_important_matter_unit_filter")
+            # 若为“全部”，则传None
+            year = None if year in (None, "全部") else year
+            unit = None if unit in (None, "全部") else unit
             matters = self.matter_service.get_matters_by_filters(year, unit)
 
             # 数据表格
@@ -64,7 +61,7 @@ class MilitiaImportantMatterPage:
 
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty")
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty"), width="stretch"
             ):
                 self._show_add_matter_dialog()
 
@@ -74,6 +71,7 @@ class MilitiaImportantMatterPage:
                 disabled=True,
                 help="无数据可查看",
                 key=mk(self.key_prefix, "view_btn_empty"),
+                width="stretch"
             )
 
         with col3:
@@ -82,6 +80,7 @@ class MilitiaImportantMatterPage:
                 disabled=True,
                 help="无数据可编辑",
                 key=mk(self.key_prefix, "edit_btn_empty"),
+                width="stretch"
             )
 
         with col4:
@@ -90,10 +89,11 @@ class MilitiaImportantMatterPage:
                 disabled=True,
                 help="无数据可删除",
                 key=mk(self.key_prefix, "delete_btn_empty"),
+                width="stretch"
             )
 
         with col5:
-            if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_empty")):
+            if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_empty"), width="stretch"):
                 st.session_state.reset_filters = True
                 st.session_state.selected_militia_important_matters = []
                 # 重置表格计数器，强制重新渲染data_editor
@@ -108,32 +108,48 @@ class MilitiaImportantMatterPage:
         st.info('暂无数据，点击"新增"开始录入信息')
 
     def _render_filters(self):
-        """渲染筛选器"""
-        with st.expander("筛选条件", expanded=False):
-            col1, col2, col3 = st.columns([2, 2, 1])
+        """渲染筛选器（支持清空筛选）"""
+        # 检查是否需要重置筛选条件
+        reset_filters = st.session_state.get("reset_filters", False)
+        if reset_filters:
+            st.session_state.reset_filters = False
 
+        with st.expander("筛选条件", expanded=False):
+            col1, col2 = st.columns(2)
+
+            # 单位筛选，增加“全部”
+            available_units = self.matter_service.get_available_units()
+            unit_options = ["全部"] + available_units if available_units and (len(available_units) == 0 or available_units[0] != "全部") else available_units
             with col1:
-                # 单位筛选
-                available_units = self.matter_service.get_available_units()
                 selected_unit = st.selectbox(
                     "单位",
-                    options=available_units,
-                    index=0 if available_units else None,
+                    options=unit_options,
+                    index=0 if reset_filters else (unit_options.index(st.session_state.get("militia_important_matter_unit_filter", "全部")) if "militia_important_matter_unit_filter" in st.session_state and st.session_state["militia_important_matter_unit_filter"] in unit_options else 0),
                     key="militia_important_matter_unit_filter",
                 )
 
+            # 年度筛选，增加“全部”
+            available_years = self.matter_service.get_available_years()
+            year_options = ["全部"] + available_years if available_years and (len(available_years) == 0 or available_years[0] != "全部") else available_years
             with col2:
-                # 年度筛选
-                available_years = self.matter_service.get_available_years()
                 selected_year = st.selectbox(
                     "年度",
-                    options=available_years,
-                    index=0 if available_years else None,
+                    options=year_options,
+                    index=0 if reset_filters else (year_options.index(st.session_state.get("militia_important_matter_year_filter", "全部")) if "militia_important_matter_year_filter" in st.session_state and st.session_state["militia_important_matter_year_filter"] in year_options else 0),
                     key="militia_important_matter_year_filter",
                 )
 
-            with col3:
-                st.write("")  # 占位
+            # 清空筛选按钮
+            filter_keys = [
+                "militia_important_matter_unit_filter",
+                "militia_important_matter_year_filter",
+            ]
+            if st.button("🗑️ 清空筛选", key=mk(self.key_prefix, "clear_filters")):
+                for k in filter_keys:
+                    if k in st.session_state:
+                        del st.session_state[k]
+                st.session_state.reset_filters = True
+                st.rerun()
 
     def _render_matters_table(self, matters: List[MilitiaImportantMatter]):
         """渲染民兵要事登记本数据表格（严格参考 officer_management.py，表格下方显示筛选/总共/已选中）"""
@@ -144,82 +160,36 @@ class MilitiaImportantMatterPage:
         # 获取数据库总数（不受筛选影响）
         total_count = self.matter_service.get_matters_count()
 
-        if PANDAS_AVAILABLE:
-            # ...existing code...
-            df_data = []
-            for idx, matter in enumerate(matters):
-                record_date_str = (
-                    matter.record_date.strftime("%Y-%m-%d")
-                    if matter.record_date
-                    else ""
-                )
-                df_data.append(
-                    {
-                        "选择": False,
-                        "序号": idx + 1,
-                        "年月日": record_date_str,
-                        "单位": matter.unit or "",
-                        "事件": matter.event or "",
-                        "值班员（干部）": matter.duty_officer or "",
-                        "应参加（参训）人数": matter.planned_total or 0,
-                        "实际参加（参训）人数": matter.actual_total or 0,
-                        "到位率（参训率）": matter.attendance_rate or "",
-                        "ID": matter.id,
-                    }
-                )
-            df = pd.DataFrame(df_data)
-            editor_key = mk(
-                self.key_prefix,
-                f"table_{st.session_state.get('table_reset_counter', 0)}",
+        df_data = []
+        for idx, matter in enumerate(matters):
+            record_date_str = (
+                matter.record_date.strftime("%Y-%m-%d")
+                if matter.record_date
+                else ""
             )
-            edited_df = st.data_editor(
-                df[
-                    [
-                        "选择",
-                        "序号",
-                        "年月日",
-                        "单位",
-                        "事件",
-                        "值班员（干部）",
-                        "应参加（参训）人数",
-                        "实际参加（参训）人数",
-                        "到位率（参训率）",
-                    ]
-                ],
-                use_container_width=True,
-                hide_index=True,
-                height=400,
-                key=editor_key,
-                column_config={
-                    "选择": st.column_config.CheckboxColumn(
-                        "选择", help="选择此行进行操作", default=False
-                    ),
-                    "序号": st.column_config.NumberColumn(
-                        "序号", help="序号", disabled=True
-                    ),
-                    "年月日": st.column_config.TextColumn(
-                        "年月日", help="记录日期", disabled=True
-                    ),
-                    "单位": st.column_config.TextColumn(
-                        "单位", help="单位名称", disabled=True
-                    ),
-                    "事件": st.column_config.TextColumn(
-                        "事件", help="事件内容", disabled=True
-                    ),
-                    "值班员（干部）": st.column_config.TextColumn(
-                        "值班员（干部）", help="值班员或干部", disabled=True
-                    ),
-                    "应参加（参训）人数": st.column_config.NumberColumn(
-                        "应参加（参训）人数", help="应参加人数", disabled=True
-                    ),
-                    "实际参加（参训）人数": st.column_config.NumberColumn(
-                        "实际参加（参训）人数", help="实际参加人数", disabled=True
-                    ),
-                    "到位率（参训率）": st.column_config.TextColumn(
-                        "到位率（参训率）", help="到位率或参训率", disabled=True
-                    ),
-                },
-                disabled=[
+            df_data.append(
+                {
+                    "选择": False,
+                    "序号": idx + 1,
+                    "年月日": record_date_str,
+                    "单位": matter.unit or "",
+                    "事件": matter.event or "",
+                    "值班员（干部）": matter.duty_officer or "",
+                    "应参加（参训）人数": matter.planned_total or 0,
+                    "实际参加（参训）人数": matter.actual_total or 0,
+                    "到位率（参训率）": matter.attendance_rate or "",
+                    "ID": matter.id,
+                }
+            )
+        df = pd.DataFrame(df_data)
+        editor_key = mk(
+            self.key_prefix,
+            f"table_{st.session_state.get('table_reset_counter', 0)}",
+        )
+        edited_df = st.data_editor(
+            df[
+                [
+                    "选择",
                     "序号",
                     "年月日",
                     "单位",
@@ -228,191 +198,164 @@ class MilitiaImportantMatterPage:
                     "应参加（参训）人数",
                     "实际参加（参训）人数",
                     "到位率（参训率）",
-                ],
+                ]
+            ],
+            width="stretch",
+            hide_index=True,
+            height=400,
+            key=editor_key,
+            column_config={
+                "选择": st.column_config.CheckboxColumn(
+                    "选择", help="选择此行进行操作", default=False
+                ),
+                "序号": st.column_config.NumberColumn(
+                    "序号", help="序号", disabled=True
+                ),
+                "年月日": st.column_config.TextColumn(
+                    "年月日", help="记录日期", disabled=True
+                ),
+                "单位": st.column_config.TextColumn(
+                    "单位", help="单位名称", disabled=True
+                ),
+                "事件": st.column_config.TextColumn(
+                    "事件", help="事件内容", disabled=True
+                ),
+                "值班员（干部）": st.column_config.TextColumn(
+                    "值班员（干部）", help="值班员或干部", disabled=True
+                ),
+                "应参加（参训）人数": st.column_config.NumberColumn(
+                    "应参加（参训）人数", help="应参加人数", disabled=True
+                ),
+                "实际参加（参训）人数": st.column_config.NumberColumn(
+                    "实际参加（参训）人数", help="实际参加人数", disabled=True
+                ),
+                "到位率（参训率）": st.column_config.TextColumn(
+                    "到位率（参训率）", help="到位率或参训率", disabled=True
+                ),
+            },
+            disabled=[
+                "序号",
+                "年月日",
+                "单位",
+                "事件",
+                "值班员（干部）",
+                "应参加（参训）人数",
+                "实际参加（参训）人数",
+                "到位率（参训率）",
+            ],
+        )
+        selected_rows = edited_df[edited_df["选择"] == True]
+        selected_matter_ids = []
+        if not selected_rows.empty:
+            for idx in selected_rows.index:
+                if idx < len(matters):
+                    matter_id = matters[idx].id
+                    selected_matter_ids.append(matter_id)
+        st.session_state.selected_militia_important_matters = selected_matter_ids
+        if matters:
+            st.markdown("---")
+        # 统一的操作按钮行
+        col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
+        with col1:
+            if st.button(
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table"), width="stretch"
+            ):
+                self._show_add_matter_dialog()
+        with col2:
+            can_view = len(st.session_state.selected_militia_important_matters) == 1
+            if can_view:
+                view_matter_id = (
+                    st.session_state.selected_militia_important_matters[0]
+                )
+                if st.button(
+                    "👁️ 查看",
+                    key=mk(self.key_prefix, "view_btn_table"),
+                    help="查看选中的要事登记详情",
+                    width="stretch"
+                ):
+                    self._show_view_dialog(view_matter_id)
+            else:
+                help_text = "请选择一条记录进行查看"
+                st.button(
+                    "👁️ 查看",
+                    disabled=True,
+                    key=mk(self.key_prefix, "view_btn_table_disabled"),
+                    help=help_text,
+                    width="stretch"
+                )
+        with col3:
+            can_edit = len(st.session_state.selected_militia_important_matters) == 1
+            if can_edit:
+                edit_matter_id = (
+                    st.session_state.selected_militia_important_matters[0]
+                )
+                if st.button(
+                    "✏️ 编辑",
+                    key=mk(self.key_prefix, "edit_btn_table"),
+                    help="编辑选中的要事登记信息",
+                    width="stretch"
+                ):
+                    self._show_edit_dialog(edit_matter_id)
+            else:
+                help_text = "请选择一条记录进行编辑"
+                st.button(
+                    "✏️ 编辑",
+                    disabled=True,
+                    key=mk(self.key_prefix, "edit_btn_table_disabled"),
+                    help=help_text,
+                    width="stretch"
+                )
+        with col4:
+            has_selection = bool(
+                st.session_state.selected_militia_important_matters
             )
-            selected_rows = edited_df[edited_df["选择"] == True]
-            selected_matter_ids = []
-            if not selected_rows.empty:
-                for idx in selected_rows.index:
-                    if idx < len(matters):
-                        matter_id = matters[idx].id
-                        selected_matter_ids.append(matter_id)
-            st.session_state.selected_militia_important_matters = selected_matter_ids
-            if matters:
-                st.markdown("---")
-            # 统一的操作按钮行
-            col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
-            with col1:
-                if st.button(
-                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
-                ):
-                    self._show_add_matter_dialog()
-            with col2:
-                can_view = len(st.session_state.selected_militia_important_matters) == 1
-                if can_view:
-                    view_matter_id = (
-                        st.session_state.selected_militia_important_matters[0]
-                    )
-                    if st.button(
-                        "👁️ 查看",
-                        key=mk(self.key_prefix, "view_btn_table"),
-                        help="查看选中的要事登记详情",
-                    ):
-                        self._show_view_dialog(view_matter_id)
-                else:
-                    help_text = "请选择一条记录进行查看"
-                    st.button(
-                        "👁️ 查看",
-                        disabled=True,
-                        key=mk(self.key_prefix, "view_btn_table_disabled"),
-                        help=help_text,
-                    )
-            with col3:
-                can_edit = len(st.session_state.selected_militia_important_matters) == 1
-                if can_edit:
-                    edit_matter_id = (
-                        st.session_state.selected_militia_important_matters[0]
-                    )
-                    if st.button(
-                        "✏️ 编辑",
-                        key=mk(self.key_prefix, "edit_btn_table"),
-                        help="编辑选中的要事登记信息",
-                    ):
-                        self._show_edit_dialog(edit_matter_id)
-                else:
-                    help_text = "请选择一条记录进行编辑"
-                    st.button(
-                        "✏️ 编辑",
-                        disabled=True,
-                        key=mk(self.key_prefix, "edit_btn_table_disabled"),
-                        help=help_text,
-                    )
-            with col4:
-                has_selection = bool(
-                    st.session_state.selected_militia_important_matters
+            if st.button(
+                "🗑️ 删除",
+                disabled=not has_selection,
+                key=mk(self.key_prefix, "delete_btn_table"),
+                help="删除选中的要事登记记录",
+                width="stretch"
+            ):
+                if has_selection:
+                    self._show_delete_dialog()
+        with col5:
+            if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_table"), width="stretch"):
+                st.session_state.reset_filters = True
+                st.session_state.selected_militia_important_matters = []
+                st.session_state.just_reset = True
+                st.session_state.table_reset_counter = (
+                    st.session_state.get("table_reset_counter", 0) + 1
                 )
-                if st.button(
-                    "🗑️ 删除",
-                    disabled=not has_selection,
-                    key=mk(self.key_prefix, "delete_btn_table"),
-                ):
-                    if has_selection:
-                        self._show_delete_dialog()
-            with col5:
-                if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_table")):
-                    st.session_state.reset_filters = True
-                    st.session_state.selected_militia_important_matters = []
-                    st.session_state.just_reset = True
-                    st.session_state.table_reset_counter = (
-                        st.session_state.get("table_reset_counter", 0) + 1
-                    )
-                    st.rerun()
-            with col6:
-                col6_1, col6_2 = st.columns([1, 1])
-                with col6_1:
-                    if total_count and total_count != len(matters):
-                        st.metric("筛选", len(matters), delta=f"共{total_count}")
-                    else:
-                        st.metric("总共", len(matters))
-                with col6_2:
-                    st.metric(
-                        "已选中",
-                        len(st.session_state.selected_militia_important_matters),
-                    )
-        else:
-            self._render_simple_table(matters)
-
-    def _render_simple_table(self, matters: List[MilitiaImportantMatter]):
-        """简单表格显示（不支持pandas时的备选方案）"""
-        st.warning("💡 安装pandas可获得更好的编辑体验")
-
-        # 表头
-        cols = st.columns([1, 2, 3, 3, 2, 2, 2, 2])
-        headers = [
-            "序号",
-            "年月日",
-            "单位",
-            "事件",
-            "值班员（干部）",
-            "应参加（参训）人数",
-            "实际参加（参训）人数",
-            "到位率（参训率）",
-        ]
-
-        for i, header in enumerate(headers):
-            cols[i].write(f"**{header}**")
-
-        st.divider()
-
-        # 显示表格数据
-        for i, matter in enumerate(matters, 1):
-            with st.container():
-                cols = st.columns([1, 2, 3, 3, 2, 2, 2, 2])
-
-                cols[0].write(f"**{matter.serial_number or i}**")
-                cols[1].write(
-                    matter.record_date.strftime("%Y-%m-%d")
-                    if matter.record_date
-                    else ""
+                st.rerun()
+        with col6:
+            col6_1, col6_2 = st.columns([1, 1])
+            with col6_1:
+                if total_count and total_count != len(matters):
+                    st.metric("筛选", len(matters), delta=f"共{total_count}")
+                else:
+                    st.metric("总共", len(matters))
+            with col6_2:
+                st.metric(
+                    "已选中",
+                    len(st.session_state.selected_militia_important_matters),
                 )
-                cols[2].write(matter.unit or "")
-                cols[3].write(matter.event or "")
-                cols[4].write(matter.duty_officer or "")
-                cols[5].write(str(matter.planned_total or 0))
-                cols[6].write(str(matter.actual_total or 0))
-                cols[7].write(matter.attendance_rate or "")
 
-                # 添加操作按钮
-                with st.expander(f"操作 - {matter.event[:20]}"):
-                    col1, col2, col3 = st.columns(3)
-                    with col1:
-                        if st.button("👁️ 查看", key=f"view_{matter.id}"):
-                            self._show_view_dialog(matter.id)
-                    with col2:
-                        if st.button("✏️ 编辑", key=f"edit_{matter.id}"):
-                            self._show_edit_dialog(matter.id)
-                    with col3:
-                        if st.button("🗑️ 删除", key=f"delete_{matter.id}"):
-                            # 临时存储要删除的记录
-                            st.session_state.selected_militia_important_matters = [
-                                matter.id
-                            ]
-                            self._show_delete_dialog()
-
-        st.divider()
-
-    @st.dialog("批量删除确认")
+    @st.dialog("删除确认", width="medium")
     def _show_delete_dialog(self):
-        """显示批量删除确认对话框"""
+        """显示删除确认对话框"""
         selected_ids = st.session_state.selected_militia_important_matters
 
         if not selected_ids:
             st.warning("请先选择要删除的记录")
             return
 
-        st.subheader(f"确认删除 {len(selected_ids)} 条记录？")
-        st.warning("⚠️ 此操作不可恢复！")
+        st.warning(f"确定要删除选中的 **{len(selected_ids)}** 条记录吗？此操作不可撤销。")
 
         try:
-            # 显示将要删除的记录
-            matters_to_delete = []
-            for matter_id in selected_ids:
-                matter = self.matter_service.get_matter_by_id(matter_id)
-                if matter:
-                    matters_to_delete.append(matter)
-
-            for matter in matters_to_delete:
-                event_display = (
-                    matter.event[:50] + "..."
-                    if len(matter.event) > 50
-                    else matter.event
-                )
-                st.write(f"• {matter.unit} - {event_display}")
-
             col1, col2 = st.columns(2)
 
             with col1:
-                if st.button("✅ 确认删除", type="primary", use_container_width=True):
+                if st.button("✅ 确认", type="primary", width="stretch"):
                     try:
                         success_count = 0
                         for matter_id in selected_ids:
@@ -430,16 +373,15 @@ class MilitiaImportantMatterPage:
                         st.error(f"删除时发生错误: {str(e)}")
 
             with col2:
-                if st.button("❌ 取消", use_container_width=True):
+                if st.button("❌ 取消", width="stretch"):
                     st.rerun()
 
         except Exception as e:
             st.error(f"加载删除确认页面时发生错误: {str(e)}")
 
-    @st.dialog("新增民兵要事登记", width="large")
+    @st.dialog("新增记录", width="large")
     def _show_add_matter_dialog(self):
         """显示新增要事登记对话框"""
-        # 新增民兵要事登记（基本信息）
         st.subheader("📋 基本信息")
         col1, col2, col3, col4 = st.columns(4)
 
@@ -461,10 +403,8 @@ class MilitiaImportantMatterPage:
             record_date_error_placeholder = st.empty()
 
         with col3:
-            # 根据选择的日期自动计算星期几
             weekday_names = ["一", "二", "三", "四", "五", "六", "日"]
             if record_date:
-                # weekday()返回0-6，对应周一到周日，需要调整为中文星期
                 weekday_index = record_date.weekday()  # 0=Monday, 6=Sunday
                 auto_weekday = weekday_names[weekday_index]
             else:
@@ -951,7 +891,7 @@ class MilitiaImportantMatterPage:
             if st.button(
                 "✅ 保存",
                 type="primary",
-                use_container_width=True,
+                width="stretch",
                 key="add_submit_btn",
             ):
                 # 清除之前的错误信息
@@ -1082,7 +1022,7 @@ class MilitiaImportantMatterPage:
                     st.error(f"❌ 创建失败: {str(e)}")
 
         with col2:
-            if st.button("❌ 取消", use_container_width=True, key="add_cancel_btn"):
+            if st.button("❌ 取消", width="stretch", key="add_cancel_btn"):
                 # 清空所有相关的session state
                 keys_to_clear = [
                     k for k in st.session_state.keys() if k.startswith("add_")
@@ -1092,7 +1032,7 @@ class MilitiaImportantMatterPage:
                         del st.session_state[key]
                 st.rerun()
 
-    @st.dialog("查看民兵要事登记", width="large")
+    @st.dialog("查看记录", width="large")
     def _show_view_dialog(self, matter_id: int):
         """显示查看要事登记对话框"""
         matter = self.matter_service.get_matter_by_id(matter_id)
@@ -1258,13 +1198,13 @@ class MilitiaImportantMatterPage:
             st.write("**动用武器装备情况**")
             st.markdown(matter.weapon_equipment, unsafe_allow_html=True)
 
-        if matter.work_evaluation:
-            st.write("**工作（训练）情况讲评**")
-            st.markdown(matter.work_evaluation, unsafe_allow_html=True)
-
         if matter.ammunition_fuel:
             st.write("**训练弹药、油料消耗情况**")
             st.markdown(matter.ammunition_fuel, unsafe_allow_html=True)
+
+        if matter.work_evaluation:
+            st.write("**工作（训练）情况讲评**")
+            st.markdown(matter.work_evaluation, unsafe_allow_html=True)
 
         if matter.other_matters:
             st.write("**其他事项**")
@@ -1289,10 +1229,10 @@ class MilitiaImportantMatterPage:
             )
 
         # 关闭按钮
-        if st.button("❌ 取消", use_container_width=True):
+        if st.button("❌ 取消", width="stretch"):
             st.rerun()
 
-    @st.dialog("编辑民兵要事登记", width="large")
+    @st.dialog("编辑记录", width="large")
     def _show_edit_dialog(self, matter_id: int):
         """显示编辑要事登记对话框"""
         matter = self.matter_service.get_matter_by_id(matter_id)
@@ -1951,9 +1891,9 @@ class MilitiaImportantMatterPage:
 
         with col1:
             if st.button(
-                "✅ 保存修改",
+                "✅ 保存",
                 type="primary",
-                use_container_width=True,
+                width="stretch",
                 key=f"edit_submit_btn_{matter_id}",
             ):
                 # 清除之前的错误信息
@@ -2090,7 +2030,7 @@ class MilitiaImportantMatterPage:
 
         with col2:
             if st.button(
-                "❌ 取消", use_container_width=True, key=f"edit_cancel_btn_{matter_id}"
+                "❌ 取消", width="stretch", key=f"edit_cancel_btn_{matter_id}"
             ):
                 # 清空所有相关的session state
                 keys_to_clear = [

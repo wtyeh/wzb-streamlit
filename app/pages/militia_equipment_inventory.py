@@ -10,14 +10,7 @@ from datetime import date, datetime
 from typing import List
 
 import streamlit as st
-
-# 尝试导入pandas，如果失败则使用简单表格
-try:
-    import pandas as pd
-
-    PANDAS_AVAILABLE = True
-except ImportError:
-    PANDAS_AVAILABLE = False
+import pandas as pd
 
 from ..models.militia_equipment_inventory import MilitiaEquipmentInventory
 from ..services.militia_equipment_inventory_service import (
@@ -82,18 +75,18 @@ class MilitiaEquipmentInventoryPage:
 
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty")
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty"), width="stretch"
             ):
                 self._show_add_inventory_dialog()
 
         with col2:
-            st.button("👁️ 查看", disabled=True, help="无数据可查看")
+            st.button("👁️ 查看", disabled=True, help="无数据可查看", width="stretch")
 
         with col3:
-            st.button("✏️ 编辑", disabled=True, help="无数据可编辑")
+            st.button("✏️ 编辑", disabled=True, help="无数据可编辑", width="stretch")
 
         with col4:
-            st.button("🗑️ 删除", disabled=True, help="无数据可删除")
+            st.button("🗑️ 删除", disabled=True, help="无数据可删除", width="stretch")
 
         st.info('暂无数据，点击"新增"开始录入信息')
 
@@ -121,10 +114,7 @@ class MilitiaEquipmentInventoryPage:
             reset_counter = st.session_state.get("inventory_table_reset_counter", 0)
 
             # 先渲染表格，确保选择状态更新
-            if PANDAS_AVAILABLE:
-                self._render_pandas_table(filtered_inventories, reset_counter)
-            else:
-                self._render_simple_table(filtered_inventories)
+            self._render_pandas_table(filtered_inventories, reset_counter)
 
             st.markdown("---")
 
@@ -133,7 +123,7 @@ class MilitiaEquipmentInventoryPage:
 
             with col1:
                 if st.button(
-                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
+                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table"), width="stretch"
                 ):
                     self._show_add_inventory_dialog()
 
@@ -146,6 +136,7 @@ class MilitiaEquipmentInventoryPage:
                         "👁️ 查看",
                         disabled=selected_count != 1,
                         key=mk(self.key_prefix, "view_btn_table"),
+                        width="stretch"
                     )
                     and selected_count == 1
                 ):
@@ -159,6 +150,7 @@ class MilitiaEquipmentInventoryPage:
                         "✏️ 编辑",
                         disabled=selected_count != 1,
                         key=mk(self.key_prefix, "edit_btn_table"),
+                        width="stretch"
                     )
                     and selected_count == 1
                 ):
@@ -172,18 +164,14 @@ class MilitiaEquipmentInventoryPage:
                         "🗑️ 删除",
                         disabled=selected_count == 0,
                         key=mk(self.key_prefix, "delete_btn_table"),
+                        width="stretch"
                     )
                     and selected_count > 0
                 ):
-                    if selected_count == 1:
-                        self._show_single_delete_confirmation(
-                            st.session_state.selected_equipment_inventories[0]
-                        )
-                    else:
-                        self._show_delete_confirmation()
+                    self._show_delete_confirmation()
 
             with col5:
-                if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table")):
+                if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table"), width="stretch"):
                     st.session_state.selected_equipment_inventories = []
                     st.session_state.inventory_table_reset_counter = (
                         st.session_state.get("inventory_table_reset_counter", 0) + 1
@@ -192,15 +180,12 @@ class MilitiaEquipmentInventoryPage:
 
             with col6:
                 col6_1, col6_2 = st.columns([1, 1])
+                total_count = len(inventories)
                 with col6_1:
-                    filtered_count = len(filtered_inventories)
-                    total_count = (
-                        len(inventories) if inventories is not None else filtered_count
-                    )
-                    if total_count != filtered_count:
-                        st.metric("筛选", filtered_count, delta=f"共{total_count}")
+                    if total_count != len(filtered_inventories):
+                        st.metric("筛选", len(filtered_inventories), delta=f"共{total_count}")
                     else:
-                        st.metric("总共", filtered_count)
+                        st.metric("总共", len(filtered_inventories))
                 with col6_2:
                     st.metric("已选中", selected_count)
 
@@ -209,26 +194,38 @@ class MilitiaEquipmentInventoryPage:
 
     def _render_filters(self):
         """渲染筛选器"""
+        # 检查是否需要重置筛选条件
+        reset_filters = st.session_state.get("inventory_reset_filters", False)
+        if reset_filters:
+            st.session_state.inventory_reset_filters = False
+
         with st.expander("🔍 筛选条件", expanded=False):
             filters = {}
             col1, col2, col3 = st.columns(3)
 
             with col1:
-                name_filter = st.text_input("器材名称", key="inventory_name_filter")
+                name_filter = st.text_input(
+                    "器材名称",
+                    value=("" if reset_filters else st.session_state.get("inventory_name_filter", "")),
+                    key="inventory_name_filter"
+                )
                 if name_filter:
                     filters["name"] = name_filter
 
             with col2:
                 custodian_filter = st.text_input(
-                    "保管人", key="inventory_custodian_filter"
+                    "保管人",
+                    value=("" if reset_filters else st.session_state.get("inventory_custodian_filter", "")),
+                    key="inventory_custodian_filter"
                 )
                 if custodian_filter:
                     filters["custodian"] = custodian_filter
 
             with col3:
-
                 distribution_unit_filter = st.text_input(
-                    "配发单位", key="inventory_distribution_unit_filter"
+                    "配发单位",
+                    value=("" if reset_filters else st.session_state.get("inventory_distribution_unit_filter", "")),
+                    key="inventory_distribution_unit_filter"
                 )
                 if distribution_unit_filter:
                     filters["distribution_unit"] = distribution_unit_filter
@@ -239,7 +236,7 @@ class MilitiaEquipmentInventoryPage:
             with col4:
                 distribution_start_date = st.date_input(
                     "配发开始日期",
-                    value=None,
+                    value=(None if reset_filters else st.session_state.get("inventory_distribution_start_date_filter", None)),
                     key="inventory_distribution_start_date_filter",
                 )
                 if distribution_start_date:
@@ -250,7 +247,7 @@ class MilitiaEquipmentInventoryPage:
             with col5:
                 distribution_end_date = st.date_input(
                     "配发结束日期",
-                    value=None,
+                    value=(None if reset_filters else st.session_state.get("inventory_distribution_end_date_filter", None)),
                     key="inventory_distribution_end_date_filter",
                 )
                 if distribution_end_date:
@@ -259,25 +256,20 @@ class MilitiaEquipmentInventoryPage:
                     )
 
             # 清空筛选按钮
-            if st.button(
-                "🗑️ 清空筛选",
-                key=f"clear_inventory_filters_{st.session_state.get('inventory_filter_reset_counter', 0)}",
-            ):
-                # 清空所有筛选相关的session state
-                filter_keys = [
-                    "inventory_name_filter",
-                    "inventory_distribution_unit_filter",
-                    "inventory_custodian_filter",
-                    "inventory_min_quantity_filter",
-                    "inventory_max_quantity_filter",
-                    "inventory_distribution_start_date_filter",
-                    "inventory_distribution_end_date_filter",
-                ]
+            filter_keys = [
+                "inventory_name_filter",
+                "inventory_distribution_unit_filter",
+                "inventory_custodian_filter",
+                "inventory_min_quantity_filter",
+                "inventory_max_quantity_filter",
+                "inventory_distribution_start_date_filter",
+                "inventory_distribution_end_date_filter",
+            ]
+            if st.button("🗑️ 清空筛选", key=f"clear_inventory_filters_{st.session_state.get('inventory_filter_reset_counter', 0)}"):
                 for key in filter_keys:
                     if key in st.session_state:
                         del st.session_state[key]
-
-                # 增加计数器确保清空
+                st.session_state.inventory_reset_filters = True
                 st.session_state.inventory_filter_reset_counter = (
                     st.session_state.get("inventory_filter_reset_counter", 0) + 1
                 )
@@ -319,7 +311,7 @@ class MilitiaEquipmentInventoryPage:
             # 使用data_editor显示可编辑表格
             edited_df = st.data_editor(
                 df,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
                 num_rows="fixed",
                 disabled=[
@@ -371,80 +363,11 @@ class MilitiaEquipmentInventoryPage:
                     )
                     if inventory:
                         selected_names.append(f"{inventory.name}")
-                st.toast(
-                    f"✅ 已选择 {selected_count} 条数据：{', '.join(selected_names)}"
-                )
 
         except Exception as e:
             st.error(f"表格显示错误: {str(e)}")
-            # 降级到简单表格
-            self._render_simple_table(inventories)
 
-    def _render_simple_table(self, inventories: List[MilitiaEquipmentInventory]):
-        """渲染简单表格（不使用pandas）"""
-        try:
-            # 确保 selected_equipment_inventories 已初始化
-            if "selected_equipment_inventories" not in st.session_state:
-                st.session_state.selected_equipment_inventories = []
-
-            # 表格标题
-            cols = st.columns([1, 2, 3, 3, 3, 2, 2, 3])
-            headers = [
-                "选择",
-                "序号",
-                "名称",
-                "配发单位",
-                "配发时间",
-                "数量",
-                "保管人",
-                "备注",
-            ]
-            for col, header in zip(cols, headers):
-                col.write(f"**{header}**")
-
-            # 表格数据
-            for i, inventory in enumerate(inventories):
-                cols = st.columns([1, 2, 3, 3, 3, 2, 2, 3])
-
-                # 选择框
-                selected = cols[0].checkbox(
-                    "",
-                    key=f"select_inventory_{inventory.id}",
-                    label_visibility="collapsed",
-                )
-                if (
-                    selected
-                    and inventory.id
-                    not in st.session_state.selected_equipment_inventories
-                ):
-                    st.session_state.selected_equipment_inventories.append(inventory.id)
-                elif (
-                    not selected
-                    and inventory.id in st.session_state.selected_equipment_inventories
-                ):
-                    st.session_state.selected_equipment_inventories.remove(inventory.id)
-
-                # 数据列
-                cols[1].write(
-                    inventory.serial_number if inventory.serial_number else i + 1
-                )
-                cols[2].write(inventory.name or "")
-                cols[3].write(inventory.distribution_unit or "")
-                cols[4].write(
-                    inventory.distribution_time.strftime("%Y-%m-%d %H:%M")
-                    if inventory.distribution_time
-                    else ""
-                )
-                cols[5].write(
-                    inventory.quantity if inventory.quantity is not None else ""
-                )
-                cols[6].write(inventory.custodian or "")
-                cols[7].write(self._clean_html_for_display(inventory.remarks, 30))
-
-        except Exception as e:
-            st.error(f"简单表格显示错误: {str(e)}")
-
-    @st.dialog("新增登记记录", width="large")
+    @st.dialog("新增记录", width="large")
     def _show_add_inventory_dialog(self) -> None:
         """显示新增登记记录对话框"""
         try:
@@ -491,7 +414,7 @@ class MilitiaEquipmentInventoryPage:
                 # 提交按钮
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
-                    if st.form_submit_button("保存", type="primary"):
+                    if st.form_submit_button("✅ 保存", type="primary", width="stretch"):
                         # 清除之前的错误消息
                         name_error_placeholder.empty()
 
@@ -559,13 +482,13 @@ class MilitiaEquipmentInventoryPage:
                             st.toast(f"❌ 创建失败：{str(e)}", icon="❌")
 
                 with col_submit2:
-                    if st.form_submit_button("❌ 取消"):
+                    if st.form_submit_button("❌ 取消", width="stretch"):
                         st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("查看登记记录", width="large")
+    @st.dialog("查看记录", width="large")
     def _show_view_inventory_dialog(self, inventory_id: int) -> None:
         """显示查看登记记录对话框"""
         try:
@@ -636,14 +559,14 @@ class MilitiaEquipmentInventoryPage:
                     disabled=True,
                 )
 
-            # 关闭按钮
-            if st.button("关闭", type="secondary"):
+            # 取消按钮
+            if st.button("❌ 取消", type="secondary", width="stretch"):
                 st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("编辑登记记录", width="large")
+    @st.dialog("编辑记录", width="large")
     def _show_edit_inventory_dialog(self, inventory_id: int):
         """显示编辑登记记录对话框"""
         try:
@@ -725,7 +648,7 @@ class MilitiaEquipmentInventoryPage:
                 # 提交按钮
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
-                    if st.form_submit_button("保存", type="primary"):
+                    if st.form_submit_button("✅ 保存", type="primary", width="stretch"):
                         # 清除之前的错误消息
                         name_error_placeholder.empty()
 
@@ -795,13 +718,13 @@ class MilitiaEquipmentInventoryPage:
                             st.toast(f"❌ 更新失败：{str(e)}", icon="❌")
 
                 with col_submit2:
-                    if st.form_submit_button("❌ 取消"):
+                    if st.form_submit_button("❌ 取消", width="stretch"):
                         st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("确认删除")
+    @st.dialog("删除确认", width="medium")
     def _show_delete_confirmation(self):
         """显示删除确认对话框"""
         try:
@@ -810,11 +733,11 @@ class MilitiaEquipmentInventoryPage:
                 st.session_state.selected_equipment_inventories = []
 
             selected_count = len(st.session_state.selected_equipment_inventories)
-            st.warning(f"确定要删除选中的 {selected_count} 条记录吗？此操作不可撤销！")
+            st.warning(f"确定要删除选中的 **{selected_count}** 条记录吗？此操作不可撤销。")
 
             col1, col2 = st.columns([1, 1])
             with col1:
-                if st.button("确认删除", type="primary"):
+                if st.button("确认删除", type="primary", width="stretch"):
                     try:
                         deleted_count = (
                             self.inventory_service.delete_multiple_inventories(
@@ -831,51 +754,13 @@ class MilitiaEquipmentInventoryPage:
                         st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
 
             with col2:
-                if st.button("❌ 取消"):
+                if st.button("❌ 取消", width="stretch"):
                     st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("确认删除")
-    def _show_single_delete_confirmation(self, inventory_id: int):
-        """显示单条记录删除确认对话框"""
-        try:
-            inventory = self.inventory_service.get_inventory_by_id(inventory_id)
-            if inventory:
-                st.warning(
-                    f"确定要删除器材 {inventory.name} 的记录吗？此操作不可撤销！"
-                )
-            else:
-                st.error("记录不存在")
-                return
-
-            col1, col2 = st.columns([1, 1])
-            with col1:
-                if st.button("确认删除", type="primary"):
-                    try:
-                        success = self.inventory_service.delete_inventory(inventory_id)
-                        if success:
-                            st.toast(
-                                f"✅ 已成功删除器材 {inventory.name} 的记录", icon="✅"
-                            )
-                            st.session_state.inventory_table_reset_counter = (
-                                st.session_state.get("inventory_table_reset_counter", 0)
-                                + 1
-                            )
-                            st.rerun()
-                        else:
-                            st.toast("❌ 删除失败：记录不存在", icon="❌")
-                    except Exception as e:
-                        st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
-
-            with col2:
-                if st.button("❌ 取消"):
-                    st.rerun()
-
-        except Exception as e:
-            st.error(f"显示对话框时发生错误: {str(e)}")
-
+    # 删除 _show_single_delete_confirmation，统一使用 _show_delete_confirmation
 
 # 创建页面实例
 militia_equipment_inventory_page = MilitiaEquipmentInventoryPage()

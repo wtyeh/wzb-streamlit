@@ -9,14 +9,7 @@ from datetime import date, datetime
 from typing import List
 
 import streamlit as st
-
-# 尝试导入pandas，如果失败则使用简单表格
-try:
-    import pandas as pd
-
-    PANDAS_AVAILABLE = True
-except ImportError:
-    PANDAS_AVAILABLE = False
+import pandas as pd
 
 from ..models.militia_officer_roster import MilitiaOfficerRoster
 from ..services.militia_officer_roster_service import militia_officer_roster_service
@@ -44,9 +37,13 @@ class MilitiaOfficerRosterPage:
             # 加载数据
             year = st.session_state.get("militia_officer_roster_year_filter")
             unit = st.session_state.get("militia_officer_roster_unit_filter")
-            # 年度为“全部”时，传 None 以获取所有
+            political_status = st.session_state.get("militia_officer_roster_political_status_filter")
+            education_level = st.session_state.get("militia_officer_roster_education_level_filter")
+            # 年度、政治面貌、文化程度为“全部”时，传 None 以获取所有
             query_year = None if (year is None or year == "全部") else year
-            rosters = self.roster_service.get_rosters_by_filters(query_year, unit)
+            query_political_status = None if (political_status is None or political_status == "全部") else political_status
+            query_education_level = None if (education_level is None or education_level == "全部") else education_level
+            rosters = self.roster_service.get_rosters_by_filters(query_year, unit, query_political_status, query_education_level)
 
             # 数据表格
             if rosters:
@@ -109,41 +106,89 @@ class MilitiaOfficerRosterPage:
 
     def _render_filters(self):
         """渲染筛选器"""
-
+        reset_filters = st.session_state.get("reset_filters", False)
         with st.expander("筛选条件", expanded=False):
-            col1, col2, col3 = st.columns([2, 2, 1])
+            col1, col2, col3, col4 = st.columns([2, 2, 2, 2])
 
             with col1:
                 # 单位筛选
                 available_units = self.roster_service.get_available_units()
-                selected_unit = st.selectbox(
+                if reset_filters:
+                    unit_index = 0 if available_units else None
+                else:
+                    current_unit = st.session_state.get("militia_officer_roster_unit_filter")
+                    unit_index = available_units.index(current_unit) if current_unit in available_units else 0
+                st.selectbox(
                     "单位",
                     options=available_units,
-                    index=0 if available_units else None,
+                    index=unit_index,
                     key="militia_officer_roster_unit_filter",
                 )
 
             with col2:
-                # 年度筛选，增加“全部”选项
+                # 年度筛选
                 available_years = self.roster_service.get_available_years()
-                years_with_all = (
-                    ["全部"] + available_years
-                    if available_years
-                    and (
-                        not isinstance(available_years[0], str)
-                        or available_years[0] != "全部"
-                    )
-                    else available_years
-                )
-                selected_year = st.selectbox(
+                years_with_all = ["全部"] + available_years if available_years else ["全部"]
+                if reset_filters:
+                    year_index = 0
+                else:
+                    current_year = st.session_state.get("militia_officer_roster_year_filter")
+                    year_index = years_with_all.index(current_year) if current_year in years_with_all else 0
+                st.selectbox(
                     "年度",
                     options=years_with_all,
-                    index=0,
+                    index=year_index,
                     key="militia_officer_roster_year_filter",
                 )
 
             with col3:
-                st.write("")  # 占位
+                # 政治面貌筛选
+                all_statuses = self.roster_service.get_available_political_statuses()
+                if reset_filters:
+                    status_index = 0
+                else:
+                    current_status = st.session_state.get("militia_officer_roster_political_status_filter", "全部")
+                    status_index = all_statuses.index(current_status) if current_status in all_statuses else 0
+                st.selectbox(
+                    "政治面貌",
+                    options=all_statuses,
+                    index=status_index,
+                    key="militia_officer_roster_political_status_filter",
+                    placeholder="全部",
+                    accept_new_options=True,
+                )
+
+            with col4:
+                # 文化程度筛选
+                all_levels = self.roster_service.get_available_education_levels()
+                if reset_filters:
+                    level_index = 0
+                else:
+                    current_level = st.session_state.get("militia_officer_roster_education_level_filter", "全部")
+                    level_index = all_levels.index(current_level) if current_level in all_levels else 0
+                st.selectbox(
+                    "文化程度",
+                    options=all_levels,
+                    index=level_index,
+                    key="militia_officer_roster_education_level_filter",
+                    placeholder="全部",
+                    accept_new_options=True,
+                )
+
+            if st.button("🗑️ 清空筛选", key=mk(self.key_prefix, "clear_filters")):
+                filter_keys = [
+                    "militia_officer_roster_unit_filter",
+                    "militia_officer_roster_year_filter",
+                    "militia_officer_roster_political_status_filter",
+                    "militia_officer_roster_education_level_filter",
+                ]
+                for k in filter_keys:
+                    if k in st.session_state:
+                        del st.session_state[k]
+                st.session_state.reset_filters = True
+                st.rerun()
+        if reset_filters:
+            st.session_state.reset_filters = False
 
     def _render_rosters_table(self, rosters: List[MilitiaOfficerRoster]):
         """渲染民兵干部花名册数据表格"""
@@ -203,7 +248,7 @@ class MilitiaOfficerRosterPage:
                     "联系电话",
                 ]
             ],  # 不显示ID列
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             height=400,
             key=editor_key,
@@ -398,28 +443,28 @@ class MilitiaOfficerRosterPage:
                 all_rosters = self.roster_service.get_all_rosters()
                 total_count = len(all_rosters)
                 if total_count != len(rosters):
-                    st.metric("筛选", len(rosters), delta=total_count)
+                    st.metric("筛选", len(rosters), delta=f"共{total_count}")
                 else:
                     st.metric("总共", len(rosters))
             with col6_2:
                 st.metric("已选中", selected_count)
 
-    @st.dialog("批量删除确认")
+    @st.dialog("删除确认", width="medium")
     def _show_delete_dialog(self):
-        """显示批量删除确认对话框"""
+        """显示删除确认对话框"""
         selected_ids = st.session_state.selected_militia_officer_rosters
 
         if not selected_ids:
             st.warning("请先选择要删除的记录")
             return
 
-        st.warning(f"确定要删除选中的 {len(selected_ids)} 条记录吗？此操作不可恢复！")
+        st.warning(f"确定要删除选中的 **{len(selected_ids)}** 条记录吗？此操作不可撤销。")
 
         try:
             col1, col2 = st.columns(2)
 
             with col1:
-                if st.button("✅ 确认", type="primary", use_container_width=True):
+                if st.button("✅ 确认", type="primary", width="stretch"):
                     try:
                         success_count = 0
                         for roster_id in selected_ids:
@@ -437,13 +482,13 @@ class MilitiaOfficerRosterPage:
                         st.error(f"删除时发生错误: {str(e)}")
 
             with col2:
-                if st.button("❌ 取消", use_container_width=True):
+                if st.button("❌ 取消", width="stretch"):
                     st.rerun()
 
         except Exception as e:
             st.error(f"加载删除确认页面时发生错误: {str(e)}")
 
-    @st.dialog("新增民兵干部花名册", width="large")
+    @st.dialog("新增记录", width="large")
     def _show_add_roster_dialog(self):
         """显示新增花名册对话框（严格参考基干民兵花名册）"""
         # 初始化表单数据
@@ -451,8 +496,6 @@ class MilitiaOfficerRosterPage:
             st.session_state.add_militia_officer_roster_form_data = {}
 
         with st.form("add_militia_officer_roster_form", clear_on_submit=False):
-            st.subheader("新增记录")
-
             # 基本信息
             st.subheader("📋 基本信息")
             col1, col2 = st.columns(2)
@@ -504,66 +547,30 @@ class MilitiaOfficerRosterPage:
                 position_error_placeholder = st.empty()
 
             with col2:
-                political_options = [
-                    "",
-                    "中共党员",
-                    "中共预备党员",
-                    "共青团员",
-                    "民革党员",
-                    "民盟盟员",
-                    "民建会员",
-                    "民进会员",
-                    "农工党党员",
-                    "致公党党员",
-                    "九三学社社员",
-                    "台盟盟员",
-                    "群众",
-                ]
-                political_index = 0
-                if (
-                    st.session_state.add_militia_officer_roster_form_data.get(
-                        "political_status"
-                    )
-                    in political_options
-                ):
-                    political_index = political_options.index(
-                        st.session_state.add_militia_officer_roster_form_data.get(
-                            "political_status"
-                        )
-                    )
+                # 政治面貌（动态获取，支持新选项）
+                all_statuses = self.roster_service.get_available_political_statuses()[1:]  # 不含“全部”
+                current_status = st.session_state.add_militia_officer_roster_form_data.get("political_status", "")
+                status_index = all_statuses.index(current_status) if current_status in all_statuses else None
                 political_status = st.selectbox(
                     "政治面貌",
-                    political_options,
-                    index=political_index,
+                    all_statuses,
+                    index=status_index,
+                    key="add_militia_officer_roster_political_status",
+                    placeholder="请选择或输入...",
+                    accept_new_options=True,
                 )
 
-                education_options = [
-                    "",
-                    "小学",
-                    "初中",
-                    "高中",
-                    "中专",
-                    "大专",
-                    "本科",
-                    "硕士",
-                    "博士",
-                ]
-                education_index = 0
-                if (
-                    st.session_state.add_militia_officer_roster_form_data.get(
-                        "education_level"
-                    )
-                    in education_options
-                ):
-                    education_index = education_options.index(
-                        st.session_state.add_militia_officer_roster_form_data.get(
-                            "education_level"
-                        )
-                    )
+                # 文化程度（动态获取，支持新选项）
+                all_levels = self.roster_service.get_available_education_levels()[1:]  # 不含“全部”
+                current_level = st.session_state.add_militia_officer_roster_form_data.get("education_level", "")
+                level_index = all_levels.index(current_level) if current_level in all_levels else None
                 education_level = st.selectbox(
                     "文化程度",
-                    education_options,
-                    index=education_index,
+                    all_levels,
+                    index=level_index,
+                    key="add_militia_officer_roster_education_level",
+                    placeholder="请选择或输入...",
+                    accept_new_options=True,
                 )
                 # 民族选择
                 ethnicity_options = [
@@ -716,11 +723,11 @@ class MilitiaOfficerRosterPage:
             col1, col2 = st.columns(2)
             with col1:
                 submitted = st.form_submit_button(
-                    "✅ 保存", type="primary", use_container_width=True
+                    "✅ 保存", type="primary", width="stretch"
                 )
 
             with col2:
-                cancelled = st.form_submit_button("❌ 取消", use_container_width=True)
+                cancelled = st.form_submit_button("❌ 取消", width="stretch")
 
             if cancelled:
                 # 清除表单数据
@@ -783,7 +790,7 @@ class MilitiaOfficerRosterPage:
                 else:
                     st.error("请填写必填字段")
 
-    @st.dialog("查看民兵干部花名册详情", width="large")
+    @st.dialog("查看记录", width="large")
     def _show_view_dialog(self, roster_id: int):
         """显示查看对话框"""
         try:
@@ -791,8 +798,6 @@ class MilitiaOfficerRosterPage:
             if not roster:
                 st.error("记录不存在")
                 return
-
-            st.subheader(f"查看民兵干部花名册 - {roster.name}")
 
             # 基本信息 - 参照编辑对话框的布局
             st.markdown("### 📋 基本信息")
@@ -879,13 +884,13 @@ class MilitiaOfficerRosterPage:
 
             # 操作按钮
             st.markdown("---")
-            if st.button("❌ 取消", use_container_width=True, width="stretch"):
+            if st.button("❌ 取消", width="stretch"):
                 st.rerun()
 
         except Exception as e:
             st.error(f"加载民兵干部花名册信息时发生错误: {str(e)}")
 
-    @st.dialog("编辑民兵干部花名册", width="large")
+    @st.dialog("编辑记录", width="large")
     def _show_edit_dialog(self, roster_id: int):
         """显示编辑对话框"""
         try:
@@ -936,8 +941,6 @@ class MilitiaOfficerRosterPage:
                 }
 
             with st.form(f"edit_militia_officer_roster_form_{roster_id}"):
-                st.subheader(f"编辑民兵干部花名册 - {roster.name}")
-
                 # 基本信息
                 st.subheader("📋 基本信息")
                 col1, col2 = st.columns(2)
@@ -977,58 +980,30 @@ class MilitiaOfficerRosterPage:
                     position_error_placeholder = st.empty()
 
                 with col2:
-                    political_options = [
-                        "",
-                        "中共党员",
-                        "中共预备党员",
-                        "共青团员",
-                        "民革党员",
-                        "民盟盟员",
-                        "民建会员",
-                        "民进会员",
-                        "农工党党员",
-                        "致公党党员",
-                        "九三学社社员",
-                        "台盟盟员",
-                        "群众",
-                    ]
-                    political_index = 0
-                    if (
-                        st.session_state[edit_form_key].get("political_status")
-                        in political_options
-                    ):
-                        political_index = political_options.index(
-                            st.session_state[edit_form_key].get("political_status")
-                        )
+                    # 政治面貌（动态获取，支持新选项）
+                    all_statuses = self.roster_service.get_available_political_statuses()[1:]  # 不含“全部”
+                    current_status = st.session_state[edit_form_key].get("political_status", "")
+                    status_index = all_statuses.index(current_status) if current_status in all_statuses else None
                     political_status = st.selectbox(
                         "政治面貌",
-                        political_options,
-                        index=political_index,
+                        all_statuses,
+                        index=status_index,
+                        key=f"edit_militia_officer_roster_political_status_{roster_id}",
+                        placeholder="请选择或输入...",
+                        accept_new_options=True,
                     )
 
-                    education_options = [
-                        "",
-                        "小学",
-                        "初中",
-                        "高中",
-                        "中专",
-                        "大专",
-                        "本科",
-                        "硕士",
-                        "博士",
-                    ]
-                    education_index = 0
-                    if (
-                        st.session_state[edit_form_key].get("education_level")
-                        in education_options
-                    ):
-                        education_index = education_options.index(
-                            st.session_state[edit_form_key].get("education_level")
-                        )
+                    # 文化程度（动态获取，支持新选项）
+                    all_levels = self.roster_service.get_available_education_levels()[1:]  # 不含“全部”
+                    current_level = st.session_state[edit_form_key].get("education_level", "")
+                    level_index = all_levels.index(current_level) if current_level in all_levels else None
                     education_level = st.selectbox(
                         "文化程度",
-                        education_options,
-                        index=education_index,
+                        all_levels,
+                        index=level_index,
+                        key=f"edit_militia_officer_roster_education_level_{roster_id}",
+                        placeholder="请选择或输入...",
+                        accept_new_options=True,
                     )
                     # 民族选择
                     ethnicity_options = [
@@ -1167,12 +1142,12 @@ class MilitiaOfficerRosterPage:
                 col1, col2 = st.columns(2)
                 with col1:
                     submitted = st.form_submit_button(
-                        "✅ 保存", type="primary", use_container_width=True
+                        "✅ 保存", type="primary", width="stretch"
                     )
 
                 with col2:
                     cancelled = st.form_submit_button(
-                        "❌ 取消", use_container_width=True
+                        "❌ 取消", width="stretch"
                     )
 
                 if cancelled:

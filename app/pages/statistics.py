@@ -4,14 +4,7 @@
 
 from datetime import datetime
 
-try:
-    import pandas as pd
-
-    PANDAS_AVAILABLE = True
-except ImportError as e:
-    PANDAS_AVAILABLE = False
-    print(f"⚠️ Pandas导入失败: {str(e)}，将使用简化版本")
-
+import pandas as pd
 import streamlit as st
 from app.services.militia_service import militia_service
 from app.services.officer_service import officer_service
@@ -32,11 +25,6 @@ class StatisticsPage:
         """数据统计页面"""
         st.subheader("数据统计分析")
         st.markdown("---")
-
-        if not PANDAS_AVAILABLE:
-            st.warning("⚠️ 当前环境缺少必要的依赖包（pandas），统计功能将无法使用。")
-            st.info("💡 请联系管理员安装相关依赖包。")
-            return
 
         # 获取统计数据
         try:
@@ -83,7 +71,7 @@ class StatisticsPage:
                     df_positions = pd.DataFrame(
                         list(officer_positions.items()), columns=["职务", "人数"]
                     )
-                    st.dataframe(df_positions, use_container_width=True)
+                    st.dataframe(df_positions, width="stretch")
 
                     # 职务分布图表
                     st.bar_chart(data=df_positions.set_index("职务"))
@@ -99,7 +87,7 @@ class StatisticsPage:
                     "职务": ["教导员", "部长", "干事", "其他"],
                     "人数": [教导员数, 部长数, 干事数, 其他数],
                 }
-                st.dataframe(pd.DataFrame(metrics_data), use_container_width=True)
+                st.dataframe(pd.DataFrame(metrics_data), width="stretch")
 
             # 年龄分布
             if officer_stats["age_stats"]:
@@ -128,7 +116,7 @@ class StatisticsPage:
                     df_militia_positions = pd.DataFrame(
                         list(militia_positions.items()), columns=["部职别", "人数"]
                     )
-                    st.dataframe(df_militia_positions, use_container_width=True)
+                    st.dataframe(df_militia_positions, width="stretch")
 
                     # 部职别分布图表
                     st.bar_chart(data=df_militia_positions.set_index("部职别"))
@@ -156,7 +144,7 @@ class StatisticsPage:
                     "级别": ["连级干部", "排级干部", "班级干部", "战士", "专业人员"],
                     "人数": [连长数, 排长数, 班长数, 战士数, 其他数],
                 }
-                st.dataframe(pd.DataFrame(level_data), use_container_width=True)
+                st.dataframe(pd.DataFrame(level_data), width="stretch")
 
             # 单位分布
             if militia_stats.get("unit_stats"):
@@ -164,7 +152,7 @@ class StatisticsPage:
                 unit_df = pd.DataFrame(
                     list(militia_stats["unit_stats"].items()), columns=["单位", "人数"]
                 )
-                st.dataframe(unit_df, use_container_width=True)
+                st.dataframe(unit_df, width="stretch")
 
             # 年龄分布
             if militia_stats["age_stats"]:
@@ -206,7 +194,7 @@ class StatisticsPage:
                 ],
             }
             comparison_df = pd.DataFrame(comparison_data)
-            st.dataframe(comparison_df, use_container_width=True)
+            st.dataframe(comparison_df, width="stretch")
 
             # 人员构成饼图
             st.bar_chart(data=comparison_df.set_index("类别")["人数"])
@@ -238,7 +226,7 @@ class StatisticsPage:
                 ],
             }
             quality_df = pd.DataFrame(quality_data)
-            st.dataframe(quality_df, use_container_width=True)
+            st.dataframe(quality_df, width="stretch")
 
         # 导出统计报告
         st.markdown("---")
@@ -247,16 +235,16 @@ class StatisticsPage:
         col1, col2, col3 = st.columns(3)
 
         with col1:
-            if st.button("📊 导出统计数据", use_container_width=True):
+            if st.button("📊 导出统计数据", width="stretch"):
                 # 这里可以添加导出统计数据的逻辑
                 st.success("统计数据导出功能开发中...")
 
         with col2:
-            if st.button("📈 生成报表", use_container_width=True):
+            if st.button("📈 生成报表", width="stretch"):
                 # 这里可以添加生成报表的逻辑
                 st.success("报表生成功能开发中...")
 
         with col3:
-            if st.button("📋 打印预览", use_container_width=True):
+            if st.button("📋 打印预览", width="stretch"):
                 # 这里可以添加打印预览的逻辑
                 st.success("打印预览功能开发中...")

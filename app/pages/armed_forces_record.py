@@ -13,19 +13,13 @@ from datetime import date, datetime
 from typing import List
 
 import streamlit as st
-
-# 尝试导入pandas，如果失败则使用简单表格
-try:
-    import pandas as pd
-
-    PANDAS_AVAILABLE = True
-except ImportError:
-    PANDAS_AVAILABLE = False
+import pandas as pd
 
 from ..models.armed_forces_record import ArmedForcesRecord
 from ..services.armed_forces_record_service import armed_forces_record_service
 from ..utils.chinese_quill_editor import ChineseQuillEditor
 from ..utils.key_helpers import mk
+from ..utils.config import get_config_loader
 
 
 class ArmedForcesRecordPage:
@@ -35,6 +29,8 @@ class ArmedForcesRecordPage:
         self.record_service = armed_forces_record_service
         # 页面级组件 key 前缀以避免与其它标签页冲突
         self.key_prefix = "armed_forces_record"
+        # config loader for centralized lists (天气等)
+        self.config = get_config_loader()
         # 初始化session state
         if "selected_armed_forces_records" not in st.session_state:
             st.session_state.selected_armed_forces_records = []
@@ -105,7 +101,7 @@ class ArmedForcesRecordPage:
 
             with col1:
                 if st.button(
-                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
+                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table"), help="新增武装要事记录", width="stretch"
                 ):
                     self._show_add_record_dialog()
 
@@ -114,9 +110,10 @@ class ArmedForcesRecordPage:
 
             with col2:
                 if st.button(
-                    "�️ 查看",
+                    "👁️ 查看",
                     disabled=selected_count != 1,
                     key=mk(self.key_prefix, "view_btn_table"),
+                    width="stretch",
                 ):
                     if selected_count == 1:
                         self._show_view_record_dialog(
@@ -128,6 +125,7 @@ class ArmedForcesRecordPage:
                     "✏️ 编辑",
                     disabled=selected_count != 1,
                     key=mk(self.key_prefix, "edit_btn_table"),
+                    width="stretch",
                 ):
                     if selected_count == 1:
                         self._show_edit_record_dialog(
@@ -139,17 +137,13 @@ class ArmedForcesRecordPage:
                     "🗑️ 删除",
                     disabled=selected_count == 0,
                     key=mk(self.key_prefix, "delete_btn_table"),
+                    width="stretch",
                 ):
                     if selected_count > 0:
-                        if selected_count == 1:
-                            self._show_single_delete_confirmation(
-                                st.session_state.selected_armed_forces_records[0]
-                            )
-                        else:
-                            self._show_delete_confirmation()
+                        self._show_delete_confirmation()
 
             with col5:
-                if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table")):
+                if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table"), width="stretch"):
                     st.session_state.selected_armed_forces_records = []
                     st.session_state.table_reset_counter = (
                         st.session_state.get("table_reset_counter", 0) + 1
@@ -158,10 +152,12 @@ class ArmedForcesRecordPage:
 
             with col6:
                 col6_1, col6_2 = st.columns([1, 1])
+                total_count = len(registers)
                 with col6_1:
-                    st.metric(
-                        "筛选", len(filtered_records), delta=f"共{len(registers)}"
-                    )
+                    if total_count and total_count != len(filtered_records):
+                        st.metric("筛选", len(filtered_records), delta=f"共{total_count}")
+                    else:
+                        st.metric("总共", len(filtered_records))
                 with col6_2:
                     st.metric("已选中", selected_count)
 
@@ -170,74 +166,100 @@ class ArmedForcesRecordPage:
 
     def _render_filters(self):
         """渲染筛选器"""
+        reset_filters = st.session_state.get("armed_forces_reset_filters", False)
+        if reset_filters:
+            # 清空所有筛选相关的session state，确保所有字段都被清空
+            filter_keys = [
+                "armed_forces_name_filter",
+                "armed_forces_location_filter",
+                "armed_forces_personnel_filter",
+                "armed_forces_start_date_filter",
+                "armed_forces_end_date_filter",
+                "armed_forces_equipment_filter",
+            ]
+            for key in filter_keys:
+                if key in st.session_state:
+                    del st.session_state[key]
+            st.session_state.armed_forces_reset_filters = False
+
         with st.expander("🔍 筛选条件", expanded=False):
             filters = {}
             col1, col2, col3 = st.columns(3)
 
             with col1:
-                name_filter = st.text_input("名称", key="armed_forces_name_filter")
+                name_filter = st.text_input(
+                    "名称",
+                    value=("" if reset_filters else st.session_state.get("armed_forces_name_filter", "")),
+                    key="armed_forces_name_filter"
+                )
                 if name_filter:
                     filters["name"] = name_filter
 
             with col2:
                 location_filter = st.text_input(
-                    "地点", key="armed_forces_location_filter"
+                    "地点",
+                    value=("" if reset_filters else st.session_state.get("armed_forces_location_filter", "")),
+                    key="armed_forces_location_filter"
                 )
                 if location_filter:
                     filters["location"] = location_filter
 
             with col3:
                 personnel_filter = st.text_input(
-                    "人员", key="armed_forces_personnel_filter"
+                    "人员",
+                    value=("" if reset_filters else st.session_state.get("armed_forces_personnel_filter", "")),
+                    key="armed_forces_personnel_filter"
                 )
                 if personnel_filter:
                     filters["personnel"] = personnel_filter
 
-            col4, col5 = st.columns(2)
+            col4, col5, col6 = st.columns(3)
 
             with col4:
+                equipment_filter = st.text_input(
+                    "动用装备",
+                    value=("" if reset_filters else st.session_state.get("armed_forces_equipment_filter", "")),
+                    key="armed_forces_equipment_filter"
+                )
+                if equipment_filter:
+                    filters["equipment_used"] = equipment_filter
+
+            with col5:
                 start_date = st.date_input(
-                    "开始日期", value=None, key="armed_forces_start_date_filter"
+                    "开始日期",
+                    value=(None if reset_filters else st.session_state.get("armed_forces_start_date_filter", None)),
+                    key="armed_forces_start_date_filter"
                 )
                 if start_date:
                     filters["start_date"] = datetime.combine(
                         start_date, datetime.min.time()
                     )
 
-            with col5:
+            with col6:
                 end_date = st.date_input(
-                    "结束日期", value=None, key="armed_forces_end_date_filter"
+                    "结束日期",
+                    value=(None if reset_filters else st.session_state.get("armed_forces_end_date_filter", None)),
+                    key="armed_forces_end_date_filter"
                 )
                 if end_date:
                     filters["end_date"] = datetime.combine(
                         end_date, datetime.max.time()
                     )
 
-            # 设备筛选
-            equipment_filter = st.text_input(
-                "动用装备", key="armed_forces_equipment_filter"
-            )
-            if equipment_filter:
-                filters["equipment_used"] = equipment_filter
-
             # 清空按钮
-            if st.button(
-                "清空筛选", key=mk(self.key_prefix, "clear_armed_forces_filters")
-            ):
-                # 清除所有筛选相关的session state
-                filter_keys = [
-                    "armed_forces_name_filter",
-                    "armed_forces_location_filter",
-                    "armed_forces_personnel_filter",
-                    "armed_forces_start_date_filter",
-                    "armed_forces_end_date_filter",
-                    "armed_forces_equipment_filter",
-                ]
+            filter_keys = [
+                "armed_forces_name_filter",
+                "armed_forces_location_filter",
+                "armed_forces_personnel_filter",
+                "armed_forces_start_date_filter",
+                "armed_forces_end_date_filter",
+                "armed_forces_equipment_filter",
+            ]
+            if st.button("清空筛选", key=mk(self.key_prefix, "clear_armed_forces_filters")):
                 for key in filter_keys:
                     if key in st.session_state:
                         del st.session_state[key]
-
-                # 增加计数器确保清空
+                st.session_state.armed_forces_reset_filters = True
                 st.session_state.filter_reset_counter = (
                     st.session_state.get("filter_reset_counter", 0) + 1
                 )
@@ -277,7 +299,7 @@ class ArmedForcesRecordPage:
             # 使用dataframe显示表格，支持选择
             event = st.dataframe(
                 df,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
                 on_select="rerun",
                 selection_mode="multi-row",
@@ -300,63 +322,7 @@ class ArmedForcesRecordPage:
         except Exception as e:
             st.error(f"pandas表格显示错误: {str(e)}")
 
-    def _show_selected_records_actions(self):
-        """显示选中记录的操作按钮"""
-        selected_count = len(st.session_state.selected_armed_forces_records)
-        st.info(f"已选中 {selected_count} 条记录")
-
-        col1, col2, col3 = st.columns(3)
-
-        with col1:
-            if st.button(
-                "📝 批量编辑",
-                use_container_width=True,
-                key=mk(self.key_prefix, "batch_edit_btn"),
-            ):
-                st.info("批量编辑功能开发中...")
-
-        with col2:
-            if st.button(
-                "🗑️ 批量删除",
-                use_container_width=True,
-                key=mk(self.key_prefix, "batch_delete_btn"),
-            ):
-                self._batch_delete_records()
-
-        with col3:
-            if st.button(
-                "📤 导出选中",
-                use_container_width=True,
-                key=mk(self.key_prefix, "batch_export_btn"),
-            ):
-                self._export_selected_records()
-
-        # 显示选中记录的详细操作
-        for record in st.session_state.selected_armed_forces_records:
-            with st.expander(f"📋 {record.name} - 操作"):
-                col1, col2, col3 = st.columns(3)
-
-                with col1:
-                    if st.button(
-                        f"📝 编辑", key=mk(self.key_prefix, "edit_selected_{record.id}")
-                    ):
-                        self._show_edit_record_dialog_hyperlink(record.id)
-
-                with col2:
-                    if st.button(
-                        f"📋 详情",
-                        key=mk(self.key_prefix, "detail_selected_{record.id}"),
-                    ):
-                        self._show_record_detail_dialog(record)
-
-                with col3:
-                    if st.button(
-                        f"🗑️ 删除",
-                        key=mk(self.key_prefix, "delete_selected_{record.id}"),
-                    ):
-                        self._delete_record(record.id)
-
-    @st.dialog("新增武装要事记录", width="large")
+    @st.dialog("新增记录", width="large")
     def _show_add_record_dialog(self) -> None:
         """显示新增武装要事记录对话框"""
         try:
@@ -387,6 +353,11 @@ class ArmedForcesRecordPage:
                     ]
                     day_of_week = weekdays[occurrence_date.weekday()]
 
+                occurrence_time_input = st.time_input(
+                    "发生时间", value=None, key="add_occurrence_time"
+                )
+                occurrence_time_error_placeholder = st.empty()
+
                 # 星期几显示框（自动计算，禁用输入）
                 st.text_input(
                     "星期几",
@@ -395,10 +366,6 @@ class ArmedForcesRecordPage:
                     key="add_day_of_week",
                     help="根据选择的日期自动计算",
                 )
-                occurrence_time_input = st.time_input(
-                    "发生时间", value=None, key="add_occurrence_time"
-                )
-                occurrence_time_error_placeholder = st.empty()
 
                 # 组合日期和时间
                 occurrence_time = None
@@ -417,23 +384,8 @@ class ArmedForcesRecordPage:
                     # 记录人
                     recorder = st.text_input("记录人", placeholder="请输入记录人姓名")
 
-                    # 天气
-                    weather_options = [
-                        "晴",
-                        "多云",
-                        "阴",
-                        "小雨",
-                        "中雨",
-                        "大雨",
-                        "暴雨",
-                        "雷阵雨",
-                        "小雪",
-                        "中雪",
-                        "大雪",
-                        "雾",
-                        "霾",
-                        "沙尘",
-                    ]
+                    # 天气从配置读取（不使用硬编码默认值）
+                    weather_options = list(self.config.get_weather_options() or [])
                     weather = st.selectbox(
                         "天气",
                         options=[""] + weather_options,
@@ -519,7 +471,7 @@ class ArmedForcesRecordPage:
             col_submit1, col_submit2 = st.columns([1, 1])
             with col_submit1:
                 if st.button(
-                    "保存", type="primary", key=mk(self.key_prefix, "save_add_record")
+                    "✅ 保存", type="primary", key=mk(self.key_prefix, "save_add_record"), width="stretch"
                 ):
                     # 清除之前的错误消息
                     name_error_placeholder.empty()
@@ -620,13 +572,13 @@ class ArmedForcesRecordPage:
                         st.toast(f"❌ 创建失败：{str(e)}", icon="❌")
 
             with col_submit2:
-                if st.button("❌ 取消", key=mk(self.key_prefix, "cancel_add_record")):
+                if st.button("❌ 取消", key=mk(self.key_prefix, "cancel_add_record"), width="stretch"):
                     st.rerun()
 
         except Exception as e:
             st.error(f"显示对话框时发生错误: {str(e)}")
 
-    @st.dialog("查看武装要事记录", width="large")
+    @st.dialog("查看记录", width="large")
     def _show_view_record_dialog(self, record_id: int) -> None:
         """显示查看武装要事记录对话框"""
         try:
@@ -657,8 +609,8 @@ class ArmedForcesRecordPage:
 
             with col2:
                 st.text_input("地点", value=record.location or "", disabled=True)
-                st.text_input("天气", value=record.weather or "", disabled=True)
                 st.text_input("记录人", value=record.recorder or "", disabled=True)
+                st.text_input("天气", value=record.weather or "", disabled=True)
                 st.text_area(
                     "动用装备",
                     value=record.equipment_used or "",
@@ -709,17 +661,17 @@ class ArmedForcesRecordPage:
                     ),
                     disabled=True,
                 )
+                
+            st.markdown("---")
+            if st.button("❌ 取消", width="stretch"):
+                st.rerun()
 
         except Exception as e:
             st.error(f"显示记录详情时发生错误: {str(e)}")
 
-    @st.dialog("编辑武装要事记录", width="large")
+    
+    @st.dialog("编辑记录", width="large")
     def _show_edit_record_dialog(self, record_id: int) -> None:
-        """显示编辑武装要事记录对话框（使用超链接下载）"""
-        # 直接调用实现方法
-        self._show_edit_record_dialog_hyperlink_impl(record_id)
-
-    def _show_edit_record_dialog_hyperlink_impl(self, record_id: int) -> None:
         """显示编辑武装要事记录对话框（使用直接超链接下载）"""
         try:
             record = self.record_service.get_record_by_id(record_id)
@@ -751,6 +703,16 @@ class ArmedForcesRecordPage:
                     ),
                     key="edit_occurrence_date",
                 )
+                occurrence_time_input = st.time_input(
+                    "发生时间",
+                    value=(
+                        record.occurrence_time.time()
+                        if record.occurrence_time
+                        else None
+                    ),
+                    key="edit_occurrence_time",
+                )
+                occurrence_time_error_placeholder = st.empty()
 
                 # 自动计算星期几（只需要日期即可）
                 day_of_week = ""
@@ -777,16 +739,6 @@ class ArmedForcesRecordPage:
                     key=mk(self.key_prefix, f"edit_day_of_week_{record_id}"),
                     help="根据选择的日期自动计算",
                 )
-                occurrence_time_input = st.time_input(
-                    "发生时间",
-                    value=(
-                        record.occurrence_time.time()
-                        if record.occurrence_time
-                        else None
-                    ),
-                    key="edit_occurrence_time",
-                )
-                occurrence_time_error_placeholder = st.empty()
 
                 # 组合日期和时间
                 occurrence_time = None
@@ -817,23 +769,8 @@ class ArmedForcesRecordPage:
                         placeholder="请输入记录人姓名",
                     )
 
-                    # 天气
-                    weather_options = [
-                        "晴",
-                        "多云",
-                        "阴",
-                        "小雨",
-                        "中雨",
-                        "大雨",
-                        "暴雨",
-                        "雷阵雨",
-                        "小雪",
-                        "中雪",
-                        "大雪",
-                        "雾",
-                        "霾",
-                        "沙尘",
-                    ]
+                    # 天气从配置读取（不使用硬编码默认值）
+                    weather_options = list(self.config.get_weather_options() or [])
                     current_weather = record.weather or ""
                     weather_index = 0
                     if current_weather in weather_options:
@@ -957,13 +894,13 @@ class ArmedForcesRecordPage:
                 submit_edit = st.button(
                     "✅ 保存修改",
                     type="primary",
-                    use_container_width=True,
+                    width="stretch",
                     key=mk(self.key_prefix, "save_edit_record"),
                 )
             with col_submit2:
                 cancel_edit = st.button(
                     "❌ 取消",
-                    use_container_width=True,
+                    width="stretch",
                     key=mk(self.key_prefix, "cancel_edit_record"),
                 )
 
@@ -1103,62 +1040,20 @@ class ArmedForcesRecordPage:
         except Exception as e:
             st.error(f"显示编辑对话框时发生错误: {str(e)}")
 
-    @st.dialog("确认删除", width="medium")
-    def _show_single_delete_confirmation(self, record: ArmedForcesRecord) -> None:
-        """显示单个记录删除确认对话框"""
-        st.write(f"确定要删除武装要事记录 **{record.name}** 吗？")
-        st.write("此操作不可撤销。")
-
-        col1, col2 = st.columns(2)
-        with col1:
-            if st.button(
-                "确认删除",
-                type="primary",
-                use_container_width=True,
-                key=mk(self.key_prefix, "confirm_delete_btn"),
-            ):
-                try:
-                    if self.record_service.delete_record(record.id):
-                        st.toast(f"✅ 已删除武装要事记录: {record.name}", icon="✅")
-                        # 清空选择状态
-                        st.session_state.selected_armed_forces_records = []
-                        st.session_state.table_reset_counter = (
-                            st.session_state.get("table_reset_counter", 0) + 1
-                        )
-                        st.rerun()
-                    else:
-                        st.toast("❌ 删除失败", icon="❌")
-                except Exception as e:
-                    st.toast(f"❌ 删除失败：{str(e)}", icon="❌")
-
-        with col2:
-            if st.button(
-                "❌ 取消",
-                use_container_width=True,
-                key=mk(self.key_prefix, "cancel_delete_btn"),
-            ):
-                st.rerun()
-
-    @st.dialog("批量删除确认", width="medium")
+    @st.dialog("删除确认", width="medium")
     def _show_delete_confirmation(self) -> None:
-        """显示批量删除确认对话框"""
+        """显示删除确认对话框"""
         selected_records = st.session_state.selected_armed_forces_records
         record_count = len(selected_records)
 
-        st.write(f"确定要删除选中的 **{record_count}** 条武装要事记录吗？")
-        st.write("此操作不可撤销。")
-
-        # 显示将要删除的记录
-        with st.expander("查看将要删除的记录"):
-            for record in selected_records:
-                st.write(f"- {record.name}")
+        st.warning(f"确定要删除选中的 **{record_count}** 条记录吗？此操作不可撤销。")
 
         col1, col2 = st.columns(2)
         with col1:
             if st.button(
                 "确认删除",
                 type="primary",
-                use_container_width=True,
+                width="stretch",
                 key=mk(self.key_prefix, "confirm_delete_btn"),
             ):
                 try:
@@ -1181,207 +1076,10 @@ class ArmedForcesRecordPage:
         with col2:
             if st.button(
                 "❌ 取消",
-                use_container_width=True,
+                width="stretch",
                 key=mk(self.key_prefix, "cancel_delete_btn"),
             ):
                 st.rerun()
-
-    def _show_record_detail_dialog(self, record: ArmedForcesRecord):
-        """显示记录详情对话框"""
-        with st.expander(f"📋 武装要事记录详情 - {record.name}", expanded=True):
-            col1, col2 = st.columns(2)
-
-            with col1:
-                st.write("**基本信息**")
-                st.write(f"序号: {record.serial_number}")
-                st.write(f"名称: {record.name}")
-                st.write(
-                    f"发生时间: {record.occurrence_time.strftime('%Y-%m-%d %H:%M:%S') if record.occurrence_time else ''}"
-                )
-                st.write(f"地点: {record.location}")
-
-            with col2:
-                st.write("**参与信息**")
-                st.write(f"人员: {record.personnel}")
-                st.write(f"动用装备: {record.equipment_used or '无'}")
-
-            st.write("**简要经过**")
-            if record.brief_process:
-                st.html(record.brief_process)
-            else:
-                st.write("无")
-
-            # 佐证资料
-            attachments = self.record_service.parse_attachments(record)
-            if attachments:
-                st.write("**佐证资料**")
-                for i, attachment in enumerate(attachments):
-                    st.write(
-                        f"📎 {attachment.get('filename', f'附件{i+1}')} ({attachment.get('type', 'unknown')})"
-                    )
-
-            st.write("**系统信息**")
-            st.write(
-                f"创建时间: {record.created_at.strftime('%Y-%m-%d %H:%M:%S') if record.created_at else ''}"
-            )
-            st.write(
-                f"更新时间: {record.updated_at.strftime('%Y-%m-%d %H:%M:%S') if record.updated_at else ''}"
-            )
-
-    def _delete_record(self, record_id: int):
-        """删除记录"""
-        record = self.record_service.get_record_by_id(record_id)
-        if not record:
-            st.error("记录不存在")
-            return
-
-        # 确认对话框
-        if st.button(
-            f"确认删除记录: {record.name}？",
-            key=mk(self.key_prefix, f"confirm_delete_{record_id}"),
-        ):
-            try:
-                if self.record_service.delete_record(record_id):
-                    st.success(f"✅ 成功删除武装要事记录: {record.name}")
-                    # 清空选中状态
-                    st.session_state.selected_armed_forces_records = []
-                    st.rerun()
-                else:
-                    st.error("删除记录失败")
-            except Exception as e:
-                st.error(f"删除记录时发生错误: {str(e)}")
-
-    def _batch_delete_records(self):
-        """批量删除记录"""
-        if not st.session_state.selected_armed_forces_records:
-            st.warning("请先选择要删除的记录")
-            return
-
-        selected_records = st.session_state.selected_armed_forces_records
-        record_names = [record.name for record in selected_records]
-
-        # 确认对话框
-        if st.button(
-            f"确认批量删除 {len(selected_records)} 条记录？",
-            key=mk(self.key_prefix, "confirm_batch_delete_btn"),
-        ):
-            try:
-                success_count = 0
-                for record in selected_records:
-                    if self.record_service.delete_record(record.id):
-                        success_count += 1
-
-                st.success(f"✅ 成功删除 {success_count} 条武装要事记录")
-                # 清空选中状态
-                st.session_state.selected_armed_forces_records = []
-                st.rerun()
-
-            except Exception as e:
-                st.error(f"批量删除记录时发生错误: {str(e)}")
-
-    def _export_records(self):
-        """导出记录数据"""
-        try:
-            records = self.record_service.get_all_records()
-            if not records:
-                st.warning("暂无数据可导出")
-                return
-
-            # 准备CSV数据
-            csv_data = []
-            for record in records:
-                csv_data.append(
-                    {
-                        "序号": record.serial_number,
-                        "名称": record.name,
-                        "发生时间": (
-                            record.occurrence_time.strftime("%Y-%m-%d %H:%M:%S")
-                            if record.occurrence_time
-                            else ""
-                        ),
-                        "地点": record.location,
-                        "人员": record.personnel,
-                        "动用装备": record.equipment_used or "",
-                        "简要经过": self._clean_html_for_display(
-                            record.brief_process, max_length=200
-                        ),
-                        "创建时间": (
-                            record.created_at.strftime("%Y-%m-%d %H:%M:%S")
-                            if record.created_at
-                            else ""
-                        ),
-                    }
-                )
-
-            # 创建CSV内容
-            output = io.StringIO()
-            if csv_data:
-                writer = csv.DictWriter(output, fieldnames=csv_data[0].keys())
-                writer.writeheader()
-                writer.writerows(csv_data)
-
-                # 下载按钮
-                st.download_button(
-                    label="📥 下载 CSV 文件",
-                    data=output.getvalue().encode("utf-8-sig"),
-                    file_name=f"武装要事记录本_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
-                    mime="text/csv",
-                )
-
-        except Exception as e:
-            st.error(f"导出数据时发生错误: {str(e)}")
-
-    def _export_selected_records(self):
-        """导出选中的记录"""
-        try:
-            selected_records = st.session_state.selected_armed_forces_records
-            if not selected_records:
-                st.warning("请先选择要导出的记录")
-                return
-
-            # 准备CSV数据
-            csv_data = []
-            for record in selected_records:
-                csv_data.append(
-                    {
-                        "序号": record.serial_number,
-                        "名称": record.name,
-                        "发生时间": (
-                            record.occurrence_time.strftime("%Y-%m-%d %H:%M:%S")
-                            if record.occurrence_time
-                            else ""
-                        ),
-                        "地点": record.location,
-                        "人员": record.personnel,
-                        "动用装备": record.equipment_used or "",
-                        "简要经过": self._clean_html_for_display(
-                            record.brief_process, max_length=200
-                        ),
-                        "创建时间": (
-                            record.created_at.strftime("%Y-%m-%d %H:%M:%S")
-                            if record.created_at
-                            else ""
-                        ),
-                    }
-                )
-
-            # 创建CSV内容
-            output = io.StringIO()
-            if csv_data:
-                writer = csv.DictWriter(output, fieldnames=csv_data[0].keys())
-                writer.writeheader()
-                writer.writerows(csv_data)
-
-                # 下载按钮
-                st.download_button(
-                    label="📥 下载选中记录 CSV 文件",
-                    data=output.getvalue().encode("utf-8-sig"),
-                    file_name=f"武装要事记录本_选中_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
-                    mime="text/csv",
-                )
-
-        except Exception as e:
-            st.error(f"导出选中记录时发生错误: {str(e)}")
 
     # 创建页面实例
     def _display_validation_errors(self, validation_errors, error_placeholders):

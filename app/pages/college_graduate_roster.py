@@ -2,26 +2,18 @@
 适龄大学毕业生兵员潜力摸排花名册页面 - 严格参考民兵干部花名册页面样式
 """
 
-import csv
-import io
-import os
 from datetime import date, datetime
+from turtle import width
 from typing import List
 
 import streamlit as st
-
-# 尝试导入pandas，如果失败则使用简单表格
-try:
-    import pandas as pd
-
-    PANDAS_AVAILABLE = True
-except ImportError:
-    PANDAS_AVAILABLE = False
+import pandas as pd
 
 from ..models.college_graduate_roster import CollegeGraduateRoster
 from ..services.college_graduate_roster_service import college_graduate_roster_service
 from ..utils.chinese_quill_editor import ChineseQuillEditor
 from ..utils.key_helpers import mk
+from ..utils.config import get_config_loader
 
 
 class CollegeGraduateRosterPage:
@@ -30,6 +22,8 @@ class CollegeGraduateRosterPage:
     def __init__(self):
         self.roster_service = college_graduate_roster_service
         self.key_prefix = "college_graduate_roster"
+        # centralized config loader for selectbox option lists
+        self.config = get_config_loader()
         # 初始化session state
         if "selected_college_graduate_rosters" not in st.session_state:
             st.session_state.selected_college_graduate_rosters = []
@@ -71,20 +65,20 @@ class CollegeGraduateRosterPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
         with col1:
-            if st.button("➕ 新增", type="primary"):
+            if st.button("➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty"), width="stretch"):
                 self._show_add_roster_dialog()
 
         with col2:
-            st.button("👁️ 查看", disabled=True, help="无数据可查看")
+            st.button("👁️ 查看", disabled=True, help="无数据可查看", key=mk(self.key_prefix, "view_btn_empty"), width="stretch")
 
         with col3:
-            st.button("✏️ 编辑", disabled=True, help="无数据可编辑")
+            st.button("✏️ 编辑", disabled=True, help="无数据可编辑", key=mk(self.key_prefix, "edit_btn_empty"), width="stretch")
 
         with col4:
-            st.button("🗑️ 删除", disabled=True, help="无数据可删除")
+            st.button("🗑️ 删除", disabled=True, help="无数据可删除", key=mk(self.key_prefix, "delete_btn_empty"), width="stretch")
 
         with col5:
-            if st.button("🔄 重置"):
+            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_empty"), width="stretch"):
                 st.session_state.reset_filters = True
                 st.session_state.selected_college_graduate_rosters = []
                 # 重置表格计数器，强制重新渲染data_editor
@@ -98,8 +92,21 @@ class CollegeGraduateRosterPage:
 
         st.info('暂无数据，点击"新增"开始录入信息')
 
+
     def _render_filters(self):
         """渲染筛选器"""
+
+        # 检查是否需要重置筛选条件
+        reset_filters = st.session_state.get("reset_filters", False)
+        if reset_filters:
+            # 清空所有筛选相关 session_state
+            st.session_state["college_graduate_roster_county_filter"] = "全部"
+            st.session_state["college_graduate_roster_town_filter"] = "全部"
+            st.session_state["college_graduate_roster_year_filter_str"] = "全部"
+            st.session_state["college_graduate_roster_year_filter"] = 0
+            st.session_state["college_graduate_roster_month_filter_str"] = "全部"
+            st.session_state["college_graduate_roster_month_filter"] = 0
+            st.session_state.reset_filters = False
 
         with st.expander("筛选条件", expanded=False):
             col1, col2, col3, col4 = st.columns([2, 2, 2, 2])
@@ -116,9 +123,7 @@ class CollegeGraduateRosterPage:
 
             with col2:
                 # 镇筛选（根据选择的县动态更新）
-                available_towns = self.roster_service.get_available_towns(
-                    selected_county
-                )
+                available_towns = self.roster_service.get_available_towns(selected_county)
                 selected_town = st.selectbox(
                     "镇",
                     options=available_towns,
@@ -131,17 +136,13 @@ class CollegeGraduateRosterPage:
                 available_years = self.roster_service.get_available_years()
                 year_options = []
                 if available_years:
-                    year_options = ["全部"] + [
-                        str(year) for year in available_years if year != 0
-                    ]
-
+                    year_options = ["全部"] + [str(year) for year in available_years if year != 0]
                 selected_year_str = st.selectbox(
                     "年",
                     options=year_options,
                     index=0 if year_options else None,
                     key="college_graduate_roster_year_filter_str",
                 )
-
                 # 转换为数字存储
                 if selected_year_str == "全部":
                     st.session_state["college_graduate_roster_year_filter"] = 0
@@ -155,17 +156,13 @@ class CollegeGraduateRosterPage:
                 available_months = self.roster_service.get_available_months()
                 month_options = []
                 if available_months:
-                    month_options = ["全部"] + [
-                        f"{month}月" for month in available_months if month != 0
-                    ]
-
+                    month_options = ["全部"] + [f"{month}月" for month in available_months if month != 0]
                 selected_month_str = st.selectbox(
                     "月",
                     options=month_options,
                     index=0 if month_options else None,
                     key="college_graduate_roster_month_filter_str",
                 )
-
                 # 转换为数字存储
                 if selected_month_str == "全部":
                     st.session_state["college_graduate_roster_month_filter"] = 0
@@ -176,6 +173,11 @@ class CollegeGraduateRosterPage:
                         else 0
                     )
 
+            # 清空筛选按钮
+            if st.button("🗑️ 清空筛选", key=mk(self.key_prefix, "clear_filters")):
+                st.session_state.reset_filters = True
+                st.rerun()
+
     def _render_rosters_table(self, rosters: List[CollegeGraduateRoster]):
         """渲染适龄大学毕业生兵员潜力摸排花名册数据表格（严格参考 officer_management.py，表格下方显示筛选/总共/已选中）"""
         if not rosters:
@@ -185,96 +187,42 @@ class CollegeGraduateRosterPage:
         # 获取数据库总数（不受筛选影响）
         total_count = self.roster_service.count_rosters_by_filters(None, None, 0, 0)
 
-        if PANDAS_AVAILABLE:
-            # ...existing code...
-            df_data = []
-            for idx, roster in enumerate(rosters):
-                military_intention_text = ""
-                if roster.military_intention_survey:
-                    import re
+        df_data = []
+        for idx, roster in enumerate(rosters):
+            military_intention_text = ""
+            if roster.military_intention_survey:
+                import re
 
-                    military_intention_text = re.sub(
-                        r"<[^>]+>", "", roster.military_intention_survey
-                    )
-                    if len(military_intention_text) > 50:
-                        military_intention_text = military_intention_text[:50] + "..."
-                df_data.append(
-                    {
-                        "选择": False,
-                        "序号": idx + 1,
-                        "姓名": roster.name or "",
-                        "身份证号": roster.id_number or "",
-                        "政治面貌": roster.political_status or "",
-                        "民族": roster.ethnicity or "",
-                        "学历": roster.education_level or "",
-                        "学校名称": roster.school_name or "",
-                        "家庭地址": roster.home_address or "",
-                        "本人及家庭联系电话": roster.contact_phone or "",
-                        "参军意愿情况调查": military_intention_text,
-                        "ID": roster.id,
-                    }
+                military_intention_text = re.sub(
+                    r"<[^>]+>", "", roster.military_intention_survey
                 )
-            df = pd.DataFrame(df_data)
-            editor_key = mk(
-                self.key_prefix,
-                f"table_{st.session_state.get('table_reset_counter', 0)}",
+                if len(military_intention_text) > 50:
+                    military_intention_text = military_intention_text[:50] + "..."
+            df_data.append(
+                {
+                    "选择": False,
+                    "序号": idx + 1,
+                    "姓名": roster.name or "",
+                    "身份证号": roster.id_number or "",
+                    "政治面貌": roster.political_status or "",
+                    "民族": roster.ethnicity or "",
+                    "学历": roster.education_level or "",
+                    "学校名称": roster.school_name or "",
+                    "家庭地址": roster.home_address or "",
+                    "本人及家庭联系电话": roster.contact_phone or "",
+                    "参军意愿情况调查": military_intention_text,
+                    "ID": roster.id,
+                }
             )
-            edited_df = st.data_editor(
-                df[
-                    [
-                        "选择",
-                        "序号",
-                        "姓名",
-                        "身份证号",
-                        "政治面貌",
-                        "民族",
-                        "学历",
-                        "学校名称",
-                        "家庭地址",
-                        "本人及家庭联系电话",
-                        "参军意愿情况调查",
-                    ]
-                ],
-                use_container_width=True,
-                hide_index=True,
-                height=400,
-                key=editor_key,
-                column_config={
-                    "选择": st.column_config.CheckboxColumn(
-                        "选择", help="选择此行进行操作", default=False
-                    ),
-                    "序号": st.column_config.NumberColumn(
-                        "序号", help="序号", disabled=True
-                    ),
-                    "姓名": st.column_config.TextColumn(
-                        "姓名", help="姓名", disabled=True
-                    ),
-                    "身份证号": st.column_config.TextColumn(
-                        "身份证号", help="身份证号", disabled=True
-                    ),
-                    "政治面貌": st.column_config.TextColumn(
-                        "政治面貌", help="政治面貌", disabled=True
-                    ),
-                    "民族": st.column_config.TextColumn(
-                        "民族", help="民族", disabled=True
-                    ),
-                    "学历": st.column_config.TextColumn(
-                        "学历", help="学历", disabled=True
-                    ),
-                    "学校名称": st.column_config.TextColumn(
-                        "学校名称", help="学校名称", disabled=True
-                    ),
-                    "家庭地址": st.column_config.TextColumn(
-                        "家庭地址", help="家庭地址", disabled=True
-                    ),
-                    "本人及家庭联系电话": st.column_config.TextColumn(
-                        "本人及家庭联系电话", help="本人及家庭联系电话", disabled=True
-                    ),
-                    "参军意愿情况调查": st.column_config.TextColumn(
-                        "参军意愿情况调查", help="参军意愿情况调查", disabled=True
-                    ),
-                },
-                disabled=[
+        df = pd.DataFrame(df_data)
+        editor_key = mk(
+            self.key_prefix,
+            f"table_{st.session_state.get('table_reset_counter', 0)}",
+        )
+        edited_df = st.data_editor(
+            df[
+                [
+                    "选择",
                     "序号",
                     "姓名",
                     "身份证号",
@@ -285,194 +233,169 @@ class CollegeGraduateRosterPage:
                     "家庭地址",
                     "本人及家庭联系电话",
                     "参军意愿情况调查",
-                ],
-            )
-            selected_rows = edited_df[edited_df["选择"] == True]
-            selected_roster_ids = []
-            if not selected_rows.empty:
-                for idx in selected_rows.index:
-                    if idx < len(rosters):
-                        roster_id = rosters[idx].id
-                        selected_roster_ids.append(roster_id)
-            st.session_state.selected_college_graduate_rosters = selected_roster_ids
-            if rosters:
-                st.markdown("---")
-            # 统一的操作按钮行
-            col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
-            with col1:
+                ]
+            ],
+            width="stretch",
+            hide_index=True,
+            height=400,
+            key=editor_key,
+            column_config={
+                "选择": st.column_config.CheckboxColumn(
+                    "选择", help="选择此行进行操作", default=False
+                ),
+                "序号": st.column_config.NumberColumn(
+                    "序号", help="序号", disabled=True
+                ),
+                "姓名": st.column_config.TextColumn(
+                    "姓名", help="姓名", disabled=True
+                ),
+                "身份证号": st.column_config.TextColumn(
+                    "身份证号", help="身份证号", disabled=True
+                ),
+                "政治面貌": st.column_config.TextColumn(
+                    "政治面貌", help="政治面貌", disabled=True
+                ),
+                "民族": st.column_config.TextColumn(
+                    "民族", help="民族", disabled=True
+                ),
+                "学历": st.column_config.TextColumn(
+                    "学历", help="学历", disabled=True
+                ),
+                "学校名称": st.column_config.TextColumn(
+                    "学校名称", help="学校名称", disabled=True
+                ),
+                "家庭地址": st.column_config.TextColumn(
+                    "家庭地址", help="家庭地址", disabled=True
+                ),
+                "本人及家庭联系电话": st.column_config.TextColumn(
+                    "本人及家庭联系电话", help="本人及家庭联系电话", disabled=True
+                ),
+                "参军意愿情况调查": st.column_config.TextColumn(
+                    "参军意愿情况调查", help="参军意愿情况调查", disabled=True
+                ),
+            },
+            disabled=[
+                "序号",
+                "姓名",
+                "身份证号",
+                "政治面貌",
+                "民族",
+                "学历",
+                "学校名称",
+                "家庭地址",
+                "本人及家庭联系电话",
+                "参军意愿情况调查",
+            ],
+        )
+        selected_rows = edited_df[edited_df["选择"] == True]
+        selected_roster_ids = []
+        if not selected_rows.empty:
+            for idx in selected_rows.index:
+                if idx < len(rosters):
+                    roster_id = rosters[idx].id
+                    selected_roster_ids.append(roster_id)
+        st.session_state.selected_college_graduate_rosters = selected_roster_ids
+        if rosters:
+            st.markdown("---")
+        # 统一的操作按钮行
+        col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
+        with col1:
+            if st.button(
+                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table"), width="stretch"
+            ):
+                self._show_add_roster_dialog()
+        with col2:
+            can_view = len(st.session_state.selected_college_graduate_rosters) == 1
+            if can_view:
+                view_roster_id = st.session_state.selected_college_graduate_rosters[
+                    0
+                ]
                 if st.button(
-                    "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table")
+                    "👁️ 查看",
+                    key=mk(self.key_prefix, "view_btn_table"),
+                    help="查看选中的记录详情",
+                    width="stretch"
                 ):
-                    self._show_add_roster_dialog()
-            with col2:
-                can_view = len(st.session_state.selected_college_graduate_rosters) == 1
-                if can_view:
-                    view_roster_id = st.session_state.selected_college_graduate_rosters[
-                        0
-                    ]
-                    if st.button(
-                        "👁️ 查看",
-                        key=mk(self.key_prefix, "view_btn_table"),
-                        help="查看选中的记录详情",
-                    ):
-                        self._show_view_dialog(view_roster_id)
-                else:
-                    help_text = "请选择一条记录进行查看"
-                    st.button(
-                        "👁️ 查看",
-                        disabled=True,
-                        key=mk(self.key_prefix, "view_btn_table_disabled"),
-                        help=help_text,
-                    )
-            with col3:
-                can_edit = len(st.session_state.selected_college_graduate_rosters) == 1
-                if can_edit:
-                    edit_roster_id = st.session_state.selected_college_graduate_rosters[
-                        0
-                    ]
-                    if st.button(
-                        "✏️ 编辑",
-                        key=mk(self.key_prefix, "edit_btn_table"),
-                        help="编辑选中的记录信息",
-                    ):
-                        self._show_edit_dialog(edit_roster_id)
-                else:
-                    help_text = "请选择一条记录进行编辑"
-                    st.button(
-                        "✏️ 编辑",
-                        disabled=True,
-                        key=mk(self.key_prefix, "edit_btn_table_disabled"),
-                        help=help_text,
-                    )
-            with col4:
-                has_selection = bool(st.session_state.selected_college_graduate_rosters)
+                    self._show_view_dialog(view_roster_id)
+            else:
+                help_text = "请选择一条记录进行查看"
+                st.button(
+                    "👁️ 查看",
+                    disabled=True,
+                    key=mk(self.key_prefix, "view_btn_table_disabled"),
+                    help=help_text,
+                    width="stretch"
+                )
+        with col3:
+            can_edit = len(st.session_state.selected_college_graduate_rosters) == 1
+            if can_edit:
+                edit_roster_id = st.session_state.selected_college_graduate_rosters[
+                    0
+                ]
                 if st.button(
-                    "🗑️ 删除",
-                    disabled=not has_selection,
-                    key=mk(self.key_prefix, "delete_btn_table"),
+                    "✏️ 编辑",
+                    key=mk(self.key_prefix, "edit_btn_table"),
+                    help="编辑选中的记录信息",
+                    width="stretch"
                 ):
-                    if has_selection:
-                        self._show_delete_dialog()
-            with col5:
-                if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_table")):
-                    st.session_state.reset_filters = True
-                    st.session_state.selected_college_graduate_rosters = []
-                    st.session_state.table_reset_counter = (
-                        st.session_state.get("table_reset_counter", 0) + 1
-                    )
-                    st.rerun()
-            with col6:
-                col6_1, col6_2 = st.columns([1, 1])
-                with col6_1:
-                    if total_count and total_count != len(rosters):
-                        st.metric("筛选", len(rosters), delta=f"共{total_count}")
-                    else:
-                        st.metric("总共", len(rosters))
-                with col6_2:
-                    st.metric(
-                        "已选中",
-                        len(st.session_state.selected_college_graduate_rosters),
-                    )
-        else:
-            self._render_simple_table(rosters)
+                    self._show_edit_dialog(edit_roster_id)
+            else:
+                help_text = "请选择一条记录进行编辑"
+                st.button(
+                    "✏️ 编辑",
+                    disabled=True,
+                    key=mk(self.key_prefix, "edit_btn_table_disabled"),
+                    help=help_text,
+                    width="stretch"
+                )
+        with col4:
+            has_selection = bool(st.session_state.selected_college_graduate_rosters)
+            if st.button(
+                "🗑️ 删除",
+                disabled=not has_selection,
+                key=mk(self.key_prefix, "delete_btn_table"),
+                help="删除选中的记录",
+                width="stretch"
+            ):
+                if has_selection:
+                    self._show_delete_dialog()
+        with col5:
+            if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_table"), width="stretch"):
+                st.session_state.reset_filters = True
+                st.session_state.selected_college_graduate_rosters = []
+                st.session_state.table_reset_counter = (
+                    st.session_state.get("table_reset_counter", 0) + 1
+                )
+                st.rerun()
+        with col6:
+            col6_1, col6_2 = st.columns([1, 1])
+            with col6_1:
+                if total_count and total_count != len(rosters):
+                    st.metric("筛选", len(rosters), delta=f"共{total_count}")
+                else:
+                    st.metric("总共", len(rosters))
+            with col6_2:
+                st.metric(
+                    "已选中",
+                    len(st.session_state.selected_college_graduate_rosters),
+                )
 
-    def _render_simple_table(self, rosters: List[CollegeGraduateRoster]):
-        """简单表格显示（不支持pandas时的备选方案）"""
-        st.warning("💡 安装pandas可获得更好的编辑体验")
-
-        # 表头
-        cols = st.columns([1, 2, 3, 2, 1, 2, 3, 3, 3, 4])
-        headers = [
-            "序号",
-            "姓名",
-            "身份证号",
-            "政治面貌",
-            "民族",
-            "学历",
-            "学校名称",
-            "家庭地址",
-            "本人及家庭联系电话",
-            "参军意愿情况调查",
-        ]
-
-        for i, header in enumerate(headers):
-            cols[i].write(f"**{header}**")
-
-        st.divider()
-
-        # 显示表格数据
-        for i, roster in enumerate(rosters, 1):
-            with st.container():
-                cols = st.columns([1, 2, 3, 2, 1, 2, 3, 3, 3, 4])
-
-                # 处理参军意愿情况调查的显示
-                military_intention_text = ""
-                if roster.military_intention_survey:
-                    import re
-
-                    military_intention_text = re.sub(
-                        r"<[^>]+>", "", roster.military_intention_survey
-                    )
-                    if len(military_intention_text) > 30:
-                        military_intention_text = military_intention_text[:30] + "..."
-
-                cols[0].write(f"**{i}**")
-                cols[1].write(roster.name or "")
-                cols[2].write(roster.id_number or "")
-                cols[3].write(roster.political_status or "")
-                cols[4].write(roster.ethnicity or "")
-                cols[5].write(roster.education_level or "")
-                cols[6].write(roster.school_name or "")
-                cols[7].write(roster.home_address or "")
-                cols[8].write(roster.contact_phone or "")
-                cols[9].write(military_intention_text)
-
-                # 添加操作按钮
-                with st.expander(f"操作 - {roster.name}"):
-                    col1, col2, col3 = st.columns(3)
-                    with col1:
-                        if st.button("👁️ 查看", key=f"view_{roster.id}"):
-                            self._show_view_dialog(roster.id)
-                    with col2:
-                        if st.button("✏️ 编辑", key=f"edit_{roster.id}"):
-                            self._show_edit_dialog(roster.id)
-                    with col3:
-                        if st.button("🗑️ 删除", key=f"delete_{roster.id}"):
-                            # 临时存储要删除的记录
-                            st.session_state.selected_college_graduate_rosters = [
-                                roster.id
-                            ]
-                            self._show_delete_dialog()
-
-        st.divider()
-
-    @st.dialog("批量删除确认")
+    @st.dialog("删除确认", width="medium")
     def _show_delete_dialog(self):
-        """显示批量删除确认对话框"""
+        """显示删除确认对话框"""
         selected_ids = st.session_state.selected_college_graduate_rosters
 
         if not selected_ids:
             st.warning("请先选择要删除的记录")
             return
 
-        st.subheader(f"确认删除 {len(selected_ids)} 条记录？")
-        st.warning("⚠️ 此操作不可恢复！")
+        st.warning(f"确定要删除选中的 **{len(selected_ids)}** 条记录吗？此操作不可撤销。")
 
         try:
-            # 显示将要删除的记录
-            rosters_to_delete = []
-            for roster_id in selected_ids:
-                roster = self.roster_service.get_roster_by_id(roster_id)
-                if roster:
-                    rosters_to_delete.append(roster)
-
-            for roster in rosters_to_delete:
-                st.write(f"• {roster.name} - {roster.id_number}")
-
             col1, col2 = st.columns(2)
 
             with col1:
-                if st.button("✅ 确认删除", type="primary", use_container_width=True):
+                if st.button("✅ 确认", type="primary", width="stretch"):
                     try:
                         success_count = 0
                         for roster_id in selected_ids:
@@ -490,13 +413,13 @@ class CollegeGraduateRosterPage:
                         st.error(f"删除时发生错误: {str(e)}")
 
             with col2:
-                if st.button("❌ 取消", use_container_width=True):
+                if st.button("❌ 取消", width="stretch"):
                     st.rerun()
 
         except Exception as e:
             st.error(f"加载删除确认页面时发生错误: {str(e)}")
 
-    @st.dialog("新增适龄大学毕业生兵员潜力摸排花名册", width="large")
+    @st.dialog("新增记录", width="large")
     def _show_add_roster_dialog(self):
         """显示新增摸排花名册对话框"""
         # 初始化表单数据
@@ -504,8 +427,6 @@ class CollegeGraduateRosterPage:
             st.session_state.add_college_graduate_roster_form_data = {}
 
         with st.form("add_college_graduate_roster_form", clear_on_submit=False):
-            st.subheader("新增适龄大学毕业生兵员潜力摸排花名册")
-
             # 基本信息
             st.subheader("📋 基本信息")
             col1, col2, col3 = st.columns(3)
@@ -531,66 +452,8 @@ class CollegeGraduateRosterPage:
                 )
                 id_number_error_placeholder = st.empty()
 
-                # 民族选择
-                ethnicity_options = [
-                    "",
-                    "汉族",
-                    "蒙古族",
-                    "回族",
-                    "藏族",
-                    "维吾尔族",
-                    "苗族",
-                    "彝族",
-                    "壮族",
-                    "布依族",
-                    "朝鲜族",
-                    "满族",
-                    "侗族",
-                    "瑶族",
-                    "白族",
-                    "土家族",
-                    "哈尼族",
-                    "哈萨克族",
-                    "傣族",
-                    "黎族",
-                    "傈僳族",
-                    "佤族",
-                    "畲族",
-                    "高山族",
-                    "拉祜族",
-                    "水族",
-                    "东乡族",
-                    "纳西族",
-                    "景颇族",
-                    "柯尔克孜族",
-                    "土族",
-                    "达斡尔族",
-                    "仫佬族",
-                    "羌族",
-                    "布朗族",
-                    "撒拉族",
-                    "毛南族",
-                    "仡佬族",
-                    "锡伯族",
-                    "阿昌族",
-                    "普米族",
-                    "塔吉克族",
-                    "怒族",
-                    "乌孜别克族",
-                    "俄罗斯族",
-                    "鄂温克族",
-                    "德昂族",
-                    "保安族",
-                    "裕固族",
-                    "京族",
-                    "塔塔尔族",
-                    "独龙族",
-                    "鄂伦春族",
-                    "赫哲族",
-                    "门巴族",
-                    "珞巴族",
-                    "基诺族",
-                ]
+                # 民族从配置读取（不使用硬编码默认值）
+                ethnicity_options = [""] + list(self.config.get_ethnicities() or [])
                 ethnicity_index = 0
                 if (
                     st.session_state.add_college_graduate_roster_form_data.get(
@@ -611,21 +474,8 @@ class CollegeGraduateRosterPage:
 
             with col2:
                 # 政治面貌
-                political_options = [
-                    "",
-                    "中共党员",
-                    "中共预备党员",
-                    "共青团员",
-                    "民革党员",
-                    "民盟盟员",
-                    "民建会员",
-                    "民进会员",
-                    "农工党党员",
-                    "致公党党员",
-                    "九三学社社员",
-                    "台盟盟员",
-                    "群众",
-                ]
+                # 政治面貌从配置读取（不使用硬编码默认值）
+                political_options = [""] + list(self.config.get_political_statuses() or [])
                 political_index = 0
                 if (
                     st.session_state.add_college_graduate_roster_form_data.get(
@@ -645,13 +495,8 @@ class CollegeGraduateRosterPage:
                 )
 
                 # 学历
-                education_options = [
-                    "",
-                    "专科",
-                    "本科",
-                    "硕士",
-                    "博士",
-                ]
+                # 学历从配置读取（不使用硬编码默认值）
+                education_options = [""] + list(self.config.get_education_levels() or [])
                 education_index = 0
                 if (
                     st.session_state.add_college_graduate_roster_form_data.get(
@@ -764,14 +609,14 @@ class CollegeGraduateRosterPage:
             )
 
             # 提交按钮
-            col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
-            with col2:
+            col1, col2 = st.columns(2)
+            with col1:
                 submitted = st.form_submit_button(
-                    "✅ 确认新增", type="primary", use_container_width=True
+                    "✅ 保存", type="primary", width="stretch"
                 )
 
-            with col4:
-                cancelled = st.form_submit_button("❌ 取消", use_container_width=True)
+            with col2:
+                cancelled = st.form_submit_button("❌ 取消", width="stretch")
 
             if cancelled:
                 # 清除表单数据
@@ -840,7 +685,7 @@ class CollegeGraduateRosterPage:
                 else:
                     st.toast(f"发现 {len(errors)} 个验证错误，请检查表单", icon="⚠️")
 
-    @st.dialog("查看适龄大学毕业生兵员潜力摸排花名册", width="large")
+    @st.dialog("查看记录", width="large")
     def _show_view_dialog(self, roster_id: int):
         """显示查看摸排花名册对话框"""
         try:
@@ -906,13 +751,13 @@ class CollegeGraduateRosterPage:
                 st.info("暂无参军意愿情况调查内容")
 
             # 关闭按钮
-            if st.button("关闭", use_container_width=True):
+            if st.button("❌ 取消", width="stretch"):
                 st.rerun()
 
         except Exception as e:
             st.error(f"加载记录详情时发生错误: {str(e)}")
 
-    @st.dialog("编辑适龄大学毕业生兵员潜力摸排花名册", width="large")
+    @st.dialog("编辑记录", width="large")
     def _show_edit_dialog(self, roster_id: int):
         """显示编辑摸排花名册对话框"""
         try:
@@ -947,8 +792,6 @@ class CollegeGraduateRosterPage:
             with st.form(
                 f"edit_college_graduate_roster_form_{roster_id}", clear_on_submit=False
             ):
-                st.subheader(f"编辑摸排花名册 - {roster.name}")
-
                 # 基本信息
                 st.subheader("📋 基本信息")
                 col1, col2, col3 = st.columns(3)
@@ -974,66 +817,8 @@ class CollegeGraduateRosterPage:
                     )
                     id_number_error_placeholder = st.empty()
 
-                    # 民族选择
-                    ethnicity_options = [
-                        "",
-                        "汉族",
-                        "蒙古族",
-                        "回族",
-                        "藏族",
-                        "维吾尔族",
-                        "苗族",
-                        "彝族",
-                        "壮族",
-                        "布依族",
-                        "朝鲜族",
-                        "满族",
-                        "侗族",
-                        "瑶族",
-                        "白族",
-                        "土家族",
-                        "哈尼族",
-                        "哈萨克族",
-                        "傣族",
-                        "黎族",
-                        "傈僳族",
-                        "佤族",
-                        "畲族",
-                        "高山族",
-                        "拉祜族",
-                        "水族",
-                        "东乡族",
-                        "纳西族",
-                        "景颇族",
-                        "柯尔克孜族",
-                        "土族",
-                        "达斡尔族",
-                        "仫佬族",
-                        "羌族",
-                        "布朗族",
-                        "撒拉族",
-                        "毛南族",
-                        "仡佬族",
-                        "锡伯族",
-                        "阿昌族",
-                        "普米族",
-                        "塔吉克族",
-                        "怒族",
-                        "乌孜别克族",
-                        "俄罗斯族",
-                        "鄂温克族",
-                        "德昂族",
-                        "保安族",
-                        "裕固族",
-                        "京族",
-                        "塔塔尔族",
-                        "独龙族",
-                        "鄂伦春族",
-                        "赫哲族",
-                        "门巴族",
-                        "珞巴族",
-                        "基诺族",
-                    ]
+                    # 民族从配置读取（不使用硬编码默认值）
+                    ethnicity_options = [""] + list(self.config.get_ethnicities() or [])
                     ethnicity_index = 0
                     current_ethnicity = st.session_state[
                         f"edit_college_graduate_roster_form_data_{roster_id}"
@@ -1047,22 +832,8 @@ class CollegeGraduateRosterPage:
                     )
 
                 with col2:
-                    # 政治面貌
-                    political_options = [
-                        "",
-                        "中共党员",
-                        "中共预备党员",
-                        "共青团员",
-                        "民革党员",
-                        "民盟盟员",
-                        "民建会员",
-                        "民进会员",
-                        "农工党党员",
-                        "致公党党员",
-                        "九三学社社员",
-                        "台盟盟员",
-                        "群众",
-                    ]
+                    # 政治面貌从配置读取（不使用硬编码默认值）
+                    political_options = [""] + list(self.config.get_political_statuses() or [])
                     political_index = 0
                     current_political = st.session_state[
                         f"edit_college_graduate_roster_form_data_{roster_id}"
@@ -1075,14 +846,8 @@ class CollegeGraduateRosterPage:
                         index=political_index,
                     )
 
-                    # 学历
-                    education_options = [
-                        "",
-                        "专科",
-                        "本科",
-                        "硕士",
-                        "博士",
-                    ]
+                    # 学历从配置读取（不使用硬编码默认值）
+                    education_options = [""] + list(self.config.get_education_levels() or [])
                     education_index = 0
                     current_education = st.session_state[
                         f"edit_college_graduate_roster_form_data_{roster_id}"
@@ -1187,15 +952,15 @@ class CollegeGraduateRosterPage:
                 )
 
                 # 提交按钮
-                col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1])
-                with col2:
+                col1, col2 = st.columns(2)
+                with col1:
                     submitted = st.form_submit_button(
-                        "✅ 确认更新", type="primary", use_container_width=True
+                        "✅ 保存", type="primary", width="stretch"
                     )
 
-                with col4:
+                with col2:
                     cancelled = st.form_submit_button(
-                        "❌ 取消", use_container_width=True
+                        "❌ 取消", width="stretch"
                     )
 
                 if cancelled:
@@ -1291,5 +1056,4 @@ class CollegeGraduateRosterPage:
 def show_college_graduate_roster_page():
     """显示适龄大学毕业生兵员潜力摸排花名册页面"""
     page = CollegeGraduateRosterPage()
-    page.render()
     page.render()

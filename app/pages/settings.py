@@ -43,7 +43,7 @@ class SettingsPage:
 
             include_photos = st.checkbox("包含照片路径", value=True)
 
-            if st.button("📤 导出全部数据", use_container_width=True):
+            if st.button("📤 导出全部数据", width="stretch"):
                 self._export_data(export_type, include_photos)
 
         with col2:
@@ -55,10 +55,10 @@ class SettingsPage:
                 help="请输入备份文件保存路径",
             )
 
-            if st.button("✅ 创建备份", use_container_width=True):
+            if st.button("✅ 创建备份", width="stretch"):
                 self._create_backup(backup_path)
 
-            if st.button("📂 打开备份目录", use_container_width=True):
+            if st.button("📂 打开备份目录", width="stretch"):
                 self._open_backup_directory(backup_path)
 
         # 系统配置
@@ -129,13 +129,13 @@ class SettingsPage:
         with col2:
             st.write("**数据库操作**")
 
-            if st.button("🔄 重建索引", use_container_width=True):
+            if st.button("🔄 重建索引", width="stretch"):
                 self._rebuild_index()
 
-            if st.button("🧹 清理冗余", use_container_width=True):
+            if st.button("🧹 清理冗余", width="stretch"):
                 self._clean_database()
 
-            if st.button("📊 数据完整性检查", use_container_width=True):
+            if st.button("📊 数据完整性检查", width="stretch"):
                 self._check_data_integrity()
 
         with col3:
@@ -143,10 +143,10 @@ class SettingsPage:
 
             st.warning("⚠️ 以下操作不可逆")
 
-            if st.button("🗑️ 清空所有数据", use_container_width=True):
+            if st.button("🗑️ 清空所有数据", width="stretch"):
                 self._confirm_clear_all_data()
 
-            if st.button("🔄 重置系统", use_container_width=True):
+            if st.button("🔄 重置系统", width="stretch"):
                 self._confirm_reset_system()
 
         # 系统信息
@@ -183,17 +183,17 @@ class SettingsPage:
         col1, col2, col3 = st.columns(3)
 
         with col1:
-            if st.button("✅ 保存设置", use_container_width=True):
+            if st.button("✅ 保存设置", width="stretch"):
                 self._save_settings(
                     theme, language, max_file_size, auto_save, auto_backup
                 )
 
         with col2:
-            if st.button("🔄 恢复默认", use_container_width=True):
+            if st.button("🔄 恢复默认", width="stretch"):
                 self._reset_settings()
 
         with col3:
-            if st.button("🚀 重启系统", use_container_width=True):
+            if st.button("🚀 重启系统", width="stretch"):
                 self._restart_system()
 
     def _export_data(self, export_type, include_photos):

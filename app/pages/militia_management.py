@@ -7,15 +7,7 @@ from datetime import date, datetime
 from typing import List
 
 import streamlit as st
-
-# 尝试导入pandas，如果失败则使用简单表格
-try:
-    import pandas as pd
-
-    PANDAS_AVAILABLE = True
-except ImportError:
-    pd = None
-    PANDAS_AVAILABLE = False
+import pandas as pd
 
 from ..models.militia import Militia
 from ..services.militia_service import militia_service
@@ -394,7 +386,7 @@ class MilitiaManagementPage:
                     "联系电话",
                 ]
             ],  # 不显示ID列
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             height=400,
             key=editor_key,
@@ -800,7 +792,7 @@ class MilitiaManagementPage:
             col1, col2 = st.columns(2)
             with col1:
                 if st.form_submit_button(
-                    "✅ 保存", type="primary", use_container_width=True
+                    "✅ 保存", type="primary", width="stretch"
                 ):
                     try:
                         militia_data = {
@@ -910,7 +902,7 @@ class MilitiaManagementPage:
                         st.toast(f"新增失败: {str(e)}", icon="❌")
 
             with col2:
-                if st.form_submit_button("❌ 取消", use_container_width=True):
+                if st.form_submit_button("❌ 取消", width="stretch"):
                     # 清除表单数据
                     st.session_state.add_form_data = {}
                     st.rerun()
@@ -1027,7 +1019,7 @@ class MilitiaManagementPage:
 
             # 操作按钮
             st.markdown("---")
-            if st.button("❌ 取消", use_container_width=True):
+            if st.button("❌ 取消", width="stretch"):
                 st.rerun()
 
         except Exception as e:
@@ -1278,7 +1270,7 @@ class MilitiaManagementPage:
 
                 with col1:
                     if st.form_submit_button(
-                        "✅ 保存", type="primary", use_container_width=True
+                        "✅ 保存", type="primary", width="stretch"
                     ):
                         try:
                             # 清除之前的错误
@@ -1412,7 +1404,7 @@ class MilitiaManagementPage:
                             st.error(f"❌ 更新失败: {str(e)}")
 
                 with col2:
-                    if st.form_submit_button("❌ 取消", use_container_width=True):
+                    if st.form_submit_button("❌ 取消", width="stretch"):
                         # 清除表单数据和对话框打开标记
                         st.session_state[edit_form_key] = {}
                         dialog_open_key = f"edit_dialog_open_{militia_id}"
@@ -1423,23 +1415,23 @@ class MilitiaManagementPage:
         except Exception as e:
             st.error(f"加载编辑页面时发生错误: {str(e)}")
 
-    @st.dialog("批量删除确认")
+    @st.dialog("删除确认", width="medium")
     def _show_delete_dialog(self):
-        """显示批量删除确认对话框"""
+        """显示删除确认对话框"""
         selected_ids = st.session_state.selected_militias
 
         if not selected_ids:
             st.warning("请先选择要删除的记录")
             return
 
-        st.warning(f"确定要删除选中的 {len(selected_ids)} 条记录吗？此操作不可恢复！")
+        st.warning(f"确定要删除选中的 **{len(selected_ids)}** 条记录吗？此操作不可撤销。")
         st.markdown("")
 
         try:
             col1, col2 = st.columns(2)
 
             with col1:
-                if st.button("✅ 确认删除", type="primary", use_container_width=True):
+                if st.button("✅ 确认删除", type="primary", width="stretch"):
                     try:
                         deleted_count = self.service.delete_militias_batch(selected_ids)
                         if deleted_count > 0:
@@ -1456,7 +1448,7 @@ class MilitiaManagementPage:
                         st.error(f"❌ 批量删除失败: {str(e)}")
 
             with col2:
-                if st.button("❌ 取消", use_container_width=True):
+                if st.button("❌ 取消", width="stretch"):
                     st.rerun()
 
         except Exception as e:
