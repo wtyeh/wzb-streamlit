@@ -184,8 +184,8 @@ class EnlistmentRosterService:
 
         if not data.get("id_number") or not data["id_number"].strip():
             errors.append("身份证号不能为空")
-        elif len(data["id_number"]) != 18:
-            errors.append("身份证号必须是18位")
+        elif len(data["id_number"]) not in (15, 18):
+            errors.append("身份证号必须是15位或18位")
         elif self.check_duplicate_id_number(data["id_number"], exclude_id):
             errors.append("身份证号已存在")
 

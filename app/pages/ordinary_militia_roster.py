@@ -6,8 +6,9 @@ import os
 from datetime import date, datetime
 from typing import List
 
-import streamlit as st
 import pandas as pd
+import streamlit as st
+
 from ..models.ordinary_militia_roster import OrdinaryMilitiaRoster
 from ..services.ordinary_militia_roster_service import ordinary_militia_roster_service
 from ..utils.key_helpers import mk
@@ -62,7 +63,11 @@ class OrdinaryMilitiaRosterPage:
                 selected_county = st.selectbox(
                     "县（区）",
                     options=available_counties,
-                    index=available_counties.index(county_value) if county_value in available_counties else 0,
+                    index=(
+                        available_counties.index(county_value)
+                        if county_value in available_counties
+                        else 0
+                    ),
                     key=county_key,
                 )
                 fill_date_start = st.date_input(
@@ -74,7 +79,9 @@ class OrdinaryMilitiaRosterPage:
 
             with col2:
                 if selected_county:
-                    available_towns = [""] + self.roster_service.get_towns(selected_county)
+                    available_towns = [""] + self.roster_service.get_towns(
+                        selected_county
+                    )
                 else:
                     available_towns = [""] + self.roster_service.get_towns()
                 town_key = mk(self.key_prefix, "town_filter")
@@ -82,7 +89,11 @@ class OrdinaryMilitiaRosterPage:
                 selected_town = st.selectbox(
                     "镇（街道）",
                     options=available_towns,
-                    index=available_towns.index(town_value) if town_value in available_towns else 0,
+                    index=(
+                        available_towns.index(town_value)
+                        if town_value in available_towns
+                        else 0
+                    ),
                     key=town_key,
                 )
                 fill_date_end = st.date_input(
@@ -94,9 +105,13 @@ class OrdinaryMilitiaRosterPage:
 
             with col3:
                 if selected_county and selected_town:
-                    available_villages = [""] + self.roster_service.get_villages(selected_county, selected_town)
+                    available_villages = [""] + self.roster_service.get_villages(
+                        selected_county, selected_town
+                    )
                 elif selected_county:
-                    available_villages = [""] + self.roster_service.get_villages(selected_county)
+                    available_villages = [""] + self.roster_service.get_villages(
+                        selected_county
+                    )
                 else:
                     available_villages = [""] + self.roster_service.get_villages()
                 village_key = mk(self.key_prefix, "village_filter")
@@ -104,20 +119,38 @@ class OrdinaryMilitiaRosterPage:
                 selected_village = st.selectbox(
                     "村（社区）",
                     options=available_villages,
-                    index=available_villages.index(village_value) if village_value in available_villages else 0,
+                    index=(
+                        available_villages.index(village_value)
+                        if village_value in available_villages
+                        else 0
+                    ),
                     key=village_key,
                 )
 
             with col4:
                 # 政治面貌筛选，严格参照 officer_management.py 职务筛选
-                all_statuses = ["全部"] + sorted(self.roster_service.get_available_political_statuses())
+                all_statuses = ["全部"] + sorted(
+                    self.roster_service.get_available_political_statuses()
+                )
                 if f"{self.key_prefix}_political_status_filter" not in st.session_state:
-                    st.session_state[f"{self.key_prefix}_political_status_filter"] = "全部"
+                    st.session_state[f"{self.key_prefix}_political_status_filter"] = (
+                        "全部"
+                    )
                 selected_status = st.selectbox(
                     "政治面貌",
                     all_statuses,
-                    index=all_statuses.index(st.session_state.get(f"{self.key_prefix}_political_status_filter", "全部"))
-                        if st.session_state.get(f"{self.key_prefix}_political_status_filter", "全部") in all_statuses else 0,
+                    index=(
+                        all_statuses.index(
+                            st.session_state.get(
+                                f"{self.key_prefix}_political_status_filter", "全部"
+                            )
+                        )
+                        if st.session_state.get(
+                            f"{self.key_prefix}_political_status_filter", "全部"
+                        )
+                        in all_statuses
+                        else 0
+                    ),
                     key=f"{self.key_prefix}_political_status_filter",
                     help="选择政治面貌",
                     placeholder="全部",
@@ -146,18 +179,34 @@ class OrdinaryMilitiaRosterPage:
 
         filtered_rosters = rosters.copy()
         if selected_county and selected_county.strip():
-            filtered_rosters = [r for r in filtered_rosters if r.county == selected_county.strip()]
+            filtered_rosters = [
+                r for r in filtered_rosters if r.county == selected_county.strip()
+            ]
         if selected_town and selected_town.strip():
-            filtered_rosters = [r for r in filtered_rosters if r.town == selected_town.strip()]
+            filtered_rosters = [
+                r for r in filtered_rosters if r.town == selected_town.strip()
+            ]
         if selected_village and selected_village.strip():
-            filtered_rosters = [r for r in filtered_rosters if r.village == selected_village.strip()]
+            filtered_rosters = [
+                r for r in filtered_rosters if r.village == selected_village.strip()
+            ]
         if fill_date_start:
-            filtered_rosters = [r for r in filtered_rosters if r.fill_date and r.fill_date >= fill_date_start]
+            filtered_rosters = [
+                r
+                for r in filtered_rosters
+                if r.fill_date and r.fill_date >= fill_date_start
+            ]
         if fill_date_end:
-            filtered_rosters = [r for r in filtered_rosters if r.fill_date and r.fill_date <= fill_date_end]
+            filtered_rosters = [
+                r
+                for r in filtered_rosters
+                if r.fill_date and r.fill_date <= fill_date_end
+            ]
         # 政治面貌筛选
         if selected_status and selected_status != "全部":
-            filtered_rosters = [r for r in filtered_rosters if r.political_status == selected_status]
+            filtered_rosters = [
+                r for r in filtered_rosters if r.political_status == selected_status
+            ]
         return filtered_rosters
 
     def _render_empty_state(self):
@@ -380,7 +429,6 @@ class OrdinaryMilitiaRosterPage:
                 if roster:
                     selected_names.append(f"{roster.name}-{roster.village}")
 
-
     @st.dialog("新增普通民兵", width="large")
     def _show_add_roster_dialog(self):
         """显示新增花名册对话框"""
@@ -405,12 +453,14 @@ class OrdinaryMilitiaRosterPage:
                     )
                     id_number = st.text_input(
                         "身份证号",
-                        placeholder="请输入18位身份证号",
+                        placeholder="请输入身份证号",
                         key=mk(self.key_prefix, "add_id_number"),
                     )
                     id_number_error_placeholder = st.empty()  # 错误占位符
 
-                    all_statuses = [""] + sorted(self.roster_service.get_available_political_statuses())
+                    all_statuses = [""] + sorted(
+                        self.roster_service.get_available_political_statuses()
+                    )
                     political_status = st.selectbox(
                         "政治面貌",
                         all_statuses,
@@ -585,7 +635,12 @@ class OrdinaryMilitiaRosterPage:
                 # 提交按钮
                 col_submit1, col_submit2 = st.columns(2)
                 with col_submit1:
-                    if st.form_submit_button("保存", type="primary", key=mk(self.key_prefix, "add_form_submit"), width="stretch"):
+                    if st.form_submit_button(
+                        "保存",
+                        type="primary",
+                        key=mk(self.key_prefix, "add_form_submit"),
+                        width="stretch",
+                    ):
                         # 清除之前的错误信息
                         name_error_placeholder.empty()
                         id_number_error_placeholder.empty()
@@ -607,8 +662,8 @@ class OrdinaryMilitiaRosterPage:
                             validation_errors["village"] = "请输入村（社区）"
 
                         # 验证身份证号格式（如果有输入）
-                        if id_number.strip() and len(id_number.strip()) != 18:
-                            validation_errors["id_number"] = "身份证号必须是18位"
+                        if id_number.strip() and len(id_number.strip()) not in (15, 18):
+                            validation_errors["id_number"] = "身份证号必须是15位或18位"
 
                         if validation_errors:
                             # 显示字段级错误信息
@@ -637,7 +692,9 @@ class OrdinaryMilitiaRosterPage:
                             # 构建数据
                             # 处理特殊身份 selectbox 字符串转布尔
                             is_veteran = True if is_veteran_str == "是" else False
-                            is_committee_member = True if is_committee_member_str == "是" else False
+                            is_committee_member = (
+                                True if is_committee_member_str == "是" else False
+                            )
 
                             roster_data = {
                                 "name": name.strip(),
@@ -700,7 +757,11 @@ class OrdinaryMilitiaRosterPage:
                             st.toast(f"添加失败: {str(e)}", icon="❌")
 
                 with col_submit2:
-                    if st.form_submit_button("❌ 取消", key=mk(self.key_prefix, "add_form_cancel"), width="stretch"):
+                    if st.form_submit_button(
+                        "❌ 取消",
+                        key=mk(self.key_prefix, "add_form_cancel"),
+                        width="stretch",
+                    ):
                         st.rerun()
 
         except Exception as e:
@@ -722,7 +783,9 @@ class OrdinaryMilitiaRosterPage:
                 st.text_input("姓名", value=roster.name or "", disabled=True)
                 st.text_input("职务", value=roster.position or "", disabled=True)
                 st.text_input("身份证号", value=roster.id_number or "", disabled=True)
-                st.text_input("政治面貌", value=roster.political_status or "", disabled=True)
+                st.text_input(
+                    "政治面貌", value=roster.political_status or "", disabled=True
+                )
             with col2:
                 st.text_input("性别", value=roster.gender or "", disabled=True)
                 if roster.birth_date:
@@ -730,16 +793,22 @@ class OrdinaryMilitiaRosterPage:
                 else:
                     st.text_input("出生年月", value="", disabled=True)
                 st.text_input("民族", value=roster.ethnicity or "", disabled=True)
-                st.text_input("文化程度", value=roster.education_level or "", disabled=True)
+                st.text_input(
+                    "文化程度", value=roster.education_level or "", disabled=True
+                )
 
             # 工作信息
             st.subheader("工作信息")
             col3, col4 = st.columns(2)
             with col3:
                 st.text_input("工作单位", value=roster.work_unit or "", disabled=True)
-                st.text_input("工作职务", value=roster.work_position or "", disabled=True)
+                st.text_input(
+                    "工作职务", value=roster.work_position or "", disabled=True
+                )
             with col4:
-                st.text_input("联系电话", value=roster.contact_phone or "", disabled=True)
+                st.text_input(
+                    "联系电话", value=roster.contact_phone or "", disabled=True
+                )
                 st.text_area("家庭住址", value=roster.address or "", disabled=True)
 
             # 特殊身份
@@ -751,7 +820,7 @@ class OrdinaryMilitiaRosterPage:
                     ["否", "是"],
                     index=1 if roster.is_veteran else 0,
                     disabled=True,
-                    key=f"{self.key_prefix}_view_is_veteran_{roster.id}"
+                    key=f"{self.key_prefix}_view_is_veteran_{roster.id}",
                 )
             with col6:
                 st.selectbox(
@@ -759,7 +828,7 @@ class OrdinaryMilitiaRosterPage:
                     ["否", "是"],
                     index=1 if roster.is_committee_member else 0,
                     disabled=True,
-                    key=f"{self.key_prefix}_view_is_committee_member_{roster.id}"
+                    key=f"{self.key_prefix}_view_is_committee_member_{roster.id}",
                 )
 
             # 管理信息
@@ -780,9 +849,13 @@ class OrdinaryMilitiaRosterPage:
             col9, col10 = st.columns(2)
             with col9:
                 st.text_input("电子邮箱", value=roster.email or "", disabled=True)
-                st.text_input("紧急联系人", value=roster.emergency_contact or "", disabled=True)
+                st.text_input(
+                    "紧急联系人", value=roster.emergency_contact or "", disabled=True
+                )
             with col10:
-                st.text_input("紧急联系电话", value=roster.emergency_phone or "", disabled=True)
+                st.text_input(
+                    "紧急联系电话", value=roster.emergency_phone or "", disabled=True
+                )
 
             photo_col1, photo_col2, photo_col3 = st.columns([1, 2, 1])
             with photo_col2:
@@ -793,7 +866,9 @@ class OrdinaryMilitiaRosterPage:
 
             st.text_area("备注", value=roster.remarks or "", disabled=True)
 
-            if st.button("❌ 取消", key=f"{self.key_prefix}_view_close", width="stretch"):
+            if st.button(
+                "❌ 取消", key=f"{self.key_prefix}_view_close", width="stretch"
+            ):
                 st.rerun()
 
         except Exception as e:
@@ -825,15 +900,21 @@ class OrdinaryMilitiaRosterPage:
                     id_number = st.text_input(
                         "身份证号",
                         value=roster.id_number or "",
-                        placeholder="请输入18位身份证号",
+                        placeholder="请输入身份证号",
                     )
                     id_number_error_placeholder = st.empty()  # 错误占位符
-                    all_statuses = [""] + sorted(self.roster_service.get_available_political_statuses())
+                    all_statuses = [""] + sorted(
+                        self.roster_service.get_available_political_statuses()
+                    )
                     current_status = roster.political_status or ""
                     political_status = st.selectbox(
                         "政治面貌",
                         all_statuses,
-                        index=(all_statuses.index(current_status) if current_status in all_statuses else 0),
+                        index=(
+                            all_statuses.index(current_status)
+                            if current_status in all_statuses
+                            else 0
+                        ),
                         placeholder="请选择或输入...",
                         accept_new_options=True,
                         key=mk(self.key_prefix, "edit_political_status"),
@@ -967,7 +1048,6 @@ class OrdinaryMilitiaRosterPage:
                         key=f"{self.key_prefix}_edit_is_committee_member",
                     )
 
-
                 # 管理信息
                 st.subheader("管理信息")
                 col7, col8 = st.columns(2)
@@ -1034,7 +1114,12 @@ class OrdinaryMilitiaRosterPage:
                 # 提交按钮
                 col_submit1, col_submit2 = st.columns([1, 1])
                 with col_submit1:
-                    if st.form_submit_button("保存", type="primary", key=mk(self.key_prefix, "edit_form_submit"), width="stretch"):
+                    if st.form_submit_button(
+                        "保存",
+                        type="primary",
+                        key=mk(self.key_prefix, "edit_form_submit"),
+                        width="stretch",
+                    ):
                         # 清除之前的错误信息
                         name_error_placeholder.empty()
                         id_number_error_placeholder.empty()
@@ -1056,8 +1141,8 @@ class OrdinaryMilitiaRosterPage:
                             validation_errors["village"] = "请输入村（社区）"
 
                         # 验证身份证号格式（如果有输入）
-                        if id_number.strip() and len(id_number.strip()) != 18:
-                            validation_errors["id_number"] = "身份证号必须是18位"
+                        if id_number.strip() and len(id_number.strip()) not in (15, 18):
+                            validation_errors["id_number"] = "身份证号必须是15位或18位"
 
                         if validation_errors:
                             # 显示字段级错误信息
@@ -1086,7 +1171,9 @@ class OrdinaryMilitiaRosterPage:
                             # 构建更新数据
                             # 处理特殊身份 selectbox 字符串转布尔
                             is_veteran = True if is_veteran_str == "是" else False
-                            is_committee_member = True if is_committee_member_str == "是" else False
+                            is_committee_member = (
+                                True if is_committee_member_str == "是" else False
+                            )
 
                             update_data = {
                                 "name": name.strip(),
@@ -1147,7 +1234,11 @@ class OrdinaryMilitiaRosterPage:
                             st.toast(f"修改失败: {str(e)}", icon="❌")
 
                 with col_submit2:
-                    if st.form_submit_button("❌ 取消", key=mk(self.key_prefix, "edit_form_cancel"), width="stretch"):
+                    if st.form_submit_button(
+                        "❌ 取消",
+                        key=mk(self.key_prefix, "edit_form_cancel"),
+                        width="stretch",
+                    ):
                         st.rerun()
 
         except Exception as e:

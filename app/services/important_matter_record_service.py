@@ -299,4 +299,3 @@ class ImportantMatterRecordService:
 
 # 创建服务实例
 important_matter_record_service = ImportantMatterRecordService()
-important_matter_record_service = ImportantMatterRecordService()

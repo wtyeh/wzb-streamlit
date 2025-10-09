@@ -262,5 +262,3 @@ class MilitiaEquipmentRegisterService:
 
 # 创建全局实例
 militia_equipment_register_service = MilitiaEquipmentRegisterService()
-# 创建全局实例
-militia_equipment_register_service = MilitiaEquipmentRegisterService()

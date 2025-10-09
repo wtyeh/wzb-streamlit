@@ -591,7 +591,7 @@ class AnnualTrainingRosterPage:
                     value=st.session_state.add_annual_training_roster_form_data.get(
                         "id_number", ""
                     ),
-                    placeholder="请输入18位身份证号",
+                    placeholder="请输入身份证号",
                     max_chars=18,
                 )
 
@@ -1180,7 +1180,7 @@ class AnnualTrainingRosterPage:
                         value=st.session_state.get(edit_form_key, {}).get(
                             "id_number", roster.id_number or ""
                         ),
-                        placeholder="请输入18位身份证号",
+                        placeholder="请输入身份证号",
                         max_chars=18,
                     )
                 with col2:

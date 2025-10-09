@@ -6,14 +6,14 @@ from datetime import date, datetime
 from turtle import width
 from typing import List
 
-import streamlit as st
 import pandas as pd
+import streamlit as st
 
 from ..models.college_graduate_roster import CollegeGraduateRoster
 from ..services.college_graduate_roster_service import college_graduate_roster_service
 from ..utils.chinese_quill_editor import ChineseQuillEditor
-from ..utils.key_helpers import mk
 from ..utils.config import get_config_loader
+from ..utils.key_helpers import mk
 
 
 class CollegeGraduateRosterPage:
@@ -65,20 +65,45 @@ class CollegeGraduateRosterPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
 
         with col1:
-            if st.button("➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty"), width="stretch"):
+            if st.button(
+                "➕ 新增",
+                type="primary",
+                key=mk(self.key_prefix, "add_btn_empty"),
+                width="stretch",
+            ):
                 self._show_add_roster_dialog()
 
         with col2:
-            st.button("👁️ 查看", disabled=True, help="无数据可查看", key=mk(self.key_prefix, "view_btn_empty"), width="stretch")
+            st.button(
+                "👁️ 查看",
+                disabled=True,
+                help="无数据可查看",
+                key=mk(self.key_prefix, "view_btn_empty"),
+                width="stretch",
+            )
 
         with col3:
-            st.button("✏️ 编辑", disabled=True, help="无数据可编辑", key=mk(self.key_prefix, "edit_btn_empty"), width="stretch")
+            st.button(
+                "✏️ 编辑",
+                disabled=True,
+                help="无数据可编辑",
+                key=mk(self.key_prefix, "edit_btn_empty"),
+                width="stretch",
+            )
 
         with col4:
-            st.button("🗑️ 删除", disabled=True, help="无数据可删除", key=mk(self.key_prefix, "delete_btn_empty"), width="stretch")
+            st.button(
+                "🗑️ 删除",
+                disabled=True,
+                help="无数据可删除",
+                key=mk(self.key_prefix, "delete_btn_empty"),
+                width="stretch",
+            )
 
         with col5:
-            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_empty"), width="stretch"):
+            if st.button(
+                "🔄 重置", key=mk(self.key_prefix, "reset_btn_empty"), width="stretch"
+            ):
                 st.session_state.reset_filters = True
                 st.session_state.selected_college_graduate_rosters = []
                 # 重置表格计数器，强制重新渲染data_editor
@@ -91,7 +116,6 @@ class CollegeGraduateRosterPage:
             st.metric("总数量", 0)
 
         st.info('暂无数据，点击"新增"开始录入信息')
-
 
     def _render_filters(self):
         """渲染筛选器"""
@@ -123,7 +147,9 @@ class CollegeGraduateRosterPage:
 
             with col2:
                 # 镇筛选（根据选择的县动态更新）
-                available_towns = self.roster_service.get_available_towns(selected_county)
+                available_towns = self.roster_service.get_available_towns(
+                    selected_county
+                )
                 selected_town = st.selectbox(
                     "镇",
                     options=available_towns,
@@ -136,7 +162,9 @@ class CollegeGraduateRosterPage:
                 available_years = self.roster_service.get_available_years()
                 year_options = []
                 if available_years:
-                    year_options = ["全部"] + [str(year) for year in available_years if year != 0]
+                    year_options = ["全部"] + [
+                        str(year) for year in available_years if year != 0
+                    ]
                 selected_year_str = st.selectbox(
                     "年",
                     options=year_options,
@@ -156,7 +184,9 @@ class CollegeGraduateRosterPage:
                 available_months = self.roster_service.get_available_months()
                 month_options = []
                 if available_months:
-                    month_options = ["全部"] + [f"{month}月" for month in available_months if month != 0]
+                    month_options = ["全部"] + [
+                        f"{month}月" for month in available_months if month != 0
+                    ]
                 selected_month_str = st.selectbox(
                     "月",
                     options=month_options,
@@ -246,21 +276,15 @@ class CollegeGraduateRosterPage:
                 "序号": st.column_config.NumberColumn(
                     "序号", help="序号", disabled=True
                 ),
-                "姓名": st.column_config.TextColumn(
-                    "姓名", help="姓名", disabled=True
-                ),
+                "姓名": st.column_config.TextColumn("姓名", help="姓名", disabled=True),
                 "身份证号": st.column_config.TextColumn(
                     "身份证号", help="身份证号", disabled=True
                 ),
                 "政治面貌": st.column_config.TextColumn(
                     "政治面貌", help="政治面貌", disabled=True
                 ),
-                "民族": st.column_config.TextColumn(
-                    "民族", help="民族", disabled=True
-                ),
-                "学历": st.column_config.TextColumn(
-                    "学历", help="学历", disabled=True
-                ),
+                "民族": st.column_config.TextColumn("民族", help="民族", disabled=True),
+                "学历": st.column_config.TextColumn("学历", help="学历", disabled=True),
                 "学校名称": st.column_config.TextColumn(
                     "学校名称", help="学校名称", disabled=True
                 ),
@@ -301,20 +325,21 @@ class CollegeGraduateRosterPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table"), width="stretch"
+                "➕ 新增",
+                type="primary",
+                key=mk(self.key_prefix, "add_btn_table"),
+                width="stretch",
             ):
                 self._show_add_roster_dialog()
         with col2:
             can_view = len(st.session_state.selected_college_graduate_rosters) == 1
             if can_view:
-                view_roster_id = st.session_state.selected_college_graduate_rosters[
-                    0
-                ]
+                view_roster_id = st.session_state.selected_college_graduate_rosters[0]
                 if st.button(
                     "👁️ 查看",
                     key=mk(self.key_prefix, "view_btn_table"),
                     help="查看选中的记录详情",
-                    width="stretch"
+                    width="stretch",
                 ):
                     self._show_view_dialog(view_roster_id)
             else:
@@ -324,19 +349,17 @@ class CollegeGraduateRosterPage:
                     disabled=True,
                     key=mk(self.key_prefix, "view_btn_table_disabled"),
                     help=help_text,
-                    width="stretch"
+                    width="stretch",
                 )
         with col3:
             can_edit = len(st.session_state.selected_college_graduate_rosters) == 1
             if can_edit:
-                edit_roster_id = st.session_state.selected_college_graduate_rosters[
-                    0
-                ]
+                edit_roster_id = st.session_state.selected_college_graduate_rosters[0]
                 if st.button(
                     "✏️ 编辑",
                     key=mk(self.key_prefix, "edit_btn_table"),
                     help="编辑选中的记录信息",
-                    width="stretch"
+                    width="stretch",
                 ):
                     self._show_edit_dialog(edit_roster_id)
             else:
@@ -346,7 +369,7 @@ class CollegeGraduateRosterPage:
                     disabled=True,
                     key=mk(self.key_prefix, "edit_btn_table_disabled"),
                     help=help_text,
-                    width="stretch"
+                    width="stretch",
                 )
         with col4:
             has_selection = bool(st.session_state.selected_college_graduate_rosters)
@@ -355,12 +378,14 @@ class CollegeGraduateRosterPage:
                 disabled=not has_selection,
                 key=mk(self.key_prefix, "delete_btn_table"),
                 help="删除选中的记录",
-                width="stretch"
+                width="stretch",
             ):
                 if has_selection:
                     self._show_delete_dialog()
         with col5:
-            if st.button("🔄 重置", key=mk(self.key_prefix, "refresh_btn_table"), width="stretch"):
+            if st.button(
+                "🔄 重置", key=mk(self.key_prefix, "refresh_btn_table"), width="stretch"
+            ):
                 st.session_state.reset_filters = True
                 st.session_state.selected_college_graduate_rosters = []
                 st.session_state.table_reset_counter = (
@@ -389,7 +414,9 @@ class CollegeGraduateRosterPage:
             st.warning("请先选择要删除的记录")
             return
 
-        st.warning(f"确定要删除选中的 **{len(selected_ids)}** 条记录吗？此操作不可撤销。")
+        st.warning(
+            f"确定要删除选中的 **{len(selected_ids)}** 条记录吗？此操作不可撤销。"
+        )
 
         try:
             col1, col2 = st.columns(2)
@@ -448,7 +475,7 @@ class CollegeGraduateRosterPage:
                     value=st.session_state.add_college_graduate_roster_form_data.get(
                         "id_number", ""
                     ),
-                    placeholder="请输入18位身份证号",
+                    placeholder="请输入身份证号",
                 )
                 id_number_error_placeholder = st.empty()
 
@@ -475,7 +502,9 @@ class CollegeGraduateRosterPage:
             with col2:
                 # 政治面貌
                 # 政治面貌从配置读取（不使用硬编码默认值）
-                political_options = [""] + list(self.config.get_political_statuses() or [])
+                political_options = [""] + list(
+                    self.config.get_political_statuses() or []
+                )
                 political_index = 0
                 if (
                     st.session_state.add_college_graduate_roster_form_data.get(
@@ -496,7 +525,9 @@ class CollegeGraduateRosterPage:
 
                 # 学历
                 # 学历从配置读取（不使用硬编码默认值）
-                education_options = [""] + list(self.config.get_education_levels() or [])
+                education_options = [""] + list(
+                    self.config.get_education_levels() or []
+                )
                 education_index = 0
                 if (
                     st.session_state.add_college_graduate_roster_form_data.get(
@@ -634,9 +665,9 @@ class CollegeGraduateRosterPage:
                 if not id_number or not id_number.strip():
                     errors.append("身份证号不能为空")
                     id_number_error_placeholder.error("请输入身份证号")
-                elif len(id_number.strip()) != 18:
-                    errors.append("身份证号必须是18位")
-                    id_number_error_placeholder.error("身份证号必须是18位")
+                elif len(id_number.strip()) not in (15, 18):
+                    errors.append("身份证号必须是15位或18位")
+                    id_number_error_placeholder.error("身份证号必须是15位或18位")
 
                 if not county or not county.strip():
                     errors.append("县不能为空")
@@ -813,7 +844,7 @@ class CollegeGraduateRosterPage:
                         value=st.session_state[
                             f"edit_college_graduate_roster_form_data_{roster_id}"
                         ].get("id_number", ""),
-                        placeholder="请输入18位身份证号",
+                        placeholder="请输入身份证号",
                     )
                     id_number_error_placeholder = st.empty()
 
@@ -833,7 +864,9 @@ class CollegeGraduateRosterPage:
 
                 with col2:
                     # 政治面貌从配置读取（不使用硬编码默认值）
-                    political_options = [""] + list(self.config.get_political_statuses() or [])
+                    political_options = [""] + list(
+                        self.config.get_political_statuses() or []
+                    )
                     political_index = 0
                     current_political = st.session_state[
                         f"edit_college_graduate_roster_form_data_{roster_id}"
@@ -847,7 +880,9 @@ class CollegeGraduateRosterPage:
                     )
 
                     # 学历从配置读取（不使用硬编码默认值）
-                    education_options = [""] + list(self.config.get_education_levels() or [])
+                    education_options = [""] + list(
+                        self.config.get_education_levels() or []
+                    )
                     education_index = 0
                     current_education = st.session_state[
                         f"edit_college_graduate_roster_form_data_{roster_id}"
@@ -959,9 +994,7 @@ class CollegeGraduateRosterPage:
                     )
 
                 with col2:
-                    cancelled = st.form_submit_button(
-                        "❌ 取消", width="stretch"
-                    )
+                    cancelled = st.form_submit_button("❌ 取消", width="stretch")
 
                 if cancelled:
                     # 清除表单数据
@@ -985,9 +1018,9 @@ class CollegeGraduateRosterPage:
                     if not id_number or not id_number.strip():
                         errors.append("身份证号不能为空")
                         id_number_error_placeholder.error("请输入身份证号")
-                    elif len(id_number.strip()) != 18:
-                        errors.append("身份证号必须是18位")
-                        id_number_error_placeholder.error("身份证号必须是18位")
+                    elif len(id_number.strip()) not in (15, 18):
+                        errors.append("身份证号必须是15位或18位")
+                        id_number_error_placeholder.error("身份证号必须是15位或18位")
 
                     if not county or not county.strip():
                         errors.append("县不能为空")
