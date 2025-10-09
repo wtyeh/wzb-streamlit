@@ -149,7 +149,9 @@ def render_page_by_name(page_name: str):
             page.render()
         except Exception as e:
             # Show detailed exception to help debugging
-            st.error("无法加载基础数据管理页面：请检查模块导入或代码错误。错误信息如下：")
+            st.error(
+                "无法加载基础数据管理页面：请检查模块导入或代码错误。错误信息如下："
+            )
             st.exception(e)
         return
 
@@ -597,20 +599,20 @@ def main():
 
         # 目录分组与页面映射（按需归类）
         nav_structure = {
-            "总览": {
-                "icon": "grid-fill",
-                "pages": [
-                    ("系统仪表板", "bar-chart-fill"),
-                    ("训练统计", "clipboard-data"),
-                    ("数据统计分析", "graph-up"),
-                ],
-            },
+            # "总览": {
+            #     "icon": "grid-fill",
+            #     "pages": [
+            #         ("系统仪表板", "bar-chart-fill"),
+            #         ("训练统计", "clipboard-data"),
+            #         ("数据统计分析", "graph-up"),
+            #     ],
+            # },
             "基本情况": {
                 "icon": "people-fill",
                 "pages": [
                     ("专武干部情况", "people-fill"),
-                    ("基干民兵队伍情况", "award-fill"),  # placeholder
-                    ("普通民兵队伍情况", "person-fill"),  # placeholder
+                    # ("基干民兵队伍情况", "award-fill"),  # placeholder
+                    # ("普通民兵队伍情况", "person-fill"),  # placeholder
                 ],
             },
             "日常登统计": {
@@ -655,7 +657,7 @@ def main():
             "系统": {
                 "icon": "gear-fill",
                 "pages": [
-                    ("系统设置", "gear-fill"),
+                    # ("系统设置", "gear-fill"),
                     ("基础数据管理", "person-badge"),
                 ],
             },
@@ -707,7 +709,7 @@ def main():
         st.divider()
 
         # 显示系统统计信息
-        show_system_info(selected_category)
+        # show_system_info(selected_category)
 
     # 右侧内容区域：根据当前分类，以 tabs 展示该分类下的所有子页面
     pages = nav_structure[selected_category]["pages"]
