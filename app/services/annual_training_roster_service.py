@@ -23,6 +23,18 @@ class AnnualTrainingRosterService:
         self.photo_dir = os.path.join(self.project_root, "annual_training_photos")
         os.makedirs(self.photo_dir, exist_ok=True)
 
+    def validate_roster_form(self, data: dict) -> list:
+        """校验年度参训民兵花名册表单数据，返回错误列表"""
+        errors = []
+        if not data.get("name") or not str(data.get("name")).strip():
+            errors.append("姓名不能为空")
+        if not data.get("position") or not str(data.get("position")).strip():
+            errors.append("部职别不能为空")
+        if not data.get("training_unit") or not str(data.get("training_unit")).strip():
+            errors.append("参训单位不能为空")
+        # 可扩展更多校验规则
+        return errors
+
     def get_all_rosters(self) -> List[AnnualTrainingRoster]:
         """获取所有年度参训民兵花名册"""
         return self.repository.get_all_rosters()

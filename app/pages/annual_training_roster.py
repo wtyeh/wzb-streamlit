@@ -780,22 +780,24 @@ class AnnualTrainingRosterPage:
                 st.rerun()
 
             if submitted:
-                # 验证必填字段
-                errors = []
-
-                if not name or not name.strip():
-                    errors.append("姓名不能为空")
-                    name_error_placeholder.error("请输入姓名")
-
-                if not position or not position.strip():
-                    errors.append("部职别不能为空")
-                    position_error_placeholder.error("请输入部职别")
-
-                if not training_unit or not training_unit.strip():
-                    errors.append("参训单位不能为空")
-                    training_unit_error_placeholder.error("请输入参训单位")
-
-                if not errors:
+                # 构建表单数据
+                form_data = {
+                    "name": name,
+                    "position": position,
+                    "training_unit": training_unit,
+                    # 可补充其他字段
+                }
+                errors = self.roster_service.validate_roster_form(form_data)
+                errors = None
+                if errors:
+                    if "姓名不能为空" in errors:
+                        name_error_placeholder.error("请输入姓名")
+                    if "部职别不能为空" in errors:
+                        position_error_placeholder.error("请输入部职别")
+                    if "参训单位不能为空" in errors:
+                        training_unit_error_placeholder.error("请输入参训单位")
+                    st.toast(f"发现 {len(errors)} 个验证错误，请检查表单", icon="⚠️")
+                else:
                     try:
                         # 构建数据
                         roster_data = {
@@ -867,8 +869,7 @@ class AnnualTrainingRosterPage:
                     except Exception as e:
                         st.error(f"添加时发生错误: {str(e)}")
                         st.toast(f"添加失败: {str(e)}", icon="❌")
-                else:
-                    st.toast(f"发现 {len(errors)} 个验证错误，请检查表单", icon="⚠️")
+                # 错误提示已在上方处理，无需 else 分支
 
     @st.dialog("查看记录", width="large")
     def _show_view_dialog(self, roster_id: int):
@@ -1352,22 +1353,23 @@ class AnnualTrainingRosterPage:
                     st.rerun()
 
                 if submitted:
-                    # 验证必填字段
-                    errors = []
-
-                    if not name or not name.strip():
-                        errors.append("姓名不能为空")
-                        name_error_placeholder.error("请输入姓名")
-
-                    if not position or not position.strip():
-                        errors.append("部职别不能为空")
-                        position_error_placeholder.error("请输入部职别")
-
-                    if not training_unit or not training_unit.strip():
-                        errors.append("参训单位不能为空")
-                        training_unit_error_placeholder.error("请输入参训单位")
-
-                    if not errors:
+                    # 构建表单数据
+                    form_data = {
+                        "name": name,
+                        "position": position,
+                        "training_unit": training_unit,
+                        # 可补充其他字段
+                    }
+                    errors = self.roster_service.validate_roster_form(form_data)
+                    if errors:
+                        if "姓名不能为空" in errors:
+                            name_error_placeholder.error("请输入姓名")
+                        if "部职别不能为空" in errors:
+                            position_error_placeholder.error("请输入部职别")
+                        if "参训单位不能为空" in errors:
+                            training_unit_error_placeholder.error("请输入参训单位")
+                        st.toast(f"发现 {len(errors)} 个验证错误，请检查表单", icon="⚠️")
+                    else:
                         try:
                             # 构建更新数据
                             update_data = {
@@ -1444,8 +1446,7 @@ class AnnualTrainingRosterPage:
                         except Exception as e:
                             st.error(f"更新时发生错误: {str(e)}")
                             st.toast(f"更新失败: {str(e)}", icon="❌")
-                    else:
-                        st.toast(f"发现 {len(errors)} 个验证错误，请检查表单", icon="⚠️")
+                    # 错误提示已在上方处理，无需 else 分支
 
         except Exception as e:
             st.error(f"加载编辑页面时发生错误: {str(e)}")
