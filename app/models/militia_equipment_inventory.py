@@ -31,6 +31,3 @@ class MilitiaEquipmentInventory(Base):
 
     def __repr__(self):
         return f"<MilitiaEquipmentInventory(id={self.id}, name='{self.name}', distribution_unit='{self.distribution_unit}')>"
-
-    def __repr__(self):
-        return f"<MilitiaEquipmentInventory(id={self.id}, name='{self.name}', distribution_unit='{self.distribution_unit}')>"

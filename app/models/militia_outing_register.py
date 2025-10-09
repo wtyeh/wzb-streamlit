@@ -4,6 +4,11 @@
 
 from datetime import date, datetime
 
+from app.models.model_validator import (
+    validate_contact_phone,
+    validate_field_max_length,
+    validate_name,
+)
 from sqlalchemy import Boolean, Column, Date, DateTime, Integer, String, Text
 from sqlalchemy.orm import validates
 
@@ -45,38 +50,19 @@ class MilitiaOutingRegister(Base):
 
     @validates("name")
     def validate_name(self, key, name):
-        if name:
-            name = name.strip()
-            if len(name) > 100:
-                raise ValueError("姓名长度不能超过100个字符")
-        return name
+        return validate_name(name, "姓名")
 
     @validates("outing_reason")
     def validate_outing_reason(self, key, reason):
-        if reason:
-            reason = reason.strip()
-            if len(reason) > 200:
-                raise ValueError("外出事由长度不能超过200个字符")
-        return reason
+        return validate_field_max_length(reason, "外出事由", 200)
 
     @validates("outing_location")
     def validate_outing_location(self, key, location):
-        if location:
-            location = location.strip()
-            if len(location) > 200:
-                raise ValueError("外出地点长度不能超过200个字符")
-        return location
+        return validate_field_max_length(location, "外出地点", 200)
 
     @validates("contact_phone")
     def validate_contact_phone(self, key, phone):
-        if phone:
-            phone = phone.strip()
-            if len(phone) > 50:
-                raise ValueError("联系电话长度不能超过50个字符")
-        return phone
-
-    def __repr__(self):
-        return f"<MilitiaOutingRegister(id={self.id}, name='{self.name}', outing_reason='{self.outing_reason}')>"
+        return validate_contact_phone(phone)
 
     def __repr__(self):
         return f"<MilitiaOutingRegister(id={self.id}, name='{self.name}', outing_reason='{self.outing_reason}')>"

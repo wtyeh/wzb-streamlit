@@ -4,6 +4,12 @@
 
 from datetime import date, datetime
 
+from app.models.model_validator import (
+    validate_contact_phone,
+    validate_id_number,
+    validate_name,
+    validate_year,
+)
 from sqlalchemy import Column, Date, DateTime, Integer, String, Text
 from sqlalchemy.orm import validates
 
@@ -66,39 +72,19 @@ class EnlistmentRoster(Base):
 
     @validates("name")
     def validate_name(self, key, value):
-        """验证姓名"""
-        if value and len(value.strip()) < 2:
-            raise ValueError("姓名长度不能少于2个字符")
-        return value.strip() if value else value
+        return validate_name(value)
 
     @validates("id_number")
     def validate_id_number(self, key, value):
-        """验证身份证号"""
-        if value and len(value) != 18:
-            raise ValueError("身份证号必须是18位")
-        return value
+        return validate_id_number(value)
 
     @validates("home_phone", "contact_phone", "emergency_phone")
     def validate_phone(self, key, value):
-        """验证电话号码"""
-        if value:
-            # 允许多种电话号码格式
-            cleaned = (
-                value.replace("-", "")
-                .replace(" ", "")
-                .replace("(", "")
-                .replace(")", "")
-            )
-            if not cleaned.isdigit():
-                raise ValueError("电话号码格式不正确")
-        return value
+        return validate_contact_phone(value)
 
     @validates("register_year")
     def validate_register_year(self, key, value):
-        """验证登记年度"""
-        if value and (value < 2000 or value > 2100):
-            raise ValueError("登记年度必须在2000-2100之间")
-        return value
+        return validate_year(value, 2000, 2100)
 
     def __repr__(self):
         return f"<EnlistmentRoster(id={self.id}, name='{self.name}', county='{self.county}', town='{self.town}')>"

@@ -4,6 +4,7 @@
 
 from datetime import datetime
 
+from app.models.model_validator import validate_required
 from sqlalchemy import Column, Date, DateTime, Integer, String, Text
 from sqlalchemy.orm import validates
 
@@ -68,17 +69,11 @@ class MilitiaImportantMatter(Base):
 
     @validates("event")
     def validate_event(self, key, value):
-        """验证事件字段"""
-        if not value or not value.strip():
-            raise ValueError("事件不能为空")
-        return value.strip()
+        return validate_required(value, "事件")
 
     @validates("unit")
     def validate_unit(self, key, value):
-        """验证单位字段"""
-        if not value or not value.strip():
-            raise ValueError("单位不能为空")
-        return value.strip()
+        return validate_required(value, "单位")
 
     def __repr__(self):
         return f"<MilitiaImportantMatter(id={self.id}, record_date='{self.record_date}', event='{self.event}')>"

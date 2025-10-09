@@ -5,6 +5,7 @@
 from datetime import date, datetime
 from typing import Optional
 
+from app.models.model_validator import validate_name
 from sqlalchemy import Column, Date, DateTime, Integer, String, Text
 from sqlalchemy.orm import validates
 
@@ -40,10 +41,7 @@ class Officer(Base):
 
     @validates("name")
     def validate_name(self, key, name):
-        """验证姓名不能为空"""
-        if not name or not name.strip():
-            raise ValueError("姓名不能为空")
-        return name.strip()
+        return validate_name(name)
 
     def to_dict(self) -> dict:
         """转换为字典"""

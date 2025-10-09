@@ -7,13 +7,12 @@ from datetime import date, datetime
 from typing import List
 
 import pandas as pd
-
 import streamlit as st
 
 from ..models.annual_training_roster import AnnualTrainingRoster
 from ..services.annual_training_roster_service import annual_training_roster_service
-from ..utils.key_helpers import mk
 from ..utils.config import get_config_loader
+from ..utils.key_helpers import mk
 
 
 class AnnualTrainingRosterPage:
@@ -27,6 +26,7 @@ class AnnualTrainingRosterPage:
         # 初始化session state
         if "selected_annual_training_rosters" not in st.session_state:
             st.session_state.selected_annual_training_rosters = []
+
     # NOTE: removed on_change callbacks inside forms because Streamlit
     # only allows callbacks on st.form_submit_button. Training days
     # are computed directly from the date_input return values inside
@@ -128,16 +128,22 @@ class AnnualTrainingRosterPage:
                     "参训单位",
                     options=available_units,
                     index=(
-                        available_units.index(
-                            st.session_state.get(
-                                "annual_training_roster_unit_filter", available_units[0]
+                        (
+                            available_units.index(
+                                st.session_state.get(
+                                    "annual_training_roster_unit_filter",
+                                    available_units[0],
+                                )
                             )
+                            if st.session_state.get(
+                                "annual_training_roster_unit_filter"
+                            )
+                            in available_units
+                            else 0
                         )
-                        if st.session_state.get("annual_training_roster_unit_filter") in available_units
-                        else 0
-                    )
-                    if available_units
-                    else None,
+                        if available_units
+                        else None
+                    ),
                     key="annual_training_roster_unit_filter",
                 )
 
@@ -341,20 +347,21 @@ class AnnualTrainingRosterPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=f"{self.key_prefix}_add_btn_table", width="stretch"
+                "➕ 新增",
+                type="primary",
+                key=f"{self.key_prefix}_add_btn_table",
+                width="stretch",
             ):
                 self._show_add_roster_dialog()
         with col2:
             can_view = selected_count == 1
             if can_view:
-                view_roster_id = st.session_state.selected_annual_training_rosters[
-                    0
-                ]
+                view_roster_id = st.session_state.selected_annual_training_rosters[0]
                 if st.button(
                     "👁️ 查看",
                     key=f"{self.key_prefix}_view_btn_table",
                     help="查看选中的参训民兵详情",
-                    width="stretch"
+                    width="stretch",
                 ):
                     self._show_view_dialog(view_roster_id)
             else:
@@ -363,19 +370,17 @@ class AnnualTrainingRosterPage:
                     disabled=True,
                     key=f"{self.key_prefix}_view_btn_table_disabled",
                     help="请选择一条记录进行查看",
-                    width="stretch"
+                    width="stretch",
                 )
         with col3:
             can_edit = selected_count == 1
             if can_edit:
-                edit_roster_id = st.session_state.selected_annual_training_rosters[
-                    0
-                ]
+                edit_roster_id = st.session_state.selected_annual_training_rosters[0]
                 if st.button(
                     "✏️ 编辑",
                     key=f"{self.key_prefix}_edit_btn_table",
                     help="编辑选中的参训民兵信息",
-                    width="stretch"
+                    width="stretch",
                 ):
                     self._show_edit_dialog(edit_roster_id)
             else:
@@ -384,7 +389,7 @@ class AnnualTrainingRosterPage:
                     disabled=True,
                     key=f"{self.key_prefix}_edit_btn_table_disabled",
                     help="请选择一条记录进行编辑",
-                    width="stretch"
+                    width="stretch",
                 )
         with col4:
             has_selection = selected_count > 0
@@ -392,12 +397,14 @@ class AnnualTrainingRosterPage:
                 "🗑️ 删除",
                 disabled=not has_selection,
                 key=f"{self.key_prefix}_delete_btn_table",
-                width="stretch"
+                width="stretch",
             ):
                 if has_selection:
                     self._show_delete_dialog()
         with col5:
-            if st.button("🔄 重置", key=f"{self.key_prefix}_refresh_btn_table", width="stretch"):
+            if st.button(
+                "🔄 重置", key=f"{self.key_prefix}_refresh_btn_table", width="stretch"
+            ):
                 st.session_state.reset_filters = True
                 st.session_state.selected_annual_training_rosters = []
                 st.session_state.table_reset_counter = (
@@ -423,7 +430,9 @@ class AnnualTrainingRosterPage:
             st.warning("请先选择要删除的记录")
             return
 
-        st.warning(f"确定要删除选中的 **{len(selected_ids)}** 条记录吗？此操作不可撤销。")
+        st.warning(
+            f"确定要删除选中的 **{len(selected_ids)}** 条记录吗？此操作不可撤销。"
+        )
 
         try:
             col1, col2 = st.columns(2)
@@ -665,7 +674,9 @@ class AnnualTrainingRosterPage:
                 )
                 training_unit_error_placeholder = st.empty()
                 # 训练成绩从配置读取（不使用硬编码默认值）
-                training_result_options = [""] + list(self.config.get("training_results") or [])
+                training_result_options = [""] + list(
+                    self.config.get("training_results") or []
+                )
                 training_result_index = 0
                 if (
                     st.session_state.add_annual_training_roster_form_data.get(
@@ -706,17 +717,22 @@ class AnnualTrainingRosterPage:
                     ),
                     placeholder="请输入所属单位",
                 )
-                
+
                 # 是否合格选项从配置读取（不使用硬编码默认值）
-                is_qualified_options = [""] + list(self.config.get("is_qualified_options") or [])
+                is_qualified_options = [""] + list(
+                    self.config.get("is_qualified_options") or []
+                )
                 is_qualified_index = 0
-                if (
-                    st.session_state.add_annual_training_roster_form_data.get(
-                        "is_qualified"
+                if st.session_state.add_annual_training_roster_form_data.get(
+                    "is_qualified"
+                ) in [True, False]:
+                    is_qualified_index = (
+                        1
+                        if st.session_state.add_annual_training_roster_form_data.get(
+                            "is_qualified"
+                        )
+                        else 2
                     )
-                    in [True, False]
-                ):
-                    is_qualified_index = 1 if st.session_state.add_annual_training_roster_form_data.get("is_qualified") else 2
 
                 is_qualified_sel = st.selectbox(
                     "是否合格",
@@ -817,7 +833,11 @@ class AnnualTrainingRosterPage:
                                 training_result if training_result else None
                             ),
                             # 数据库字段为 Boolean，确保写入布尔值（默认 False）
-                            "is_qualified": bool(is_qualified) if is_qualified is not None else False,
+                            "is_qualified": (
+                                bool(is_qualified)
+                                if is_qualified is not None
+                                else False
+                            ),
                             "militia_unit": (
                                 militia_unit.strip() if militia_unit else None
                             ),
@@ -871,16 +891,52 @@ class AnnualTrainingRosterPage:
                     disabled=True,
                 )
                 gender_options = [""] + list(self.config.get("genders", ["男", "女"]))
-                st.selectbox("性别", gender_options, index=(gender_options.index(roster.gender) if roster.gender in gender_options else 0), disabled=True)
+                st.selectbox(
+                    "性别",
+                    gender_options,
+                    index=(
+                        gender_options.index(roster.gender)
+                        if roster.gender in gender_options
+                        else 0
+                    ),
+                    disabled=True,
+                )
                 st.text_input("部职别", value=roster.position or "", disabled=True)
 
             with col2:
                 political_options = [""] + list(self.config.get_political_statuses())
-                st.selectbox("政治面貌", political_options, index=(political_options.index(roster.political_status) if roster.political_status in political_options else 0), disabled=True)
+                st.selectbox(
+                    "政治面貌",
+                    political_options,
+                    index=(
+                        political_options.index(roster.political_status)
+                        if roster.political_status in political_options
+                        else 0
+                    ),
+                    disabled=True,
+                )
                 education_options = [""] + list(self.config.get_education_levels())
-                st.selectbox("文化程度", education_options, index=(education_options.index(roster.education_level) if roster.education_level in education_options else 0), disabled=True)
+                st.selectbox(
+                    "文化程度",
+                    education_options,
+                    index=(
+                        education_options.index(roster.education_level)
+                        if roster.education_level in education_options
+                        else 0
+                    ),
+                    disabled=True,
+                )
                 ethnicity_options = [""] + list(self.config.get_ethnicities())
-                st.selectbox("民族", ethnicity_options, index=(ethnicity_options.index(roster.ethnicity) if roster.ethnicity in ethnicity_options else 0), disabled=True)
+                st.selectbox(
+                    "民族",
+                    ethnicity_options,
+                    index=(
+                        ethnicity_options.index(roster.ethnicity)
+                        if roster.ethnicity in ethnicity_options
+                        else 0
+                    ),
+                    disabled=True,
+                )
 
             # 身份信息
             st.markdown("---")
@@ -889,7 +945,9 @@ class AnnualTrainingRosterPage:
             with col1:
                 st.text_input("身份证号", value=roster.id_number or "", disabled=True)
             with col2:
-                st.text_input("联系电话", value=roster.contact_phone or "", disabled=True)
+                st.text_input(
+                    "联系电话", value=roster.contact_phone or "", disabled=True
+                )
 
             # 工作信息
             st.markdown("---")
@@ -897,30 +955,69 @@ class AnnualTrainingRosterPage:
             col1, col2 = st.columns(2)
             with col1:
                 st.text_input("工作单位", value=roster.work_unit or "", disabled=True)
-                st.text_input("工作职务", value=roster.work_position or "", disabled=True)
+                st.text_input(
+                    "工作职务", value=roster.work_position or "", disabled=True
+                )
             with col2:
                 st.text_input("家庭住址", value=roster.address or "", disabled=True)
-                st.text_input("所属民兵组织", value=roster.militia_unit or "", disabled=True)
+                st.text_input(
+                    "所属民兵组织", value=roster.militia_unit or "", disabled=True
+                )
 
             # 训练信息
             st.markdown("---")
             st.subheader("🎯 训练信息")
             col1, col2 = st.columns(2)
             with col1:
-                st.number_input("训练年度", value=roster.training_year or 0, disabled=True)
-                st.text_input("训练开始时间", value=(roster.training_start_date.strftime('%Y-%m-%d') if roster.training_start_date else ''), disabled=True)
-                st.text_input("参训单位", value=roster.training_unit or "", disabled=True)
-                st.text_input("训练成绩", value=roster.training_result or "", disabled=True)
+                st.number_input(
+                    "训练年度", value=roster.training_year or 0, disabled=True
+                )
+                st.text_input(
+                    "训练开始时间",
+                    value=(
+                        roster.training_start_date.strftime("%Y-%m-%d")
+                        if roster.training_start_date
+                        else ""
+                    ),
+                    disabled=True,
+                )
+                st.text_input(
+                    "参训单位", value=roster.training_unit or "", disabled=True
+                )
+                st.text_input(
+                    "训练成绩", value=roster.training_result or "", disabled=True
+                )
             with col2:
-                st.text_input("组训地点", value=roster.training_location or "", disabled=True)
-                st.text_input("训练结束时间", value=(roster.training_end_date.strftime('%Y-%m-%d') if roster.training_end_date else ''), disabled=True)
+                st.text_input(
+                    "组训地点", value=roster.training_location or "", disabled=True
+                )
+                st.text_input(
+                    "训练结束时间",
+                    value=(
+                        roster.training_end_date.strftime("%Y-%m-%d")
+                        if roster.training_end_date
+                        else ""
+                    ),
+                    disabled=True,
+                )
                 st.text_input("所属单位", value=roster.unit_filter or "", disabled=True)
-                qual_idx = 1 if roster.is_qualified else 2 if roster.is_qualified is False else 0
+                qual_idx = (
+                    1
+                    if roster.is_qualified
+                    else 2 if roster.is_qualified is False else 0
+                )
                 is_qualified_options = ["", "是", "否"]
-                st.selectbox("是否合格", is_qualified_options, index=qual_idx, disabled=True)
+                st.selectbox(
+                    "是否合格", is_qualified_options, index=qual_idx, disabled=True
+                )
 
             # 训练内容
-            st.text_area("训练内容", value=roster.training_content or "", disabled=True, height=100)
+            st.text_area(
+                "训练内容",
+                value=roster.training_content or "",
+                disabled=True,
+                height=100,
+            )
 
             # 照片显示
             if roster.photo and os.path.exists(roster.photo):
@@ -934,9 +1031,25 @@ class AnnualTrainingRosterPage:
             st.markdown("### ℹ️ 系统信息")
             col1, col2 = st.columns(2)
             with col1:
-                st.text_input("创建时间", value=(roster.created_at.strftime('%Y-%m-%d %H:%M:%S') if roster.created_at else ''), disabled=True)
+                st.text_input(
+                    "创建时间",
+                    value=(
+                        roster.created_at.strftime("%Y-%m-%d %H:%M:%S")
+                        if roster.created_at
+                        else ""
+                    ),
+                    disabled=True,
+                )
             with col2:
-                st.text_input("更新时间", value=(roster.updated_at.strftime('%Y-%m-%d %H:%M:%S') if roster.updated_at else ''), disabled=True)
+                st.text_input(
+                    "更新时间",
+                    value=(
+                        roster.updated_at.strftime("%Y-%m-%d %H:%M:%S")
+                        if roster.updated_at
+                        else ""
+                    ),
+                    disabled=True,
+                )
 
             st.markdown("---")
             if st.button("❌ 取消", width="stretch"):
@@ -977,20 +1090,28 @@ class AnnualTrainingRosterPage:
                 with col1:
                     name = st.text_input(
                         "姓名*",
-                        value=st.session_state.get(edit_form_key, {}).get("name", roster.name or ""),
+                        value=st.session_state.get(edit_form_key, {}).get(
+                            "name", roster.name or ""
+                        ),
                         placeholder="请输入姓名",
                     )
                     name_error_placeholder = st.empty()
 
                     birth_date = st.date_input(
                         "出生年月",
-                        value=st.session_state.get(edit_form_key, {}).get("birth_date", roster.birth_date),
+                        value=st.session_state.get(edit_form_key, {}).get(
+                            "birth_date", roster.birth_date
+                        ),
                         min_value=date(1900, 1, 1),
                     )
 
-                    gender_options = [""] + list(self.config.get("genders", ["男", "女"]))
+                    gender_options = [""] + list(
+                        self.config.get("genders", ["男", "女"])
+                    )
                     gender_index = 0
-                    gender_val = st.session_state.get(edit_form_key, {}).get("gender", roster.gender or "")
+                    gender_val = st.session_state.get(edit_form_key, {}).get(
+                        "gender", roster.gender or ""
+                    )
                     if gender_val in gender_options:
                         gender_index = gender_options.index(gender_val)
                     gender = st.selectbox(
@@ -1000,28 +1121,54 @@ class AnnualTrainingRosterPage:
                     )
                     position = st.text_input(
                         "部职别*",
-                        value=st.session_state.get(edit_form_key, {}).get("position", roster.position or ""),
+                        value=st.session_state.get(edit_form_key, {}).get(
+                            "position", roster.position or ""
+                        ),
                         placeholder="如：民兵连长、民兵排长等",
                     )
                     position_error_placeholder = st.empty()
 
                 with col2:
-                    political_options = [""] + list(self.config.get_political_statuses())
-                    political_val = st.session_state.get(edit_form_key, {}).get("political_status", roster.political_status or "")
-                    political_index = political_options.index(political_val) if political_val in political_options else 0
+                    political_options = [""] + list(
+                        self.config.get_political_statuses()
+                    )
+                    political_val = st.session_state.get(edit_form_key, {}).get(
+                        "political_status", roster.political_status or ""
+                    )
+                    political_index = (
+                        political_options.index(political_val)
+                        if political_val in political_options
+                        else 0
+                    )
                     political_status = st.selectbox(
                         "政治面貌", political_options, index=political_index
                     )
 
                     education_options = [""] + list(self.config.get_education_levels())
-                    education_val = st.session_state.get(edit_form_key, {}).get("education_level", roster.education_level or "")
-                    education_index = education_options.index(education_val) if education_val in education_options else 0
-                    education_level = st.selectbox("文化程度", education_options, index=education_index)
+                    education_val = st.session_state.get(edit_form_key, {}).get(
+                        "education_level", roster.education_level or ""
+                    )
+                    education_index = (
+                        education_options.index(education_val)
+                        if education_val in education_options
+                        else 0
+                    )
+                    education_level = st.selectbox(
+                        "文化程度", education_options, index=education_index
+                    )
 
                     ethnicity_options = [""] + list(self.config.get_ethnicities())
-                    ethnicity_val = st.session_state.get(edit_form_key, {}).get("ethnicity", roster.ethnicity or "")
-                    ethnicity_index = ethnicity_options.index(ethnicity_val) if ethnicity_val in ethnicity_options else 0
-                    ethnicity = st.selectbox("民族", ethnicity_options, index=ethnicity_index)
+                    ethnicity_val = st.session_state.get(edit_form_key, {}).get(
+                        "ethnicity", roster.ethnicity or ""
+                    )
+                    ethnicity_index = (
+                        ethnicity_options.index(ethnicity_val)
+                        if ethnicity_val in ethnicity_options
+                        else 0
+                    )
+                    ethnicity = st.selectbox(
+                        "民族", ethnicity_options, index=ethnicity_index
+                    )
 
                 # 身份信息
                 st.markdown("---")
@@ -1030,14 +1177,18 @@ class AnnualTrainingRosterPage:
                 with col1:
                     id_number = st.text_input(
                         "身份证号",
-                        value=st.session_state.get(edit_form_key, {}).get("id_number", roster.id_number or ""),
+                        value=st.session_state.get(edit_form_key, {}).get(
+                            "id_number", roster.id_number or ""
+                        ),
                         placeholder="请输入18位身份证号",
                         max_chars=18,
                     )
                 with col2:
                     contact_phone = st.text_input(
                         "联系电话",
-                        value=st.session_state.get(edit_form_key, {}).get("contact_phone", roster.contact_phone or ""),
+                        value=st.session_state.get(edit_form_key, {}).get(
+                            "contact_phone", roster.contact_phone or ""
+                        ),
                         placeholder="请输入联系电话",
                     )
 
@@ -1048,23 +1199,31 @@ class AnnualTrainingRosterPage:
                 with col1:
                     work_unit = st.text_input(
                         "工作单位",
-                        value=st.session_state.get(edit_form_key, {}).get("work_unit", roster.work_unit or ""),
+                        value=st.session_state.get(edit_form_key, {}).get(
+                            "work_unit", roster.work_unit or ""
+                        ),
                         placeholder="请输入工作单位",
                     )
                     work_position = st.text_input(
                         "工作职务",
-                        value=st.session_state.get(edit_form_key, {}).get("work_position", roster.work_position or ""),
+                        value=st.session_state.get(edit_form_key, {}).get(
+                            "work_position", roster.work_position or ""
+                        ),
                         placeholder="请输入在工作单位的职务",
                     )
                 with col2:
                     address = st.text_input(
                         "家庭住址",
-                        value=st.session_state.get(edit_form_key, {}).get("address", roster.address or ""),
+                        value=st.session_state.get(edit_form_key, {}).get(
+                            "address", roster.address or ""
+                        ),
                         placeholder="请输入家庭住址",
                     )
                     militia_unit = st.text_input(
                         "所属民兵组织",
-                        value=st.session_state.get(edit_form_key, {}).get("militia_unit", roster.militia_unit or ""),
+                        value=st.session_state.get(edit_form_key, {}).get(
+                            "militia_unit", roster.militia_unit or ""
+                        ),
                         placeholder="请输入所属民兵组织",
                     )
 
@@ -1077,44 +1236,76 @@ class AnnualTrainingRosterPage:
                         "训练年度*",
                         min_value=2000,
                         max_value=2100,
-                        value=st.session_state.get(edit_form_key, {}).get("training_year", roster.training_year or datetime.now().year),
+                        value=st.session_state.get(edit_form_key, {}).get(
+                            "training_year", roster.training_year or datetime.now().year
+                        ),
                         step=1,
                     )
                     training_year_error_placeholder = st.empty()
                     training_start_date = st.date_input(
                         "训练开始时间",
-                        value=st.session_state.get(edit_form_key, {}).get("training_start_date", roster.training_start_date),
+                        value=st.session_state.get(edit_form_key, {}).get(
+                            "training_start_date", roster.training_start_date
+                        ),
                     )
                     training_unit = st.text_input(
                         "参训单位*",
-                        value=st.session_state.get(edit_form_key, {}).get("training_unit", roster.training_unit or ""),
+                        value=st.session_state.get(edit_form_key, {}).get(
+                            "training_unit", roster.training_unit or ""
+                        ),
                         placeholder="请输入参训单位",
                     )
                     training_unit_error_placeholder = st.empty()
-                    training_result_options = [""] + list(self.config.get("training_results", ["优秀", "良好", "合格", "不合格"]))
-                    training_result_val = st.session_state.get(edit_form_key, {}).get("training_result", roster.training_result or "")
-                    training_result_index = training_result_options.index(training_result_val) if training_result_val in training_result_options else 0
-                    training_result = st.selectbox("训练成绩", training_result_options, index=training_result_index)
+                    training_result_options = [""] + list(
+                        self.config.get(
+                            "training_results", ["优秀", "良好", "合格", "不合格"]
+                        )
+                    )
+                    training_result_val = st.session_state.get(edit_form_key, {}).get(
+                        "training_result", roster.training_result or ""
+                    )
+                    training_result_index = (
+                        training_result_options.index(training_result_val)
+                        if training_result_val in training_result_options
+                        else 0
+                    )
+                    training_result = st.selectbox(
+                        "训练成绩", training_result_options, index=training_result_index
+                    )
                 with col2:
                     training_location = st.text_input(
                         "组训地点",
-                        value=st.session_state.get(edit_form_key, {}).get("training_location", roster.training_location or ""),
+                        value=st.session_state.get(edit_form_key, {}).get(
+                            "training_location", roster.training_location or ""
+                        ),
                         placeholder="请输入组训地点",
                     )
                     training_end_date = st.date_input(
                         "训练结束时间",
-                        value=st.session_state.get(edit_form_key, {}).get("training_end_date", roster.training_end_date),
+                        value=st.session_state.get(edit_form_key, {}).get(
+                            "training_end_date", roster.training_end_date
+                        ),
                     )
                     unit = st.text_input(
                         "所属单位",
-                        value=st.session_state.get(edit_form_key, {}).get("unit_filter", roster.unit_filter or ""),
+                        value=st.session_state.get(edit_form_key, {}).get(
+                            "unit_filter", roster.unit_filter or ""
+                        ),
                         placeholder="请输入所属单位",
                     )
                     # 是否合格
-                    is_qualified_options = [""] + list(self.config.get("is_qualified_options", ["是", "否"]))
-                    is_qualified_val = st.session_state.get(edit_form_key, {}).get("is_qualified", roster.is_qualified)
-                    is_qualified_index = 1 if is_qualified_val else 2 if is_qualified_val is False else 0
-                    is_qualified_sel = st.selectbox("是否合格", is_qualified_options, index=is_qualified_index)
+                    is_qualified_options = [""] + list(
+                        self.config.get("is_qualified_options", ["是", "否"])
+                    )
+                    is_qualified_val = st.session_state.get(edit_form_key, {}).get(
+                        "is_qualified", roster.is_qualified
+                    )
+                    is_qualified_index = (
+                        1 if is_qualified_val else 2 if is_qualified_val is False else 0
+                    )
+                    is_qualified_sel = st.selectbox(
+                        "是否合格", is_qualified_options, index=is_qualified_index
+                    )
                     if is_qualified_sel == "是":
                         is_qualified = True
                     elif is_qualified_sel == "否":
@@ -1123,7 +1314,9 @@ class AnnualTrainingRosterPage:
                         is_qualified = None
                 training_content = st.text_area(
                     "训练内容",
-                    value=st.session_state.get(edit_form_key, {}).get("training_content", roster.training_content or ""),
+                    value=st.session_state.get(edit_form_key, {}).get(
+                        "training_content", roster.training_content or ""
+                    ),
                     placeholder="请输入训练内容",
                     height=100,
                 )
@@ -1141,16 +1334,14 @@ class AnnualTrainingRosterPage:
                 )
 
                 # 提交按钮
-                col1, col2  = st.columns(2)
+                col1, col2 = st.columns(2)
                 with col1:
                     submitted = st.form_submit_button(
                         "✅ 保存", type="primary", width="stretch"
                     )
 
                 with col2:
-                    cancelled = st.form_submit_button(
-                        "❌ 取消", width="stretch"
-                    )
+                    cancelled = st.form_submit_button("❌ 取消", width="stretch")
 
                 if cancelled:
                     # 清理会话状态
@@ -1218,7 +1409,11 @@ class AnnualTrainingRosterPage:
                                     training_result if training_result else None
                                 ),
                                 # 保证布尔类型写入数据库
-                                "is_qualified": bool(is_qualified) if is_qualified is not None else False,
+                                "is_qualified": (
+                                    bool(is_qualified)
+                                    if is_qualified is not None
+                                    else False
+                                ),
                                 "militia_unit": (
                                     militia_unit.strip() if militia_unit else None
                                 ),

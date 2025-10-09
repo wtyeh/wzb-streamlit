@@ -8,6 +8,14 @@ from sqlalchemy import Column, Date, DateTime, Integer, String, Text
 from sqlalchemy.orm import validates
 
 from .base import Base
+from .model_validator import (
+    validate_contact_phone,
+    validate_id_number,
+    validate_month,
+    validate_name,
+    validate_required_and_field_max_length,
+    validate_year,
+)
 
 
 class CollegeGraduateRoster(Base):
@@ -66,46 +74,25 @@ class CollegeGraduateRoster(Base):
     @validates("name")
     def validate_name(self, key, value):
         """验证姓名"""
-        if value and len(value.strip()) < 2:
-            raise ValueError("姓名长度不能少于2个字符")
-        return value.strip() if value else value
+        return validate_name(value)
 
     @validates("id_number")
     def validate_id_number(self, key, value):
         """验证身份证号"""
-        if value and len(value) != 18:
-            raise ValueError("身份证号必须是18位")
-        return value
+        return validate_id_number(value)
 
     @validates("contact_phone")
     def validate_contact_phone(self, key, value):
         """验证联系电话"""
-        if (
-            value
-            and not value.replace("-", "")
-            .replace(" ", "")
-            .replace(",", "")
-            .replace("、", "")
-            .replace("/", "")
-            .isdigit()
-        ):
-            # 允许多个电话号码用分隔符分开
-            return value
-        return value
+        return validate_contact_phone(value)
 
     @validates("year")
     def validate_year(self, key, value):
-        """验证年度"""
-        if value and (value < 2000 or value > 2100):
-            raise ValueError("年度必须在2000-2100之间")
-        return value
+        return validate_year(value)
 
     @validates("month")
     def validate_month(self, key, value):
-        """验证月份"""
-        if value and (value < 1 or value > 12):
-            raise ValueError("月份必须在1-12之间")
-        return value
+        return validate_month(value)
 
     def __repr__(self):
         return f"<CollegeGraduateRoster(id={self.id}, name='{self.name}', county='{self.county}', town='{self.town}')>"

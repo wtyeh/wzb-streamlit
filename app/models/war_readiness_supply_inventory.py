@@ -4,6 +4,7 @@
 
 from datetime import datetime
 
+from app.models.model_validator import validate_non_negative_integer, validate_required
 from sqlalchemy import Column, DateTime, Integer, String, Text
 from sqlalchemy.orm import validates
 
@@ -23,7 +24,7 @@ class WarReadinessSupplyInventory(Base):
     supply_name = Column(String(200), nullable=False, comment="物资名称")
     unit = Column(String(50), nullable=False, comment="单位")
     quantity = Column(Integer, nullable=False, default=0, comment="数量")
-    
+
     # 备注信息
     remarks = Column(Text, comment="备注")
 
@@ -35,33 +36,21 @@ class WarReadinessSupplyInventory(Base):
 
     @validates("category")
     def validate_category(self, key, category):
-        """验证分类"""
-        if not category or not category.strip():
-            raise ValueError("分类不能为空")
-        return category.strip()
+        return validate_required(category, "分类")
 
     @validates("supply_name")
     def validate_supply_name(self, key, supply_name):
-        """验证物资名称"""
-        if not supply_name or not supply_name.strip():
-            raise ValueError("物资名称不能为空")
-        return supply_name.strip()
+        return validate_required(supply_name, "物资名称")
 
     @validates("unit")
     def validate_unit(self, key, unit):
-        """验证单位"""
-        if not unit or not unit.strip():
-            raise ValueError("单位不能为空")
-        return unit.strip()
+        return validate_required(unit, "单位")
 
     @validates("quantity")
     def validate_quantity(self, key, quantity):
-        """验证数量"""
-        if quantity is None:
-            raise ValueError("数量不能为空")
-        if quantity < 0:
-            raise ValueError("数量不能为负数")
-        return quantity
+        return validate_required(quantity, "数量") and validate_non_negative_integer(
+            quantity
+        )
 
     def __repr__(self):
         return f"<WarReadinessSupplyInventory(id={self.id}, category='{self.category}', supply_name='{self.supply_name}', quantity={self.quantity})>"

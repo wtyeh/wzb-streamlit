@@ -8,6 +8,7 @@ from sqlalchemy import Column, DateTime, Integer, String, Text
 from sqlalchemy.orm import validates
 
 from .base import Base
+from .model_validator import validate_required_and_field_max_length
 
 
 class ArmedMeetingRecord(Base):
@@ -60,46 +61,26 @@ class ArmedMeetingRecord(Base):
 
     @validates("meeting_name")
     def validate_meeting_name(self, key, meeting_name):
-        """验证会议名称"""
-        if not meeting_name or not meeting_name.strip():
-            raise ValueError("会议名称不能为空")
-        if len(meeting_name.strip()) > 200:
-            raise ValueError("会议名称长度不能超过200个字符")
-        return meeting_name.strip()
+        return validate_required_and_field_max_length(meeting_name, "会议名称", 200)
 
     @validates("location")
     def validate_location(self, key, location):
-        """验证地点"""
-        if not location or not location.strip():
-            raise ValueError("地点不能为空")
-        if len(location.strip()) > 200:
-            raise ValueError("地点长度不能超过200个字符")
-        return location.strip()
+        return validate_required_and_field_max_length(location, "地点", 200)
 
     @validates("participants")
     def validate_participants(self, key, participants):
         """验证参加人员"""
-        if not participants or not participants.strip():
-            raise ValueError("参加人员不能为空")
-        return participants.strip()
+        return validate_required_and_field_max_length(participants, "参加人员", 500)
 
     @validates("host")
     def validate_host(self, key, host):
         """验证主持人"""
-        if not host or not host.strip():
-            raise ValueError("主持人不能为空")
-        if len(host.strip()) > 100:
-            raise ValueError("主持人长度不能超过100个字符")
-        return host.strip()
+        return validate_required_and_field_max_length(host, "主持人", 100)
 
     @validates("recorder")
     def validate_recorder(self, key, recorder):
         """验证记录人"""
-        if not recorder or not recorder.strip():
-            raise ValueError("记录人不能为空")
-        if len(recorder.strip()) > 100:
-            raise ValueError("记录人长度不能超过100个字符")
-        return recorder.strip()
+        return validate_required_and_field_max_length(recorder, "记录人", 100)
 
     def __repr__(self):
         return f"<ArmedMeetingRecord(id={self.id}, meeting_name='{self.meeting_name}', meeting_datetime='{self.meeting_datetime}')>"
