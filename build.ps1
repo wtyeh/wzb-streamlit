@@ -71,14 +71,14 @@ conda config --set show_channel_urls yes
 
 conda info 
 
-conda create -n wzb-streamlit --no-default-packages python=3.12 -y
+conda create -n wzb-streamlit --no-default-packages python=3.13 -y
 conda activate wzb-streamlit
-pip install -r requirements.txt -y
-pip install -r dev-requirements.txt -y
+pip install -r requirements.txt
+pip install -r dev-requirements.txt
 conda run --live-stream --name wzb-streamlit streamlit run
 
 
-conda create  --no-default-packages --prefix ".\build_env"  python=3.12 -y 
+conda create  --no-default-packages --prefix ".\build_env"  python=3.13 -y 
 conda activate ".\build_env\" 
 conda install -c conda-forge conda-pack --no-update-deps --freeze-installed -y
 conda install python=3.12.10 -y

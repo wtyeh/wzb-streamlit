@@ -231,7 +231,6 @@ class MilitiaEquipmentInventoryPage:
                     filters["distribution_unit"] = distribution_unit_filter
 
             # 时间范围筛选
-            st.subheader("配发时间范围筛选")
             col4, col5 = st.columns(2)
 
             with col4:
@@ -738,7 +737,7 @@ class MilitiaEquipmentInventoryPage:
 
             col1, col2 = st.columns([1, 1])
             with col1:
-                if st.button("确认删除", type="primary", width="stretch"):
+                if st.button("✅ 确认", type="primary", width="stretch"):
                     try:
                         deleted_count = (
                             self.inventory_service.delete_multiple_inventories(

@@ -296,5 +296,3 @@ class MilitiaImportantMatterService:
 
 # 创建全局服务实例
 militia_important_matter_service = MilitiaImportantMatterService()
-# 创建全局服务实例
-militia_important_matter_service = MilitiaImportantMatterService()

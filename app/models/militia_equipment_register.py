@@ -4,6 +4,10 @@
 
 from datetime import datetime
 
+from app.models.model_validator import (
+    validate_field_min_length,
+    validate_non_negative_integer,
+)
 from sqlalchemy import Column, DateTime, Integer, String, Text
 from sqlalchemy.orm import validates
 
@@ -38,33 +42,17 @@ class MilitiaEquipmentRegister(Base):
         DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, comment="更新时间"
     )
 
-    @validates("name")
-    def validate_name(self, key, value):
-        """验证器材名称"""
-        if value and len(value.strip()) < 1:
-            raise ValueError("器材名称不能为空")
-        return value.strip() if value else value
-
     @validates("quantity")
     def validate_quantity(self, key, value):
-        """验证数量"""
-        if value is not None and value < 0:
-            raise ValueError("数量不能为负数")
-        return value
+        return validate_non_negative_integer(value, field_name="数量")
 
     @validates("handler")
     def validate_handler(self, key, value):
-        """验证经办人"""
-        if value and len(value.strip()) < 2:
-            raise ValueError("经办人姓名长度不能少于2个字符")
-        return value.strip() if value else value
+        return validate_field_min_length(value, "经办人", 2)
 
     @validates("approver")
     def validate_approver(self, key, value):
-        """验证批准人"""
-        if value and len(value.strip()) < 2:
-            raise ValueError("批准人姓名长度不能少于2个字符")
-        return value.strip() if value else value
+        return validate_field_min_length(value, "批准人", 2)
 
     def __repr__(self):
         return f"<MilitiaEquipmentRegister(id={self.id}, name='{self.name}', handler='{self.handler}')>"

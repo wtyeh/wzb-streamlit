@@ -140,5 +140,3 @@ class MilitiaEquipmentInventoryService:
 
 # 创建服务实例
 militia_equipment_inventory_service = MilitiaEquipmentInventoryService()
-# 创建服务实例
-militia_equipment_inventory_service = MilitiaEquipmentInventoryService()

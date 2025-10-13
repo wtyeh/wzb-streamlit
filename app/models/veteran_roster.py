@@ -4,6 +4,7 @@
 
 from datetime import datetime
 
+from app.models.model_validator import validate_id_number, validate_name
 from sqlalchemy import Boolean, Column, Date, DateTime, Integer, String, Text
 from sqlalchemy.orm import validates
 
@@ -78,17 +79,11 @@ class VeteranRoster(Base):
 
     @validates("id_number")
     def validate_id_number(self, key, value):
-        """验证身份证号格式"""
-        if value and len(value.strip()) not in [15, 18]:
-            raise ValueError("身份证号长度必须是15位或18位")
-        return value.strip() if value else None
+        return validate_id_number(value)
 
     @validates("name")
     def validate_name(self, key, value):
-        """验证姓名不能为空"""
-        if not value or not value.strip():
-            raise ValueError("姓名不能为空")
-        return value.strip()
+        return validate_name(value, "姓名")
 
     def __repr__(self):
         return f"<VeteranRoster(id={self.id}, name='{self.name}', military_branch='{self.military_branch}')>"

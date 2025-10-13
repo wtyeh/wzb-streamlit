@@ -1051,7 +1051,7 @@ class ArmedForcesRecordPage:
         col1, col2 = st.columns(2)
         with col1:
             if st.button(
-                "确认删除",
+                "✅ 确认",
                 type="primary",
                 width="stretch",
                 key=mk(self.key_prefix, "confirm_delete_btn"),

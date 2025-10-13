@@ -5,6 +5,7 @@
 from datetime import datetime
 from typing import Optional
 
+from app.models.model_validator import validate_month, validate_week, validate_year
 from sqlalchemy import Boolean, Column, DateTime, Float, Integer, String, Text
 from sqlalchemy.orm import validates
 
@@ -94,7 +95,9 @@ class GrassrootsArmedWorkRecord(Base):
     duty_education_count = Column(Integer, default=0, comment="战备教育次数")
     duty_education_person_count = Column(Integer, default=0, comment="战备教育人数")
     equipment_check_rate = Column(Float, default=0.0, comment="战备器材完好率")
-    equipment_check_maintained = Column(String(10), default="否", comment="战备器材检查保修（是/否）")
+    equipment_check_maintained = Column(
+        String(10), default="否", comment="战备器材检查保修（是/否）"
+    )
 
     # 灾害/安全事故/疫情
     disaster_situation = Column(Text, comment="重大灾害、安全事故、重大疫情")
@@ -148,30 +151,15 @@ class GrassrootsArmedWorkRecord(Base):
 
     @validates("year")
     def validate_year(self, key, year):
-        """验证年份"""
-        if year is None:
-            raise ValueError("年份不能为空")
-        if year < 1900 or year > 2100:
-            raise ValueError("年份必须在1900-2100之间")
-        return year
+        return validate_year(year, 1900, 2100)
 
     @validates("month")
     def validate_month(self, key, month):
-        """验证月份"""
-        if month is None:
-            raise ValueError("月份不能为空")
-        if month < 1 or month > 12:
-            raise ValueError("月份必须在1-12之间")
-        return month
+        return validate_month(month)
 
     @validates("week")
     def validate_week(self, key, week):
-        """验证周数"""
-        if week is None:
-            raise ValueError("周数不能为空")
-        if week < 1 or week > 5:
-            raise ValueError("周数必须在1-5之间")
-        return week
+        return validate_week(week)
 
     def __repr__(self):
         return f"<GrassrootsArmedWorkRecord(id={self.id}, year={self.year}, month={self.month}, week={self.week}, reporter='{self.reporter}')>"

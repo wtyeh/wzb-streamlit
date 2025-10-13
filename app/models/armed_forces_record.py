@@ -4,7 +4,9 @@
 
 from datetime import datetime
 
+from app.models.model_validator import validate_name
 from sqlalchemy import Column, DateTime, Integer, String, Text
+from sqlalchemy.orm import validates
 
 from .base import Base
 
@@ -32,6 +34,11 @@ class ArmedForcesRecord(Base):
     updated_at = Column(
         DateTime, default=datetime.now, onupdate=datetime.now, comment="更新时间"
     )
+
+    @validates("name")
+    def validate_name(self, key, value):
+        """验证姓名"""
+        return validate_name(value)
 
     def __repr__(self):
         return f"<ArmedForcesRecord(id={self.id}, name='{self.name}', occurrence_time='{self.occurrence_time}')>"

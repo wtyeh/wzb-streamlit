@@ -155,8 +155,8 @@ class CollegeGraduateRosterService:
 
         if not roster_data.get("id_number") or not roster_data.get("id_number").strip():
             errors.append("身份证号不能为空")
-        elif len(roster_data.get("id_number", "").strip()) != 18:
-            errors.append("身份证号必须是18位")
+        elif len(roster_data.get("id_number", "").strip()) not in (15, 18):
+            errors.append("身份证号必须是15位或18位")
 
         # 验证年度
         year = roster_data.get("year")
@@ -184,7 +184,5 @@ class CollegeGraduateRosterService:
             return base_title
 
 
-# 创建全局实例
-college_graduate_roster_service = CollegeGraduateRosterService()
 # 创建全局实例
 college_graduate_roster_service = CollegeGraduateRosterService()

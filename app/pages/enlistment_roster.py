@@ -7,14 +7,14 @@ import re
 from datetime import date, datetime
 from typing import List
 
-import streamlit as st
 import pandas as pd
+import streamlit as st
 
 from ..models.enlistment_roster import EnlistmentRoster
 from ..services.enlistment_roster_service import enlistment_roster_service
 from ..utils.chinese_quill_editor import ChineseQuillEditor
-from ..utils.key_helpers import mk
 from ..utils.config import get_config_loader
+from ..utils.key_helpers import mk
 
 
 class EnlistmentRosterPage:
@@ -104,7 +104,9 @@ class EnlistmentRosterPage:
                 if reset_filters:
                     county_index = 0
                 else:
-                    county_default = st.session_state.get(county_key, available_counties[0] if available_counties else "")
+                    county_default = st.session_state.get(
+                        county_key, available_counties[0] if available_counties else ""
+                    )
                     try:
                         county_index = available_counties.index(county_default)
                     except ValueError:
@@ -129,7 +131,9 @@ class EnlistmentRosterPage:
                 if reset_filters:
                     town_index = 0
                 else:
-                    town_default = st.session_state.get(town_key, available_towns[0] if available_towns else "")
+                    town_default = st.session_state.get(
+                        town_key, available_towns[0] if available_towns else ""
+                    )
                     try:
                         town_index = available_towns.index(town_default)
                     except ValueError:
@@ -158,7 +162,9 @@ class EnlistmentRosterPage:
                 if reset_filters:
                     village_index = 0
                 else:
-                    village_default = st.session_state.get(village_key, available_villages[0] if available_villages else "")
+                    village_default = st.session_state.get(
+                        village_key, available_villages[0] if available_villages else ""
+                    )
                     try:
                         village_index = available_villages.index(village_default)
                     except ValueError:
@@ -179,7 +185,9 @@ class EnlistmentRosterPage:
                     if reset_filters:
                         fill_date_start_default = None
                     else:
-                        fill_date_start_default = st.session_state.get(fill_date_start_key, None)
+                        fill_date_start_default = st.session_state.get(
+                            fill_date_start_key, None
+                        )
                     fill_date_start = st.date_input(
                         "填报时间 - 开始日期",
                         value=fill_date_start_default,
@@ -192,7 +200,9 @@ class EnlistmentRosterPage:
                     if reset_filters:
                         fill_date_end_default = None
                     else:
-                        fill_date_end_default = st.session_state.get(fill_date_end_key, None)
+                        fill_date_end_default = st.session_state.get(
+                            fill_date_end_key, None
+                        )
                     fill_date_end = st.date_input(
                         "结束日期",
                         value=fill_date_end_default,
@@ -278,21 +288,44 @@ class EnlistmentRosterPage:
 
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_empty"), width="stretch"
+                "➕ 新增",
+                type="primary",
+                key=mk(self.key_prefix, "add_btn_empty"),
+                width="stretch",
             ):
                 self._show_add_roster_dialog()
 
         with col2:
-            st.button("👁️ 查看", key=mk(self.key_prefix, "view_btn_empty"), disabled=True, help="无数据可查看", width="stretch")
+            st.button(
+                "👁️ 查看",
+                key=mk(self.key_prefix, "view_btn_empty"),
+                disabled=True,
+                help="无数据可查看",
+                width="stretch",
+            )
 
         with col3:
-            st.button("✏️ 编辑", key=mk(self.key_prefix, "edit_btn_empty"), disabled=True, help="无数据可编辑", width="stretch")
+            st.button(
+                "✏️ 编辑",
+                key=mk(self.key_prefix, "edit_btn_empty"),
+                disabled=True,
+                help="无数据可编辑",
+                width="stretch",
+            )
 
         with col4:
-            st.button("🗑️ 删除", key=mk(self.key_prefix, "delete_btn_empty"), disabled=True, help="无数据可删除", width="stretch")
+            st.button(
+                "🗑️ 删除",
+                key=mk(self.key_prefix, "delete_btn_empty"),
+                disabled=True,
+                help="无数据可删除",
+                width="stretch",
+            )
 
         with col5:
-            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_empty"), width="stretch"):
+            if st.button(
+                "🔄 重置", key=mk(self.key_prefix, "reset_btn_empty"), width="stretch"
+            ):
                 st.session_state.reset_filters = True
                 st.session_state.selected_enlistment_rosters = []
                 st.session_state.table_reset_counter = (
@@ -321,7 +354,10 @@ class EnlistmentRosterPage:
         col1, col2, col3, col4, col5, col6 = st.columns([1, 1, 1, 1, 1, 1.5])
         with col1:
             if st.button(
-                "➕ 新增", type="primary", key=mk(self.key_prefix, "add_btn_table"), width="stretch"
+                "➕ 新增",
+                type="primary",
+                key=mk(self.key_prefix, "add_btn_table"),
+                width="stretch",
             ):
                 self._show_add_roster_dialog()
 
@@ -333,7 +369,7 @@ class EnlistmentRosterPage:
                 "👁️ 查看",
                 disabled=selected_count != 1,
                 key=mk(self.key_prefix, "view_btn_table"),
-                width="stretch"
+                width="stretch",
             ):
                 if selected_count == 1:
                     self._show_view_roster_dialog(
@@ -345,7 +381,7 @@ class EnlistmentRosterPage:
                 "✏️ 编辑",
                 disabled=selected_count != 1,
                 key=mk(self.key_prefix, "edit_btn_table"),
-                width="stretch"
+                width="stretch",
             ):
                 if selected_count == 1:
                     self._show_edit_roster_dialog(
@@ -357,13 +393,15 @@ class EnlistmentRosterPage:
                 "🗑️ 删除",
                 disabled=selected_count == 0,
                 key=mk(self.key_prefix, "delete_btn_table"),
-                width="stretch"
+                width="stretch",
             ):
                 if selected_count > 0:
                     self._show_delete_confirmation()
 
         with col5:
-            if st.button("🔄 重置", key=mk(self.key_prefix, "reset_btn_table"), width="stretch"):
+            if st.button(
+                "🔄 重置", key=mk(self.key_prefix, "reset_btn_table"), width="stretch"
+            ):
                 st.session_state.selected_enlistment_rosters = []
                 st.session_state.table_reset_counter = (
                     st.session_state.get("table_reset_counter", 0) + 1
@@ -490,13 +528,15 @@ class EnlistmentRosterPage:
                     name = st.text_input("姓名 *", placeholder="请输入姓名")
                     name_error_placeholder = st.empty()  # 错误占位符
 
-                    gender = st.selectbox("性别", [""] + list(self.config.get("genders") or []))
+                    gender = st.selectbox(
+                        "性别", [""] + list(self.config.get("genders") or [])
+                    )
                     ethnicity = st.selectbox(
                         "民族",
                         [""] + list(self.config.get_ethnicities() or []),
                     )
                     id_number = st.text_input(
-                        "身份证号 *", placeholder="请输入18位身份证号"
+                        "身份证号 *", placeholder="请输入身份证号"
                     )
                     id_number_error_placeholder = st.empty()  # 错误占位符
 
@@ -566,9 +606,10 @@ class EnlistmentRosterPage:
 
                 with col8:
                     physical_condition = st.selectbox(
-                        "身体状况", [""] + list(self.config.get("physical_conditions") or [])
+                        "身体状况",
+                        [""] + list(self.config.get("physical_conditions") or []),
                     )
-                
+
                 uploaded_file = st.file_uploader(
                     "上传照片", type=["jpg", "jpeg", "png"]
                 )
@@ -609,9 +650,7 @@ class EnlistmentRosterPage:
                         "✅ 保存", type="primary", width="stretch"
                     )
                 with col_submit2:
-                    cancel_clicked = st.form_submit_button(
-                        "❌ 取消", width="stretch"
-                    )
+                    cancel_clicked = st.form_submit_button("❌ 取消", width="stretch")
 
                 # 处理表单提交
                 if submit_clicked:
@@ -775,7 +814,7 @@ class EnlistmentRosterPage:
                 st.text_input(
                     "身体状况", value=roster.physical_condition or "", disabled=True
                 )
-            
+
             photo_col1, photo_co2, photo_col3 = st.columns([1, 2, 1])
             with photo_co2:
                 if roster.photo and os.path.exists(roster.photo):
@@ -810,7 +849,7 @@ class EnlistmentRosterPage:
                 st.text("无备注")
 
             if st.button("❌ 取消", width="stretch"):
-                        st.rerun()
+                st.rerun()
 
         except Exception as e:
             st.error(f"查看时发生错误: {str(e)}")
@@ -842,8 +881,11 @@ class EnlistmentRosterPage:
                         "性别",
                         [""] + list(self.config.get("genders") or []),
                         index=(
-                            ([""] + list(self.config.get("genders") or [])).index(roster.gender)
-                            if roster.gender in ([""] + list(self.config.get("genders") or []))
+                            ([""] + list(self.config.get("genders") or [])).index(
+                                roster.gender
+                            )
+                            if roster.gender
+                            in ([""] + list(self.config.get("genders") or []))
                             else 0
                         ),
                     )
@@ -862,12 +904,14 @@ class EnlistmentRosterPage:
                     id_number = st.text_input(
                         "身份证号 *",
                         value=roster.id_number or "",
-                        placeholder="请输入18位身份证号",
+                        placeholder="请输入身份证号",
                     )
                     id_number_error_placeholder = st.empty()
 
                 with col2:
-                    political_statuses = [""] + list(self.config.get_political_statuses() or [])
+                    political_statuses = [""] + list(
+                        self.config.get_political_statuses() or []
+                    )
                     political_status = st.selectbox(
                         "政治面貌",
                         political_statuses,
@@ -878,7 +922,9 @@ class EnlistmentRosterPage:
                         ),
                     )
 
-                    education_levels = [""] + list(self.config.get_education_levels() or [])
+                    education_levels = [""] + list(
+                        self.config.get_education_levels() or []
+                    )
                     education_level = st.selectbox(
                         "文化程度",
                         education_levels,
@@ -959,7 +1005,9 @@ class EnlistmentRosterPage:
                 col7, col8 = st.columns(2)
 
                 with col7:
-                    intentions = [""] + list(self.config.get("enlistment_intentions") or [])
+                    intentions = [""] + list(
+                        self.config.get("enlistment_intentions") or []
+                    )
                     enlistment_intention = st.selectbox(
                         "入伍意愿",
                         intentions,
@@ -982,7 +1030,9 @@ class EnlistmentRosterPage:
                     )
 
                 with col8:
-                    conditions = [""] + list(self.config.get("physical_conditions") or [])
+                    conditions = [""] + list(
+                        self.config.get("physical_conditions") or []
+                    )
                     physical_condition = st.selectbox(
                         "身体状况",
                         conditions,
@@ -1052,9 +1102,7 @@ class EnlistmentRosterPage:
                         "✅ 保存", type="primary", width="stretch"
                     )
                 with col_submit2:
-                    cancel_clicked = st.form_submit_button(
-                        "❌ 取消", width="stretch"
-                    )
+                    cancel_clicked = st.form_submit_button("❌ 取消", width="stretch")
 
                 # 处理表单提交
                 if submit_clicked:

@@ -794,7 +794,7 @@ class MilitiaEquipmentRegisterPage:
 
             col1, col2 = st.columns([1, 1])
             with col1:
-                if st.button("确认删除", type="primary", width="stretch"):
+                if st.button("✅ 确认", type="primary", width="stretch"):
                     try:
                         deleted_count = self.register_service.delete_multiple_registers(
                             st.session_state.selected_equipment_registers

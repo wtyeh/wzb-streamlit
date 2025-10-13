@@ -4,7 +4,9 @@
 
 from datetime import date, datetime
 
+from app.models.model_validator import validate_name
 from sqlalchemy import Boolean, Column, Date, DateTime, Integer, String, Text
+from sqlalchemy.orm import validates
 
 from .base import Base
 
@@ -59,6 +61,10 @@ class AnnualTrainingRoster(Base):
         DateTime, default=datetime.now, onupdate=datetime.now, comment="更新时间"
     )
 
+    @validates("name")
+    def validate_name(self, key, value):
+        """验证姓名"""
+        return validate_name(value)
+
     def __repr__(self):
-        return f"<AnnualTrainingRoster(id={self.id}, name='{self.name}', year={self.training_year})>"
         return f"<AnnualTrainingRoster(id={self.id}, name='{self.name}', year={self.training_year})>"

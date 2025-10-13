@@ -1367,7 +1367,7 @@ class VeteranRosterPage:
             col1, col2 = st.columns([1, 1])
             with col1:
                 if st.button(
-                    "确认删除",
+                    "✅ 确认",
                     type="primary",
                     key=mk(self.key_prefix, "confirm_delete_multi"),
                     help="删除选中的记录",

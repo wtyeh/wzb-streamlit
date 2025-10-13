@@ -5,6 +5,11 @@
 from datetime import datetime
 from typing import Optional
 
+from app.models.model_validator import (
+    validate_month,
+    validate_week,
+    validate_year_range,
+)
 from sqlalchemy import Column, DateTime, Integer, String, Text
 from sqlalchemy.orm import validates
 
@@ -38,28 +43,16 @@ class ImportantMatterRecord(Base):
 
     @validates("year")
     def validate_year(self, key, year):
-        """验证年份"""
-        if year is not None:
-            current_year = datetime.now().year
-            if year < 2000 or year > current_year + 10:
-                raise ValueError(f"年份必须在2000-{current_year + 10}之间")
-        return year
+        current_year = datetime.now().year
+        return validate_year_range(year, 2000, current_year + 10, field_name="年份")
 
     @validates("month")
     def validate_month(self, key, month):
-        """验证月份"""
-        if month is not None:
-            if month < 1 or month > 12:
-                raise ValueError("月份必须在1-12之间")
-        return month
+        return validate_month(month)
 
     @validates("week")
     def validate_week(self, key, week):
-        """验证周数"""
-        if week is not None:
-            if week < 1 or week > 5:
-                raise ValueError("周数必须在1-5之间")
-        return week
+        return validate_week(week)
 
     def __repr__(self):
         return f"<ImportantMatterRecord(id={self.id}, year={self.year}, month={self.month}, week={self.week})>"

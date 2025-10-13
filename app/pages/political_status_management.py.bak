@@ -225,11 +225,11 @@ class PoliticalStatusManagementPage:
         # 显示待删除项的名称（最多前 10 项）
         all_items = list(self.cfg.get(managed_key, []) or [])
         display_name = next((k for k, v in DATA_DISPLAY_MAP.items() if v == managed_key), managed_key)
-        st.warning(f"确认删除选中的 {len(selected)} 项吗？此操作不可撤销。")
+        st.warning(f"确认要删除选中的 {len(selected)} 项吗？此操作不可撤销。")
 
         col1, col2 = st.columns(2)
         with col1:
-            if st.button("确认删除", type="primary", key=mk(self.key_prefix, "confirm_delete_btn"), width="stretch"):
+            if st.button("✅ 确认", type="primary", key=mk(self.key_prefix, "confirm_delete_btn"), width="stretch"):
                 try:
                     # 删除时按原始索引排序，避免索引移动问题
                     indices_sorted = sorted(selected)

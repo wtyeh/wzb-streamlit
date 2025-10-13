@@ -23,6 +23,7 @@ class MilitiaOfficerRosterService:
                 statuses.add(r.political_status.strip())
         result = sorted(statuses)
         return ["全部"] + result
+
     """民兵干部花名册服务类"""
 
     def get_available_education_levels(self) -> List[str]:
@@ -100,7 +101,11 @@ class MilitiaOfficerRosterService:
         return self.repository.delete(roster_id)
 
     def get_rosters_by_filters(
-        self, year: Optional[int] = None, unit: Optional[str] = None, political_status: Optional[str] = None, education_level: Optional[str] = None
+        self,
+        year: Optional[int] = None,
+        unit: Optional[str] = None,
+        political_status: Optional[str] = None,
+        education_level: Optional[str] = None,
     ) -> List[MilitiaOfficerRoster]:
         """根据筛选条件获取花名册记录"""
         if unit == "全部":
@@ -109,7 +114,9 @@ class MilitiaOfficerRosterService:
             political_status = None
         if education_level == "全部":
             education_level = None
-        return self.repository.get_by_filters(year, unit, political_status, education_level)
+        return self.repository.get_by_filters(
+            year, unit, political_status, education_level
+        )
 
     def get_available_years(self) -> List[int]:
         """获取可用年度列表"""
@@ -218,7 +225,5 @@ class MilitiaOfficerRosterService:
         return rel_path
 
 
-# 创建全局实例
-militia_officer_roster_service = MilitiaOfficerRosterService()
 # 创建全局实例
 militia_officer_roster_service = MilitiaOfficerRosterService()

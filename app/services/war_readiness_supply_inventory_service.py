@@ -71,24 +71,24 @@ class WarReadinessSupplyInventoryService:
     ) -> str:
         """导出为CSV格式"""
         supplies = self.search_supplies(category, supply_name, unit)
-        
+
         csv_content = "序号,分类,物资名称,单位,数量,备注\n"
         for supply in supplies:
             # 清理备注中的HTML标签和换行符
             remarks = supply.remarks or ""
-            remarks = remarks.replace('"', '""').replace('\n', ' ').replace('\r', '')
-            
+            remarks = remarks.replace('"', '""').replace("\n", " ").replace("\r", "")
+
             csv_content += f'"{supply.serial_number}","{supply.category}","{supply.supply_name}","{supply.unit}","{supply.quantity}","{remarks}"\n'
-        
+
         return csv_content
 
     def get_summary_stats(self) -> Dict[str, Any]:
         """获取统计信息"""
         all_supplies = self.get_all_supplies()
-        
+
         total_count = len(all_supplies)
         total_quantity = sum(supply.quantity for supply in all_supplies)
-        
+
         # 按分类统计
         category_stats = {}
         for supply in all_supplies:
@@ -97,7 +97,7 @@ class WarReadinessSupplyInventoryService:
                 category_stats[category] = {"count": 0, "quantity": 0}
             category_stats[category]["count"] += 1
             category_stats[category]["quantity"] += supply.quantity
-        
+
         return {
             "total_count": total_count,
             "total_quantity": total_quantity,

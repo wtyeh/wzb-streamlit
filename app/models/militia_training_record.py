@@ -19,4 +19,3 @@ class MilitiaTrainingRecord(Base):
 
     def __repr__(self):
         return f"<MilitiaTrainingRecord(id={self.id}, training_date='{self.training_date}', training_unit='{self.training_unit}')>"
-        return f"<MilitiaTrainingRecord(id={self.id}, training_date='{self.training_date}', training_unit='{self.training_unit}')>"
