@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>潼射镇人民武装部民兵组织结构网络图</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .title {
+            text-align: center;
+            color: #e74c3c;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f1c40f;
+        }
+
+        .org-structure {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .top-level {
+            background-color: #f1c40f;
+            color: #2c3e50;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        /* Vertical text for root nodes */
+        .vertical-text {
+            writing-mode: vertical-rl;
+            /* vertical from right to left */
+            text-orientation: mixed;
+            /* keep punctuation upright when possible */
+            white-space: nowrap;
+            /* prevent wrapping in odd places */
+            padding: 8px 12px;
+            /* smaller padding for vertical layout */
+            line-height: 1.4;
+            display: inline-block;
+        }
+
+        /* Narrow column variant: restrict to one vertical column of Chinese characters */
+        .village.vertical {
+            padding: 6px 4px;
+            /* tighten outer padding */
+            min-width: 36px;
+            /* narrow column width (~1-2 Chinese chars) */
+            max-width: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .village.vertical .vertical-text {
+            padding: 0;
+            /* vertical text uses minimal padding */
+            line-height: 1.2;
+            white-space: normal;
+            /* allow characters to stack cleanly */
+            text-orientation: upright;
+            /* render characters upright for best appearance */
+        }
+
+        /* keep person-count horizontal and place it below the vertical column */
+        .village.vertical .person-count {
+            display: block;
+            writing-mode: horizontal-tb;
+            margin: 6px auto 0;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        /* Apply same narrow vertical style to teams when needed */
+        .team.vertical {
+            padding: 6px 4px;
+            min-width: 36px;
+            max-width: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .team.vertical .vertical-text {
+            padding: 0;
+            line-height: 1.2;
+            white-space: normal;
+            text-orientation: upright;
+        }
+
+        .team.vertical .person-count {
+            display: block;
+            writing-mode: horizontal-tb;
+            margin: 6px auto 0;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .top-level:after {
+            content: "";
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 20px;
+            background-color: #2c3e50;
+        }
+
+        .mid-level {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        .militia-type {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0 10px;
+        }
+
+        .militia-title {
+            background-color: #3498db;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+        }
+
+        .militia-title:after {
+            content: "";
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 15px;
+            background-color: #2c3e50;
+        }
+
+        .villages,
+        .teams {
+            display: flex;
+            flex-wrap: nowrap;
+            /* force single line */
+            justify-content: flex-start;
+            gap: 15px;
+            width: 100%;
+            overflow-x: auto;
+            /* allow horizontal scroll if overflow */
+            padding-bottom: 6px;
+            /* give room for scrollbar */
+        }
+
+        .village,
+        .team {
+            background-color: #ecf0f1;
+            padding: 10px 15px;
+            border-radius: 5px;
+            border: 1px solid #bdc3c7;
+            text-align: center;
+            flex: 0 0 auto;
+            /* don't stretch; keep intrinsic width */
+            min-width: 150px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        /* optional: nicer horizontal scrollbar for modern browsers */
+        .villages::-webkit-scrollbar,
+        .teams::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .villages::-webkit-scrollbar-thumb,
+        .teams::-webkit-scrollbar-thumb {
+            background: rgba(44, 62, 80, 0.2);
+            border-radius: 4px;
+        }
+
+        .village:hover,
+        .team:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .person-count {
+            color: #e74c3c;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+
+        .connector {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin: 10px 0;
+        }
+
+        .vertical-line {
+            width: 2px;
+            height: 20px;
+            background-color: #2c3e50;
+        }
+
+        @media (max-width: 768px) {
+            .mid-level {
+                flex-direction: column;
+            }
+
+            .militia-type {
+                margin: 10px 0;
+            }
+
+            .village,
+            .team {
+                flex: 1 0 calc(50% - 10px);
+            }
+        }
+
+        @media (max-width: 480px) {
+
+            .village,
+            .team {
+                flex: 1 0 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1 class="title">民兵组织结构网络图</h1>
+
+        <div class="org-structure">
+            <div class="top-level">潼射镇人民武装部</div>
+
+            <div class="connector">
+                <div class="vertical-line"></div>
+            </div>
+
+            <div class="mid-level">
+                <div class="militia-type">
+                    <div class="militia-title">普通民兵（<span class="person-count">人</span>）</div>
+
+                    <div class="connector">
+                        <div class="vertical-line"></div>
+                    </div>
+
+                    <div class="villages">
+                        <div class="village vertical"><span class="vertical-text">马黄寺中心村民兵连 <span
+                                    class="person-count">人</span></span></div>
+                        <div class="village vertical"><span class="vertical-text">弥勒村中心村民兵连 <span
+                                    class="person-count">人</span></span></div>
+                        <div class="village vertical"><span class="vertical-text">玉皇堡村民兵连 <span
+                                    class="person-count">人</span></span></div>
+                        <div class="village vertical"><span class="vertical-text">幸福中心村民兵连 <span
+                                    class="person-count">人</span></span></div>
+                        <div class="village vertical"><span class="vertical-text">金马中心村民兵连 <span
+                                    class="person-count">人</span></span></div>
+                        <div class="village vertical"><span class="vertical-text">幸福中心村民兵连 <span
+                                    class="person-count">人</span></span></div>
+                        <div class="village vertical"><span class="vertical-text">鹤鸣中心村民兵连 <span
+                                    class="person-count">人</span></span></div>
+                        <div class="village vertical"><span class="vertical-text">马墩村民兵连 <span
+                                    class="person-count">人</span></span></div>
+                        <div class="village vertical"><span class="vertical-text">板桥沟民兵连 <span
+                                    class="person-count">人</span></span></div>
+                    </div>
+                </div>
+
+                <div class="militia-type">
+                    <div class="militia-title">基干民兵（<span class="person-count">人</span>）</div>
+
+                    <div class="connector">
+                        <div class="vertical-line"></div>
+                    </div>
+
+                    <div class="teams">
+                        <div class="team vertical"><span class="vertical-text">反恐维稳班 <span
+                                    class="person-count">人</span></span></div>
+                        <div class="team vertical"><span class="vertical-text">防汛抗洪班 <span
+                                    class="person-count">人</span></span></div>
+                        <div class="team vertical"><span class="vertical-text">森林草原灭火班 <span
+                                    class="person-count">人</span></span></div>
+                        <div class="team vertical"><span class="vertical-text">综合勤务班 <span
+                                    class="person-count">人</span></span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 添加简单的交互效果
+        document.querySelectorAll('.village, .team').forEach(item => {
+            item.addEventListener('click', function () {
+                this.style.backgroundColor = this.style.backgroundColor === 'rgb(220, 237, 200)' ? '#ecf0f1' : '#dcedc8';
+            });
+        });
+    </script>
+</body>
+
+</html>

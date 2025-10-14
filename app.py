@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import streamlit as st
+from app.pages.test import TestPage
 from streamlit_option_menu import option_menu
 
 # 添加项目根目录到Python路径
@@ -218,6 +219,11 @@ def render_page_by_name(page_name: str):
                 "无法加载基础数据管理页面：请检查模块导入或代码错误。错误信息如下："
             )
             st.exception(e)
+        return
+
+    if page_name in ("测试页面",):
+        test_page = TestPage()
+        test_page.render()
         return
 
     if page_name in ("武装要事记录本",):
@@ -697,6 +703,7 @@ def main():
             "基本情况": {
                 "icon": "people-fill",
                 "pages": [
+                    ("测试页面", "person-badge"),
                     ("专武干部情况", "people-fill"),
                     # ("基干民兵队伍情况", "award-fill"),  # placeholder
                     # ("普通民兵队伍情况", "person-fill"),  # placeholder
