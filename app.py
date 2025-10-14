@@ -3,6 +3,7 @@
 适用于快速开发和单机部署
 """
 
+import base64
 import importlib
 import os
 import sys
@@ -54,6 +55,70 @@ from app.pages.war_readiness_supply_inventory import war_readiness_supply_invent
 from app.services.militia_service import militia_service
 from app.services.officer_service import officer_service
 from app.utils.chinese_ui import apply_chinese_styling
+
+
+def get_image_as_base64(path: str) -> str:
+    """将图片文件转换为Base64编码的字符串"""
+    try:
+        with open(path, "rb") as img_file:
+            return base64.b64encode(img_file.read()).decode()
+    except FileNotFoundError:
+        # 如果文件未找到，可以返回一个空字符串或默认的Base64图像
+        print(f"Warning: Image file not found at {path}")
+        return ""
+    except Exception as e:
+        print(f"Error encoding image {path}: {e}")
+        return ""
+
+
+def get_disable_sidebar_html() -> str:
+    """
+    返回一段 HTML/CSS/JS 字符串，用于注入到页面以尝试禁用侧边栏的折叠功能。
+
+    说明：
+    - 使用 CSS 隐藏常见的折叠/切换按钮选择器，覆盖显示样式。
+    - 周期性（短轮询）重置 localStorage 中可能控制侧边栏折叠的键（如 'st_sidebar_hidden'），
+      从而减少其它脚本或浏览器行为将其折叠的可能性。
+    - 由于 Streamlit 在不同版本和部署下 DOM 结构可能不同，这段代码尝试覆盖常见情形。
+    - 这只是在客户端层面做“强制可见”的尝试，某些环境可能由于 CSP 或 Streamlit 版本限制导致注入失败。
+    """
+    return """
+    <style>
+    /* 强制 sidebar 始终显示 */
+    [data-testid="stSidebar"]{ display: block !important; transform: none !important; }
+    /* 隐藏可能的内置折叠/切换按钮（不同版本的 Streamlit 使用不同的属性） */
+    button[aria-label*="Toggle"], button[aria-label*="toggle"],
+    button[aria-label*="sidebar"], button[title*="Toggle"], button[title*="侧边栏"]{
+        display: none !important; visibility: hidden !important; pointer-events: none !important;
+    }
+    /* 还可以隐藏任何常见的折叠图标容器 */
+    .stSidebar [role="button"]{ display: none !important; }
+    </style>
+    <script>
+    (function(){
+        try{
+            // 不断重置本地存储中用于控制侧边栏折叠的键，防止页面或自定义脚本把它设为 '1'
+            if(window.localStorage){
+                window.localStorage.setItem('st_sidebar_hidden','0');
+                setInterval(function(){
+                    try{ if(window.localStorage.getItem('st_sidebar_hidden') === '1') window.localStorage.setItem('st_sidebar_hidden','0'); }catch(e){}
+                }, 250);
+            }
+
+            // 如果侧边栏被隐藏（某些情况下会设置为 display:none），尝试恢复其显示样式
+            function ensureSidebarVisible(){
+                var sidebar = document.querySelector('[data-testid="stSidebar"]') || document.querySelector('div[role="complementary"]') || document.querySelector('aside');
+                if(sidebar){
+                    try{ sidebar.style.display = ''; sidebar.style.transform = 'none'; }catch(e){}
+                }
+            }
+            // 以短轮询方式确保侧边栏保持可见
+            setInterval(ensureSidebarVisible, 300);
+        }catch(e){/* 忽略 */}
+    })();
+    </script>
+
+    """
 
 
 def render_page_by_name(page_name: str):
@@ -205,9 +270,19 @@ def render_page_by_name(page_name: str):
 
 def setup_app():
     """应用初始化设置"""
+    # 尝试使用项目内的 logo 作为页面图标（优先使用文件，找不到则使用 emoji）
+    try:
+        logo_path = project_root / "app" / "images" / "logo.png"
+        if logo_path.exists():
+            page_icon = str(logo_path)
+        else:
+            page_icon = "🎖️"
+    except Exception:
+        page_icon = "🎖️"
+
     st.set_page_config(
         page_title="专武干部管理系统",
-        page_icon="🎖️",
+        page_icon=page_icon,
         layout="wide",
         initial_sidebar_state="expanded",
         menu_items={"Get Help": None, "Report a bug": None, "About": None},
@@ -590,7 +665,19 @@ def main():
     init_app()
 
     # 页面标题
-    st.title("🎖️ 基层武装工作信息化管理平台")
+    # st.title("🎖️ 基层武装工作信息化管理平台")
+    logo_path = project_root / "app" / "images" / "logo.png"
+    logo_base64 = get_image_as_base64(str(logo_path))
+
+    st.markdown(
+        f"""
+        <div style="display: flex; align-items: center; justify-content: flex-start;">
+            <img src="data:image/png;base64,{logo_base64}" width="40" style="margin-right: 10px; border-radius: 4px;">
+            <h1 style="margin: 0; font-size: 28px; font-weight: 700;">基层武装工作信息化管理平台</h1>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
     # st.caption("")
 
     # 使用 streamlit-option-menu 创建侧边导航栏
@@ -708,8 +795,51 @@ def main():
 
         st.divider()
 
-        # 显示系统统计信息
-        # show_system_info(selected_category)
+        # 禁用侧边栏折叠功能：通过注入 CSS/JS 强制侧边栏始终可见并隐藏折叠控件。
+        # 这样可以屏蔽内置的收起/展开按钮以及自定义的浮动切换按钮，防止侧边栏被折叠。
+        disable_sidebar_html = """
+        <style>
+        /* 强制 sidebar 始终显示 */
+        [data-testid="stSidebar"]{ display: block !important; transform: none !important; }
+        /* 隐藏可能的内置折叠/切换按钮（不同版本的 Streamlit 使用不同的属性） */
+        button[aria-label*="Toggle"], button[aria-label*="toggle"],
+        button[aria-label*="sidebar"], button[title*="Toggle"], button[title*="侧边栏"]{
+            display: none !important; visibility: hidden !important; pointer-events: none !important;
+        }
+        /* 还可以隐藏任何常见的折叠图标容器 */
+        .stSidebar [role="button"]{ display: none !important; }
+        </style>
+        <script>
+        (function(){
+            try{
+                // 不断重置本地存储中用于控制侧边栏折叠的键，防止页面或自定义脚本把它设为 '1'
+                if(window.localStorage){
+                    window.localStorage.setItem('st_sidebar_hidden','0');
+                    setInterval(function(){
+                        try{ if(window.localStorage.getItem('st_sidebar_hidden') === '1') window.localStorage.setItem('st_sidebar_hidden','0'); }catch(e){}
+                    }, 250);
+                }
+
+                // 如果侧边栏被隐藏（某些情况下会设置为 display:none），尝试恢复其显示样式
+                function ensureSidebarVisible(){
+                    var sidebar = document.querySelector('[data-testid="stSidebar"]') || document.querySelector('div[role="complementary"]') || document.querySelector('aside');
+                    if(sidebar){
+                        try{ sidebar.style.display = ''; sidebar.style.transform = 'none'; }catch(e){}
+                    }
+                }
+                // 以短轮询方式确保侧边栏保持可见
+                setInterval(ensureSidebarVisible, 300);
+            }catch(e){/* 忽略 */}
+        })();
+        </script>
+
+        """
+
+        try:
+            st.markdown(get_disable_sidebar_html(), unsafe_allow_html=True)
+        except Exception:
+            # 某些环境可能限制 unsafe html 注入，忽略错误
+            pass
 
     # 右侧内容区域：根据当前分类，以 tabs 展示该分类下的所有子页面
     pages = nav_structure[selected_category]["pages"]
